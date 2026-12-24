@@ -44,7 +44,7 @@ try{ for(const [width,lang] of [[1280,"vi"],[375,"vi"],[800,"en"]].filter(([w])=
     await edit(()=>{const s=JSON.parse(localStorage.dm2),d=s.J.delve;
       d.floor={marsh:2,regret:3,press:3}[d.region];if(d.region==="marsh")s.J.route="bridge";d.F.grid[3][3]=".";d.F.exit=[3,3];d.pos=[2,3];
       d.F.monsters=[{id:"boss",type:{marsh:"troll",regret:"librarian",press:"editor"}[d.region],x:3,y:3,behavior:"boss",noticed:true,alive:true}];
-      for(const k of [s.J.main,...s.J.party]) s.J.xp[k]=400; localStorage.dm2=JSON.stringify(s);});
+      for(const k of [s.J.main,...s.J.party]) s.J.xp[k]=940; localStorage.dm2=JSON.stringify(s);});
     await p.keyboard.press("ArrowRight"); await p.locator('[data-act="fight"]').waitFor(); await shot("boss"+at);
     await click("fight"); await p.waitForTimeout(2600); await shot("fight"+at);
     // The fight itself is covered elsewhere. Clear the guardian and take the stairs.
@@ -59,6 +59,6 @@ try{ for(const [width,lang] of [[1280,"vi"],[375,"vi"],[800,"en"]].filter(([w])=
   assert.deepEqual(done.saga.picks,[0,1,2]); assert.equal(done.history.length,3);
   await click("home"); await click("book"); await shot("book"); await click("closedlg");
   await click("newjourney"); await click("inspect"); await click("main"); await shot("epilogue");
-  assert.equal((await state()).J.startXp,120);
+  assert.equal((await state()).J.startXp,140);
   assert.deepEqual(errors,[]); console.log(width,lang,"main story passed"); await p.close();
 }} finally { await browser.close(); }

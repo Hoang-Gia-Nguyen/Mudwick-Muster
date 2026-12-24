@@ -3,6 +3,9 @@
 import { CHARACTERS, FOES, STATUS, OPPOSITE, SHAPES } from "./data.js";
 import { branchOf } from "./content/advance.js";
 
+const ATTACK_FX = { "Shield Bash": "bash", "Hex Bolt": "hex", Strum: "sparkle", Snap: "slash", "Eviction Notice": "ember", Slingshot: "cards", Pebble: "cards" };
+for (const d of [...Object.values(CHARACTERS), ...Object.values(FOES)]) if (ATTACK_FX[d.attack.name]) d.attack.effect ??= ATTACK_FX[d.attack.name];
+
 export const COLS = 6, ROWS = 3, HURRY = 14, STANDOFF = 28;
 const hash = (a, b) => { let h = (a ^ Math.imul(b + 0x9e3779b9, 0x85ebca6b)) >>> 0; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0; h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0; return (h ^ (h >>> 15)) >>> 0; };
 export const dirOf = u => (u.side === 0 ? 1 : -1);
@@ -15,18 +18,21 @@ const exposed = u => (u.side === 0 ? u.col >= 3 : u.col <= 2);
 const has = (u, k) => !!u.st[k];
 const NAMES = { stun: "Stunned", slow: "Slowed", silence: "Silenced", root: "Rooted", taunt: "Taunting", dazzle: "Dazzled", mark: "Marked", weaken: "Weakened", haste: "Hasted", ward: "Warded", empower: "Empowered", soothe: "Soothed" };
 
+// Leading from the front is the risky job, so close-range leaders get a sturdier coat. The journey still ends if they fall.
+export const LEADER_HP = { Brandisher: .3, Flailer: .3, Poker: .3, Skulker: .3, Galloper: .25 };
+export const STAND_HP = .25;
 export function makeUnit(id, side, def, col, row, style, o = {}) {
   const f = 1 + ((o.level ?? 1) - 1) * 0.08;
   const bonus = k => o.relics?.includes(k) ? 1 : 0;
-  const hp = Math.round(def.hp * f * (1 + .2 * bonus("shell")));
+  const hp = Math.round(def.hp * f * (1 + .2 * bonus("shell") + (o.isMain ? LEADER_HP[def.cls] ?? 0 : 0)));
   return {
     id, key: o.key ?? null, side, name: def.name, cls: def.cls, role: def.role, face: def.face, sprite: !!def.sprite, color: def.color,
-    boss: !!def.boss, immune: [...(def.immune ?? []), ...(o.relics?.includes("earplugs") && o.isWearer ? ["silence"] : [])],
+    boss: !!def.boss, immune: [...(def.immune ?? []), ...(bonus("earplugs") ? ["silence"] : [])],
     maxHp: hp, hp: Math.max(1, Math.round(hp * (o.hpPct ?? 1))), power: def.power * f * (1 + .18 * bonus("fang")), speed: def.speed + 2 * bonus("boots"),
     col, row, charge: 35 + def.speed * 2, gauge: 0, st: {}, fresh: {}, tenacity: 0,
     attack: def.attack, skill: def.skill ?? null, ult: def.ult ?? null, scd: 0, ucd: def.ult?.open ?? 0,
     move: style.move, home: style.home, prio: style.prio, variant: style.variant ?? "a", isMain: !!o.isMain,
-    nightSight: !!def.nightSight, alive: true, lastHitBy: null,
+    nightSight: !!def.nightSight, alive: true, lastHitBy: null, dealt: 0, taken: 0, hitBy: {},
   };
 }
 // The Advance: one permanent branch changes the numbers and adds one or two battle rules.
@@ -41,7 +47,7 @@ export function buildSetup(party, foeIds, opts = {}) {
   const units = [];
   party.forEach((p, i) => {
     const d = CHARACTERS[p.key], s = d.styles[p.styleIndex ?? 0];
-    const unit = makeUnit("p" + i, 0, d, p.col ?? s.home[0], p.row ?? s.home[1], s, { key: p.key, level: p.level, hpPct: p.hpPct, isMain: p.isMain, relics: opts.relics, isWearer: i === 0 });
+    const unit = makeUnit("p" + i, 0, d, p.col ?? s.home[0], p.row ?? s.home[1], s, { key: p.key, level: p.level, hpPct: p.hpPct, isMain: p.isMain, relics: opts.relics});
     units.push(ascend(unit, branchOf(p.key, d.cls, p.branch)));
   });
   const used = new Set();
@@ -107,16 +113,18 @@ const why = u => WHY[u.prio[0]] ?? u.prio[0];
 function statusPower(ctx, src, t, name, dur) {
   const S = STATUS[name]; let d = dur ?? S.dur;
   if (src && src.cls === "Muddler") d += 1;
-  if (src && ctx.opts.relics?.includes("watch") && src.side === 0) d = Math.min(5, d + 1);
+  if (owns(ctx, src, "watch")) d = Math.min(5, d + 1);
   if (S.kind === "control" && t.cls === "Flailer") d += 1;
   if (S.kind === "control" && t.boss) d = Math.max(1, Math.ceil(d / 2));
   return d;
 }
-function applyStatus(ctx, src, t, name, dur) {
+const owns = (ctx, u, k) => u?.side === 0 && !!ctx.opts.relics?.includes(k);
+function applyStatus(ctx, src, t, name, dur, spread = true) {
   if (!t.alive) return false;
-  const S = STATUS[name];
+  const S = STATUS[name], harmful = S.kind === "control" || S.kind === "debuff";
   if (t.immune.includes(name)) { ctx.pop(t, "Immune"); return false; }
   if (S.hard && t.tenacity > 0) { if (name === "stun") { ctx.pop(t, "Tenacity"); return false; } }
+  if (harmful && src && src.side !== t.side && owns(ctx, t, "spoon") && !t.spoon) { t.spoon = true; ctx.pop(t, "Shrugged off"); return false; }
   let d = statusPower(ctx, src, t, name, dur);
   if (S.hard && t.tenacity > 0) d = Math.max(1, Math.floor(d / 2));
   const opp = OPPOSITE[name];
@@ -126,9 +134,12 @@ function applyStatus(ctx, src, t, name, dur) {
   else t.st[name] = { dur: d, n: 1 };
   t.fresh[name] = true;
   ctx.pop(t, S.name); ctx.log(`${t.name} is ${NAMES[name]} (${t.st[name].dur} actions left).`);
+  if (harmful && src && src.side !== t.side) {
+    if (owns(ctx, src, "jar")) src.gauge += 10;
+    if (spread && owns(ctx, src, "echo")) { const next = alliesOf(ctx.units, t).find(x => x !== t && md(x, t) === 1 && !has(x, name)); if (next) applyStatus(ctx, src, next, name, dur, false); }
+  }
   return true;
 }
-function cleanse(ctx, t) { for (const k of Object.keys(t.st)) if (["control", "debuff"].includes(STATUS[k].kind)) delete t.st[k]; }
 function tick(t) {
   for (const k of Object.keys(t.st)) { if (t.fresh[k]) continue; t.st[k].dur--; if (t.st[k].dur <= 0) { delete t.st[k]; if (STATUS[k].hard) t.tenacity = 2; } }
   t.fresh = {};
@@ -136,7 +147,7 @@ function tick(t) {
 
 // ---------- damage ----------
 function hitChance(u, isSkill, night) {
-  let c = 100; if (night && isSkill && !u.nightSight) c -= 30; if (has(u, "dazzle")) c -= 30; return Math.max(30, c);
+  let c = 100; if (night && isSkill && !u.nightSight && !u.lantern) c -= 30; if (has(u, "dazzle")) c -= 30; return Math.max(30, c);
 }
 function rollHit(ctx, u, chance) { if (chance >= 100) return true; return (hash(ctx.seed, ctx.rolls++) % 100) < chance; }
 function behind(a, t) { return t.side === 1 ? a.col > t.col : a.col < t.col; }
@@ -147,15 +158,50 @@ function damage(ctx, u, t, mult, o = {}) {
   if (u.cls === "Flailer") m *= 1 + (1 - u.hp / u.maxHp) * 0.6;
   if (u.cls === "Skulker" && (behind(u, t) || has(t, "silence") || has(t, "root"))) m *= 1.3;
   if (has(t, "mark")) m *= 1 + 0.25 * t.st.mark.n;
-  if (exposed(t)) m *= 1.25;
+  if (exposed(t) && !owns(ctx, t, "cushion")) m *= 1.25;
   if (u.branch?.finisher && t.hp < t.maxHp / 2) m *= 1 + u.branch.finisher;
   if (u.branch?.fury) m *= 1 + (1 - u.hp / u.maxHp) * u.branch.fury;
-  if (t.st.ward) { t.st.ward.n--; if (t.st.ward.n <= 0) delete t.st.ward; ctx.pop(t, "Warded!"); ctx.log(`${t.name}'s Ward absorbs the hit.`); return 0; }
+  if (u.side === 0 && ctx.opts.relics?.length) {
+    if (owns(ctx, u, "salt")) m *= 1 + Math.min(.45, .15 * Object.keys(t.st).filter(k => ["control", "debuff"].includes(STATUS[k].kind)).length);
+    if (owns(ctx, u, "temper") && u.hp < u.maxHp / 2) m *= 1.35;
+    if (owns(ctx, u, "kettle") && has(u, "haste")) m *= 1.25;
+    if (owns(ctx, u, "cushion") && exposed(u)) m *= 1.15;
+    if (owns(ctx, u, "lantern") && ctx.opts.night) m *= 1.12;
+  }
+  if (owns(ctx, t, "helmet") && alliesOf(ctx.units, t).some(x => x !== t && md(x, t) === 1)) m *= .85;
+  if (t.st.ward) {
+    t.st.ward.n--; if (t.st.ward.n <= 0) delete t.st.ward; ctx.pop(t, "Warded!"); ctx.log(`${t.name}'s Ward absorbs the hit.`);
+    if (owns(ctx, t, "receipt")) { heal(ctx, t, Math.round(t.maxHp * .08)); t.gauge += 20; }
+    if (owns(ctx, t, "needles") && u.alive) wound(ctx, t, u, Math.max(1, Math.round(t.power * .9)));
+    return 0;
+  }
   const d = Math.max(1, Math.round(m));
-  if (u.branch?.drain) { const h = Math.min(u.maxHp - u.hp, Math.round(d * u.branch.drain)); if (h > 0) { u.hp += h; ctx.pop(u, "+" + h, "heal"); } }
-  t.hp -= d; t.gauge += d * 0.9; u.gauge += d * 0.7; t.lastHitBy = u.id; ctx.pop(t, "-" + d, "dmg"); ctx.hurt.add(t.id);
-  if (t.hp <= 0) { t.hp = 0; t.alive = false; const fell = t.side === 1 ? "Flustered" : ctx.lethal ? (t.isMain ? "dies" : "is Fallen") : "is Humiliated"; ctx.log(`${t.name} ${t.side === 1 ? "is Flustered" : fell} and leaves the field.`); ctx.died.push(t.id); }
+  if (u.branch?.drain) heal(ctx, u, Math.round(d * u.branch.drain));
+  if (owns(ctx, u, "bandage")) heal(ctx, u, Math.round(d * .15));
+  t.gauge += d * 0.9; u.gauge += d * 0.7; t.lastHitBy = u.id;
+  wound(ctx, u, t, d);
+  if (t.alive && owns(ctx, u, "pen") && !t.inked) { t.inked = true; applyStatus(ctx, u, t, "mark"); }
   return d;
+}
+function heal(ctx, u, n) { const h = Math.min(u.maxHp - u.hp, n); if (h > 0) { u.hp += h; ctx.pop(u, "+" + h, "heal"); } }
+// Takes HP away, keeps the tally behind the "why" line, and settles who falls.
+function wound(ctx, u, t, d) {
+  const real = Math.min(d, t.hp);
+  u.dealt += real; t.taken += real; t.hitBy[u.id] = (t.hitBy[u.id] ?? 0) + real;
+  t.hp -= d; ctx.pop(t, "-" + d, "dmg"); ctx.hurt.add(t.id);
+  if (t.hp > 0) return;
+  // A leader with a friend still standing gets one second wind per battle.
+  if (t.isMain && !t.stood && alliesOf(ctx.units, t).some(x => x !== t)) {
+    t.stood = true; t.hp = Math.max(1, Math.round(t.maxHp * STAND_HP)); t.gauge += 25;
+    ctx.pop(t, "Second wind!", "heal"); ctx.log(`${t.name} gets a second wind.`); applyStatus(ctx, null, t, "ward"); return;
+  }
+  if (owns(ctx, t, "candle") && !ctx.candle) {
+    ctx.candle = true; t.hp = 1; ctx.pop(t, "Still standing!", "heal"); ctx.log(`${t.name} refuses to fall.`); applyStatus(ctx, null, t, "ward"); return;
+  }
+  t.hp = 0; t.alive = false;
+  const fell = t.side === 1 ? "is Flustered" : ctx.lethal ? (t.isMain ? "dies" : "is Fallen") : "is Humiliated";
+  ctx.log(`${t.name} ${fell} and leaves the field.`); ctx.died.push(t.id);
+  if (t.side === 1 && ctx.opts.relics?.includes("pie")) live(ctx.units, x => x.side === 0).forEach(x => heal(ctx, x, Math.round(x.maxHp * .12)));
 }
 function pushBack(ctx, u, t) { const c = t.col + dirOf(u); if (c >= 0 && c < COLS && !unitAt(ctx.units, c, t.row)) { t.col = c; ctx.pop(t, "Pushed"); } }
 
@@ -317,7 +363,12 @@ export function simulate(setup, o = {}) {
   if (opts.headStart) units.forEach(u => (u.charge += opts.headStart[u.side] ?? 0));
   if (opts.storyGauge) { const main=units.find(u=>u.isMain); if(main) main.gauge+=25; }
   if (opts.prep) { const u = units.find(x => x.side === 0); if (u) u.gauge += 25; }
-  if (opts.relics?.includes("spoon")) { units.filter(u => u.side === 0).forEach(u => cleanse(ctx, u)); }
+  for (const u of units) {
+    if (owns(ctx, u, "bell")) u.gauge += 40;
+    if (owns(ctx, u, "lantern")) u.lantern = true;
+    if (owns(ctx, u, "umbrella")) applyStatus(ctx, null, u, "ward");
+    if (owns(ctx, u, "drum")) applyStatus(ctx, null, u, "haste");
+  }
   for (const u of units.filter(x => x.branch)) {
     if (u.branch.start) applyStatus(ctx, u, u, u.branch.start);
     if (u.branch.startAll) alliesOf(units, u).forEach(a => applyStatus(ctx, u, a, u.branch.startAll));
@@ -348,6 +399,7 @@ export function simulate(setup, o = {}) {
       if (readyUltimate(ctx,u)) {
         const pending = { name: u.ult.name, text: u.ult.text, band: u.ult.band ?? "#e0304a", key: u.key, side: u.side, face: u.face, who: u.name };
         u.gauge = 0; u.ucd = u.ult.cd; ULTS[u.ult.id].run(ctx, u); kind = "ult"; ctx.ultInfo = pending;
+        if (owns(ctx, u, "ticket")) { u.charge += 60; applyStatus(ctx, null, u, "haste"); }
         if (u.branch) {
           const allies = A(ctx, u);
           if (u.branch.ultAll) allies.forEach(a => applyStatus(ctx, u, a, u.branch.ultAll));
@@ -357,7 +409,7 @@ export function simulate(setup, o = {}) {
       } else if (skill) { SKILLS[u.skill.id](ctx,u,skill); u.scd = u.skill.cd; kind = "skill"; }
       else if (pick && u.move === "kite" && !hurry && md(u, nearestFoe(ctx, u)) === 1 && attackRange(u.attack).max > 1 && stepAway(ctx, u)) kind = "move";
       else if (pick) { // normal attack
-        const ch = hitChance(u, false, opts.night), t = pick.primary; fx(ctx, u.attack.effect ?? ATTACK_FX[u.attack.name] ?? (u.side ? "foehit" : "slash"), u, pick.hits.map(h => h.u));
+        const ch = hitChance(u, false, opts.night), t = pick.primary; fx(ctx, u.attack.effect ?? (u.side ? "foehit" : "slash"), u, pick.hits.map(h => h.u));
         cur.log.push(`${u.name} uses ${u.attack.name} on ${t.name} (${why(u)}).`);
         for (const h of pick.hits) { if (!h.u.alive) continue;
           if (!rollHit(ctx, u, ch)) { ctx.pop(h.u, "Miss"); cur.log.push(`${u.name} misses ${h.u.name} (${ch}%).`); continue; }
@@ -389,7 +441,6 @@ export function simulate(setup, o = {}) {
   cur.log.push(text); flush(null, "end");
   return { frames, result: ended, ticks: tick, units, died: ctx.died };
 }
-const ATTACK_FX = { "Shield Bash": "bash", "Hex Bolt": "hex", Strum: "sparkle", Snap: "slash", "Eviction Notice": "ember", Slingshot: "cards", Pebble: "cards" };
 function tick1(u) { tick(u); }
 function nearestFoe(ctx, u) { return [...foesOf(ctx.units, u)].sort((a, b) => md(u, a) - md(u, b))[0] ?? u; }
 function stepAway(ctx, u) { if (has(u, "root")) return false; const near = nearestFoe(ctx, u); const s = bfs(ctx, u, (c, r) => md({ col: c, row: r }, near) > md(u, near)); if (!s) return false; u.col = s[0]; u.row = s[1]; ctx.log(`${u.name} backs off to keep range.`); return true; }
@@ -401,6 +452,14 @@ export function firstTargets(setup) {
     const c = shapeTargets(setup.units, u, u.attack), p = pickTarget(setup.units, u, c);
     out[u.id] = p ? { name: p.primary.name, id: p.primary.id, why: why(u), hits: p.hits.map(h => h.u.id) } : null; }
   return out;
+}
+// Who each foe is after from where it stands: `now` when it can already strike, otherwise the hero it will walk towards.
+export function foeAims(setup) {
+  return setup.units.filter(u => u.side === 1).map(u => {
+    const near = pickTarget(setup.units, u, shapeTargets(setup.units, u, u.attack));
+    const far = near ?? pickTarget(setup.units, u, foesOf(setup.units, u).map(primary => ({ primary })));
+    return { from: u.id, to: far.primary.id, now: !!near };
+  });
 }
 export function rangeTiles(setup, u) { // tiles the unit's normal attack could target from where it stands
   const t = new Set(); const foes = setup.units.filter(x => x.side !== u.side);

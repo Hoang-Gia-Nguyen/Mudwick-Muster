@@ -8,7 +8,7 @@ export default {
     title: ["Roots Across the Border","Rễ qua biên giới"],
     motive: ["The forest is retreating. I seek the first tree to feel fear.","Rừng đang rút khỏi bản đồ. Tôi đi tìm gốc cây đầu tiên biết sợ."],
     secret: ["I sold the city the right to measure forests in paper.","Tôi bán cho thành phố quyền đo rừng bằng giấy."],
-    clue: ["The stone charges one year of growth for every newspaper.","Trên bia, mỗi tờ báo được tính bằng một năm tuổi cây."],
+    clue: ["The stone charges one year of growth for every newspaper.","Trên bia có ghi: in một tờ báo là lấy mất một năm tuổi của cây."],
     choices: [{"label":["Withdraw my signature","Thu hồi chữ ký"],"ending":["Leaves grow through the contract.","Lá cây mọc xuyên qua hợp đồng."]},{"label":["Replant history","Trồng lại lịch sử"],"ending":["I sow each issue. A forest tells our stories.","Tôi gieo từng trang báo. Cả một khu rừng kể chuyện."]}],
   },
   burrow: {
@@ -80,7 +80,7 @@ export default {
     title: ["Winter in Storage","Mùa đông cất giấu"],
     motive: ["I need ice before the medicine spoils.","Tôi cần đem băng về trước khi kho thuốc tan chảy."],
     secret: ["I sold winter to a collector.","Tôi đã bán mùa đông cho một nhà sưu tầm."],
-    clue: ["Ice beneath the spring preserves tomorrow like an unopened paper.","Lớp băng dưới suối giữ nguyên ngày mai như một tờ báo chưa mở."],
+    clue: ["Ice beneath the spring preserves tomorrow like an unopened paper.","Dưới lớp băng có tờ báo ngày mai. Tin chính: kho thuốc tan chảy."],
     choices: [{"label":["Supply the hospital","Chia băng cho bệnh viện"],"ending":["The medicine survives. I sleep all summer.","Thuốc được cứu. Tôi ngủ một mùa hè thật dài."]},{"label":["Return winter to the hills","Trả mùa đông cho núi"],"ending":["First snow flows downstream to the dispensary.","Tuyết đầu mùa theo dòng suối xuống tận kho thuốc."]}],
   },
   jack: {

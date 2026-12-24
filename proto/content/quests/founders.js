@@ -81,6 +81,6 @@ export default {
     motive: ["Everyone calls me Journeyman. Who was I before the Guild?","Ai cũng gọi tôi là lính tập sự. Tôi muốn biết mình từng là ai trước ngày nhập hội."],
     secret: ["I signed on the witness line. Nobody remembered me after that.","Tôi ký tên vào ô dành cho nhân chứng. Từ đó chẳng ai nhớ tôi."],
     clue: ["The altar lists people cut from the paper. There’s my signature.","Bia đá lưu tên của những người bị cắt khỏi trang báo. Có cả chữ ký của tôi."],
-    choices: [{"label":["Take my name back","Lấy lại tên"],"ending":["An old name fits my mouth again. I call my mother.","Một cái tên cũ vừa khít trong miệng tôi. Tôi gọi mẹ."]},{"label":["Print them all","Ghi tên tất cả"],"ending":["Tiny names fill the front page. Every one is read aloud.","Trang nhất kín những cái tên nhỏ xíu. Ai cũng được đọc thành tiếng."]}],
+    choices: [{"label":["Take my name back","Lấy lại tên"],"ending":["An old name fits my mouth again. I call my mother.","Vừa đọc lên tôi đã nhận ra tên mình. Việc đầu tiên tôi làm là gọi cho mẹ."]},{"label":["Print them all","Ghi tên tất cả"],"ending":["Tiny names fill the front page. Every one is read aloud.","Trang nhất kín những cái tên nhỏ xíu. Ai cũng được đọc thành tiếng."]}],
   },
 };

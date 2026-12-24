@@ -7,7 +7,7 @@ export const REGIONS={
     boss:["Toll Troll or Guild Inspector","Troll Thu Phí hoặc Thanh Tra Hội"]
   },
   regret:{
-    name:["Crypt of Mild Regret","Hầm Mộ Hối Tiếc Nhẹ"], floors:3, foeLevel:2, advice:4, bonus:600,
+    name:["Crypt of Mild Regret","Hầm Mộ Hối Tiếc Nhẹ"], floors:3, foeLevel:4, advice:4, bonus:600,
     text:["Three floors under the old library. The dead are not angry, just disappointed.","Ba tầng dưới thư viện cũ. Người chết ở đây không giận, họ chỉ thất vọng thôi."],
     won:["The Late Librarian puts down her stamp. The dead go back to sleep, mildly relieved.","Thủ Thư Quá Cố đặt con dấu xuống. Người chết ngủ lại, nhẹ nhõm đôi chút."], title:["REGRETS WITHDRAWN","MỌI HỐI TIẾC ĐƯỢC RÚT LẠI"],
     locked:["Ada at the Library knows how to open it.","Ada ở Thư viện biết cách mở cửa hầm."],
@@ -16,7 +16,7 @@ export const REGIONS={
     guardian:"librarian", guards:["skeleton","memo"]
   },
   press:{
-    name:["The Printing House","Nhà In Ngày Mai"], floors:3, foeLevel:3, advice:7, bonus:1200,
+    name:["The Printing House","Nhà In Ngày Mai"], floors:3, foeLevel:7, advice:7, bonus:1200,
     text:["Three floors of machinery under the newsroom, printing people who never make mistakes.","Ba tầng máy móc dưới tòa soạn, ngày đêm in ra những con người không bao giờ mắc lỗi."],
     boss:["The Final Draft, who looks like you","Bản Thảo Cuối Cùng, trông y hệt bạn"],
     won:["The press coughs, once, and stops. Tomorrow has nothing written on it yet.","Máy in ho một tiếng rồi dừng hẳn. Ngày mai chưa có chữ nào trên đó cả."], title:["PRESSES STOPPED","MÁY IN ĐÃ DỪNG"],

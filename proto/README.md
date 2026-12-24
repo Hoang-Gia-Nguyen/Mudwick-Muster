@@ -47,6 +47,17 @@ Pick one of three leaders. Recruit free allies at the tavern or ferry. Practice 
 
 Find the stairs on the right. Choose a relic or healing after each marsh victory. The Toll Bridge heals the party before the last floor. The Guild Vault pays 350 extra points for a harder fight. The daily challenge changes at midnight UTC, rotates three rules and increases enemy health by 20%. Scores and honours stay local.
 
+## Balance, relics and levels
+
+- A leader's death still ends the journey. Close-range leaders get extra health (`LEADER_HP` in `sim.js`), and any leader gets one second wind per battle while a companion is standing.
+- `content/relics.js` holds 24 relics in five families. The reward screen marks relics that work together. A party carries five, then has to swap one.
+- `engine/levels.js` holds the XP curve. Each level costs more than the last and the Arena teaches up to level 4. Journeys saved on the old curve keep their level.
+- The formation screen shows who every foe is after (`foeAims`). After a battle `insight.js` explains the result in one to three lines, computed from the damage tallies.
+
+## Vietnamese
+
+`tr(en, vi)` covers screens. Rules text goes through `content/vi/words.js`, guild scenes through `content/vi/scenes.js`. `locale.js` swaps the names of heroes, foes, moves and styles from `content/vi/names.js` when the language changes. Add the Vietnamese text with any new English text: `tests/vietnamese.test.mjs` fails on untranslated moves, keywords and battle log lines.
+
 ## Checks and release
 
 - `rtk npm test` runs the pilot and v2 rules checks. The browser test uses Playwright with an installed Chromium. Set CHROMIUM to override the executable.

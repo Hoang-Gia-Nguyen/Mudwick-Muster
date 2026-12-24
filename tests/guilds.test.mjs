@@ -32,7 +32,7 @@ test("Unversioned dm2 saves keep an ongoing formation, history, settings and ros
   let raw=JSON.stringify(old);
   const storage={getItem:()=>raw,setItem:(k,v)=>{assert.equal(k,"dm2");raw=v}};
   const s=load(storage);
-  assert.deepEqual(s.J,{...old.J,stories:{}});
+  assert.deepEqual(s.J,{...old.J,stories:{},curve:2});
   assert.deepEqual(s.unlocked,old.unlocked);
   assert.deepEqual(s.history,old.history);
   assert.equal(s.settings.lang,"vi");

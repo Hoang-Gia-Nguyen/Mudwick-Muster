@@ -133,3 +133,13 @@ Use these boundaries for coordination. They describe ownership, not a mandated d
 - Save · adds `petitions` and `petition` to `dm2`. Old unlocks stay; a half-finished guild story keeps its first choice. `J.stories` is no longer written.
 - Checks · `npm test` 22/22; muster, guilds, presentation, crawl and chronicle browser checks pass locally; one full line played at 1280 and 375 px. Public deploy not done.
 - Not done from the proposal · five-chapter storylines, rescue captives beyond Wick, ten starters, bespoke step text per hero. Scene text is English only.
+
+## Balance, clearer battles, more builds and Vietnamese (2026-12-24)
+
+- Request · items 1, 2 and 5 of the improvement list, and a Vietnamese pass over every button and story.
+- Built · sturdier close-range leaders with one second wind per battle, 24 relics with matches and swapping, a rising XP curve with an Arena cap, foe aim lines and threat badges before a fight, a compact formation screen, a short "why" after each fight, and rewritten Vietnamese story and rules text.
+- Files · new `proto/insight.js`, `proto/locale.js`, `proto/engine/levels.js`, `proto/content/vi/names.js`; changed `proto/sim.js`, `proto/content/relics.js`, `proto/main.js`, `proto/content/keywords.js` and the Vietnamese content files.
+- Save · `dm2` journeys gain `curve: 2`. Older journeys are converted once and keep their levels.
+- Measured · simulated win rates by leader class went from .50 to .97 before to .72 to .93 after. Boss health and region levels were raised to match.
+- Checks · `npm test` 49/49, including `balance.test.mjs` and `vietnamese.test.mjs`. All eight browser suites pass against the local server.
+- Open · win rates come from simulated parties, not from people playing.

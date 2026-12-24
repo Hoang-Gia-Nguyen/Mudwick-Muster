@@ -1,5 +1,5 @@
 // Small scenes on the road and in town: who may choose what, and what it costs.
-import { CHARACTERS, RELICS } from "../data.js";
+import { CHARACTERS, RELICS, MAX_RELICS } from "../data.js";
 import { TALES, TOWN_SCENES } from "../content/story/encounters.js";
 import { CLIPPINGS } from "../content/story/saga.js";
 import { saga } from "./saga.js";
@@ -34,7 +34,7 @@ export function settleTale(state,tale,index,roll) {
   if(out.sight) { if(j.delve) j.delve.sight=(j.delve.sight??0)+1; else j.sight=1; got.push(["sight"]); }
   if(out.relic) {
     const pool=Object.keys(RELICS).filter(k=>!j.relics.includes(k));
-    if(pool.length && j.relics.length<5) { const k=pool[roll(tale.id+":relic",0)%pool.length]; j.relics.push(k); got.push(["relic",k]); }
+    if(pool.length && j.relics.length<MAX_RELICS) { const k=pool[roll(tale.id+":relic",0)%pool.length]; j.relics.push(k); got.push(["relic",k]); }
     else { for(const k of party) j.xp[k]=(j.xp[k]??0)+20; got.push(["xp",20]); }
   }
   if(out.clip) {

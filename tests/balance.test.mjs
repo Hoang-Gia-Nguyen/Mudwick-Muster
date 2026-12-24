@@ -1,0 +1,107 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {CHARACTERS,FOES} from "../proto/data.js";
+import {RELICS,FAMILIES,matches} from "../proto/content/relics.js";
+import {buildSetup,simulate,foeAims,LEADER_HP} from "../proto/sim.js";
+import {LEVELS,levelAt,progressAt,arenaXp,ARENA_LEVEL,convertXp} from "../proto/engine/levels.js";
+import {load} from "../proto/engine/save.js";
+import {recap,threats} from "../proto/insight.js";
+
+const TEAM=[{key:"reginald",isMain:true},{key:"griselda"},{key:"hilda"}], FOE=["brawler","slinger","clerk"];
+const fight=(relics=[],options={},team=TEAM,foes=FOE,lvl=1)=>simulate(buildSetup(team,foes,{relics,lvl}),{seed:9,lethal:true,...options});
+const pops=result=>result.frames.flatMap(f=>f.pops.map(p=>({...p,actor:f.actor})));
+const start=result=>result.frames.find(f=>f.kind==="note")?.units.filter(u=>u.id[0]==="p") ?? [];
+const has=(u,k)=>u.st.some(s=>s.k===k);
+
+test("Every relic is bilingual, belongs to a family and changes some battle",()=>{
+  assert.ok(Object.keys(RELICS).length>=20);
+  for(const [id,r] of Object.entries(RELICS)) {
+    assert.ok(FAMILIES[r.fam] && r.name && r.text && r.vi[0] && r.vi[1],id);
+    const changed=[1,2,3,4,5].some(seed=>[false,true].some(night=>["reginald","chester","griselda"].some(main=>{
+      const team=[{key:main,isMain:true},{key:"hilda"},{key:"bardolph"}], foes=["netter","toad","memo"], o={seed,night};
+      return JSON.stringify(fight([id],o,team,foes,4).units)!==JSON.stringify(fight([],o,team,foes,4).units);
+    })));
+    // Earplugs only matter against foes that silence.
+    if(id==="earplugs") assert.ok(!pops(fight([id],{},TEAM,["librarian"],3)).some(p=>p.id[0]==="p"&&p.text==="Silence"));
+    else assert.ok(changed,id);
+  }
+});
+test("Opening relics apply to heroes only",()=>{
+  assert.ok(start(fight(["umbrella"])).every(u=>has(u,"ward")));
+  assert.ok(start(fight(["drum"])).every(u=>has(u,"haste")));
+  const foes=fight(["umbrella","drum"]).frames.find(f=>f.kind==="note").units.filter(u=>u.id[0]==="e");
+  assert.ok(foes.every(u=>!u.st.length));
+});
+test("Relics that work together are pointed out both ways",()=>{
+  assert.deepEqual(matches("needles",["umbrella","fang"]),["umbrella"]);
+  for(const a of Object.keys(RELICS)) {
+    assert.deepEqual(matches(a,[a]),[]);
+    for(const b of Object.keys(RELICS)) assert.equal(matches(a,[b]).length,matches(b,[a]).length);
+  }
+  assert.ok(Object.keys(RELICS).filter(a=>matches(a,Object.keys(RELICS)).length).length>=18);
+});
+test("Close-range leaders are sturdier, and only as leaders",()=>{
+  for(const [key,c] of Object.entries(CHARACTERS)) {
+    const hp=isMain=>buildSetup([{key,isMain}],["clerk"]).units[0].maxHp;
+    assert.equal(hp(true),Math.round(c.hp*(1+(LEADER_HP[c.cls]??0))));
+    assert.equal(hp(false),c.hp);
+  }
+});
+test("A leader gets one second wind per battle, and none when alone",()=>{
+  const leaders=["reginald","chester","hilda","wick","griselda","bardolph"];
+  const hard=friends=>leaders.flatMap(key=>[3,6].map(lvl=>fight([],{},[{key,isMain:true},...friends],["troll","brute","slinger"],lvl)));
+  const together=hard([{key:"nell"},{key:"red"}]), alone=hard([]);
+  const winds=r=>pops(r).filter(p=>p.text==="Second wind!");
+  assert.ok(together.some(r=>winds(r).length===1));
+  assert.ok(together.every(r=>winds(r).length<=1 && winds(r).every(p=>p.id==="p0")));
+  assert.ok(alone.every(r=>!winds(r).length));
+  // The rule itself stands: a fallen leader still ends the journey.
+  assert.ok(alone.some(r=>r.result==="mainDied"));
+});
+test("Each level costs more, and the Arena stops teaching",()=>{
+  for(let n=2;n<LEVELS.length;n++) assert.ok(LEVELS[n]-LEVELS[n-1]>LEVELS[n-1]-LEVELS[n-2]);
+  assert.equal(levelAt(),1); assert.equal(levelAt(39),1); assert.equal(levelAt(40),2); assert.equal(levelAt(9999),10);
+  assert.equal(progressAt(20),50); assert.equal(progressAt(9999),100);
+  let xp=0; for(let i=0;i<50;i++) xp+=arenaXp(xp,50);
+  assert.equal(levelAt(xp),ARENA_LEVEL);
+  assert.equal(arenaXp(LEVELS[6],50),0);
+});
+test("Journeys saved with the old levels keep the level they had",()=>{
+  for(let old=0;old<500;old++) assert.equal(levelAt(convertXp(old)),Math.min(10,1+Math.floor(old/40)));
+  const raw=JSON.stringify({unlocked:["reginald"],history:[],J:{main:"reginald",xp:{reginald:130}}});
+  const once=load({getItem:()=>raw}), twice=load({getItem:()=>JSON.stringify(once)});
+  assert.equal(levelAt(once.J.xp.reginald),4);
+  assert.deepEqual(twice.J.xp,once.J.xp);
+});
+test("The warning about who can be hit right away matches the first blow",()=>{
+  let right=0, seen=0;
+  for(const foe of Object.keys(FOES)) for(const main of ["reginald","griselda","chester"]) {
+    const setup=buildSetup([{key:main,isMain:true},{key:"hilda"},{key:"bardolph"}],[foe]);
+    const aim=foeAims(setup)[0];
+    assert.ok(setup.units.some(u=>u.id===aim.to && !u.side));
+    if(!aim.now) continue;
+    // Let the foe act first, from exactly the field the player was shown.
+    setup.units.at(-1).charge=100;
+    const first=simulate(setup,{seed:3}).frames.find(f=>f.actor==="e0");
+    if(first.kind!=="attack") continue;
+    seen++; if(first.pops.some(p=>p.id===aim.to)) right++;
+  }
+  assert.ok(seen>5); assert.equal(right,seen);
+});
+test("The recap names real units, adds up, and speaks both languages",()=>{
+  const vi=(en,v)=>v, en=e=>e;
+  let losses=0;
+  for(const main of ["reginald","chester","hilda","wick","griselda"]) for(const [foes,lvl] of [[["clerk"],1],[["troll","brute","slinger"],7]]) {
+    const setup=buildSetup([{key:main,isMain:true},{key:"nell"},{key:"red"}],foes,{lvl}), result=simulate(setup,{seed:5,lethal:true});
+    const sum=(side,k)=>result.units.filter(u=>u.side===side).reduce((n,u)=>n+u[k],0);
+    assert.equal(sum(0,"dealt"),sum(1,"taken")); assert.equal(sum(1,"dealt"),sum(0,"taken"));
+    const info={foeLevel:lvl,partyLevel:1,night:false}, lines=recap(setup,result,info,vi);
+    assert.ok(lines.length>=1 && lines.length<=3);
+    assert.equal(recap(setup,result,info,en).length,lines.length);
+    assert.ok(!/NaN|undefined|null/.test(lines.join()+recap(setup,result,info,en).join()));
+    if(result.result==="mainDied") { losses++; assert.match(lines.join(),/Địch cấp 7/); }
+  }
+  assert.ok(losses>0);
+  const setup=buildSetup(TEAM,FOE), after=threats(setup,foeAims(setup));
+  assert.equal(Object.values(after).flatMap(t=>[...t.now,...t.soon]).length,FOE.length);
+});

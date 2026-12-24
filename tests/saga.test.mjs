@@ -50,7 +50,7 @@ test("every ending can be reached in order, and regions open with the story", ()
     assert(!advance(s,"region","marsh"));
     startJourney(s,5); startExpedition(s);
     assert.equal(s.J.relics.length,picks[1]===0?1:0);
-    assert.equal(s.J.startXp,80+(picks[1]===1?40:0));
+    assert.equal(s.J.startXp,100+(picks[1]===1?40:0));
     assert(picks[0]===0?s.J.charge===25:s.J.sight===1);
   }
 });

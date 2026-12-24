@@ -1,0 +1,17 @@
+// Experience. LEVELS[n] is the total XP needed for level n+1. Each level costs more than the last.
+export const LEVELS=[0,40,100,175,265,370,490,625,775,940];
+export const levelAt=(xp=0)=>LEVELS.findLastIndex(need=>xp>=need)+1;
+// How far into the current level, 0 to 100.
+export const progressAt=(xp=0)=>{
+  const n=levelAt(xp);
+  return n>=LEVELS.length ? 100 : (xp-LEVELS[n-1])/(LEVELS[n]-LEVELS[n-1])*100;
+};
+export const battleXp=(foes,level)=>20+foes*10+(level-1)*6;
+// The Arena is safe, so it only teaches the basics.
+export const ARENA_LEVEL=4;
+export const arenaXp=(xp,gain)=>Math.max(0,Math.min(gain,LEVELS[ARENA_LEVEL-1]-(xp??0)));
+// Journeys saved when every level cost 40 XP keep the level they had reached.
+export function convertXp(old) {
+  const n=Math.min(LEVELS.length,1+Math.floor(old/40));
+  return n>=LEVELS.length ? LEVELS.at(-1) : Math.round(LEVELS[n-1]+(old%40)/40*(LEVELS[n]-LEVELS[n-1]));
+}

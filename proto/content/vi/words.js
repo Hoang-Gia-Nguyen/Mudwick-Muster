@@ -1,5 +1,8 @@
 // Vietnamese for fixed English strings in the rules content, keyed by the original text, and for the battle log.
+import { RELICS } from "../relics.js";
+import { TITLES } from "./names.js";
 export const WORDS={
+  ...TITLES,...Object.fromEntries(Object.values(RELICS).flatMap(r=>[[r.name,r.vi[0]],[r.text,r.vi[1]]])),
   // foes
   "Dock Brawler":"Võ Sĩ Bến Tàu","Goblin Intern":"Yêu Tinh Thực Tập","Customs Clerk":"Nhân Viên Hải Quan","Frog Netter":"Ếch Quăng Lưới","Marsh Brute":"Lợn Lòi Đầm Lầy","Bog Muddler":"Cóc Pháp Sư","Mimic Cousin":"Em Họ Rương Quái","Greased Piglet":"Heo Con Bôi Mỡ","Toll Troll":"Troll Thu Phí","Guild Inspector":"Thanh Tra Hội",
   "Cardigan Bat":"Dơi Áo Len","Ghost Clerk":"Thư Ký Ma","Union Skeleton":"Bộ Xương Công Đoàn","Drowned Netter":"Ếch Chết Đuối","Garden Gargoyle":"Lợn Đá Canh Vườn","The Late Librarian":"Thủ Thư Quá Cố",
@@ -14,11 +17,9 @@ export const WORDS={
   "Dockside Brawl":"Ẩu Đả Bến Tàu","Frog Patrol":"Đội Tuần Tra Ếch","Frog Captors.":"Bọn ếch bắt cóc.",
   "Sneak attack: your party starts with a head start.":"Đánh lén: đội bạn được ra tay sớm.","Ambush! The enemy starts with a head start.":"Phục kích! Địch được ra tay sớm.","A normal start.":"",
   // relics and items
-  "Turtle charter":"Hiến Chương Rùa","Everyone gains 20% maximum Dignity.":"Cả đội tăng 20% máu tối đa.","Borrowed boots":"Đôi Ủng Mượn","Everyone gains 2 speed.":"Cả đội tăng 2 Tốc độ.","Ivory seal":"Con Dấu Ngà","Everyone gains 18% power.":"Cả đội tăng 18% Sức mạnh.",
-  "Cleansing Spoon":"Chiếc Thìa Thanh Tẩy","At the start of a battle the whole party is cleansed.":"Đầu trận, cả đội được xóa hiệu ứng xấu.","Pocket Watch, Wound Down":"Đồng Hồ Hết Cót","Every status you apply lasts one action longer (cap 5).":"Mọi hiệu ứng bạn gây kéo dài thêm một hành động (tối đa 5).","Earplugs":"Nút Bịt Tai","The wearer is immune to [[Silence]].":"Đội trưởng miễn nhiễm [[Silence]].",
   "Permit A (damp)":"Giấy phép A (hơi ẩm)","Permit A":"Giấy phép A",
   // rewards
-  "+20% HP":"+20% máu","+10 XP":"+10 XP","+1 sight next floor":"+1 tầm nhìn ở tầng tới","+25 starting charge next battle":"+25 điểm hành động ở trận tới","+20 XP · −10% HP":"+20 XP · −10% máu",
+  "+20% HP":"+20% máu","+10 XP":"+10 XP","+1 sight next floor":"Tầng tới nhìn xa thêm 1 ô","+25 starting charge next battle":"Trận tới được ra tay sớm hơn","+20 XP · −10% HP":"+20 XP · −10% máu",
   // Customs House
   "Customs House":"Sở Hải Quan","A clerk slides three forms across the desk. 'You'll need Permit A. For Permit A, Form A-bis. For A-bis, Permit A.'":"Thư ký đẩy ba tờ đơn qua bàn. \"Cần Giấy phép A. Muốn có Giấy phép A, nộp Mẫu A-bis. Muốn có A-bis, nộp Giấy phép A.\"",
   "A single yawning guard, a snoring ledger, and a Permit stamp on the open desk.":"Một lính gác đang ngáp, một cuốn sổ cái đang ngáy và con dấu giấy phép nằm hớ hênh trên bàn.",
@@ -29,7 +30,11 @@ export const WORDS={
   // targeting
   nearest:"gần nhất",sameRow:"cùng hàng",frontMost:"trước nhất",backMost:"sau nhất",lowestHp:"ít máu nhất",lowestHpPct:"% máu thấp nhất",marked:"bị đánh dấu",unmarked:"chưa bị đánh dấu",highestPower:"mạnh nhất",acting:"sắp ra đòn",lastAttacker:"kẻ vừa đánh mình",isolated:"đứng một mình",
   "same row":"cùng hàng","front-most":"trước nhất","back-most":"sau nhất","lowest Dignity":"ít máu nhất","lowest Dignity %":"% máu thấp nhất","highest Power":"mạnh nhất","acting soonest":"sắp ra đòn","last attacker":"kẻ vừa đánh mình",
+  // keyword names and groups
+  Aura:"Hào quang",Global:"Toàn sân",Hurry:"Giục giã",Frenzy:"Say máu",Spellcraft:"Giỏi phép",Backstab:"Đâm lén",Flustered:"Bối rối","Retreat Gate":"Cổng xanh",Watch:"Buổi","Night sight":"Nhìn trong đêm",Prep:"Chuẩn bị trước",
+  Status:"Trạng thái",Range:"Tầm đánh",Battle:"Trong trận",Class:"Riêng từng nghề",Term:"Luật chơi",
   // pops
+  "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Shrugged off":"Bỏ qua",
   Miss:"Trượt",Immune:"Miễn nhiễm","Warded!":"Khiên đỡ!",Pushed:"Bị đẩy",Stunned:"Choáng",Stun:"Choáng",Slow:"Chậm",Silence:"Câm lặng",Root:"Trói",Taunt:"Khiêu khích",Dazzle:"Chói mắt",Mark:"Đánh dấu",Weaken:"Suy yếu",Haste:"Tăng tốc",Ward:"Khiên",Empower:"Cường hóa",Soothe:"Xoa dịu",Tenacity:"Kiên cường",
   Touch:"Kề bên",Pole:"Đâm thẳng",Line:"Bắn thẳng",Arc:"Vòng cung",Burst:"Nổ",Sweep:"Quét",Kite:"Giữ khoảng cách",Rush:"Lao vào",Flank:"Đánh úp",Cooldown:"Hồi chiêu",Gauge:"Thanh hành động",Ultimate:"Tuyệt chiêu",Scuffle:"Xô xát",Exposed:"Hở sườn",Standoff:"Hòa",Humiliated:"Muối mặt",Fallen:"Gục",Deceased:"Qua đời",Wary:"Dè chừng",
   Move:"Di chuyển",Wait:"Chờ"
@@ -37,7 +42,9 @@ export const WORDS={
 const S={Stunned:"[[Stun]]",Slowed:"[[Slow]]",Silenced:"[[Silence]]",Rooted:"[[Root]]",Taunting:"[[Taunt]]",Dazzled:"[[Dazzle]]",Marked:"[[Mark]]",Weakened:"[[Weaken]]",Hasted:"[[Haste]]",Warded:"[[Ward]]",Empowered:"[[Empower]]",Soothed:"[[Soothe]]"};
 const st=x=>S[x]??x, w=x=>WORDS[x]??x;
 const LOG=[
-  [/^(.+) is (\w+) \((\d+) actions left\)\.$/,(a,b,n)=>`${a} nhận ${st(b)} (còn ${n} hành động).`],
+  [/^(.+) gets a second wind\.$/,a=>`${a} gượng dậy nhờ có đồng đội bên cạnh.`],
+  [/^(.+) refuses to fall\.$/,a=>`${a} nhất quyết không gục.`],
+  [/^(.+) is (\w+) \((\d+) actions left\)\.$/,(a,b,n)=>`${a} nhận ${st(b)} (còn ${n} lượt).`],
   [/^(.+) uses (.+) on (.+) \((.+)\)\.$/,(a,b,c,d)=>`${a} dùng ${w(b)} lên ${c} (${w(d)}).`],
   [/^(.+)'s Ward absorbs the hit\.$/,a=>`Khiên của ${a} chặn đòn.`],
   [/^(.+) (?:is Flustered|dies|is Fallen|is Humiliated) and leaves the field\.$/,a=>`${a} gục và rời sân.`],
@@ -51,10 +58,10 @@ const LOG=[
   [/^Hurry! Everyone steps up and gains Haste\.$/,()=>"Nhanh lên! Mọi người tiến lên và được [[Haste]]."],
   [/^(.+) raises Shield Up over his row\.$/,a=>`${a} giơ khiên che cả hàng.`],
   [/^(.+) swaps with (.+) and leaves a Taunt\.$/,(a,b)=>`${a} đổi chỗ với ${b} và khiêu khích địch.`],
-  [/^(.+) casts Duck Charm on (.+) \(Arc, (\d) away\)\.$/,(a,b)=>`${a} niệm Duck Charm lên ${b}.`],
+  [/^(.+) casts Duck Charm on (.+) \(Arc, (\d) away\)\.$/,(a,b)=>`${a} niệm Bùa Hóa Vịt lên ${b}.`],
   [/^The spell misses \(night\)\.$/,()=>"Câu thần chú trượt trong đêm."],
-  [/^(.+) bursts Duck Charm around (.+)\.$/,(a,b)=>`${a} tung Duck Charm quanh ${b}.`],
-  [/^(.+) sings Rousing Chorus\. Allies gain Haste\.$/,a=>`${a} hát Rousing Chorus. Cả đội được [[Haste]].`],
+  [/^(.+) bursts Duck Charm around (.+)\.$/,(a,b)=>`${a} tung Bùa Hóa Vịt quanh ${b}.`],
+  [/^(.+) sings Rousing Chorus\. Allies gain Haste\.$/,a=>`${a} hát Đồng Ca Cổ Vũ. Cả đội được [[Haste]].`],
   [/^(.+) heckles (.+)\.$/,(a,b)=>`${a} chế giễu ${b}.`],
   [/^(.+) plays dead \(Ward\) and snaps at (.+)\.$/,(a,b)=>`${a} giả chết ([[Ward]]) rồi đớp ${b}.`],
   [/^(.+) impersonates (.+)'s (.+)\.$/,(a,b,c)=>`${a} bắt chước ${w(c)} của ${b}.`],
@@ -63,8 +70,8 @@ const LOG=[
   [/^(.+) throws a Frog Net at (.+)\.$/,(a,b)=>`${a} quăng lưới ếch vào ${b}.`],
   [/^(.+) braces\.$/,a=>`${a} thủ thế.`],
   [/^(.+): "PLEASE DON'T\."$/,a=>`${a}: "XIN ĐỪNG MÀ!"`],
-  [/^(.+) casts Grand Typo: (.+) and (.+) trade places\.$/,(a,b,c)=>`${a} niệm Grand Typo: ${b} và ${c} đổi chỗ.`],
-  [/^(.+) performs Epic Ballad for the whole party\.$/,a=>`${a} trình diễn Epic Ballad cho cả đội.`],
+  [/^(.+) casts Grand Typo: (.+) and (.+) trade places\.$/,(a,b,c)=>`${a} niệm Lỗi Chính Tả Vĩ Đại: ${b} và ${c} đổi chỗ.`],
+  [/^(.+) performs Epic Ballad for the whole party\.$/,a=>`${a} trình diễn Bản Hùng Ca cho cả đội.`],
   [/^(.+) does a very convincing impression of everyone\.$/,a=>`${a} bắt chước tất cả mọi người, giống đến đáng ngờ.`],
   [/^(.+) has a Dragon Moment!$/,a=>`${a} hóa rồng trong giây lát!`],
   [/^(.+) unleashes Pebble Storm\.$/,a=>`${a} trút cơn bão sỏi.`],

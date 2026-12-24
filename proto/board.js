@@ -2,8 +2,8 @@ import { CHARACTERS, STORIES } from "./data.js";
 import { scene } from "./engine/stories.js";
 import { line, stage } from "./engine/petition.js";
 import { token } from "./stage.js";
-import { kw } from "./kw.js";
-import { actors } from "./novel.js";
+import { kw, label as word } from "./kw.js";
+import { actors, attackText, skillsVI, ultVI } from "./novel.js";
 import { SCENES } from "./content/vi/scenes.js";
 import { WORDS } from "./content/vi/words.js";
 import { biography } from "./screens.js";
@@ -44,7 +44,7 @@ export function sideLog(state,tr) {
     ${need>0?row(`data-act="sel" data-id="${at}"`,"!",tr(`Hire ${need} more`,`Tuyển thêm ${need} đồng đội`),
       at==="tavern"?tr("Free at the Tavern","Miễn phí ở Quán rượu"):tr("Waiting at the Ferry","Đang chờ ở Bến phà")):""}
     ${id?row(`data-act="sidequest" data-k="${id}"`,"◆",tr(`Recruit ${CHARACTERS[id].name} · ${stage(state,id)+1}/3`,`Chiêu mộ ${CHARACTERS[id].name} · ${stage(state,id)+1}/3`),nextStep(state,id,tr)):
-      row(`data-act="board"`,"◇",tr("Guild: pick a hero to recruit","Hội: chọn nhân vật để chiêu mộ"),
+      row(`data-act="board"`,"◇",tr("Guild: pick a hero to recruit","Hội: chọn người bạn muốn chiêu mộ"),
         tr(`${count}/${cards.length} unlocked · side quests, optional`,`Đã mở ${count}/${cards.length} · nhiệm vụ phụ, không bắt buộc`))}
   </div>`;
 }
@@ -56,16 +56,16 @@ export function board(state, group, tr) {
     <div class="boardhead"><h2>${tr("Guild · Unlocked","Hội · Đã mở khóa")} ${count}/${cards.length}</h2>
     <button data-act="closedlg">${tr("Back to town","Về thị trấn")}</button></div>
     <ol class="howto">
-      <li><b>${tr("Accept a quest","Nhận nhiệm vụ")}</b>${tr("Each hero has a 3-step quest line. Track one at a time; progress is kept.","Mỗi nhân vật có chuỗi nhiệm vụ 3 bước. Theo một chuỗi mỗi lúc, tiến độ được giữ lại.")}</li>
+      <li><b>${tr("Accept a quest","Nhận nhiệm vụ")}</b>${tr("Each hero has a 3-step quest line. Track one at a time; progress is kept.","Mỗi nhân vật có chuỗi nhiệm vụ 3 bước. Mỗi lúc chỉ theo một người, đổi sang người khác vẫn giữ tiến độ.")}</li>
       <li><b>${tr("Meet and prove yourself","Gặp mặt và lập công")}</b>${tr("Go to the place shown, then win a fight or finish a task.","Đến đúng địa điểm, rồi thắng trận hoặc làm xong việc được giao.")}</li>
       <li><b>${tr("Finish the story","Kết thúc câu chuyện")}</b>${tr("The hero is unlocked for good and joins your reserves.","Nhân vật được mở khóa vĩnh viễn và vào đội dự bị.")}</li></ol>
-    <div class="guilds">${groups.map((name,i)=>`<button aria-pressed="${guild===name}" data-act="board" data-group="${i}">${name} <small>${cards.filter(([id,arc])=>arc.guild===name && state.unlocked.includes(id)).length}/${cards.filter(([,arc])=>arc.guild===name).length}</small></button>`).join("")}</div>
+    <div class="guilds">${groups.map((name,i)=>`<button aria-pressed="${guild===name}" data-act="board" data-group="${i}">${word(name)} <small>${cards.filter(([id,arc])=>arc.guild===name && state.unlocked.includes(id)).length}/${cards.filter(([,arc])=>arc.guild===name).length}</small></button>`).join("")}</div>
     <div class="postings">${list.map(([id])=>{
       const hero=CHARACTERS[id], at=stage(state,id), started=state.petitions?.[id] && at<3;
       const mode=started?"doing":state.unlocked.includes(id)?"owned":"locked";
       const label=started?tr(`● Step ${at+1}/3${state.petition===id?" · tracked":""}`,`● Bước ${at+1}/3${state.petition===id?" · đang theo":""}`):
-        mode==="owned"?tr("✓ Unlocked","✓ Đã mở khóa"):tr("🔒 Quest line · 3 steps","🔒 Chuỗi nhiệm vụ · 3 bước");
-      return `<button class="${mode}" data-act="story" data-k="${id}">${token(id,"74px")}<span><b>${hero.name}</b><small>${hero.cls} · ${hero.role}</small><em>${label}</em></span></button>`;
+        mode==="owned"?tr("✓ Unlocked","✓ Đã mở khóa"):tr("🔒 Quest line · 3 steps","🔒 Nhiệm vụ 3 bước");
+      return `<button class="${mode}" data-act="story" data-k="${id}">${token(id,"74px")}<span><b>${hero.name}</b><small>${word(hero.cls)} · ${word(hero.role)}</small><em>${label}</em></span></button>`;
     }).join("")}</div></div>`;
 }
 
@@ -75,10 +75,10 @@ export function chapter(state,id,tr,receipt) {
   const current=state.petitions?.[id]?.picks??[], at=stage(state,id), tracked=state.petition===id;
   const setting=({"Harbour Crew":"quay","Market Guild":"tavern","Royal Academy":"press","Wildwood Circle":"marsh","Palace Guard":"quay"})[arc.guild];
   const info=`<div class="guild-stage ${setting}">${actors(j.main,id,id)}</div>
-    <div class="hero-detail"><div><h3>${hero.name} · ${hero.cls}</h3>
-    <p class="tip">${biography(id,tr)}</p><details><summary>${hero.role} · ${hero.hp} HP · ${hero.power} ⚔ · ${hero.speed} SPD</summary>
-    <p>${hero.attack.name} · ${kw(hero.attack.text)}</p><p>${hero.skill.name} · ${kw(hero.skill.text.a)}</p>
-    <p>${hero.ult.name} · ${kw(hero.ult.text)}</p></details></div></div>`;
+    <div class="hero-detail"><div><h3>${hero.name} · ${word(hero.cls)}</h3>
+    <p class="tip">${biography(id,tr)}</p><details><summary>${word(hero.role)} · ${tr("HP","Máu")} ${hero.hp} · ${tr("Power","Sức mạnh")} ${hero.power} · ${tr("Speed","Tốc độ")} ${hero.speed}</summary>
+    <p>${hero.attack.name} · ${kw(attackText(hero,tr))}</p><p>${hero.skill.name} · ${kw(tr(hero.skill.text.a,skillsVI[hero.skill.id][0]))}</p>
+    <p>${hero.ult.name} · ${kw(tr(hero.ult.text,ultVI[hero.ult.id]))}</p></details></div></div>`;
   let body;
   if (view) {
     const {title,text,choices}=events[view.step];
@@ -87,7 +87,7 @@ export function chapter(state,id,tr,receipt) {
     if (!tracked) body=`<h2>${title}</h2>${at===0?`<p>${text}</p>`:""}${stepList(state,id,tr)}
       <button class="primary" data-act="accept-petition" data-k="${id}">${current.length?tr("Track this quest","Theo tiếp nhiệm vụ này"):tr("Accept quest","Nhận nhiệm vụ")}</button>`;
     else if (here) body=`${prior}<h2>${title}</h2><p>${text}</p>
-      ${view.options.map((option,i)=>`<button class="opt" data-act="decide" data-k="${id}" data-step="${view.step}" data-i="${i}">${choices[i].label}<small>${t(option.reward)} · ${tr("1 watch","1 canh")}</small></button>`).join("")}${stepList(state,id,tr)}`;
+      ${view.options.map((option,i)=>`<button class="opt" data-act="decide" data-k="${id}" data-step="${view.step}" data-i="${i}">${choices[i].label}<small>${t(option.reward)} · ${tr("1 watch","tốn 1 buổi")}</small></button>`).join("")}${stepList(state,id,tr)}`;
     else body=`${prior}<h2>${tr("Next step","Việc tiếp theo")}</h2>${stepList(state,id,tr)}
       ${at===1?"":`<button class="primary" data-act="petition">${tr("Go to the ","Đi tới ")}${tr(...places[at===0?line(id).meet:line(id).final])}</button>`}`;
   } else {
@@ -101,9 +101,9 @@ export function chapter(state,id,tr,receipt) {
       <p class="goal">${tr("Saved to your collection for later journeys.","Đã lưu vào bộ sưu tập cho các hành trình sau.")}
       ${ready?tr("Right now they wait in your reserves. Add them below, or later at the Tavern, Inn or Ferry.","Hiện họ đang ở đội dự bị. Thêm vào đội ngay bên dưới, hoặc sau này ở Quán rượu, Nhà trọ hay Bến phà."):""}</p>
       ${current.length<events.length?"":events.map((event,i)=>`<p><b>${event.title}</b><br>${event.choices[current[i]]?.result??""}</p>`).join("")}
-      <div class="guilds">${join}<button data-act="accept-petition" data-k="${id}">${tr("Play quest line again","Chơi lại chuỗi nhiệm vụ")}</button></div>`;
+      <div class="guilds">${join}<button data-act="accept-petition" data-k="${id}">${tr("Play quest line again","Xem lại nhiệm vụ")}</button></div>`;
   }
-  return `<div class="boardhead"><button data-act="board">‹ ${arc.guild}</button><span>${Math.min(at+1,3)}/3</span>
+  return `<div class="boardhead"><button data-act="board">‹ ${word(arc.guild)}</button><span>${Math.min(at+1,3)}/3</span>
     <button data-act="closedlg">${tr("Town","Thị trấn")}</button></div>
     ${info}${receipt?`<p class="earned" role="status">${t(receipt.reward)} · ${j.watch%2?tr("Night","Đêm"):tr("Day","Ngày")}</p>`:""}${body}`;
 }

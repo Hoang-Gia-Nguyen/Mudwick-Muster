@@ -44,7 +44,7 @@ export default {
     title: ["The Scent of a Lie","Mùi của lời nói dối"],
     motive: ["Every suspect smells of ink. Someone is leading me astray.","Mọi nghi phạm đều có cùng mùi mực. Tôi phải tìm kẻ đã đánh lạc hướng tôi."],
     secret: ["I trusted my nose over an innocent witness.","Tôi từng tin vào mũi mình hơn lời khai của người vô tội."],
-    clue: ["The spring washes planted ink from my own badge.","Nước rửa sạch lớp mực ngụy tạo trên phù hiệu của chính tôi."],
+    clue: ["The spring washes planted ink from my own badge.","Rửa phù hiệu của tôi thì mực trôi ra. Mùi mực đó do người ta cố tình bôi lên."],
     choices: [{"label":["Reopen the cases","Mở lại hồ sơ"],"ending":["Three families reunite before supper.","Ba gia đình đón người về trước bữa tối."]},{"label":["Track the ink maker","Lần theo người pha mực"],"ending":["The last scent leads to the editor’s desk.","Mùi cuối cùng dẫn tới bàn tổng biên tập."]}],
   },
   bench: {
@@ -92,7 +92,7 @@ export default {
     title: ["Key to My Old Room","Chìa khóa phòng cũ"],
     motive: ["I still pay rent as a ghost. Who sleeps in my bed?","Tôi vẫn trả tiền trọ dù đã thành ma. Ai đang ngủ trong phòng tôi?"],
     secret: ["What if I walk through the door and find myself alive?","Tôi sợ bước qua cửa và thấy mình vẫn còn sống."],
-    clue: ["The key bears a death notice thinner than the wall between worlds.","Chìa khóa đeo thẻ báo tử. Tờ giấy mỏng hơn vách ngăn giữa hai thế giới."],
+    clue: ["The key bears a death notice thinner than the wall between worlds.","Chìa khóa đeo thẻ báo tử. Trên thẻ ghi: phòng này vẫn còn người ở."],
     choices: [{"label":["Knock first","Gõ cửa"],"ending":["My own voice invites me in. We split the rent.","Một giọng giống tôi mời vào. Hai đứa chia tiền phòng."]},{"label":["Hand back the key","Trả chìa khóa"],"ending":["I float away. At last my lease has expired.","Tôi bay ra ngoài. Cuối cùng cũng hết hạn hợp đồng."]}],
   },
   lance: {
@@ -116,7 +116,7 @@ export default {
     title: ["The Devil’s Coda","Khúc kết của quỷ"],
     motive: ["I need a note that can end an endless performance contract.","Tôi phải tìm nốt nhạc có thể kết thúc giao kèo biểu diễn bất tận."],
     secret: ["I pledged my listeners’ voices too.","Tôi đã cầm cố cả giọng hát của khán giả."],
-    clue: ["A rest was chiselled off the stone. The paper sells another edition at every encore.","Bia đá có một dấu lặng bị đục bỏ. Mỗi lần hát lại, tòa soạn bán thêm một số."],
+    clue: ["A rest was chiselled off the stone. The paper sells another edition at every encore.","Bia đá có một dấu lặng bị đục bỏ. Cứ mỗi lần tôi hát lại, tòa soạn bán thêm được một số báo."],
     choices: [{"label":["Play the rest","Chơi dấu lặng"],"ending":["The contract burns in a silent room.","Hợp đồng cháy thành tro giữa một căn phòng yên tĩnh."]},{"label":["Give their voices back","Trả giọng cho khán giả"],"ending":["They sing the last note for me. For once I get to listen.","Họ hát nốt cuối thay tôi. Lần đầu tiên tôi ngồi nghe."]}],
   },
 };

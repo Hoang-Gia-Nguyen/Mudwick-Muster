@@ -65,3 +65,49 @@ body .tryult{color:var(--gold);width:100%}
 .statusbar .tag{display:none}
 .statusbar button.small{padding-inline:9px}
 }
+/* Setting up a battle: who is after whom, one glance per hero, details on request. */
+.muster h2{margin:4px 0 8px}
+.foes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.foechip{display:inline-flex;align-items:center;gap:6px;padding:2px 12px 2px 6px;border-radius:99px;background:#3a1f26;border:1px solid #a24a45;font-size:15px}
+.foechip .token{height:30px!important;width:30px;object-fit:contain}
+.heads{margin:4px 0;font-size:16px}
+.heads.hot{padding:7px 12px;border-left:3px solid #ff8468;background:#4a1f1eaa;border-radius:0 8px 8px 0}
+.aims{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.aims path{fill:none;stroke:#ff6a4d;stroke-width:4;stroke-linecap:round}
+.aims .soon{stroke:#ffb08a;stroke-width:3;stroke-dasharray:3 11;opacity:.85}
+.aims marker path{fill:#ff6a4d;stroke:none}
+.threat{position:absolute;left:50%;top:-14px;translate:46px -100%;z-index:3;padding:1px 9px;border-radius:99px;background:#6b3a2b;color:#ffe3cf;font:800 21px/1.25 Muster,Georgia,serif;white-space:nowrap}
+.threat.hot{background:#c13a28;color:#fff}
+.howto-line{margin:8px 0;font-size:16px;color:var(--dim)}
+.fighter{padding:10px 12px;cursor:pointer}
+.fighter .who{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center}
+.fighter .who .token{height:44px!important;width:44px;object-fit:contain}
+.fighter .who b,.fighter .who small{display:block;line-height:1.2}
+.fighter .who small{color:var(--dim);font-size:14px}
+.fighter .hp{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.fighter .hp i{display:block;width:74px;height:6px;margin-top:3px;border-radius:9px;background:linear-gradient(90deg,#6fce7c var(--hp),#0b1c26 var(--hp))}
+.fighter .hp.low i{background:linear-gradient(90deg,#ff7a5c var(--hp),#0b1c26 var(--hp))}
+.fighter .aim,.fighter .aimed{margin:3px 0;font-size:15px;line-height:1.3}
+.fighter .aimed{color:#ffc7a6}.fighter .aimed.hot{color:#ff9c82}.fighter .aimed.calm{color:var(--dim)}
+.fighter summary{padding:4px 0;font-size:15px;color:var(--gold);cursor:pointer}
+.fightbar{position:sticky;bottom:0;z-index:60;display:flex;gap:12px;align-items:center;justify-content:flex-end;padding:8px 0;pointer-events:none}
+.fightbar>*{pointer-events:auto;box-shadow:0 4px 18px #000c}
+.fightbar small{color:#ffc7a6;font-size:14px;padding:5px 10px;border-radius:8px;background:#2c1518ee}
+.fightbar .primary{min-width:170px}
+.why{margin:12px 0;padding:10px 14px;text-align:left;border-radius:8px;background:#0a2230cc;border:1px solid #46697a}
+.why ul{margin:4px 0 0;padding-left:20px}.why li{margin:3px 0;line-height:1.35}
+.paper .why{background:#fff6dd;border-color:#b69a66;color:#2a2418}
+.opt .fits{color:#8fe3c4}
+.relics summary{cursor:pointer;font-size:15px;color:var(--gold)}.relics .tip{margin:4px 0}
+@media(max-width:700px){
+  .cards{grid-template-columns:1fr;gap:7px}
+  .fighter{padding:8px 10px}
+  .fighter .stylebtns{margin:5px 0}
+  .fighter .stylebtns button{font-size:14px;padding:6px 4px}
+  .threat{font-size:34px;top:-24px;translate:52px -100%}
+  .aims path{stroke-width:7}.aims .soon{stroke-width:6}
+  .foes{gap:4px}.foechip{font-size:14px;padding-right:9px}
+}
+.up{white-space:nowrap}
+@media(max-width:480px){.up{font-size:14px;padding:0 6px}}
+@media(max-width:480px){.contact b{font-size:17px;white-space:normal;line-height:1.1}}

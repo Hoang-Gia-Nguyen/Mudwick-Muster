@@ -1,3 +1,4 @@
+import { convertXp } from "./levels.js";
 import { STARTERS } from "../content/founders.js";
 
 const KEY="dm2";
@@ -17,7 +18,11 @@ export function load(storage=localStorage) {
   state.endings ??= {};
   state.advances ??= {};
   state.saga ??= {at:0,step:0,picks:[],clips:0};
-  if (state.J) state.J.stories ??= {};
+  if (state.J) {
+    state.J.stories ??= {};
+    // Levels cost more than they used to. A journey already under way keeps the levels it earned.
+    if (!state.J.curve) { for (const k of Object.keys(state.J.xp ?? {})) state.J.xp[k]=convertXp(state.J.xp[k]); state.J.curve=2; }
+  }
   // Half-finished guild stories from before quest lines keep their first choice.
   state.petitions ??= Object.fromEntries(Object.entries(state.J?.stories ?? {})
     .filter(([id,picks])=>picks.length===1 && !state.unlocked.includes(id))

@@ -5,6 +5,7 @@ import { regionOpen } from "./engine/saga.js";
 import { ADVANCE_LEVEL, branchesOf, branchOf } from "./content/advance.js";
 import { token } from "./stage.js";
 import { splash } from "./ultimate.js";
+import { levelAt, progressAt } from "./engine/levels.js";
 import { chronicles } from "./engine/chronicle.js";
 
 const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"]};
@@ -28,8 +29,7 @@ export function worldMap(state,level,tr) {
     <p><button data-act="closedlg">${tr("Not yet","Để sau")}</button></p>`;
 }
 
-export const levelAt=xp=>Math.min(10,1+Math.floor(xp/40));
-const within=xp=>levelAt(xp)>=10 ? 100 : xp%40/40*100;
+const within=progressAt;
 export const canAdvance=(state,k)=>levelAt(state.J.xp[k]??0)>=ADVANCE_LEVEL && state.advances?.[k]===undefined && k!=="journeyman";
 export function rank(state,k,tr) {
   const b=levelAt(state.J.xp[k]??0)>=ADVANCE_LEVEL && branchOf(k,CHARACTERS[k].cls,state.advances?.[k]);
@@ -39,10 +39,10 @@ export function rank(state,k,tr) {
 export function triumph(state,keys,gain,title,line,tr) {
   return `<div class="triumph"><div class="rays"></div><h2>${title}</h2><p>${line}</p>
     <div class="podium">${keys.map(k=>{
-      const now=state.J.xp[k]??0, before=Math.max(0,now-gain), up=levelAt(now)>levelAt(before);
+      const now=state.J.xp[k]??0, before=Math.max(0,now-(typeof gain==="object"?gain[k]??0:gain)), up=levelAt(now)>levelAt(before);
       return `<div>${token(k,"120px")}<b>${CHARACTERS[k].name}</b>
         <div class="xp"><i style="--from:${up?0:within(before)}%;--to:${within(now)}%"></i></div>
-        <small>${tr("Level","Cấp")} ${levelAt(now)} · ${Math.round((state.J.hp[k]??1)*100)}% HP</small>
+        <small>${tr("Level","Cấp")} ${levelAt(now)} · ${Math.round((state.J.hp[k]??1)*100)}% ${tr("HP","máu")}</small>
         ${up?`<br><span class="up">▲ ${tr("Level up!","Lên cấp!")}</span>`:""}${rank(state,k,tr)}</div>`;
     }).join("")}</div></div>`;
 }

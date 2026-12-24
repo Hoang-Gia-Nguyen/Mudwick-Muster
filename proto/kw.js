@@ -11,7 +11,7 @@ export function kw(text) {
   return String(text).replace(/\[\[([^\]]+)\]\]/g, (_, n) => KEYWORDS[n] ? `<span class="kw g-${KEYWORDS[n].g}" tabindex="0" role="button" data-kw="${n}">${ICON[n] ?? ""}${label(n)}</span>` : n);
 }
 const body = n => { const k = KEYWORDS[n]; const t = k[lang] ?? k.en; const also = [...(k.en.matchAll(/\[\[([^\]]+)\]\]/g))].map(m => m[1]).filter(x => KEYWORDS[x]).slice(0, 3);
-  return `<b>${ICON[n] ?? ""} ${label(n)}</b> <small>${k.g}</small><p>${kw(t)}</p>${also.length ? `<small>Also see: ${also.map(a => kw(`[[${a}]]`)).join(", ")}</small>` : ""}`; };
+  return `<b>${ICON[n] ?? ""} ${label(n)}</b> <small>${label(k.g)}</small><p>${kw(t)}</p>${also.length ? `<small>${lang==="vi"?"Xem thêm":"Also see"}: ${also.map(a => kw(`[[${a}]]`)).join(", ")}</small>` : ""}`; };
 let tip, timer;
 function ensure() { if (!tip) { tip = document.createElement("div"); tip.id = "kwtip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip); } return tip; }
 export function openTip(el) {

@@ -47,7 +47,7 @@ export function regionOpen(state,id) {
 // Lasting effects of the decisions.
 export function startJourney(state,roll) {
   const j=state.J, [,debt,front]=saga(state).picks;
-  const xp=(debt===1?40:0)+(front!==undefined?80:0);
+  const xp=(debt===1?40:0)+(front!==undefined?100:0);
   if(xp) state.J.startXp=xp;
   if(debt===0) { const pool=Object.keys(RELICS); j.relics.push(pool[roll%pool.length]); }
 }

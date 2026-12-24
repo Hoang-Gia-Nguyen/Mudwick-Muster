@@ -1,0 +1,58 @@
+// Plain words about a battle: who is in danger before it starts, and why it went the way it did afterwards.
+import { attackRange } from "./sim.js";
+
+const pct=(part,whole)=>Math.round(part/Math.max(1,whole)*100);
+const reach=u=>attackRange(u.attack).max;
+
+// Foes after each hero: {p0:{now:[names], soon:[names]}}
+export function threats(setup,aims) {
+  const out={};
+  for(const {from,to,now} of aims) (out[to]??={now:[],soon:[]})[now?"now":"soon"].push(setup.units.find(u=>u.id===from).name);
+  return out;
+}
+export function threatLine(threat,tr) {
+  if(!threat) return `<p class="aimed calm">${tr("Nobody is after them yet","Chưa bị ai nhắm tới")}</p>`;
+  const part=(list,text)=>list.length?`${text} <b>${list.join(", ")}</b>`:"";
+  return `<p class="aimed ${threat.now.length?"hot":""}">⚠ ${[part(threat.now,tr("Can be hit right away by","Có thể bị đánh ngay bởi")),part(threat.soon,tr("Being chased by","Đang bị nhắm tới bởi"))].filter(Boolean).join(" · ")}</p>`;
+}
+// One line of advice about the leader before the fight, or nothing.
+export function leaderAdvice(setup,aims,tr) {
+  const lead=setup.units.find(u=>u.isMain); if(!lead) return "";
+  const after=aims.filter(a=>a.to===lead.id).length;
+  if(reach(lead)>=3 && lead.col===2) return tr(`${lead.name} fights from range but stands in front. The back column is safer.`,`${lead.name} đánh từ xa mà lại đứng hàng đầu. Lùi về cột sau sẽ an toàn hơn.`);
+  if(after>=2) return tr(`${after} foes are after your leader. Move them back or put a friend in front.`,`${after} kẻ địch đang nhắm vào đội trưởng. Hãy lùi lại hoặc cho đồng đội đứng trước.`);
+  if(lead.hp<lead.maxHp*.5) return tr(`${lead.name} is badly hurt. Keep them behind the others.`,`${lead.name} đang yếu máu. Nên cho đứng sau đồng đội.`);
+  return "";
+}
+
+// Why it ended like this. `setup` is the field before the fight, `result` comes from simulate().
+export function recap(setup,result,{foeLevel=1,partyLevel=1,night=false},tr) {
+  const party=result.units.filter(u=>!u.side), foes=result.units.filter(u=>u.side);
+  const lead=party.find(u=>u.isMain) ?? party[0], start=setup.units.find(u=>u.id===lead.id);
+  const best=[...party].sort((a,b)=>b.dealt-a.dealt)[0], wall=[...party].sort((a,b)=>b.taken-a.taken)[0];
+  const dealt=party.reduce((n,u)=>n+u.dealt,0), taken=party.reduce((n,u)=>n+u.taken,0);
+  const out=[];
+  if(result.result==="victory") {
+    out.push(tr(`${best.name} dealt the most damage (${pct(best.dealt,dealt)}%).`,`${best.name} gây nhiều sát thương nhất (${pct(best.dealt,dealt)}%).`));
+    if(wall!==best && taken) out.push(tr(`${wall.name} took the most hits for the team (${pct(wall.taken,taken)}%).`,`${wall.name} chịu đòn nhiều nhất cho cả đội (${pct(wall.taken,taken)}%).`));
+    if(lead.alive && lead.stood) out.push(tr("Your leader nearly fell. They only get one second wind per battle.","Đội trưởng suýt gục. Mỗi trận chỉ gượng dậy được một lần."));
+    else if(lead.alive && lead.hp<lead.maxHp*.3) out.push(tr(`Your leader has only ${pct(lead.hp,lead.maxHp)}% HP left. Heal before the next fight.`,`Đội trưởng chỉ còn ${pct(lead.hp,lead.maxHp)}% máu. Nên hồi máu trước trận tới.`));
+    return out;
+  }
+  if(result.result==="standoff") {
+    out.push(tr(`Not enough damage: the foes kept ${pct(foes.reduce((n,u)=>n+u.hp,0),foes.reduce((n,u)=>n+u.maxHp,0))}% of their HP.`,`Đội bạn đánh chưa đủ mạnh: địch vẫn còn ${pct(foes.reduce((n,u)=>n+u.hp,0),foes.reduce((n,u)=>n+u.maxHp,0))}% máu.`));
+    return out;
+  }
+  const [killer,amount]=Object.entries(lead.hitBy).sort((a,b)=>b[1]-a[1])[0]??[], foe=foes.find(u=>u.id===killer);
+  if(foe) out.push(tr(`${foe.name} did the most harm to ${lead.name}: ${amount} damage, ${pct(amount,lead.taken)}% of what they took.`,`${foe.name} đánh ${lead.name} đau nhất: ${amount} sát thương, chiếm ${pct(amount,lead.taken)}% số đòn phải chịu.`));
+  const tips=[];
+  if(start.hp<start.maxHp*.6) tips.push(tr(`${lead.name} went in with only ${pct(start.hp,start.maxHp)}% HP. Heal first next time.`,`${lead.name} vào trận khi chỉ còn ${pct(start.hp,start.maxHp)}% máu. Lần sau hãy hồi máu trước.`));
+  if(foeLevel>partyLevel+1) tips.push(tr(`The foes were level ${foeLevel}, your leader level ${partyLevel}. Win a few easier fights first.`,`Địch cấp ${foeLevel} còn đội trưởng mới cấp ${partyLevel}. Hãy thắng vài trận dễ hơn để lên cấp.`));
+  if(reach(start)>=3 && start.col===2) tips.push(tr(`${lead.name} fights from range but started in front. Try the back column.`,`${lead.name} đánh từ xa mà lại đứng hàng đầu. Thử xếp ở cột sau.`));
+  if(taken && lead.taken/taken>.5) tips.push(tr(`${pct(lead.taken,taken)}% of all hits landed on your leader. Put a sturdy friend in front.`,`${pct(lead.taken,taken)}% sát thương dồn vào đội trưởng. Hãy cho một đồng đội khỏe đứng trước.`));
+  if(lead.col>2) tips.push(tr("Your leader ended up on the enemy side, where hits hurt 25% more.","Đội trưởng đã lấn sang sân địch, ở đó bị đánh đau hơn 25%."));
+  if(night) tips.push(tr("Skills miss more often at night. Rest at the inn to fight by day.","Ban đêm kỹ năng dễ trượt hơn. Nghỉ ở nhà trọ để đánh vào ban ngày."));
+  if(!tips.length) tips.push(tr(`The foes still had ${pct(foes.reduce((n,u)=>n+u.hp,0),foes.reduce((n,u)=>n+u.maxHp,0))}% HP. More levels or relics would help.`,`Địch vẫn còn ${pct(foes.reduce((n,u)=>n+u.hp,0),foes.reduce((n,u)=>n+u.maxHp,0))}% máu. Bạn cần thêm cấp hoặc cổ vật.`));
+  return [...out,...tips.slice(0,2)];
+}
+export const whyBox=(lines,title)=>lines?.length?`<div class="why"><b>${title}</b><ul>${lines.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"";

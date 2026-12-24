@@ -8,7 +8,7 @@ export default {
     title: ["The Family Starter","Men nhà"],
     motive: ["Grandma’s yeast stopped breathing. Only marsh water can revive it.","Mẻ men cuối của bà tôi ngừng thở. Chỉ nước đầm xưa mới cứu được nó."],
     secret: ["I diluted it to feed the street during the famine.","Tôi từng pha loãng men để cả phố có bánh thời đói."],
-    clue: ["Bubbles spell next week’s bread prices. Someone plans another famine.","Bọt nước nổi thành giá bánh của tuần tới. Họ định tạo ra nạn đói lần nữa."],
+    clue: ["Bubbles spell next week’s bread prices. Someone plans another famine.","Bọt nước xếp thành giá bánh tuần tới, đắt gấp mười. Họ định gây ra nạn đói lần nữa."],
     choices: [{"label":["Share the starter","Chia đều men"],"ending":["Every house smells like Grandma’s kitchen.","Sáng ra nhà nào cũng thơm mùi bếp của bà."]},{"label":["Bake one giant loaf","Nướng ổ bánh khổng lồ"],"ending":["The loaf jams the hoarders’ door. They give out flour to get free.","Ổ bánh chặn cửa kho tích trữ. Chủ kho phải mở cửa chia bột."]}],
   },
   skillet: {
@@ -56,7 +56,7 @@ export default {
     title: ["Inherited Interest","Nợ từ kiếp trước"],
     motive: ["Newborns owe money. I intend to meet the creditor.","Trẻ sơ sinh vừa chào đời đã mắc nợ. Tôi muốn gặp chủ nợ."],
     secret: ["I ate the original debt pardon.","Tôi đã ăn mất bản gốc của lệnh xóa nợ."],
-    clue: ["The press resold one debt to every generation.","Bản khắc cho thấy nhà in bán cùng một món nợ qua nhiều thế hệ."],
+    clue: ["The press resold one debt to every generation.","Bản khắc cho thấy nhà in đem một món nợ bán đi bán lại suốt mấy đời."],
     choices: [{"label":["Eat the ledger","Ăn cả sổ cái"],"ending":["Three days of indigestion. A lifetime of freedom.","Tôi đau bụng ba ngày. Bọn trẻ được tự do."]},{"label":["Reverse the interest","Tính lãi ngược"],"ending":["The bank sends each baby a scholarship.","Ngân hàng gửi cho mỗi em bé một khoản học phí."]}],
   },
   forge: {
@@ -81,7 +81,7 @@ export default {
     motive: ["A mourning gown arrived in my size. I have one night to find the buyer.","Tôi nhận được áo tang mang đúng số đo của mình. Tôi còn một đêm để tìm người đặt."],
     secret: ["I hide messages in officials’ hems.","Tôi giấu mật thư trong gấu áo của mọi quan chức."],
     clue: ["The thread box holds obituaries for every tailor in town.","Chìa khóa mở hộp chỉ. Trong đó là cáo phó của cả phường may."],
-    choices: [{"label":["Unpick the seams","Tháo đường may"],"ending":["The predictions unravel into lint.","Những lời tiên đoán xổ thành chỉ vụn."]},{"label":["Sew wedding gowns","May áo cưới"],"ending":["The guild wears white to a wedding instead.","Cả phường mặc đồ trắng dự một đám cưới thay vì đám tang."]}],
+    choices: [{"label":["Unpick the seams","Tháo đường may"],"ending":["The predictions unravel into lint.","Tháo hết chỉ ra, cáo phó cũng tan thành mớ chỉ vụn."]},{"label":["Sew wedding gowns","May áo cưới"],"ending":["The guild wears white to a wedding instead.","Cả phường mặc đồ trắng dự một đám cưới thay vì đám tang."]}],
   },
   paws: {
     bio: ["She returns stolen purses with better stitching.","Đạo chích mèo luôn khâu lại ví trước khi trả."],
@@ -116,7 +116,7 @@ export default {
     title: ["Inside the Glass","Người trong kính"],
     motive: ["A face in my chest keeps knocking to get out.","Một khuôn mặt bên trong ngực tôi cứ gõ cửa xin ra."],
     secret: ["My maker. I’m afraid of being free alone.","Đó là người tạo ra tôi. Tôi sợ được tự do một mình."],
-    clue: ["The stone reflects a factory casting guardians for the paper’s secrets.","Mặt đá phản chiếu dây chuyền đúc người giữ bí mật cho tòa báo."],
+    clue: ["The stone reflects a factory casting guardians for the paper’s secrets.","Mặt đá cho thấy xưởng đúc ra người thủy tinh để giữ bí mật cho tòa báo."],
     choices: [{"label":["Open my chest","Mở lồng ngực"],"ending":["The maker steps out. He calls me his child.","Người thợ bước ra. Ông gọi tôi là con."]},{"label":["Break the mould","Đập khuôn đúc"],"ending":["Hundreds of glass people wake and knock together.","Hàng trăm người thủy tinh thức giấc và cùng gõ nhịp."]}],
   },
 };

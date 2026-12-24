@@ -41,7 +41,7 @@ try {
     await click("hire");await click("hire");
     await click("sel",'[data-id=brawl]');await click("go");
     await capture("setup");
-    await click("tryult");
+    await click("peek"); await click("tryult");
     await p.waitForFunction(()=>document.querySelector(".burst-art img")?.naturalWidth);
     await p.waitForTimeout(600);await capture("cut");
     await p.keyboard.press("Escape");

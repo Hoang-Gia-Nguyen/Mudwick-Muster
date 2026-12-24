@@ -2,7 +2,7 @@ import { CHARACTERS, STATUS } from "./data.js";
 import { chronicles, places, sites, trace } from "./engine/chronicle.js";
 import { token } from "./stage.js";
 import { splash } from "./ultimate.js";
-import { kw } from "./kw.js";
+import { kw, label } from "./kw.js";
 
 export const skillsVI={
   shieldup:["Che chắn đồng đội cùng hàng trong 2 ô.","Đổi chỗ với người ngay sau lưng và khiêu khích địch."],
@@ -23,12 +23,15 @@ export const ultVI={
 };
 const shapes={touch:"Cận chiến",arc:"Bắn vòng cung",line:"Bắn thẳng",pole:"Đâm thẳng",sweep:"Quét cột",burst:"Đánh lan"};
 const statusVI={mark:"đánh dấu",root:"trói",weaken:"làm yếu",dazzle:"chói mắt",silence:"câm lặng",slow:"làm chậm"};
-function techniques(c,tr) {
+export function attackText(c,tr) {
   const rider=c.attack.rider?.status, shape=c.attack.shape;
   const range=({touch:"1",arc:"2–4",line:"1–3",pole:"1–2",sweep:"1",burst:"1–"+(c.attack.max??3)})[shape];
   const attack=`${shapes[shape]} · ${range} ô${rider?" · "+(statusVI[rider]??STATUS[rider].name):c.attack.push?" · đẩy lùi":""}`;
+  return tr(c.attack.text,attack);
+}
+function techniques(c,tr) {
   return `<div class="moves">
-    <p><b>${tr("Attack","Đánh thường")} · ${c.attack.name}</b>${kw(tr(c.attack.text,attack))}</p>
+    <p><b>${tr("Attack","Đánh thường")} · ${c.attack.name}</b>${kw(attackText(c,tr))}</p>
     <p><b>${tr("Skill","Kỹ năng")} · ${c.skill.name} · ${c.skill.cd} ${tr("turns","lượt")}</b>
     ${c.styles.map((s,i)=>`<span><em>${s.name}</em> · ${kw(tr(c.skill.text[s.variant],skillsVI[c.skill.id][i]))}</span>`).join("")}</p>
     <p><b>${tr("Ultimate","Tuyệt chiêu")} · ${c.ult.name}</b>${kw(tr(c.ult.text,ultVI[c.ult.id]))}</p>
@@ -39,8 +42,8 @@ export function dossier(id,tr){
   const c=CHARACTERS[id], story=chronicles[id];
   return `<section class="dossier">
     <div class="profile"><img src="${splash(id)}" alt=""><div><h2>${c.name}</h2>
-    <b>${c.cls} · ${c.role}</b>
-    <div>${c.hp} HP　${tr("Power","Lực")} ${c.power}　${tr("Speed","Tốc độ")} ${c.speed}</div></div></div>
+    <b>${label(c.cls)} · ${label(c.role)}</b>
+    <div>${tr("HP","Máu")} ${c.hp}　${tr("Power","Sức mạnh")} ${c.power}　${tr("Speed","Tốc độ")} ${c.speed}</div></div></div>
     <h3>${tr("Their story","Câu chuyện riêng")} · ${tr(...story.title)}</h3>
     <p class="tip">${tr(...story.bio)}</p><blockquote>“${tr(...story.motive)}”</blockquote>
     ${techniques(c,tr)}
@@ -67,7 +70,7 @@ export function tracker(j,tr) {
     <span class="steps">${steps.map((s,i)=>`<i class="${i<q.stage?"done":i===q.stage?"now":""}">${i<q.stage?"✓ ":""}${s}</i>`).join("")}</span></button>`;
 }
 
-const boon=(i,tr)=>i===0?tr("Leader begins fights with +25 ultimate gauge","Đội trưởng khởi đầu trận với +25 thanh tuyệt chiêu"):tr("+1 sight in the marsh","Tăng 1 ô tầm nhìn trong đầm");
+const boon=(i,tr)=>i===0?tr("Leader begins fights with +25 ultimate gauge","Đội trưởng vào trận với sẵn 25 điểm tuyệt chiêu"):tr("+1 sight in the marsh","Nhìn xa thêm 1 ô trong đầm lầy");
 export function lines(id,stage,tr,choice){
   const c=chronicles[id], w=c.witness, place=tr(...places[c.place]),site=tr(...sites[c.site]);
   const first=[id,tr(...c.motive)], secret=[id,tr(...c.secret)];

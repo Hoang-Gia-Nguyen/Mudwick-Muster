@@ -8,6 +8,7 @@ import { REGIONS } from "./engine/regions.js";
 import { token } from "./stage.js";
 import { actors } from "./novel.js";
 import { icon } from "./icons.js";
+import { ARENA_LEVEL } from "./engine/levels.js";
 
 const personFor=(state,who)=>who==="me" || who===state.J?.main && !STANDINS[who] ? state.J.main : who===state.J?.main ? STANDINS[who] : who;
 const nameOf=(id,tr)=>CHARACTERS[id]?.name ?? tr(FOES[id].name,WORDS[FOES[id].name]??FOES[id].name);
@@ -33,7 +34,8 @@ export function sagaBanner(state,tr,{focus=false,level=1}={}) {
   return `<button class="storyline saga ${focus?"focus":""}" data-act="saga">
     <span class="seal">★</span><span><small>${tr("Main story","Cốt truyện chính")} · ${c?tr(`Chapter ${roman[s.at]} of III`,`Chương ${roman[s.at]}/III`):tr("Epilogue","Hậu truyện")}</small>
     <b>${c?tr(...c.title):tr("A town with its own front page","Thị trấn tự viết trang nhất")}</b></span>
-    <span>${focus?`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `:""}${sagaGoal(state,tr)} ›${weak?`<small class="hint">${tr(`Suggested level ${REGIONS[c.region].advice}. The Arena is safe training.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Luyện an toàn ở Đấu trường.`)}</small>`:""}</span>
+    <span>${focus?`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `:""}${sagaGoal(state,tr)} ›${weak?`<small class="hint">${level<ARENA_LEVEL ? tr(`Suggested level ${REGIONS[c.region].advice}. The Arena is safe training up to level ${ARENA_LEVEL}.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Có thể luyện an toàn ở Đấu trường tới cấp ${ARENA_LEVEL}.`)
+      : tr(`Suggested level ${REGIONS[c.region].advice}. Easier regions will get you there.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Hãy lên cấp ở vùng dễ hơn trước.`)}</small>`:""}</span>
     ${c?`<span class="steps">${steps.map((x,i)=>`<i class="${i<s.step?"done":i===s.step?"now":""}">${i<s.step?"✓ ":""}${x}</i>`).join("")}</span>`:""}</button>`;
 }
 export function frontPage(state,tr,lead="") {
@@ -76,7 +78,7 @@ export function sagaResult(state,at,index,tr) {
 export const gainText=(got,tr)=>got.map(([kind,value])=>({
   hp:()=>`${value>0?"+":"−"}${Math.round(Math.abs(value)*100)}% ${tr("HP","máu")}`,
   xp:()=>`+${value} XP`, charge:()=>tr("+25 ultimate gauge next fight","+25 điểm tuyệt chiêu ở trận tới"),
-  sight:()=>tr("+1 sight","+1 tầm nhìn"),
+  sight:()=>tr("+1 sight","nhìn xa thêm 1 ô"),
   relic:()=>`${tr("Relic","Cổ vật")}: ${tr(RELICS[value].name,WORDS[RELICS[value].name])}`,
   clip:()=>`${tr("Old clipping","Mẩu báo cũ")} ${value+1}/${CLIPPINGS.length}`
 })[kind]());
@@ -84,7 +86,7 @@ export function taleCard(view,act,tr,id="") {
   return `<section class="tale"><h2>${tr(...view.title)}</h2><p>${tr(...view.text)}</p>
     ${view.voices.map(v=>`<p class="voice"><span>${token(v.who,"46px")}</span><span><b>${CHARACTERS[v.who].name}</b> ${tr(...v.line)}</span></p>`).join("")}
     ${view.options.map((x,i)=>`<button class="opt" data-act="${act}" data-id="${id}" data-i="${i}" ${x.allowed?"":"disabled"}>${tr(...x.label)}
-      <small>${x.need?`${tr("Dice","Xúc xắc")} ${x.need}+ · ${Math.round((7-x.need)/6*100)}%`:tr("Certain","Chắc chắn")}${x.cls?` · ${x.cls}`:""}</small></button>`).join("")}</section>`;
+      <small>${x.need?`${tr("Dice","Xúc xắc")} ${x.need}+ · ${Math.round((7-x.need)/6*100)}%`:tr("Certain","Chắc chắn")}${x.cls?` · ${tr("only for","lựa chọn riêng của")} ${tr(x.cls,WORDS[x.cls])}`:""}</small></button>`).join("")}</section>`;
 }
 export function taleResult(view,result,tr) {
   const clip=result.got.find(g=>g[0]==="clip");

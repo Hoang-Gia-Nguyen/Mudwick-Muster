@@ -7,7 +7,7 @@ import { bark } from "./content/barks.js";
 import { sfx } from "./audio.js";
 import { paintFloor, ambience, confetti } from "./scene.js";
 import { createFx } from "./fx.js";
-import { kw } from "./kw.js";
+import { kw, label } from "./kw.js";
 
 export const SW = 1000, SH = 520;
 export const rowY = v => 240 + v * 92;
@@ -43,18 +43,26 @@ function unitHtml(u) {
   const body = u.sprite ? `<img class="sp" src="${sprite(u.key)}" style="height:${h}px" alt="${u.name}" draggable="false">`
     : token(u.key, h + "px");
   return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${10 + u.row * 3 + (u.alive === false ? -1 : 0)};--s:${p.s}">
-    <div class="mark">▼</div><div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
+    <div class="mark">▼</div>${u.threat?`<div class="threat ${u.threat.hot?"hot":""}" aria-hidden="true">⚠ ${u.threat.n}</div>`:""}<div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
     <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.name}${u.isMain ? " ★" : ""}</div>
     <div class="bar"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge"><i style="width:${u.gauge ?? 0}%"></i></div></div>`;
 }
 function statusBadge(t, detail=false) {
   const status=STATUS[t.k]??{name:"Tenacity",kind:"buff"};
   const stacks=t.n>1?` ×${t.n}`:"";
-  const title=`${status.name}${stacks} · ${t.dur}`;
+  const name=label(status.name), title=`${name}${stacks} · ${t.dur}`;
   return `<span class="condition ${status.kind} ${detail?"kw":""}" title="${title}" aria-label="${title}"
-    ${detail?`data-kw="${status.name}" role="button" tabindex="0"`:""}>${icon(t.k)}${detail?status.name+stacks:""}<small>${t.dur}</small></span>`;
+    ${detail?`data-kw="${status.name}" role="button" tabindex="0"`:""}>${icon(t.k)}${detail?name+stacks:""}<small>${t.dur}</small></span>`;
 }
 
+// Curved lines on the ground from each foe to the hero it is after. Solid: can strike now. Dashed: still walking.
+export function aimsSvg(units,aims) {
+  const at=id=>{const u=units.find(x=>x.id===id); return project(u.col,u.row);};
+  return `<svg class="aims" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="aimhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z"/></marker></defs>${aims.map(({from,to,now})=>{
+    const a=at(from), b=at(to), lift=26+Math.abs(a.x-b.x)*.1;
+    return `<path class="${now?"now":"soon"}" marker-end="url(#aimhead)" d="M${a.x-24} ${a.y} Q${(a.x+b.x)/2} ${(a.y+b.y)/2-lift} ${b.x+34} ${b.y}"/>`;
+  }).join("")}</svg>`;
+}
 export function stageHtml(units, { tiles = "", id = "stage" } = {}) {
   for (const u of units) if(u.ult && signatures[u.key]) new Image().src=splash(u.key);
   return `<div class="stagebox" id="${id}box"><div class="stage" id="${id}">

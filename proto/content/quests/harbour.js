@@ -32,7 +32,7 @@ export default {
     title: ["Promises on a Hook","Lời hứa mắc câu"],
     motive: ["I caught my mother’s promise. Who threw it in the river?","Tôi câu được lời hứa của mẹ. Tôi cần tìm người đã ném nó xuống nước."],
     secret: ["I sold her rod to a newsboy.","Tôi đã bán chiếc cần của bà cho người đưa báo."],
-    clue: ["The spring recites a contract. Each promise feeds an advertisement.","Dòng nước đọc lại giao kèo. Mỗi lời hứa nuôi một dòng quảng cáo."],
+    clue: ["The spring recites a contract. Each promise feeds an advertisement.","Soi xuống nước, tôi đọc được hợp đồng. Mỗi lời hứa bị quên được bán làm một mẩu quảng cáo."],
     choices: [{"label":["Cut the line","Cắt dây"],"ending":["The ads go quiet. Mother calls me to supper.","Quảng cáo câm bặt. Tôi nghe mẹ gọi về ăn."]},{"label":["Fish them all out","Câu hết lời hứa"],"ending":["The whole quay queues for forgotten promises.","Cả bến phà xếp hàng nhận lại những điều đã quên."]}],
   },
   finn: {
@@ -56,7 +56,7 @@ export default {
     title: ["Island Zero","Đảo số không"],
     motive: ["My island vanishes with each new edition of the charts.","Đảo nhà tôi biến mất mỗi khi bản đồ được tái bản."],
     secret: ["I approved the maps to pay for my spyglass.","Tôi ký duyệt bản đồ để lấy tiền mua kính."],
-    clue: ["The key opens the plate room. Only paid islands make the map.","Chìa khóa đánh dấu kho khuôn in. Ai trả phí mới có đất trên bản đồ."],
+    clue: ["The key opens the plate room. Only paid islands make the map.","Chìa này mở kho khuôn in bản đồ. Ai trả tiền thì đất nhà họ mới được vẽ."],
     choices: [{"label":["Steal the plate","Trộm khuôn"],"ending":["Tomorrow’s chart shows an island shaped like an otter print.","Bản đồ sáng mai có một hòn đảo mang hình dấu chân rái cá."]},{"label":["Navigate by stars","Dẫn tàu bằng sao"],"ending":["Pilots learn a route nobody can tax.","Các hoa tiêu học một con đường không ai thu phí được."]}],
   },
   lumen: {

@@ -116,7 +116,7 @@ export default {
     title: ["Missing Afternoons","Chiều còn thiếu"],
     motive: ["My daughter aged ten years overnight.","Con gái tôi đã lớn thêm mười tuổi sau một giấc ngủ."],
     secret: ["I accidentally leased her afternoons.","Tôi đã cho thuê nhầm những buổi chiều của con."],
-    clue: ["The spring runs backward with ten years of unread evening papers.","Suối chảy ngược mang về mười năm báo chiều chưa ai đọc."],
+    clue: ["The spring runs backward with ten years of unread evening papers.","Con suối chảy ngược, trả lại mười năm buổi chiều đã mất của con."],
     choices: [{"label":["Return the time","Trả lại thời gian"],"ending":["I get to meet her after school again.","Tôi được đón con tan học thêm một lần."]},{"label":["Keep today","Giữ lấy hôm nay"],"ending":["We open a tea shop. Every afternoon is ours.","Chúng tôi mở quán trà. Mỗi chiều đều là của hai mẹ con."]}],
   },
 };

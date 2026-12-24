@@ -142,4 +142,5 @@ Use these boundaries for coordination. They describe ownership, not a mandated d
 - Save · `dm2` journeys gain `curve: 2`. Older journeys are converted once and keep their levels.
 - Measured · simulated win rates by leader class went from .50 to .97 before to .72 to .93 after. Boss health and region levels were raised to match.
 - Checks · `npm test` 49/49, including `balance.test.mjs` and `vietnamese.test.mjs`. All eight browser suites pass against the local server.
+- Release · live at mm.hgnlab.org. The live JS and CSS match the build; guilds, presentation, crawl, chronicle, muster and saga (375 px) pass on the public URL.
 - Open · win rates come from simulated parties, not from people playing.

@@ -18,33 +18,33 @@ export default {
       "events": [
         {
           "title": "The Inland Ferry",
-          "text": "Nell's ferry is stranded in the market. The tide chart swears this is a harbour.",
+          "text": "Nell planned to dock by the fish market. Her ferry is sitting on the fish stall instead.",
           "choices": [
             {
               "label": "Dig a channel",
               "reward": "lesson",
-              "result": "Fish now swim between the stalls. The grocers charge them admission."
+              "result": "Fish swim past the cabbage stall. Nell sells them tickets."
             },
             {
               "label": "Put wheels on the ferry",
               "reward": "drill",
-              "result": "Six cheese carts surrender their axles. Nell learns to steer on cobbles."
+              "result": "Six cheese carts lend their wheels. Nell steers around the fruit stalls."
             }
           ]
         },
         {
           "title": "The First Crossing",
-          "text": "A wedding party needs a crossing before the bells ring. Nell has room for the guests or the cake.",
+          "text": "Nell’s first passengers are off to a wedding. If the cake goes aboard, all the guests will have to swim.",
           "choices": [
             {
               "label": "Take the guests",
               "reward": "rally",
-              "result": "The cake arrives by catapult, slightly ahead of the vows."
+              "result": "A catapult delivers the cake. The bride catches the top tier."
             },
             {
               "label": "Take the cake",
               "reward": "supper",
-              "result": "Everyone swims. The bride calls it her first sensible decision."
+              "result": "The guests swim across. Nobody gets a second slice until they’re dry."
             }
           ]
         }
@@ -67,33 +67,33 @@ export default {
       "events": [
         {
           "title": "Chain of Custody",
-          "text": "Red pulls up an anchor chained to the courthouse floor. The judge is still sitting.",
+          "text": "Red hauls up the anchor. Up comes the courthouse floor, judge and all.",
           "choices": [
             {
               "label": "Cut the chain",
               "reward": "drill",
-              "result": "The court drifts into international waters."
+              "result": "The courthouse drifts out to sea. The judge declares a recess."
             },
             {
               "label": "Tow the bench",
               "reward": "lesson",
-              "result": "The judge hears three cases on the way to the docks."
+              "result": "The judge settles three cases on the way to the docks."
             }
           ]
         },
         {
           "title": "Admiralty Court",
-          "text": "A sailor claims the courthouse as salvage. Red is summoned as the only witness with wet boots.",
+          "text": "A sailor wants to keep the courthouse he found afloat. Red saw how it got there.",
           "choices": [
             {
               "label": "Back the sailor",
               "reward": "permit",
-              "result": "Mudwick gets its first floating court and the sailor gets a desk."
+              "result": "The sailor gets a floating courthouse. His first case is a parking fine."
             },
             {
               "label": "Demand a hearing at low tide",
               "reward": "lantern",
-              "result": "A brass plaque surfaces. The courthouse was a ship all along."
+              "result": "The water drops. Under the steps is a rudder. The court was a ship all along."
             }
           ]
         }
@@ -116,33 +116,33 @@ export default {
       "events": [
         {
           "title": "The One That Signed",
-          "text": "Tom reels in a trout bearing the mayor's signature. Its licence expires at noon.",
+          "text": "Tom catches a trout with a fishing licence signed by the mayor. At noon the licence runs out.",
           "choices": [
             {
               "label": "Keep it in a bucket",
               "reward": "supper",
-              "result": "The trout dictates a formal complaint between mouthfuls of bread."
+              "result": "The trout dictates a complaint. Tom writes until the bucket leaks."
             },
             {
               "label": "Let it swim upstream",
               "reward": "lantern",
-              "result": "A silver wake leads to a submerged ballot box."
+              "result": "Tom follows the silver wake to a sunken ballot box."
             }
           ]
         },
         {
           "title": "A School of Voters",
-          "text": "Forty trout demand a polling station. Tom can translate exactly one motion before the nets close.",
+          "text": "The trout have come to vote. Tom can translate one proposal before the fishers cast their nets.",
           "choices": [
             {
               "label": "Ban hooks on polling day",
               "reward": "drill",
-              "result": "The motion passes. Tom takes up butterfly collecting."
+              "result": "The ban passes. Tom spends election day catching butterflies."
             },
             {
               "label": "Elect the trout",
               "reward": "permit",
-              "result": "The new mayor signs the first law with a flick of its tail."
+              "result": "The new mayor signs a law with one flick of her tail."
             }
           ]
         }
@@ -165,33 +165,33 @@ export default {
       "events": [
         {
           "title": "A Shell on Credit",
-          "text": "Finn sold the sea breeze twice. The laundry and the mill both want delivery today.",
+          "text": "Finn promised the same sea breeze to the laundry and the mill. The sheets are wet and the mill has stopped.",
           "choices": [
             {
               "label": "Blow it through the laundry",
               "reward": "lesson",
-              "result": "Every sheet rises at once. The miller catches one on a sail."
+              "result": "Sheets fly off the line. A mill blade catches the biggest one."
             },
             {
               "label": "Send it to the mill",
               "reward": "rally",
-              "result": "The sails spin so hard that the washing dries on the line in seconds."
+              "result": "The mill spins so fast its backdraft dries the washing too."
             }
           ]
         },
         {
           "title": "The Wind Collector",
-          "text": "An inspector weighs the breeze and finds an extra gust. Finn whispers that it smells of home.",
+          "text": "There’s a little wind left after the delivery. Finn catches the scent of salt from his village.",
           "choices": [
             {
               "label": "Return it to the shore",
               "reward": "lantern",
-              "result": "A tiny fishing boat slips through the fog and lands beside Finn."
+              "result": "A fishing boat catches the gust and sails safely through the fog."
             },
             {
               "label": "Bottle it for winter",
               "reward": "supper",
-              "result": "Each family gets a mouthful of summer with the evening stew."
+              "result": "In January Finn opens the bottle. The kitchen smells of summer."
             }
           ]
         }
@@ -214,33 +214,33 @@ export default {
       "events": [
         {
           "title": "An island mislaid",
-          "text": "Brine's island is missing from the latest map. His house is still receiving mail.",
+          "text": "The new map shows open water where Brine lives. Somehow the mail still arrives every Tuesday.",
           "choices": [
             {
               "label": "Follow the post boat",
               "reward": "lantern",
-              "result": "The boat vanishes behind a mapmaker's enormous ink stain."
+              "result": "The boat stops in open water. Brine hears his own doorbell."
             },
             {
               "label": "Read the old charts",
               "reward": "drill",
-              "result": "A pencilled note calls the island a seasonal inconvenience."
+              "result": "On every chart the island sits a mile farther west."
             }
           ]
         },
         {
           "title": "The Moving Address",
-          "text": "A whale surfaces beneath Brine's cottage. A mortgage clerk steps out onto its back.",
+          "text": "Brine finally sees why his house keeps moving. He built it on a whale, and the rent is due.",
           "choices": [
             {
               "label": "Rent the garden to barnacles",
               "reward": "permit",
-              "result": "The rent covers the loan. Brine keeps the whale's Sundays free."
+              "result": "The barnacles pay in advance. The whale gets a back scratch."
             },
             {
               "label": "Move the cottage ashore",
               "reward": "lesson",
-              "result": "The whale visits every spring to borrow the chimney brush."
+              "result": "The whale waves goodbye. Brine’s chimney finally stands straight."
             }
           ]
         }
@@ -263,33 +263,33 @@ export default {
       "events": [
         {
           "title": "Light Work",
-          "text": "Lumen's beacon shines inland. Sleepless cows have begun following the beam into town.",
+          "text": "Lumen’s lighthouse points at a farm. The cows think it’s morning and follow the light into town.",
           "choices": [
             {
               "label": "Cover the lens",
               "reward": "supper",
-              "result": "In the sudden dark the herd settles on the steps of the opera."
+              "result": "The cows settle down on the opera steps. The town goes back to bed."
             },
             {
               "label": "Turn the tower",
               "reward": "lesson",
-              "result": "The beam sweeps the square and reveals a fleet of milk carts."
+              "result": "The beam swings seaward. A lost milk cart follows it home."
             }
           ]
         },
         {
           "title": "Milk Fleet",
-          "text": "The dairy wants a permanent night route. Lumen has one spare lamp and a roll of red silk.",
+          "text": "The dairy likes the midnight milk run. Can Lumen guide the cows without waking the whole town?",
           "choices": [
             {
               "label": "Fit a red signal",
               "reward": "lantern",
-              "result": "The cows learn starboard before the harbour master does."
+              "result": "The cows halt at red. The harbourmaster takes notes."
             },
             {
               "label": "Light the opera door",
               "reward": "rally",
-              "result": "A chorus of lowing sells out opening night."
+              "result": "The cows sing outside the opera. By morning every seat is sold."
             }
           ]
         }
@@ -312,33 +312,33 @@ export default {
       "events": [
         {
           "title": "Undeliverable",
-          "text": "Pouch has a letter addressed to Whoever Found My Other Boot. He is wearing it.",
+          "text": "Pouch has a letter for whoever found a missing boot. He looks down. It fits perfectly.",
           "choices": [
             {
               "label": "Admit the discovery",
               "reward": "drill",
-              "result": "The letter contains a map drawn on a sock."
+              "result": "Pouch opens the letter. Inside is a map to the cobbler’s, drawn on a sock."
             },
             {
               "label": "Trace the muddy prints",
               "reward": "lantern",
-              "result": "Two sets of prints meet outside a shoe repair shop."
+              "result": "Both trails end at the same cobbler’s door."
             }
           ]
         },
         {
           "title": "Matching Pair",
-          "text": "A cobbler offers Pouch a second boot. A one-legged sailor offers the original owner a dance.",
+          "text": "The owner wants the boot back for tonight’s dance. The cobbler can make Pouch a replacement, for a price.",
           "choices": [
             {
               "label": "Arrange the dance",
               "reward": "rally",
-              "result": "The sailor and the cobbler invent a remarkably economical waltz."
+              "result": "The owner gets the boot back. Pouch dances in his socks."
             },
             {
               "label": "Pay the repair bill",
               "reward": "permit",
-              "result": "Pouch leaves in matched boots for the first time in seven winters."
+              "result": "The cobbler fits Pouch with a matching pair for the first time in years."
             }
           ]
         }
@@ -361,33 +361,33 @@ export default {
       "events": [
         {
           "title": "Sideways Entrance",
-          "text": "Pincers cannot pass the new one-way turnstile without violating his oath never to retreat.",
+          "text": "The gate swings one way. To get through, Pincers would have to break his oath and walk backwards.",
           "choices": [
             {
               "label": "Rotate the turnstile",
               "reward": "lesson",
-              "result": "Half the queue enters the canal. The other half applauds."
+              "result": "Pincers passes. Half the queue swings out over the canal."
             },
             {
               "label": "File a sideways exemption",
               "reward": "permit",
-              "result": "The clerk returns a form printed across the long edge."
+              "result": "The clerk stamps a special permit sideways."
             }
           ]
         },
         {
           "title": "The Narrow Parade",
-          "text": "Pincers must escort the guild banner through an alley exactly one crab wide.",
+          "text": "Now Pincers has to take the guild flag down an alley. There’s room for one crab, but no flag.",
           "choices": [
             {
               "label": "Fold the banner",
               "reward": "drill",
-              "result": "Only the word PAY remains visible. The crowd cheers."
+              "result": "Only the words “PAY US” show. The crowd cheers."
             },
             {
               "label": "March up the wall",
               "reward": "rally",
-              "result": "The banner flies straight and a dozen apprentice crabs follow."
+              "result": "The flag clears the rooftops. Twelve young crabs follow it up the wall."
             }
           ]
         }
@@ -410,33 +410,33 @@ export default {
       "events": [
         {
           "title": "A Lawful Piracy",
-          "text": "Viola boards her own ship to collect a bounty. Both copies of the warrant bear her seal.",
+          "text": "Viola comes to collect a bounty for catching a pirate. The wanted poster shows her own face.",
           "choices": [
             {
               "label": "Read the fine print",
               "reward": "permit",
-              "result": "The warrant pays double if the prisoner comes quietly."
+              "result": "The bounty doubles if the pirate comes quietly. Viola puts her hands up."
             },
             {
               "label": "Stage a chase",
               "reward": "lesson",
-              "result": "Viola circles the pier until both crews call for tea."
+              "result": "Viola hires actors to chase her twice around the pier. Then they break for tea."
             }
           ]
         },
         {
           "title": "The Prize Purse",
-          "text": "The treasury offers a chest of counterfeit silver. Viola spots the mint mark of an old friend.",
+          "text": "The treasury pays Viola in fake silver. She recognises the handiwork of an old friend.",
           "choices": [
             {
               "label": "Return it to the mint",
               "reward": "drill",
-              "result": "The apprentice engraver keeps her job and finally learns left from right."
+              "result": "The apprentice spots her mistake. She’d engraved the king backwards."
             },
             {
               "label": "Pay the actors",
               "reward": "supper",
-              "result": "The theatre buys a feast with its first convincing stage money."
+              "result": "The theatre finally has convincing stage money. Viola gets a front seat."
             }
           ]
         }
@@ -459,33 +459,33 @@ export default {
       "events": [
         {
           "title": "Rustle in the Reeds",
-          "text": "Fen has been mistaken for a protected shrub. Surveyors are building a fence around them.",
+          "text": "The surveyors think Fen is a rare shrub. One more fence post and Fen won’t be able to leave.",
           "choices": [
             {
               "label": "Distract the surveyors",
               "reward": "rally",
-              "result": "Fen slips away, leaving a thoughtfully labelled twig."
+              "result": "Fen slips away. The fence now protects a single twig."
             },
             {
               "label": "Ask for a second opinion",
               "reward": "lantern",
-              "result": "A botanist identifies Fen as the last walking hedge in Mudwick."
+              "result": "A botanist declares Fen a walking hedge and orders a gate."
             }
           ]
         },
         {
           "title": "The Hedge Treaty",
-          "text": "A village needs a living boundary between the goat pasture and the cabbage beds. Fen knows a shortcut.",
+          "text": "The village wants a hedge that can keep goats out of the cabbages. Everyone looks at Fen.",
           "choices": [
             {
               "label": "Plant thorn cuttings",
               "reward": "drill",
-              "result": "The goats respect the thorns. The cabbages flourish in peace."
+              "result": "The goats sniff one thorn and go back to eating grass."
             },
             {
               "label": "Hire the goats",
               "reward": "supper",
-              "result": "They trim the hedge for a daily ration of outer leaves."
+              "result": "The goats trim the hedge for a daily wage of cabbage leaves."
             }
           ]
         }

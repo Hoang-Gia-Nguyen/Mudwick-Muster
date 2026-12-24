@@ -14,12 +14,12 @@ export const TOWN_EDGES = [["tavern", "ferry"], ["tavern", "customs"], ["tavern"
 export const EVENTS = {
   customs: {
     title: "Customs House",
-    text: { day: "A clerk slides three forms across the desk. 'You'll need Permit A. For Permit A, Form A-bis. For A-bis, Permit A.'", night: "A single yawning guard, a snoring ledger, and a Permit stamp on the open desk." },
+    text: { day: "The clerk hands you a form. “Fill this in for Permit A. Yes, the first box asks for your Permit A number.”", night: "The guard nods off. The ledger snores. The stamp you need is right there on the desk." },
     options: [
       { label: "Fill the forms out honestly", out: { text: "Forty minutes later you hold a Permit. It is slightly damp.", item: "permit", xp: 10 } },
-      { label: "Sneak the stamp", tags: ["sneak"], dice: { need: 4 }, win: { text: "Permit stamped. Nobody was awake enough to mind.", item: "permit", xp: 20 }, lose: { text: "The guard wakes, offended. A fine, and a Permit anyway.", item: "permit", xp: 5, dignity: -15 } },
-      { label: "Smash it", req: { cls: "Flailer" }, out: { text: "The desk is now two desks. The Permit is in one of them.", item: "permit", xp: 15 } },
-      { label: "Lift the keys", req: { cls: "Skulker" }, out: { text: "The party holds the clerk's keys, a Permit, and a rumour about a nest of frog nets in the marsh.", item: "permit", flag: "frogRumour", xp: 15 } },
+      { label: "Sneak the stamp", tags: ["sneak"], dice: { need: 4 }, win: { text: "Permit stamped. Nobody was awake enough to mind.", item: "permit", xp: 20 }, lose: { text: "The guard catches you and writes a fine. By habit he stamps your permit too.", item: "permit", xp: 5, dignity: -15 } },
+      { label: "Break the desk", req: { cls: "Flailer" }, out: { text: "The desk splits in two. A signed permit slips out of the drawer.", item: "permit", xp: 15 } },
+      { label: "Lift the keys", req: { cls: "Skulker" }, out: { text: "The keys open a drawer. Inside are a permit and a warning about frog traps in the marsh.", item: "permit", flag: "frogRumour", xp: 15 } },
     ],
   },
 };

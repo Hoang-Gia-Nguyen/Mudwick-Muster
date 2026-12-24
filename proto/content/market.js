@@ -18,33 +18,33 @@ export default {
       "events": [
         {
           "title": "A Rising Concern",
-          "text": "Bea's newest loaf has lifted the bakery roof. The building inspector is standing on it.",
+          "text": "Bea’s bread is still rising. It’s already lifted the roof, along with the man inspecting it.",
           "choices": [
             {
               "label": "Vent the crust",
               "reward": "lesson",
-              "result": "A jet of steam carries the inspector safely into a flour sack."
+              "result": "Steam escapes. The inspector lands gently on a sack of flour."
             },
             {
               "label": "Call the roof a balcony",
               "reward": "permit",
-              "result": "The inspector enjoys the view and charges a small terrace fee."
+              "result": "The inspector approves the balcony and orders a railing."
             }
           ]
         },
         {
           "title": "Bread and Lodging",
-          "text": "Three families need beds tonight. Bea has a hollow loaf the size of a cottage.",
+          "text": "Three families have nowhere to sleep. Bea’s loaf is hollow and about the size of a house.",
           "choices": [
             {
               "label": "Carve sleeping bunks",
               "reward": "drill",
-              "result": "The guests sleep warmly and eat their way out at dawn."
+              "result": "Three families sleep in warm bread. Breakfast is within reach."
             },
             {
               "label": "Share the bread",
               "reward": "supper",
-              "result": "Every inn accepts a slice in place of a room deposit."
+              "result": "Every neighbour who takes a slice offers a spare bed."
             }
           ]
         }
@@ -67,33 +67,33 @@ export default {
       "events": [
         {
           "title": "The Talking Pan",
-          "text": "Meg's skillet refuses to fry another egg until its handle gets a holiday.",
+          "text": "Meg’s frying pan has called a strike. Its handle hasn’t had a day off in years.",
           "choices": [
             {
               "label": "Serve cold oats",
               "reward": "supper",
-              "result": "The pan sleeps late. The customers discover cinnamon."
+              "result": "The pan takes the morning off. Meg sells out of oats."
             },
             {
               "label": "Try a juggling act",
               "reward": "rally",
-              "result": "The pan enjoys its first flight and lands on a passing tax cart."
+              "result": "Meg flips three eggs in the air. The pan catches them out of habit."
             }
           ]
         },
         {
           "title": "A Griddle's Pension",
-          "text": "The cookware union names the skillet its first retired member. Meg still owes twelve breakfasts.",
+          "text": "The frying pan has retired. Twelve hungry customers are still waiting for Meg to cook breakfast.",
           "choices": [
             {
               "label": "Borrow the town gong",
               "reward": "lesson",
-              "result": "Breakfast rings out across six streets. All twelve eggs survive."
+              "result": "The gong fries twelve eggs at once. Lunch rings a little late."
             },
             {
               "label": "Turn brunch into a picnic",
               "reward": "lantern",
-              "result": "Meg takes the old pan outside to watch the sunrise."
+              "result": "Meg takes bread and cheese outside. The pan comes along as a guest."
             }
           ]
         }
@@ -116,33 +116,33 @@ export default {
       "events": [
         {
           "title": "The Cheese Heist",
-          "text": "A wheel of blue cheese has escaped under its own power. Rind's insurance policy excludes hills.",
+          "text": "Rind’s prize cheese is rolling downhill. The insurer says the policy only covers flat ground.",
           "choices": [
             {
               "label": "Block the slope",
               "reward": "lesson",
-              "result": "The wheel bounces through a cellar window and into cold storage."
+              "result": "The cheese sinks into a hay bale. Rind sends a bill for the hay."
             },
             {
               "label": "Lay a trail of crackers",
               "reward": "supper",
-              "result": "The cheese doubles back. A trail of hungry mice follows it."
+              "result": "The wheel rolls back uphill for the last cracker."
             }
           ]
         },
         {
           "title": "Mature Claims",
-          "text": "A cheese expert declares the runaway wheel old enough to make its own decisions.",
+          "text": "The cheese refuses to go home. An expert confirms it’s old enough to choose for itself.",
           "choices": [
             {
               "label": "Grant it citizenship",
               "reward": "permit",
-              "result": "It votes to abolish graters and moves into a cool flat."
+              "result": "The town’s newest citizen votes against cheese knives."
             },
             {
               "label": "Enter it in the races",
               "reward": "rally",
-              "result": "Rind retires on the winnings for nearly a week."
+              "result": "It wins the downhill race. Getting to the start takes all morning."
             }
           ]
         }
@@ -165,33 +165,33 @@ export default {
       "events": [
         {
           "title": "A Sweet Arrest",
-          "text": "Sugarplum's caramel has glued the sheriff to a wanted poster. The suspect looks just like him.",
+          "text": "Sugarplum spills caramel on a wanted poster. Now the sheriff is stuck nose to nose with his own portrait.",
           "choices": [
             {
               "label": "Steam the paper",
               "reward": "supper",
-              "result": "The face peels away, leaving a moustache on the sheriff."
+              "result": "The caramel melts. Under the sheriff’s chin is the word “Dad.”"
             },
             {
               "label": "Read out the reward",
               "reward": "drill",
-              "result": "The sheriff arrests himself and asks for change."
+              "result": "The reward is one hug. The sheriff recognises the handwriting."
             }
           ]
         },
         {
           "title": "The Sugar Trail",
-          "text": "A trail of violet sugar leads to a child printing posters to find a missing father.",
+          "text": "Purple sugar leads to the child who made the posters. All she wants is to find her dad.",
           "choices": [
             {
               "label": "Print a family portrait",
               "reward": "permit",
-              "result": "A night watchman recognises the hat. Father comes home before tea."
+              "result": "The sheriff spots his daughter in the picture and runs to find her."
             },
             {
               "label": "Light a candy beacon",
               "reward": "lantern",
-              "result": "The scent draws half the town, including a very sticky dad."
+              "result": "The sheriff follows the glow to a little girl with sticky hands."
             }
           ]
         }
@@ -214,33 +214,33 @@ export default {
       "events": [
         {
           "title": "Bad Debt",
-          "text": "Tolliver has eaten the only record of a widow's loan. The bank wants proof of payment.",
+          "text": "A widow paid off her loan. The bank wants a receipt. Tolliver just swallowed it.",
           "choices": [
             {
               "label": "Inspect his lunch",
               "reward": "lesson",
-              "result": "A chewed corner still bears a red PAID stamp."
+              "result": "Half the bank stamp is still on a lettuce leaf. The clerk accepts it."
             },
             {
               "label": "Ask the widow for her copy",
               "reward": "drill",
-              "result": "Her receipt is stitched into the hem of a funeral coat."
+              "result": "She unfolds a copy from her purse. The clerk turns bright red."
             }
           ]
         },
         {
           "title": "The Interest Garden",
-          "text": "The bank offers a garden plot instead of an apology. Tolliver knows the soil eats coins.",
+          "text": "The bank gives the widow a garden to make amends. Tolliver sees the soil swallow a coin.",
           "choices": [
             {
               "label": "Grow parsley",
               "reward": "supper",
-              "result": "The widow sells parsley to the bank's best customer, a grateful goat."
+              "result": "The parsley grows roots shaped like spoons. Tolliver supplies the soup."
             },
             {
               "label": "Plant a copper penny",
               "reward": "permit",
-              "result": "A sapling grows tiny bells. Each rings when a fee is hidden."
+              "result": "A copper tree sprouts. The widow collects her first interest payment."
             }
           ]
         }
@@ -263,33 +263,33 @@ export default {
       "events": [
         {
           "title": "Blunt Heirloom",
-          "text": "Forge receives a broken ancestral sword from two brothers who each claim the point.",
+          "text": "Two brothers bring Forge their father’s broken sword. Both want the half with the point.",
           "choices": [
             {
               "label": "Measure the fragments",
               "reward": "drill",
-              "result": "The point fits both blades. Their grandfather was a thrifty man."
+              "result": "The pieces fit two different swords. Both brothers own a point."
             },
             {
               "label": "Melt the lot",
               "reward": "lesson",
-              "result": "The steel releases an old maker's mark in blue smoke."
+              "result": "The steel melts into a single ingot. The brothers argue over which end is theirs."
             }
           ]
         },
         {
           "title": "Two Handles",
-          "text": "The brothers return for a duel. Forge has enough metal for one good tool.",
+          "text": "The brothers want to duel. Forge has just enough steel to make one tool they could share.",
           "choices": [
             {
               "label": "Make a two-man saw",
               "reward": "rally",
-              "result": "They settle their feud over a profitable winter of firewood."
+              "result": "They have to take turns pulling. By sunset they’ve cut a winter’s worth of logs."
             },
             {
               "label": "Forge a ploughshare",
               "reward": "supper",
-              "result": "The first furrow turns up their grandfather's missing scabbard."
+              "result": "One brother steers and one pulls. They divide the harvest down the middle."
             }
           ]
         }
@@ -312,33 +312,33 @@ export default {
       "events": [
         {
           "title": "A Loose Thread",
-          "text": "Hem pulls a gold thread from the duke's sleeve and unravels the edge of a royal decree.",
+          "text": "Hem tugs a loose thread on the duke’s cuff. Three words vanish from a royal decree.",
           "choices": [
             {
               "label": "Stitch it back",
               "reward": "drill",
-              "result": "One letter slips. A levy on grain becomes a levy on rain."
+              "result": "Hem restores the missing words. The duke may now sit down again."
             },
             {
               "label": "Roll up the thread",
               "reward": "permit",
-              "result": "The decree now ends immediately after the words All taxes."
+              "result": "An entire tax law fits on one small spool."
             }
           ]
         },
         {
           "title": "A Pattern of Rule",
-          "text": "The palace demands a law that will fit the new duke, a much shorter man.",
+          "text": "The law is sewn into the duke’s coat. His successor is a head shorter and keeps tripping over it.",
           "choices": [
             {
               "label": "Shorten the sentences",
               "reward": "lantern",
-              "result": "For the first time a decree fits on a single page."
+              "result": "The coat fits. For the first time the duke can understand the law too."
             },
             {
               "label": "Add deep pockets",
               "reward": "rally",
-              "result": "Every petitioner can leave a note within reach of power."
+              "result": "The extra clauses fold into the pockets. The duke can walk again."
             }
           ]
         }
@@ -361,33 +361,33 @@ export default {
       "events": [
         {
           "title": "The Empty Purse",
-          "text": "Paws steals an empty purse that cries whenever its former owner buys anything.",
+          "text": "Paws steals an empty purse. Across town its owner buys a pie and the purse bursts into tears.",
           "choices": [
             {
               "label": "Feed it a coin",
               "reward": "supper",
-              "result": "The purse purrs and coughs up a pawn ticket."
+              "result": "The purse hiccups, then falls asleep around the coin."
             },
             {
               "label": "Give it a little bell",
               "reward": "lantern",
-              "result": "The bell rings in sympathy with a kettle at the pawnshop."
+              "result": "Now the purse rings before every purchase. Its owner starts saving."
             }
           ]
         },
         {
           "title": "The Pawnbroker's Secret",
-          "text": "The pawnbroker keeps a cupboard of lost belongings that remember their owners. Paws hears her name.",
+          "text": "The purse leads Paws to a cupboard of lost things. From inside, something calls her name.",
           "choices": [
             {
               "label": "Open the bottom drawer",
               "reward": "drill",
-              "result": "Her first thimble rolls out and pricks her in greeting."
+              "result": "Paws finds the first glove she ever stole. It still fits."
             },
             {
               "label": "Organise a reunion",
               "reward": "rally",
-              "result": "A hundred mittens cross the square in pairs."
+              "result": "Gloves find hands, keys find locks and the purse finds its owner."
             }
           ]
         }
@@ -410,33 +410,33 @@ export default {
       "events": [
         {
           "title": "A Bouquet for Nobody",
-          "text": "June receives an order for flowers addressed to the bench outside the hospital.",
+          "text": "June gets an order for roses. The address is a bench outside the hospital. There’s no name.",
           "choices": [
             {
               "label": "Deliver them at dawn",
               "reward": "lantern",
-              "result": "An old man sits beside the flowers and tells them about his wife."
+              "result": "An old man arrives at sunrise. He always saves half the bench for his wife."
             },
             {
               "label": "Ask the night nurse",
               "reward": "supper",
-              "result": "The nurse has been saving coins from every discharged patient."
+              "result": "The nurse points out an old man who visits his wife’s favourite seat each day."
             }
           ]
         },
         {
           "title": "The Empty Vase",
-          "text": "The bench blooms each morning. June can take one cutting before the groundskeeper arrives.",
+          "text": "The old man visits the bench every day. It grows fresh roses now, and June can take one cutting.",
           "choices": [
             {
               "label": "Plant it in the ward",
               "reward": "rally",
-              "result": "The vines learn the visiting hours and knock before entering."
+              "result": "A rose opens beside each bed before visiting hours."
             },
             {
               "label": "Give it to the old man",
               "reward": "permit",
-              "result": "He signs for the pot with the careful hand of a retired gardener."
+              "result": "He plants it by his door. Now he can sit among the roses at home."
             }
           ]
         }
@@ -459,33 +459,33 @@ export default {
       "events": [
         {
           "title": "Window Shopping",
-          "text": "Shard wakes up with an entire jeweller's display reflected inside his chest.",
+          "text": "The jeweller’s window is empty. Shard can see every missing ring inside his own glass chest.",
           "choices": [
             {
               "label": "Polish the glass",
               "reward": "drill",
-              "result": "A tiny image of the missing shopkeeper waves from a silver brooch."
+              "result": "The rings come into focus. Behind them a tiny hand waves."
             },
             {
               "label": "Hold up a candle",
               "reward": "lantern",
-              "result": "A beam points straight through the wall of the locked shop."
+              "result": "A shadow taps on the glass from the inside."
             }
           ]
         },
         {
           "title": "A Brilliant Return",
-          "text": "The shopkeeper is trapped inside a mirror. Shard can trade places or risk a crack.",
+          "text": "Shard spots the jeweller waving from inside a mirror. Breaking it might trap him for good.",
           "choices": [
             {
               "label": "Angle a second mirror",
               "reward": "lesson",
-              "result": "The shopkeeper walks out between two reflections, dizzy but whole."
+              "result": "The reflections form a corridor. The jeweller walks straight out."
             },
             {
               "label": "Open the shutters",
               "reward": "rally",
-              "result": "Sunlight erases the spell and turns the street into a rainbow."
+              "result": "Sunlight cracks the mirror. The jeweller tumbles into Shard’s arms."
             }
           ]
         }

@@ -18,33 +18,33 @@ export default {
       "events": [
         {
           "title": "The Missing Footnote",
-          "text": "Quill's footnote has grown longer than his thesis and applied for its own chair.",
+          "text": "Quill’s footnote now runs to forty pages. It wants a seat on the faculty.",
           "choices": [
             {
               "label": "Appoint a reader",
               "reward": "drill",
-              "result": "The reader reaches the third comma and requests a sabbatical."
+              "result": "The reader reaches page two by lunch. Quill orders dinner."
             },
             {
               "label": "Give it a stool",
               "reward": "permit",
-              "result": "The footnote sits at the bottom of the page where it belongs."
+              "result": "The footnote climbs onto the stool and starts a lecture."
             }
           ]
         },
         {
           "title": "The Defence",
-          "text": "The examiners demand a short answer to the question of who wrote whom.",
+          "text": "Quill says he wrote the footnote. The footnote claims it wrote Quill. The examiners want a verdict.",
           "choices": [
             {
               "label": "Let the footnote speak",
               "reward": "lesson",
-              "result": "It answers in one word. The dean spends a year explaining it."
+              "result": "Quill raises a wing to ask his own footnote a question."
             },
             {
               "label": "Ask for a show of wings",
               "reward": "rally",
-              "result": "A flock of owls awards both authors a joint degree."
+              "result": "Both wings belong to Quill. He wins by two votes."
             }
           ]
         }
@@ -67,33 +67,33 @@ export default {
       "events": [
         {
           "title": "Borrowed Time",
-          "text": "Ada finds a boy asleep inside a geography book. A stamp on his shoe says he is overdue.",
+          "text": "A boy is asleep on a map inside Ada’s geography book. The return date on his shoe was yesterday.",
           "choices": [
             {
               "label": "Wake him gently",
               "reward": "supper",
-              "result": "He asks if the mountains have stopped moving yet."
+              "result": "The boy opens his eyes and asks what country he’s in."
             },
             {
               "label": "Mark the page",
               "reward": "lantern",
-              "result": "A trail of bootprints crosses a map of the northern pass."
+              "result": "Ada slips in a bookmark so the boy can find his way home."
             }
           ]
         },
         {
           "title": "The Return Slot",
-          "text": "The book wants another traveller in exchange. Ada offers a paper passenger.",
+          "text": "The book won’t let the boy out without another traveller. Ada has paper, a pencil and a plan.",
           "choices": [
             {
               "label": "Fold a tiny explorer",
               "reward": "drill",
-              "result": "The paper traveller sends a postcard from the margin."
+              "result": "The explorer waves from the map as the boy climbs out."
             },
             {
               "label": "Draw a railway",
               "reward": "permit",
-              "result": "Children can now visit the atlas on a supervised day ticket."
+              "result": "The boy takes the first train home. The conductor stays in the book."
             }
           ]
         }
@@ -116,33 +116,33 @@ export default {
       "events": [
         {
           "title": "A Star in Arrears",
-          "text": "Orrin spots a debtor's star falling toward a greenhouse. The gardener is asleep inside.",
+          "text": "A star is falling straight at the greenhouse. Orrin can see the gardener asleep under the glass.",
           "choices": [
             {
               "label": "Ring the frost bell",
               "reward": "rally",
-              "result": "Every gardener in town arrives carrying blankets."
+              "result": "The gardener wakes in time to duck. The tomatoes get a tan."
             },
             {
               "label": "Catch it in a watering can",
               "reward": "lesson",
-              "result": "The water evaporates and a warm little star rattles inside."
+              "result": "A little light spills from the spout onto the seedlings."
             }
           ]
         },
         {
           "title": "The Night Nursery",
-          "text": "The star needs a dark room to grow. Orrin's cellar is full of unpaid candles.",
+          "text": "The little star needs darkness to grow. Every candle in Orrin’s cellar stays lit until he pays the bill.",
           "choices": [
             {
               "label": "Pay the candle maker",
               "reward": "lantern",
-              "result": "The candles go out in order of seniority. The star finds its glow."
+              "result": "The candles go out. A new star opens like a flower."
             },
             {
               "label": "Plant it under a pot",
               "reward": "supper",
-              "result": "At midnight the first crop of moonberries ripens."
+              "result": "By morning light pours from the drainage hole."
             }
           ]
         }
@@ -165,33 +165,33 @@ export default {
       "events": [
         {
           "title": "A Will of Its Own",
-          "text": "Marrow's latest will keeps adding names after the witness has signed.",
+          "text": "Marrow signs a will. The witness signs too. The pen keeps adding heirs all by itself.",
           "choices": [
             {
               "label": "Question the ink",
               "reward": "drill",
-              "result": "The ink admits to remembering its former life as a census."
+              "result": "The ink admits it has a large family to support."
             },
             {
               "label": "Use a dry quill",
               "reward": "lesson",
-              "result": "The paper whispers a name even without ink."
+              "result": "The pen scratches one final name into the paper."
             }
           ]
         },
         {
           "title": "The Last Beneficiary",
-          "text": "The final heir is a stray dog outside the courthouse. The estate consists of a butcher shop.",
+          "text": "The last name on the will belongs to a stray dog. It just inherited a butcher’s shop.",
           "choices": [
             {
               "label": "Appoint a trustee",
               "reward": "permit",
-              "result": "The apprentice takes charge. The owner inspects every sausage."
+              "result": "The butcher keeps his job. The dog gets first pick of the bones."
             },
             {
               "label": "Open a soup kitchen",
               "reward": "supper",
-              "result": "The dog guards a pot that feeds the whole street."
+              "result": "The dog guards the door until everyone has a bowl."
             }
           ]
         }
@@ -214,33 +214,33 @@ export default {
       "events": [
         {
           "title": "Luck Under Pressure",
-          "text": "Fizz has a flask that wins every coin toss. The stopper has challenged her to a duel.",
+          "text": "Fizz’s lucky flask wins every coin toss. Even the cork thinks it cheats and wants a rematch.",
           "choices": [
             {
               "label": "Accept with a double-headed coin",
               "reward": "rally",
-              "result": "The coin lands on its edge. The cork applauds."
+              "result": "The coin lands on its edge. The cork demands a referee."
             },
             {
               "label": "Cool the flask",
               "reward": "drill",
-              "result": "Tiny horseshoes settle to the bottom."
+              "result": "The cork pops back into place and calls off the duel."
             }
           ]
         },
         {
           "title": "The Losing Ticket",
-          "text": "A gambler offers his last ticket for one drop of luck. Fizz sees a baby's mitten in his pocket.",
+          "text": "A gambler offers his last ticket for a drop of luck. Fizz notices a baby’s mitten in his coat.",
           "choices": [
             {
               "label": "Trade the flask for groceries",
               "reward": "supper",
-              "result": "The gambler goes home with supper and discovers the ticket was a shopping list."
+              "result": "The gambler goes home with milk, bread and his last ticket."
             },
             {
               "label": "Give him the stopper",
               "reward": "lantern",
-              "result": "It points toward home each time he turns down the wrong alley."
+              "result": "The cork seals his purse. For once he goes home with money."
             }
           ]
         }
@@ -263,33 +263,33 @@ export default {
       "events": [
         {
           "title": "A Crack in Tomorrow",
-          "text": "Rue sees tomorrow's flood at the bottom of a cracked cup. The street outside is dry.",
+          "text": "Rue sees a flood in her cracked teacup. It’s due tomorrow, yet there isn’t a cloud in sight.",
           "choices": [
             {
               "label": "Trace the crack",
               "reward": "lantern",
-              "result": "It matches the route of the old aqueduct."
+              "result": "The crack ends at a tiny painted house. Rue knows the roof."
             },
             {
               "label": "Warn the bathhouse",
               "reward": "rally",
-              "result": "Every bather runs out carrying a different bucket."
+              "result": "The bath attendant sends a plumber to check Rue’s taps."
             }
           ]
         },
         {
           "title": "The Smallest Flood",
-          "text": "A plumber finds a loose tap above Rue's dollhouse. It is due to burst at dawn.",
+          "text": "A plumber finds the source. A tap will burst at dawn, right above Rue’s dollhouse.",
           "choices": [
             {
               "label": "Replace the washer",
               "reward": "drill",
-              "result": "The miniature town declares a day of gratitude."
+              "result": "At dawn one drop falls. A doll steps around it."
             },
             {
               "label": "Dig tiny canals",
               "reward": "lesson",
-              "result": "Rue wakes to a thriving model port and an invoice for one thimble of water."
+              "result": "The dolls wake up with waterfront homes."
             }
           ]
         }
@@ -312,33 +312,33 @@ export default {
       "events": [
         {
           "title": "The Fifth Foot",
-          "text": "Scale finds five dragon footprints in a square where only four should fit.",
+          "text": "Scale counts five dragon tracks in the square. The first four form a neat set. Whose is the fifth?",
           "choices": [
             {
               "label": "Cast them in plaster",
               "reward": "drill",
-              "result": "One print has the unmistakable tread of a child's shoe."
+              "result": "The plaster shows boot marks inside the fifth print."
             },
             {
               "label": "Measure the stride",
               "reward": "lantern",
-              "result": "The fifth foot skips every other paving stone."
+              "result": "The last step is just long enough for a child."
             }
           ]
         },
         {
           "title": "An Extra Apprentice",
-          "text": "A young dragon hunter wants to become a dragon instead. Scale needs an entrance exam.",
+          "text": "A young hunter has been practising walking like a dragon. Now he wants Scale to test his other skills.",
           "choices": [
             {
               "label": "Test the roar",
               "reward": "rally",
-              "result": "An entire window rattles. The child earns a place in the chorus."
+              "result": "Three windows rattle. Scale gives full marks."
             },
             {
               "label": "Test the appetite",
               "reward": "supper",
-              "result": "A tower of pancakes disappears. Scale signs the certificate."
+              "result": "The boy eats the exam paper. Scale declares him a natural."
             }
           ]
         }
@@ -361,33 +361,33 @@ export default {
       "events": [
         {
           "title": "A Rash of Rumours",
-          "text": "Sable diagnoses a fever that spreads whenever someone repeats the cure.",
+          "text": "Sable knows the cure for the fever. Trouble is, saying it out loud makes the listener sick.",
           "choices": [
             {
               "label": "Write the cure down",
               "reward": "permit",
-              "result": "The paper develops a rash of red punctuation."
+              "result": "Patients pass the note along in silence. The fever drops."
             },
             {
               "label": "Prescribe a quiet meal",
               "reward": "supper",
-              "result": "The tavern serves its first silent lunch. Even the soup whispers."
+              "result": "For once the whole ward finishes soup without trading rumours."
             }
           ]
         },
         {
           "title": "A Patient Zero",
-          "text": "The town crier has lost his voice and the fever has stopped. He needs a new trade.",
+          "text": "The fever stops when the town crier loses his voice. He still needs a way to deliver the news.",
           "choices": [
             {
               "label": "Teach him semaphore",
               "reward": "drill",
-              "result": "Flags carry the news without a single sneeze."
+              "result": "His flags announce rain. All the washing comes in on time."
             },
             {
               "label": "Give him a drum",
               "reward": "rally",
-              "result": "A healthy crowd learns the beat for fresh bread."
+              "result": "Three beats mean bread is ready. The bakery has a queue again."
             }
           ]
         }
@@ -410,33 +410,33 @@ export default {
       "events": [
         {
           "title": "Spare Minutes",
-          "text": "Cog Seven is running twelve minutes fast. The other six machines insist he is late.",
+          "text": "Cog Seven’s clock is twelve minutes fast. Six other machines swear he’s late for work.",
           "choices": [
             {
               "label": "Check the tower clock",
               "reward": "lantern",
-              "result": "A pigeon has been riding the minute hand downhill."
+              "result": "The tower is thirteen minutes fast. Cog really is late."
             },
             {
               "label": "Wind him backwards",
               "reward": "lesson",
-              "result": "Cog remembers a conversation nobody has had yet."
+              "result": "Cog walks backwards into yesterday’s lesson."
             }
           ]
         },
         {
           "title": "The Seventh Chime",
-          "text": "A school bell rings while the pupils are still at breakfast. Cog can change one timetable.",
+          "text": "The school bell rings before anyone finishes breakfast. Cog can change the class schedule.",
           "choices": [
             {
               "label": "Move the first lesson",
               "reward": "supper",
-              "result": "The pupils arrive fed and ready to explain fractions using toast."
+              "result": "The children finish breakfast. The teacher gets a second cup of tea."
             },
             {
               "label": "Start a clock class",
               "reward": "drill",
-              "result": "Six former prototypes learn to agree on noon."
+              "result": "The pupils fix the bell before the lesson ends."
             }
           ]
         }
@@ -459,33 +459,33 @@ export default {
       "events": [
         {
           "title": "Yesterday for Hire",
-          "text": "Lady Sand rents a spare hour to a bride who wants to hear her vows again.",
+          "text": "A bride asks Lady Sand for another hour. She wants to hear the wedding vows one more time.",
           "choices": [
             {
               "label": "Turn the glass",
               "reward": "lesson",
-              "result": "The bride hears her own voice shaking, then steadying."
+              "result": "The couple repeat their vows. The groom gets the names right this time."
             },
             {
               "label": "Read the guest book",
               "reward": "permit",
-              "result": "Every guest remembers a different promise."
+              "result": "Every guest has written down a favourite line. The bride reads them all."
             }
           ]
         },
         {
           "title": "An Hour Unclaimed",
-          "text": "The bride returns the last minute. Sand can give it to someone still waiting outside.",
+          "text": "The bride gives back one unused minute. Two people outside missed the whole ceremony.",
           "choices": [
             {
               "label": "Give it to the musician",
               "reward": "rally",
-              "result": "He finally lands the note that escaped him at the wedding."
+              "result": "The musician finally sits down and eats a slice of cake."
             },
             {
               "label": "Give it to the doorman",
               "reward": "lantern",
-              "result": "He spends sixty seconds watching his daughter dance."
+              "result": "The doorman steps inside for the family portrait."
             }
           ]
         }

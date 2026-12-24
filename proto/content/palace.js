@@ -18,33 +18,33 @@ export default {
       "events": [
         {
           "title": "A Quiet Emergency",
-          "text": "Roar IX spots a mouse on the royal pillow. His emergency licence only covers bears.",
+          "text": "Roar finds a mouse on the royal pillow. His orders only say what to do about bears.",
           "choices": [
             {
               "label": "Call it a small bear",
               "reward": "permit",
-              "result": "The palace accountant enters one exceptionally short bear in the ledger."
+              "result": "Roar files a bear report. He lists the weight in crumbs."
             },
             {
               "label": "Whisper a warning",
               "reward": "drill",
-              "result": "The mouse whispers back. It is looking for a missing tooth."
+              "result": "The mouse tiptoes off the pillow. The king sleeps on."
             }
           ]
         },
         {
           "title": "The Royal Exchange",
-          "text": "A child claims the mouse owes her a penny. Roar finds a tiny purse sewn into the pillow.",
+          "text": "A girl says the mouse owes her a penny. Roar finds a tiny purse stitched inside the pillowcase.",
           "choices": [
             {
               "label": "Pay the child",
               "reward": "supper",
-              "result": "She buys a bun and shares it with the exhausted mouse."
+              "result": "The girl tucks the penny away. The mouse keeps the purse."
             },
             {
               "label": "Hire the mouse",
               "reward": "rally",
-              "result": "The palace gains a night guard small enough to patrol the keyholes."
+              "result": "The mouse earns its first penny guarding the royal cheese."
             }
           ]
         }
@@ -67,33 +67,33 @@ export default {
       "events": [
         {
           "title": "At First Light",
-          "text": "Dawn's opponent challenges her to a duel at sunrise. The town has two official sunrises.",
+          "text": "Dawn agrees to duel at sunrise. The tower and the market disagree on when that is.",
           "choices": [
             {
               "label": "Trust the east tower",
               "reward": "lantern",
-              "result": "The first ray catches a second sword hidden in the grass."
+              "result": "Dawn arrives before her opponent. Her old teacher is already there."
             },
             {
               "label": "Wait for the market bell",
               "reward": "supper",
-              "result": "Both duellists finish breakfast. Neither remembers the original insult."
+              "result": "The crowd brings breakfast and stays for the duel."
             }
           ]
         },
         {
           "title": "Seconds Out",
-          "text": "The seconds insist on fighting in their employers' places. Dawn recognises her old instructor.",
+          "text": "The witnesses want to fight in place of the duellists. One of them taught Dawn how to hold a sword.",
           "choices": [
             {
               "label": "Offer wooden blades",
               "reward": "drill",
-              "result": "The instructor teaches a perfect parry and bows out undefeated."
+              "result": "The first blow showers the crowd with wood chips. Nobody bleeds."
             },
             {
               "label": "Declare a public lesson",
               "reward": "rally",
-              "result": "Children line the fence practising footwork with sticks."
+              "result": "By noon half the square knows how to parry."
             }
           ]
         }
@@ -116,33 +116,33 @@ export default {
       "events": [
         {
           "title": "The Honest Fool",
-          "text": "Grin finds a royal joke so accurate it has been classified as a state secret.",
+          "text": "Grin writes a joke about the palace. It’s so close to the truth the court declares it a state secret.",
           "choices": [
             {
               "label": "Perform it in mime",
               "reward": "lesson",
-              "result": "The ministers recognise themselves by their hats."
+              "result": "The ministers laugh until Grin copies the way they laugh."
             },
             {
               "label": "Submit a blank page",
               "reward": "permit",
-              "result": "The censor stamps it twice and laughs in spite of himself."
+              "result": "The king holds it up to the light and asks for a private reading."
             }
           ]
         },
         {
           "title": "The Last Audience",
-          "text": "The king summons Grin for a private performance. A dozen ears press against the door.",
+          "text": "The king wants to hear the joke alone. Six courtiers have their ears pressed to the door.",
           "choices": [
             {
               "label": "Open the door",
               "reward": "rally",
-              "result": "The king laughs first. His ministers take careful notes on when to join."
+              "result": "Six courtiers land in a heap. The king applauds the opening act."
             },
             {
               "label": "Tell the joke to a mirror",
               "reward": "lantern",
-              "result": "The king sees the punchline in his own face."
+              "result": "Grin watches the king try very hard not to laugh."
             }
           ]
         }
@@ -165,33 +165,33 @@ export default {
       "events": [
         {
           "title": "The Missing Scent",
-          "text": "Fang loses a burglar's trail in a perfume shop. One bottle smells like an empty room.",
+          "text": "Fang tracks a burglar into a perfume shop. The trail ends at a bottle with no scent at all.",
           "choices": [
             {
               "label": "Uncork the bottle",
               "reward": "lantern",
-              "result": "Every scent vanishes except a trace of wet wool."
+              "result": "The scent of wet wool fills the shop."
             },
             {
               "label": "Question the perfumer",
               "reward": "drill",
-              "result": "She admits selling invisibility for noses at half price."
+              "result": "The perfumer points to a trail of hoofprints behind the counter."
             }
           ]
         },
         {
           "title": "A Clean Getaway",
-          "text": "The burglar turns out to be a sheep retrieving its own fleece. Fang needs a closing statement.",
+          "text": "The burglar is a sheep trying to get its own fleece back. Fang still has to file a report.",
           "choices": [
             {
               "label": "Return the wool",
               "reward": "supper",
-              "result": "The sheep sleeps warmly and the shepherd learns to ask first."
+              "result": "The sheep leaves in a coat that fits perfectly."
             },
             {
               "label": "Charge the bottle",
               "reward": "permit",
-              "result": "The court locks the scent away in a tightly sealed evidence jar."
+              "result": "The bottle says nothing in its defence. Fang seals the case."
             }
           ]
         }
@@ -214,33 +214,33 @@ export default {
       "events": [
         {
           "title": "Contempt of Chair",
-          "text": "Judge Bench finds his chair on trial for collapsing during a verdict. The stool is a witness.",
+          "text": "Judge Bench’s chair collapsed during a verdict. Now the chair is on trial and a stool saw everything.",
           "choices": [
             {
               "label": "Hear the stool",
               "reward": "drill",
-              "result": "It describes a long history of unpaid overtime."
+              "result": "The stool blames a loose leg. The chair demands a carpenter."
             },
             {
               "label": "Examine the floor",
               "reward": "lantern",
-              "result": "Four deep dents reveal where the judge keeps his law books."
+              "result": "A missing screw turns up beneath the judge’s shoe."
             }
           ]
         },
         {
           "title": "A Seat of Justice",
-          "text": "The carpenter proposes a settlement. Bench can order repairs or try a standing court.",
+          "text": "The carpenter offers to fix the chair. Bench is beginning to see the appeal of standing up.",
           "choices": [
             {
               "label": "Order community repairs",
               "reward": "lesson",
-              "result": "Every defendant contributes a nail. The chair survives its first appeal."
+              "result": "The whole neighbourhood helps. Even the witness gets a polish."
             },
             {
               "label": "Hold court on foot",
               "reward": "rally",
-              "result": "Hearings become shorter than anyone thought legally possible."
+              "result": "Every hearing finishes before anyone’s knees give out."
             }
           ]
         }
@@ -263,33 +263,33 @@ export default {
       "events": [
         {
           "title": "Premature Fanfare",
-          "text": "Pip announces a royal arrival. The carriage is three counties away and the crowd is already cheering.",
+          "text": "Pip announces the queen and the crowd cheers. Her carriage is still three counties away.",
           "choices": [
             {
               "label": "Lead a rehearsal",
               "reward": "rally",
-              "result": "The townsfolk perfect a wave that travels from gate to palace."
+              "result": "By the third rehearsal the town can cheer in perfect unison."
             },
             {
               "label": "Serve the waiting crowd",
               "reward": "supper",
-              "result": "The pie sellers declare the delay a national holiday."
+              "result": "Pip hands out soup. The crowd starts cheering for the cook."
             }
           ]
         },
         {
           "title": "The Empty Carriage",
-          "text": "A carriage finally arrives carrying a note. The queen has walked in through the kitchen.",
+          "text": "The carriage pulls up empty. A note says the queen walked in through the kitchen.",
           "choices": [
             {
               "label": "Play for the coachman",
               "reward": "drill",
-              "result": "He stands a little taller and asks for a tune his mother knew."
+              "result": "The coachman bows. It’s the first fanfare he’s ever had."
             },
             {
               "label": "Escort the queen quietly",
               "reward": "permit",
-              "result": "She signs Pip's pardon with a floury thumb."
+              "result": "The queen slips upstairs with a warm pie and a grateful smile."
             }
           ]
         }
@@ -312,33 +312,33 @@ export default {
       "events": [
         {
           "title": "Reserved Seating",
-          "text": "Lily's empty funeral chair is occupied by a woman attending her own service.",
+          "text": "A woman takes the last seat at Lily’s funeral parlour. Her name is on the coffin.",
           "choices": [
             {
               "label": "Check the guest list",
               "reward": "permit",
-              "result": "A smudge has joined two names into one unfortunate announcement."
+              "result": "She’s listed twice, once as a guest and once as the deceased."
             },
             {
               "label": "Offer her tea",
               "reward": "supper",
-              "result": "She sits through a lovely speech and asks for a copy."
+              "result": "She takes a second cup and asks who picked the flowers."
             }
           ]
         },
         {
           "title": "A Living Eulogy",
-          "text": "The embarrassed mourners want their flowers back. Lily has a room full of unsaid kindness.",
+          "text": "The guest of honour is alive. The mourners want their flowers back, but nobody has read the tributes yet.",
           "choices": [
             {
               "label": "Invite everyone to speak",
               "reward": "rally",
-              "result": "The guest of honour hears fifty reasons to stay in town."
+              "result": "She gets to hear every kind word her friends had saved for the funeral."
             },
             {
               "label": "Carry the flowers to the hospital",
               "reward": "lantern",
-              "result": "Every bedside receives a bloom and a handwritten compliment."
+              "result": "The patients wake to fresh flowers beside their beds."
             }
           ]
         }
@@ -361,33 +361,33 @@ export default {
       "events": [
         {
           "title": "Permission to Haunt",
-          "text": "Wisp's first haunting is delayed by a locked door. He refuses to pass through without knocking.",
+          "text": "Wisp arrives for his first haunting. He could walk through the locked door, but that would be rude.",
           "choices": [
             {
               "label": "Knock in code",
               "reward": "drill",
-              "result": "A faint knock answers from inside the lock."
+              "result": "The door knocks back. It’s even more nervous than Wisp."
             },
             {
               "label": "Borrow a key",
               "reward": "permit",
-              "result": "The key turns itself and signs a visitor book."
+              "result": "The lock clicks open and the whole house shivers."
             }
           ]
         },
         {
           "title": "The House Guest",
-          "text": "The house is afraid of ghosts. Wisp suggests a trial stay in the attic.",
+          "text": "It’s the house itself that’s frightened of ghosts. Wisp offers to stay in the attic for one night.",
           "choices": [
             {
               "label": "Install a night light",
               "reward": "lantern",
-              "result": "The house stops creaking. Wisp finally gets a good day's sleep."
+              "result": "The house sleeps with one window glowing softly."
             },
             {
               "label": "Bake a welcome pie",
               "reward": "supper",
-              "result": "Steam drifts through Wisp in the shape of a grateful smile."
+              "result": "The smell of pie settles the creaking floorboards."
             }
           ]
         }
@@ -410,33 +410,33 @@ export default {
       "events": [
         {
           "title": "A Knight on Foot",
-          "text": "Giles arrives at the joust without a horse. The rules require four legs on the starting line.",
+          "text": "Giles forgot his horse. The tournament rules only say he needs four legs at the starting line.",
           "choices": [
             {
               "label": "Borrow a partner",
               "reward": "rally",
-              "result": "Two knights tie their belts together and practise a cautious trot."
+              "result": "Two knights stand together. The judges count four legs twice."
             },
             {
               "label": "Enter a wooden chair",
               "reward": "lesson",
-              "result": "The judges count twice. All four legs are present."
+              "result": "The chair passes inspection. Giles has to carry it to the start."
             }
           ]
         },
         {
           "title": "The Final Tilt",
-          "text": "The champion offers Giles his spare horse in exchange for a deliberate loss.",
+          "text": "The champion will lend Giles a horse on one condition. Giles has to lose on purpose.",
           "choices": [
             {
               "label": "Race on foot",
               "reward": "drill",
-              "result": "Giles crosses the line while the champion is still adjusting his saddle."
+              "result": "Giles loses by a nose. The horse offers him a lift home."
             },
             {
               "label": "Demand a fair mount",
               "reward": "permit",
-              "result": "The stable lends him a donkey with an impressive record of refusing bribes."
+              "result": "The judge draws lots for horses. The champion gets a pony."
             }
           ]
         }
@@ -459,33 +459,33 @@ export default {
       "events": [
         {
           "title": "One More Song",
-          "text": "Cora's contract demands an encore after every song, including the encore. The audience needs sleep.",
+          "text": "Cora has to sing one more song after every song. It’s past midnight and the audience can barely sit up.",
           "choices": [
             {
               "label": "Play a lullaby",
               "reward": "supper",
-              "result": "The entire front row falls asleep holding its applause."
+              "result": "Everyone falls asleep except Cora and the man checking the contract."
             },
             {
               "label": "Read the contract backwards",
               "reward": "lesson",
-              "result": "A small clause appears between the notes of the last bar."
+              "result": "The last clause says the audience can end the show."
             }
           ]
         },
         {
           "title": "The Silent Chord",
-          "text": "A demon auditor arrives to count the final note. Cora asks the audience for one last favour.",
+          "text": "A demon has come to check how the concert ends. Cora needs the audience’s help to get everyone home.",
           "choices": [
             {
               "label": "Hold a minute of silence",
               "reward": "lantern",
-              "result": "The auditor records a perfectly performed rest and closes the book."
+              "result": "The demon hears no encore and signs the release."
             },
             {
               "label": "Sing the ending together",
               "reward": "rally",
-              "result": "The contract splits across a hundred voices. Each owes less than a whisper."
+              "result": "The last note belongs to the audience. Cora is free to bow and leave."
             }
           ]
         }

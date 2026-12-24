@@ -1,39 +1,39 @@
 // One-line shouts over the battlefield, [English, Vietnamese]. Presentation only: the simulation never reads them.
 const hero={
-  reginald:[["Is it Tuesday? It feels like Tuesday.","Hôm nay thứ Ba à? Nghe mùi thứ Ba lắm."],["Mind the shield. It is rented.","Cẩn thận cái khiên. Đồ thuê đấy."],["I would like to go home now.","Ta muốn về nhà rồi."]],
-  griselda:[["Abracadavra! ...close enough.","Úm ba la xì bùm! ...gần đúng."],["The duck advises against this.","Con vịt khuyên không nên."],["That was meant to be a sandwich.","Đáng lẽ nó phải thành bánh mì kẹp."]],
-  bardolph:[["This goes in verse nine!","Cái này vào khổ thứ chín!"],["Applause later, please.","Vỗ tay sau nhé."],["Nothing rhymes with ouch!","Chẳng gì vần với chữ ái!"]],
-  chester:[["I am a person. Watch me.","Tôi là người. Nhìn đây."],["Please do not open me.","Xin đừng mở tôi."],["My hinges!","Bản lề của tôi!"]],
-  hilda:[["Rent. Is. Due.","Tiền. Nhà. Đâu."],["Mind the cardigan!","Coi chừng cái áo len!"],["I am perfectly calm.","Ta hoàn toàn bình tĩnh."]],
-  wick:[["No nets this time!","Lần này không có lưới đâu!"],["That was my good pebble.","Viên sỏi xịn của tôi đấy."],["I want this in writing!","Tôi muốn có giấy tờ!"]]
+  reginald:[["Another Tuesday ambush?","Lại bị phục kích vào thứ Ba à?"],["That shield’s rented!","Khiên đi thuê đấy!"],["Can we go home yet?","Về nhà được chưa?"]],
+  griselda:[["Abraca… close enough!","Úm ba… thôi kệ!"],["My duck says run!","Vịt bảo chạy đi!"],["I asked for a sandwich!","Tôi gọi bánh mì cơ mà!"]],
+  bardolph:[["That’s my next verse!","Có lời mới rồi!"],["Save the applause!","Để lát hãy vỗ tay!"],["What rhymes with pain?","Đau vần với gì nhỉ?"]],
+  chester:[["Chests fight back!","Rương cũng biết đánh!"],["No peeking inside!","Cấm nhìn trộm!"],["Watch the hinges!","Coi chừng bản lề!"]],
+  hilda:[["Where’s my rent?","Tiền trọ đâu rồi?"],["Hands off the wool!","Buông áo len ra!"],["I’m calm. See?","Ta vẫn bình tĩnh đấy!"]],
+  wick:[["Keep that net away!","Cất cái lưới đi!"],["My best pebble!","Viên sỏi quý của tôi!"],["Get me a receipt!","Đưa biên lai đây!"]]
 };
 const foe={
-  brawler:[["I was told there would be soup!","Người ta bảo có súp cơ mà!"],["Outside! We are outside? Good.","Ra ngoài! Đang ở ngoài à? Tốt."]],
-  slinger:[["This is unpaid, you know.","Việc này không lương đâu đấy."],["Can you sign my timesheet?","Ký bảng chấm công giúp được không?"]],
-  clerk:[["Do you have an appointment?","Anh chị có hẹn trước không?"],["Wrong queue!","Sai hàng rồi!"]],
-  netter:[["Ribbit. Legally.","Ộp. Theo luật."],["Catch and do not release!","Bắt và không thả!"]],
-  brute:[["OINK, but threatening.","ỦN ỈN, nhưng đe dọa."]],
-  toad:[["I was a prince. It was dull.","Ta từng là hoàng tử. Chán lắm."],["Behold! Mud.","Chiêm ngưỡng đi! Bùn."]],
-  mimic:[["Free treasure! Honest!","Kho báu miễn phí! Thật đấy!"]],
-  piglet:[["You will never hold me!","Không ai giữ nổi ta!"]],
-  troll:[["Exact change only!","Chỉ nhận tiền lẻ!"],["Toll just went up.","Phí vừa tăng."]],
-  inspector:[["This will go in your file.","Chuyện này sẽ vào hồ sơ."],["Three violations already.","Đã ba lỗi vi phạm rồi."]],
-  bat:[["It is past your bedtime.","Quá giờ đi ngủ rồi đấy."],["Knitted it myself.","Tự đan đấy."]],
-  memo:[["As per my last memo...","Như công văn trước tôi đã nêu..."],["I died waiting for a reply.","Tôi chết trong lúc chờ phản hồi."]],
-  skeleton:[["What do we want? Skin!","Chúng ta đòi gì? Da!"],["I have a bone to pick.","Tôi có chuyện xương xẩu cần nói."]],
-  drowned:[["Caution: wet everything.","Cẩn thận: cái gì cũng ướt."],["Ribbit. Posthumously.","Ộp. Truy tặng."]],
-  gargoyle:[["Gravel in my knees again.","Lại sỏi trong đầu gối."],["Get off the lawn.","Tránh xa bãi cỏ."]],
-  typo:[["I mean every wrod!","Tôi nói thạt lòng đấy!"]],
-  extra:[["Extra! Extra! You!","Tin nóng! Tin nóng! Là bạn!"]],
-  redpen:[["This sentence is you. Delete.","Câu này là bạn. Xóa."],["Too many adjectives.","Nhiều tính từ quá."]],
-  knight:[["I am the brave version.","Tôi là bản dũng cảm."]],
-  columnist:[["Sources say you are losing.","Nguồn tin cho biết bạn đang thua."]],
-  editor:[["I am you, minus the mistakes.","Tôi là bạn, trừ đi những lỗi sai."],["Hold still. You are being improved.","Đứng yên. Bạn đang được cải thiện."]],
-  librarian:[["Shhh. Forever.","Suỵt. Mãi mãi."],["You bent a page in 1204.","Năm 1204 ngươi làm quăn một trang."],["This is due back yesterday.","Hạn trả là hôm qua."]]
+  brawler:[["Where’s my soup?","Súp của tôi đâu?"],["Take it outside! Oh.","Ra ngoài đánh! À, quên."]],
+  slinger:[["I work for free here!","Tôi làm không công đấy!"],["Sign my hours first!","Ký chấm công đã!"]],
+  clerk:[["Did you book a fight?","Đặt lịch đánh chưa?"],["Back of the line!","Xuống cuối hàng!"]],
+  netter:[["Croak if you surrender!","Chịu thua thì kêu ộp!"],["Into the net you go!","Vào lưới nào!"]],
+  brute:[["OINK! Scared yet?","Ủn ỉn! Sợ chưa?"]],
+  toad:[["Being a prince was dull.","Làm hoàng tử chán lắm."],["Have some mud!","Ăn bùn đi!"]],
+  mimic:[["Free gold! Come closer!","Vàng đây! Lại gần đi!"]],
+  piglet:[["Can’t catch me!","Đố bắt được ta!"]],
+  troll:[["No change given!","Không trả tiền thừa!"],["Double toll today!","Hôm nay phí gấp đôi!"]],
+  inspector:[["I’m writing you up.","Tôi lập biên bản đây."],["Three fines so far!","Ba phiếu phạt rồi!"]],
+  bat:[["Lights out, everyone!","Tắt đèn đi ngủ!"],["Like my cape?","Áo choàng đẹp chứ?"]],
+  memo:[["Read my last letter!","Đọc công văn trước đi!"],["Still waiting for a reply.","Chết rồi vẫn đợi thư."]],
+  skeleton:[["We want our skin back!","Trả da cho bọn tôi!"],["That’s my good knee!","Chân lành của tôi!"]],
+  drowned:[["Mind the puddle!","Coi chừng trượt!"],["Still croaking down here.","Chìm rồi vẫn ộp được."]],
+  gargoyle:[["My knees are crumbling!","Đầu gối vỡ vụn rồi!"],["Off my grass!","Đừng giẫm cỏ!"]],
+  typo:[["I never make mitsakes!","Tôi viết đún mà!"]],
+  extra:[["Breaking news! You lose!","Tin nóng! Bạn thua!"]],
+  redpen:[["Cross that hero out!","Gạch tên kẻ đó!"],["Cut three more words!","Bớt ba chữ nữa!"]],
+  knight:[["I’m the brave one!","Ta mới là kẻ gan dạ!"]],
+  columnist:[["I hear you’re losing!","Nghe đồn sắp thua rồi!"]],
+  editor:[["I’m your replacement.","Tôi đến thay bạn đây."],["Hold still for edits!","Đứng yên cho tôi sửa!"]],
+  librarian:[["Quiet in the stacks!","Trong thư viện, nói khẽ!"],["You folded that page!","Ai cho gấp góc sách?"],["A day late already!","Quá hạn một ngày rồi!"]]
 };
-const start=[["Together, then!","Cùng lên nào!"],["Everyone remembers the plan? No? Good.","Ai nhớ kế hoạch không? Không à? Tốt."],["I left the stove on.","Tôi quên tắt bếp."]];
-const cheer=[["Did we win? We won!","Thắng à? Thắng rồi!"],["Somebody write this down!","Ai đó ghi lại đi!"],["Lunch?","Ăn trưa chứ?"]];
-const pain=[["Ow. Noted.","Ái. Đã ghi nhận."],["Not the face!","Đừng đánh vào mặt!"],["That felt personal.","Đòn đó có thù riêng."]];
+const start=[["Stay close!","Đi sát nhau!"],["Who brought the plan?","Ai cầm bản kế hoạch?"],["Did I turn the stove off?","Tắt bếp chưa nhỉ?"]];
+const cheer=[["We did it!","Mình thắng rồi!"],["Put that in the paper!","Đăng báo đi!"],["Who’s buying lunch?","Ai khao cơm đây?"]];
+const pain=[["Ow! I felt that!","Ái! Đau đấy!"],["Spare the face!","Chừa mặt ra!"],["Did I offend you?","Tôi đắc tội gì à?"]];
 const pick=(list,n)=>list[Math.abs(n)%list.length];
 export function bark(kind,key,side,n,lang) {
   const own=side?foe[key]:hero[key];

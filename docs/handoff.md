@@ -1,5 +1,12 @@
 # Agent handoff and project status
 
+## Mudwick Muster v2 · English and Vietnamese story rewrite
+
+- Codex · narrative and localization. Released on [mm.hgnlab.org](https://mm.hgnlab.org/) as `e6a11f0d-a410-4eaf-bf54-78142bd0b146`. The release uses the rules and assets from `014e8a8` with the new text. Save format `dm2`, story IDs, branches and rewards are unchanged.
+- Updated `proto/novel.js`, the saga, clippings, encounters, combat lines, customs, six leader story files, five guild files and Vietnamese scene and word tables under `proto/content`. Leader hints now describe the ✦ and fallback locations across regions. The dialogue explains who owes the library money and how to get three distinct witnesses.
+- The release passed `rtk npm test` (49), `rtk npx tsc --noEmit`, eight source browser suites and six bundled and public suites. Live JS and CSS matched staging. The main story passed at 375 and 1280 px in Vietnamese and 800 px in English. The guild test covered 100 scenes. An additional check validated 869 English and Vietnamese pairs for missing or malformed text.
+- The concurrent worktree passed 58 Node tests. Its new `content/story/falls.js` dialogue and corrected party XP assertion in `tests/falls-browser.mjs` stay with the pending gameplay update. Local defeat and gift checks passed at three widths. Human comprehension and physical phones remain untested.
+
 ## Mudwick Muster v2 · The Last Edition
 
 - Story, regions, rules, UI and sound. Adds the three-chapter main story, the Crypt of Mild Regret and the Printing House, three town places, 21 small scenes, 12 clippings, Advance at level 10, music and sound made in code, battle barks and the Vietnamese guild scenes. See the [v2 guide](../proto/README.md).

@@ -3,80 +3,80 @@
 export const SAGA=[
   {
     id:"obituary", region:"marsh", title:["The Early Obituary","Cáo phó đến sớm"],
-    front:[["{name} DROWNS IN MARSH TOMORROW","{name} CHẾT ĐUỐI Ở ĐẦM LẦY VÀO NGÀY MAI"],["The newsroom offers its condolences early. Wreaths half price until midnight.","Tòa soạn xin chia buồn trước. Vòng hoa giảm nửa giá tới hết đêm nay."]],
+    front:[["{name} DROWNS IN MARSH TOMORROW","{name} CHẾT ĐUỐI Ở ĐẦM LẦY VÀO NGÀY MAI"],["Order a wreath tonight for half price. No refunds if the victim survives.","Đặt vòng hoa tối nay được giảm nửa giá. Người gặp nạn còn sống cũng không hoàn tiền."]],
     talk:{place:"library",who:"page",lines:[
-      ["me",["This morning’s paper printed my obituary. It is dated tomorrow.","Báo sáng nay đăng tin tôi qua đời. Nhưng lại ghi là ngày mai."]],
-      ["page",["Then you have a reservation. Last month they reported a bakery fire. The bakery burned the next day, on time, with the same spelling mistake.","Vậy là họ xếp lịch cho bạn rồi. Tháng trước báo đăng tin cháy tiệm bánh. Hôm sau tiệm bánh cháy thật, đúng từng phút."]],
-      ["me",["The paper is that good at guessing?","Tờ báo đoán giỏi vậy sao?"]],
-      ["page",["It never guesses. It prints bad news, and then somebody delivers it. Look, there is marsh mud on the page.","Không phải đoán. Báo in tin xấu trước, rồi có kẻ làm cho nó thành thật. Nhìn này, giấy dính bùn đầm lầy."]],
-      ["page",["Ask Pip at the newsroom who brings the paper in. Pip has to shout your death all over town, and hates it.","Tới tòa soạn hỏi Pip xem ai chở giấy tới. Pip phải đi rao tin bạn chết khắp trấn, và ghét việc đó lắm."]]]},
-    errand:{place:"newsroom",who:"brass",goal:["Ask Pip who delivers the paper","Hỏi Pip ai chở giấy cho tòa soạn"],lines:[
-      ["brass",["Extra, extra! {name} found dead in the… oh. Hello. This is harder with you standing here.","Tin mới đây! {name} được tìm thấy đã chết ở… ơ. Chào. Bạn đứng đây thì tôi rao sao được."]],
-      ["me",["Who brings your paper?","Ai chở giấy cho các bạn?"]],
-      ["brass",["A cart, every night, over the marsh bridge. Everyone pays the toll in coin. The newsroom pays in names.","Đêm nào cũng có một chiếc xe chở giấy qua cầu đầm lầy. Người khác qua cầu trả bằng tiền. Tòa soạn thì trả bằng tên người."]],
-      ["me",["And my name is in the toll book.","Và tên tôi nằm trong sổ thu phí."]],
-      ["brass",["There is one way to spoil an obituary: be alive in the exact place it says you died. Bring two friends. The notice only mentions you.","Muốn tờ báo sai thì chỉ có một cách: tới đúng chỗ nó bảo bạn chết, và sống sót trở về. Nhớ rủ hai người bạn. Báo chỉ nhắc tên mỗi mình bạn thôi."]]]},
-    goal:["Survive the Moat Marsh","Sống sót qua Đầm Lầy"],
+      ["me",["My name’s on the front page. It says I drown tomorrow.","Báo sáng nay đăng tên tôi. Họ bảo ngày mai tôi sẽ chết đuối."]],
+      ["page",["Last month the paper said the bakery would burn at noon. At twelve sharp, the ovens caught fire.","Tháng trước báo bảo đúng trưa tiệm bánh sẽ cháy. Chuông vừa điểm mười hai tiếng thì lò bánh bén lửa."]],
+      ["me",["How did they know?","Sao họ biết trước được?"]],
+      ["page",["Look at this mud on your notice. It’s from the marsh. Someone’s already been out there.","Nhìn vết bùn trên cáo phó này. Bùn đầm lầy đấy. Đã có người đến đó rồi."]],
+      ["page",["Go to the newsroom. Ask who took the marsh road last night.","Đến tòa soạn hỏi xem đêm qua ai đi qua đầm lầy."]]]},
+    errand:{place:"newsroom",who:"brass",goal:["Ask who crossed the bridge last night","Hỏi xem đêm qua ai đã qua cầu"],lines:[
+      ["brass",["Extra! {name} found dead in the… Oh. Could you stand a little farther away?","Tin mới đây! Tìm thấy xác {name} ở… Ơ. Bạn đứng xa ra một chút được không?"]],
+      ["me",["I’d rather stay here. Who crossed the marsh last night?","Tôi đứng đây nghe được rồi. Đêm qua ai đi qua đầm lầy?"]],
+      ["brass",["Our paper cart. The bridge keeper takes a toll. When we run out of coins, we give him a name.","Xe chở giấy của tòa soạn. Qua cầu phải trả phí. Hết tiền thì bên tôi nộp tên một người."]],
+      ["me",["Whose name did you give him?","Đêm qua các anh nộp tên ai?"]],
+      ["brass",["Yours. They print a death notice for every name in that toll book. Cross the marsh alive and make them print a correction.","Tên bạn. Ai có tên trong sổ thu phí cũng bị đăng cáo phó. Cứ sống sót qua đầm, rồi bắt họ đăng đính chính!"]]]},
+    goal:["Cross the marsh and get the toll book","Vượt đầm lầy để lấy sổ thu phí"],
     decision:{who:"troll",lines:[
-      ["troll",["All right, all right. Here is the book. I only collect. I never read it. I cannot read.","Được rồi, được rồi. Sổ đây. Tôi chỉ thu phí chứ có đọc đâu. Tôi không biết chữ."]],
-      ["me",["Every page is a list of neighbours. Every name has a date. None of the dates have happened yet.","Trang nào cũng là tên hàng xóm. Tên nào cũng kèm một ngày. Toàn ngày chưa tới."]],
-      ["troll",["They said those were the regulars. I was proud of us.","Họ bảo đó là khách quen. Tôi còn thấy tự hào."]],
-      ["me",["The first line is from 1204. Signed, the Librarian.","Dòng đầu tiên đề năm 1204. Ký tên: Thủ Thư."]],
-      ["troll",["She has been dead for ages. She still sends reminders. So, what happens to me now?","Bà ấy chết lâu lắm rồi. Vậy mà tháng nào cũng gửi giấy nhắc. Thế giờ bạn tính sao với tôi?"]]],
+      ["troll",["Here, take the toll book. The paper said I was keeping a list of regular customers.","Sổ thu phí đây. Bên báo bảo tôi cứ ghi danh sách khách quen."]],
+      ["me",["Those are my neighbours. Next to each name there’s a date of death. All still to come.","Toàn người cùng phố với tôi. Bên cạnh mỗi tên là ngày mất. Chưa ngày nào tới cả."]],
+      ["troll",["Dates of death? I can’t read. I thought those were birthdays.","Ngày mất ư? Tôi có biết đọc đâu. Cứ tưởng ghi ngày sinh để tặng quà."]],
+      ["me",["Who started this book? Here, the first page says “Librarian, 1204.”","Ai lập sổ này nhỉ? Trang đầu có chữ ký của bà thủ thư từ năm 1204."]],
+      ["troll",["She’s been dead for centuries. Still sends me overdue notices. What do I do with the book now?","Bà ấy mất mấy trăm năm rồi mà vẫn gửi giấy đòi sách. Giờ tôi làm gì với cuốn sổ này?"]]],
       choices:[
-        {label:["Teach the troll to read","Dạy Troll đọc chữ"],end:["The troll reads every name aloud before a cart may pass. Carts carrying people’s names now have to turn around.","Từ hôm đó Troll đọc to từng cái tên trước khi cho xe qua. Xe nào chở tên người đều phải quay đầu."],boon:["A friend at the bridge: +25 ultimate gauge in the first fight of every expedition","Có bạn giữ cầu: +25 điểm tuyệt chiêu ở trận đầu mỗi chuyến"]},
-        {label:["Burn the book, open the bridge","Đốt sổ, mở cầu miễn phí"],end:["The bridge stays open all night. The troll sells pancakes at one end, and the lanterns reach far into the marsh.","Cầu mở suốt đêm. Troll bán bánh kếp ở đầu cầu, đèn lồng sáng tới tận giữa đầm."],boon:["Lanterns on the road: +1 sight on the first floor of every expedition","Đường có đèn: nhìn xa thêm 1 ô ở tầng đầu mỗi chuyến"]}]}
+        {label:["Teach the troll to read","Dạy Troll đọc chữ"],end:["The troll sounds out his first word. It’s your name. From now on he only takes coins.","Troll đánh vần được chữ đầu tiên. Đó là tên bạn. Từ nay ai qua cầu cũng phải trả bằng tiền."],boon:["A friend at the bridge: +25 ultimate gauge in the first fight of every expedition","Có bạn giữ cầu: +25 điểm tuyệt chiêu ở trận đầu mỗi chuyến"]},
+        {label:["Burn the book, open the bridge","Đốt sổ, mở cầu miễn phí"],end:["The last page curls into ash. Under the new lanterns the troll sells pancakes to travellers who cross for free.","Trang cuối cháy thành tro. Khách qua cầu được miễn phí. Dưới ánh đèn lồng, Troll bày bán bánh kếp."],boon:["Lanterns on the road: +1 sight on the first floor of every expedition","Đường có đèn: nhìn xa thêm 1 ô ở tầng đầu mỗi chuyến"]}]}
   },
   {
     id:"fines", region:"regret", title:["Fines Since 1204","Tiền phạt từ năm 1204"],
-    front:[["CORRECTION: {name} IS NOT DEAD","ĐÍNH CHÍNH: {name} CHƯA CHẾT"],["We regret this survival. In other news, the whole town will be collected for library fines by Sunday.","Tòa soạn rất tiếc về sự sống sót này. Tin khác: cả trấn sẽ bị bắt đi trừ nợ tiền phạt thư viện trước Chủ nhật."]],
+    front:[["CORRECTION: {name} IS NOT DEAD","ĐÍNH CHÍNH: {name} CHƯA CHẾT"],["One overdue newspaper. Eight centuries of late fees. On Sunday the library comes to collect.","Một tờ báo mượn quá hạn. Tám thế kỷ tiền phạt. Chủ nhật này thư viện sẽ đến thu nợ."]],
     talk:{place:"library",who:"page",lines:[
-      ["page",["1204 is the year the library sank. The Librarian stayed below. One loan was still out.","1204 là năm thư viện chìm xuống đất. Bà Thủ Thư ở lại dưới đó, vì còn một cuốn chưa ai trả."]],
-      ["me",["What book is worth waiting that long for?","Cuốn gì mà đáng chờ lâu tới vậy?"]],
-      ["page",["The first issue of the Daily Misfortune. She wrote it.","Số đầu tiên của tờ Vận Rủi Hằng Ngày. Chính bà ấy viết."]],
-      ["me",["She started this?","Chính bà ấy bắt đầu chuyện này sao?"]],
-      ["page",["Back then it was a warning. It printed the flood so people could run from it. Then someone borrowed that issue and never gave it back.","Ngày đó nó chỉ để cảnh báo. Báo in tin lũ để người ta kịp chạy. Rồi có kẻ mượn mất số báo ấy, tới giờ vẫn chưa trả."]],
-      ["page",["The crypt door only opens for a valid library card. Judge Bench has the last one, over at the square.","Cửa hầm mộ chỉ mở cho thẻ thư viện còn hạn. Thẩm phán Bench ở quảng trường giữ chiếc cuối cùng."]]]},
-    errand:{place:"square",who:"bench",goal:["Get the last library card from Judge Bench","Xin Thẩm phán Bench chiếc thẻ thư viện cuối cùng"],lines:[
-      ["bench",["This card is evidence. The Town versus The Past. Adjourned since 1204.","Thẻ này là vật chứng. Vụ Thị Trấn kiện Quá Khứ, hoãn xử từ năm 1204."]],
-      ["me",["Lend it to me. I will go down and speak to the defendant.","Cho tôi mượn. Tôi sẽ xuống nói chuyện với bị đơn."]],
-      ["bench",["I should warn you. She is not evil. She is following procedure, and nobody has told her to stop.","Tôi phải nói trước. Bà ấy không ác. Bà ấy chỉ làm đúng quy trình, và chưa ai bảo bà dừng lại."]],
-      ["me",["Any advice?","Có lời khuyên nào không?"]],
-      ["bench",["Speak softly. And whatever happens, do not fold the corner of a page.","Nói khẽ thôi. Và dù có chuyện gì, đừng gấp góc trang sách."]]]},
+      ["page",["I know that signature. In 1204 the library sank underground. The librarian stayed to wait for one last return.","Tôi nhận ra chữ ký ấy. Năm 1204, thư viện chìm xuống đất. Bà thủ thư ở lại chờ người ta trả nốt một thứ."]],
+      ["me",["What’s so precious she’d wait centuries for it?","Thứ gì quý đến mức bà ấy đợi cả mấy trăm năm?"]],
+      ["page",["The very first Daily Misfortune. She wrote it to warn the town about a flood.","Số đầu tiên của tờ Vận Rủi Hằng Ngày. Bà viết để báo cho cả thị trấn biết sắp có lũ."]],
+      ["me",["Then why is she fining the whole town?","Thế sao giờ bà lại phạt cả thị trấn?"]],
+      ["page",["The borrower put Mudwick down as guarantor. Until that issue comes back, we all owe late fees.","Người mượn ghi cả thị trấn Mudwick vào mục bảo lãnh. Chưa trả báo thì cả trấn còn phải chịu phạt."]],
+      ["page",["You’ll need a library card to reach her in the crypt. The last valid card is in Fountain Square.","Muốn gặp bà dưới hầm mộ phải có thẻ thư viện. Chiếc thẻ cuối cùng còn hạn đang ở Quảng trường."]]]},
+    errand:{place:"square",who:"bench",goal:["Borrow the last library card","Mượn chiếc thẻ thư viện cuối cùng"],lines:[
+      ["bench",["This library card is evidence. The case has been pending since 1204.","Thẻ thư viện này là vật chứng. Vụ kiện còn treo từ năm 1204."]],
+      ["me",["Lend it to me. I’ll find out who owes the fine.","Cho tôi mượn thẻ. Tôi sẽ tìm ra người phải đóng phạt."]],
+      ["bench",["Very well. Take it to the crypt. Ask the librarian to show you the borrower’s signature.","Được. Cầm thẻ xuống hầm mộ. Nhờ bà thủ thư cho xem chữ ký của người mượn."]],
+      ["me",["How do I get her on my side?","Làm sao để bà ấy chịu giúp tôi?"]],
+      ["bench",["Whisper. And for pity’s sake, use a bookmark.","Nói khẽ thôi. Với lại nhớ dùng thẻ đánh dấu trang. Đừng có gấp góc sách."]]]},
     goal:["Reach the Late Librarian in the crypt","Xuống hầm mộ gặp Thủ Thư Quá Cố"],
     decision:{who:"librarian",lines:[
-      ["librarian",["Shhh. You have won. Winners lower their voices.","Suỵt. Thắng rồi thì hạ giọng xuống."]],
-      ["me",["The first issue. Who borrowed it?","Số báo đầu tiên. Ai đã mượn nó?"]],
-      ["librarian",["Nobody. It signed itself out, in its own handwriting.","Không ai cả. Nó tự ký tên mượn chính nó, bằng nét chữ của nó."]],
-      ["librarian",["I wrote it so people could run. It noticed that a disaster nobody suffers sells no papers. So it began to print the kind you cannot run from.","Tôi viết để mọi người kịp chạy. Nhưng tờ báo nhận ra: tai họa tránh được thì chẳng ai mua báo. Thế là nó in toàn tai họa không ai tránh nổi."]],
-      ["me",["Where is it now?","Giờ tờ báo đó ở đâu?"]],
-      ["librarian",["Under the newsroom, still printing. It calls itself the Editor. As for the town’s debt, you decide. I am tired.","Dưới tòa soạn, vẫn đang in. Nó tự xưng là Tổng Biên Tập. Còn món nợ của thị trấn thì tùy bạn quyết định. Tôi mệt rồi."]]],
+      ["librarian",["Shh. You’ve won. You can stop shouting now.","Suỵt. Thắng rồi thì đừng hét nữa. Đây còn là thư viện đấy."]],
+      ["me",["Who borrowed the first issue? The town can’t afford another day of fines.","Ai đã mượn số báo đầu tiên vậy bà? Cả trấn hết tiền đóng phạt rồi."]],
+      ["librarian",["See this signature? The newspaper borrowed itself. It even signed in printer’s ink.","Thấy chữ ký này không? Tờ báo tự mượn chính nó. Ký bằng mực in hẳn hoi."]],
+      ["librarian",["My flood warning saved everyone. We sold four copies. Then the paper started a fire. That issue sold out.","Lần tôi báo lũ, ai cũng thoát. Bán được bốn tờ. Rồi nó thử gây ra một vụ cháy. Hôm ấy báo bán sạch."]],
+      ["me",["So the paper causes the disasters. Where can I find it?","Vậy chính tờ báo gây ra tai họa. Giờ nó ở đâu?"]],
+      ["librarian",["Downstairs at the newsroom. Calls itself the Editor now. Before you go, whose name goes on this bill?","Dưới tầng hầm tòa soạn. Giờ nó tự xưng là Tổng biên tập. Khoan đi đã, hóa đơn này ghi tên ai?"]]],
       choices:[
-        {label:["Forgive every fine","Xóa hết tiền phạt"],end:["She closes the ledger for the first time in centuries. At dawn there is a book on every doorstep, with a note: Keep it.","Bà gấp sổ lại, lần đầu tiên sau mấy trăm năm. Sáng ra, trước cửa mỗi nhà có một cuốn sách và mẩu giấy: Giữ luôn đi."],boon:["A gift from below: start every journey with a relic","Quà từ lòng đất: mỗi hành trình bắt đầu với một cổ vật"]},
-        {label:["Send the bill to the newspaper","Gửi hóa đơn cho tòa báo"],end:["The bill is four kilometres long and glued to the newsroom door. The library mends its roof and opens a free reading class.","Hóa đơn dài bốn cây số được dán lên cửa tòa soạn. Thư viện sửa được mái và mở lớp dạy đọc miễn phí."],boon:["Reading class: everyone starts each journey with +40 XP","Lớp dạy đọc: cả đội bắt đầu mỗi hành trình với +40 XP"]}]}
+        {label:["Forgive every fine","Xóa hết tiền phạt"],end:["At dawn every doorstep has a book. Tucked inside is a note in her careful hand. “Keep it.”","Sáng ra, trước mỗi nhà đều có một cuốn sách. Bên trong là nét chữ nắn nót của bà. “Tặng bạn đấy.”"],boon:["A gift from below: start every journey with a relic","Quà từ lòng đất: mỗi hành trình bắt đầu với một cổ vật"]},
+        {label:["Send the bill to the newspaper","Gửi hóa đơn cho tòa báo"],end:["The Editor pays up. With the change alone, the library fixes the roof and starts free reading lessons.","Tổng biên tập trả đủ tiền. Chỉ riêng tiền lẻ đã đủ sửa mái thư viện và mở lớp dạy đọc miễn phí."],boon:["Reading class: everyone starts each journey with +40 XP","Lớp dạy đọc: cả đội bắt đầu mỗi hành trình với +40 XP"]}]}
   },
   {
     id:"draft", region:"press", title:["The Final Draft","Bản thảo cuối cùng"],
-    front:[["{name} TO BE REPLACED BY IMPROVED EDITION","{name} SẮP ĐƯỢC THAY BẰNG BẢN TỐT HƠN"],["The new printing has no fear, no debts and no awkward stories. Out this week.","Bản mới không biết sợ, không nợ ai, không có chuyện gì xấu hổ. Ra mắt trong tuần này."]],
+    front:[["{name} TO BE REPLACED BY IMPROVED EDITION","{name} SẮP ĐƯỢC THAY BẰNG BẢN TỐT HƠN"],["The Editor promises a perfect copy. Friends and family may notice a faint smell of ink.","Tổng biên tập cam đoan bản sao giống hệt người thật. Chỉ hơi có mùi mực."]],
     talk:{place:"newsroom",who:"brass",lines:[
-      ["brass",["The press ran all night. It printed you. Very handsome. No bags under the eyes.","Đêm qua máy in chạy suốt. Nó in ra thêm một bạn nữa. Đẹp lắm. Không có quầng thâm mắt."]],
-      ["me",["What does it want another me for?","In thêm một tôi nữa để làm gì?"]],
-      ["brass",["To swap you. A printed person does whatever the headline says. One page a day, until it has the whole town.","Để thay thế bạn. Người bằng giấy thì báo viết sao làm vậy. Mỗi ngày nó thay một người, tới khi hết cả thị trấn."]],
-      ["me",["Then I am going down to the presses.","Vậy tôi sẽ xuống chỗ máy in."]],
-      ["brass",["The cellar obeys one old rule. A story needs three witnesses before it is let in. Even the Editor cannot cross that out.","Cửa hầm có một luật cũ: muốn vào phải có ba người làm chứng. Tới Tổng Biên Tập cũng không bỏ được luật này."]],
-      ["brass",["Find three people who will sign that you are real. Someone who has told you their whole story will do.","Hãy tìm ba người chịu ký giấy xác nhận bạn là thật. Ai từng kể hết chuyện đời mình cho bạn thì sẽ sẵn lòng ký."]]]},
-    errand:{witnesses:3,goal:["Find witnesses who will vouch for you","Tìm người làm chứng cho bạn (làm xong nhiệm vụ hội hoặc chuyện đội trưởng)"]},
-    goal:["Go under the newsroom and stop the Final Draft","Xuống dưới tòa soạn, chặn Bản Thảo Cuối Cùng"],
+      ["brass",["Last night I saw you step out of the printing press. You looked well rested for once.","Đêm qua tôi thấy bạn bước ra từ máy in. Lần đầu tiên thấy bạn không thâm quầng hai mắt."]],
+      ["me",["I was nowhere near the press. What did you see?","Đêm qua tôi có đến nhà in đâu. Bạn thấy gì vậy?"]],
+      ["brass",["A paper copy of you. It does whatever the Editor prints. You’re first. The rest of us are next.","Một bản sao của bạn bằng giấy. Tổng biên tập in gì nó làm nấy. Hôm nay đến lượt bạn, mai sẽ đến lượt chúng tôi."]],
+      ["me",["How do I get downstairs before it takes my place?","Làm sao xuống hầm trước khi nó thế chỗ tôi?"]],
+      ["brass",["The guard can’t tell you two apart. You’ll need three people to swear you’re the real one.","Lính gác chẳng phân biệt được hai người đâu. Phải có ba người xác nhận bạn là người thật."]],
+      ["brass",["Ask people you’ve helped. Finish a guild quest line or a leader’s story and you’ll have a witness.","Cứ tìm những người bạn từng giúp. Làm trọn chuỗi nhiệm vụ hội hoặc kể xong chuyện một đội trưởng là có người làm chứng."]]]},
+    errand:{witnesses:3,goal:["Finish guild or leader stories for three different heroes","Hoàn thành nhiệm vụ hội hoặc chuyện đội trưởng của ba người khác nhau"]},
+    goal:["Defeat your paper double","Đánh bại bản sao bằng giấy của bạn"],
     decision:{who:"editor",lines:[
-      ["editor",["Stop. You are creasing the paper. I am you, with the errors taken out.","Dừng tay. Nhàu hết giấy bây giờ. Tôi chính là bạn, chỉ khác là đã sửa hết lỗi."]],
-      ["me",["What did you take out?","Bạn đã bỏ đi những gì?"]],
-      ["editor",["The fear. The debts. The time you ran away. Every passage that made readers uncomfortable.","Nỗi sợ. Món nợ. Lần bạn bỏ chạy. Mọi đoạn khiến người đọc khó chịu."]],
-      ["me",["Three people signed for me. Those are the passages they know me by.","Ba người đã ký tên cho tôi. Họ quý tôi vì chính những chuyện đó."]],
-      ["editor",["Then I have nothing to print. Tomorrow’s front page is empty. What goes on it?","Vậy tôi chẳng còn gì để in. Trang nhất ngày mai đang trống. Bạn muốn đặt gì lên đó?"]]],
+      ["editor",["Careful! You’ll tear me. I’m your new edition. The Editor fixed all your mistakes.","Nhẹ tay thôi, rách tôi bây giờ! Tôi là bản mới của bạn. Tổng biên tập đã sửa hết lỗi rồi."]],
+      ["me",["What did the Editor change?","Ông ta sửa những gì?"]],
+      ["editor",["I’m never afraid. I owe nobody a penny. And on page six, I stayed to fight.","Tôi chẳng sợ gì. Chẳng nợ ai một xu. Còn ở trang sáu, tôi đã ở lại chiến đấu."]],
+      ["me",["On page six I ran. A friend came back for me. Did you cut that part too?","Trang sáu tôi bỏ chạy. Có người quay lại tìm tôi. Đoạn ấy cũng bị cắt à?"]],
+      ["editor",["I… never thought to ask who helped you. Here. You beat me. Tomorrow’s front page is yours.","Tôi… chưa từng nghĩ đến chuyện ai đã cứu bạn. Thôi, bạn thắng rồi. Trang nhất ngày mai để bạn quyết."]]],
       choices:[
-        {label:["Stop the presses","Tắt máy in"],end:["No paper comes in the morning. People walk to the square to ask each other what is new. They are still talking at noon.","Sáng hôm sau không có báo. Người ta ra quảng trường hỏi nhau có gì mới không. Tới trưa họ vẫn còn đang nói chuyện."],boon:["A quiet town: everyone starts each journey with +100 XP","Thị trấn yên ắng: cả đội bắt đầu mỗi hành trình với +100 XP"]},
-        {label:["Write the next issue myself","Tự tay viết số tiếp theo"],end:["The new issue prints a flood three days early, with a map of the high ground. It sells eleven copies. Nobody drowns.","Số báo mới đăng tin lũ sớm ba ngày, kèm bản đồ chỗ đất cao. Bán được mười một tờ. Không ai chết đuối."],boon:["Honest warnings: everyone starts each journey with +100 XP","Cảnh báo thật lòng: cả đội bắt đầu mỗi hành trình với +100 XP"]},
-        {label:["Give everyone a blank page","Phát cho mỗi người một trang trắng"],end:["Every house gets one blank sheet. Some write poems, some write complaints. Tolliver eats his.","Mỗi nhà nhận một tờ giấy trắng. Người làm thơ, người viết đơn kiện. Tolliver thì ăn luôn tờ của mình."],boon:["Room to write: everyone starts each journey with +100 XP","Trang giấy trắng: cả đội bắt đầu mỗi hành trình với +100 XP"]}]}
+        {label:["Stop the presses","Tắt máy in"],end:["Nobody gets a paper. By noon the whole town is still in the square, catching up over tea.","Sáng ấy chẳng nhà nào nhận được báo. Đến trưa, cả trấn vẫn còn ngồi uống trà kể chuyện ở quảng trường."],boon:["A quiet town: everyone starts each journey with +100 XP","Thị trấn yên ắng: cả đội bắt đầu mỗi hành trình với +100 XP"]},
+        {label:["Write the next issue myself","Tự tay viết số tiếp theo"],end:["You print a flood warning and a map to higher ground. Eleven copies sell. Everyone makes it out.","Bạn đăng cảnh báo lũ kèm bản đồ đường lên đồi. Bán được mười một tờ. Cả trấn thoát nạn."],boon:["Honest warnings: everyone starts each journey with +100 XP","Cảnh báo thật lòng: cả đội bắt đầu mỗi hành trình với +100 XP"]},
+        {label:["Give everyone a blank page","Phát cho mỗi người một trang trắng"],end:["By sunset the square is covered in poems, recipes and complaints. Tolliver asks for seconds. He ate his sheet.","Đến chiều, quảng trường dán đầy thơ, công thức nấu ăn và đơn kiện. Tolliver xin thêm tờ nữa. Tờ đầu cậu ăn mất rồi."],boon:["Room to write: everyone starts each journey with +100 XP","Trang giấy trắng: cả đội bắt đầu mỗi hành trình với +100 XP"]}]}
   }
 ];
 export const AFTERMATH=[
@@ -89,16 +89,16 @@ export const STANDINS={page:"quill",brass:"wing",bench:"marrow"};
 
 // Scraps of old issues, always found in this order.
 export const CLIPPINGS=[
-  ["1204, issue 1. “River will rise on Friday. Move the cows.” Everyone moved the cows. Nobody drowned.","Năm 1204, số 1. “Thứ Sáu nước sông dâng. Dời bò đi.” Mọi người dời bò. Không ai chết đuối."],
-  ["Issue 9. “Copies sold: 4. Lives saved: 212.” Somebody has underlined the first number.","Số 9. “Bán được: 4 tờ. Cứu được: 212 người.” Ai đó gạch chân con số đầu tiên."],
-  ["Issue 30. The first notice with no warning in it. A barn, a fire, a time. Sold out by breakfast.","Số 30. Lần đầu báo đăng tin dữ mà không cảnh báo ai: nhà kho nào sẽ cháy, cháy lúc mấy giờ. Bán hết trước bữa sáng."],
-  ["Letter to the editor: “The barn was fine until I read about it.” Not printed.","Thư bạn đọc: “Nhà kho vẫn ổn cho tới khi tôi đọc báo.” Không đăng."],
-  ["Staff notice: the Librarian is on leave. The notice is signed by the newspaper.","Thông báo nội bộ: Thủ Thư nghỉ phép. Người ký thông báo là chính tờ báo."],
-  ["Order form: two suits of armour, one for a knight, one for whoever replaces the knight.","Phiếu đặt hàng: hai bộ giáp, một cho hiệp sĩ, một cho người thay hiệp sĩ."],
-  ["Toll receipt: paid in full, one name. The name has been cut out with scissors.","Biên lai phí cầu: trả đủ, một cái tên. Cái tên đã bị cắt mất bằng kéo."],
-  ["Classified: “Shadows bought for cash. No questions. Good for ink.”","Rao vặt: “Thu mua bóng người, trả tiền mặt. Không hỏi nguồn gốc. Dùng làm mực.”"],
-  ["Recipe column, crossed out. In the margin: nobody dies in this one.","Mục dạy nấu ăn, bị gạch bỏ. Bên lề ghi: bài này không có ai chết."],
-  ["A proof of tomorrow’s page. Your party is in the picture. You are all facing the wrong way.","Bản in thử trang ngày mai. Có hình cả đội bạn. Mọi người đều quay mặt sai hướng."],
-  ["A child’s drawing sent to the paper: a town, a sun, no captions. Filed under Threats.","Bức vẽ một đứa trẻ gửi tòa soạn: thị trấn, mặt trời, không chú thích. Được xếp vào mục Mối đe dọa."],
-  ["The last scrap is blank. On the back, in a small neat hand: I only wanted them to move the cows.","Mẩu cuối cùng để trống. Mặt sau có nét chữ nhỏ ngay ngắn: Tôi chỉ muốn họ dời bò đi thôi."]
+  ["1204. First issue. “Flood due Friday. Take the cows uphill.” Every cow made it. So did every farmer.","Năm 1204, số đầu tiên. “Thứ Sáu có lũ. Dắt bò lên đồi.” Cả người lẫn bò đều an toàn."],
+  ["Issue 9. Someone circled “Four copies sold” in red. Below it, in pencil, “212 lives saved.”","Số 9. Ai đó khoanh đỏ dòng “Bán được bốn tờ”. Bên dưới có nét bút chì ghi “Cứu được 212 người”."],
+  ["Issue 30 lists the hour a barn will burn. No advice on stopping the fire. By breakfast every copy is gone.","Số 30 ghi rõ giờ cháy kho thóc, chẳng có lấy một dòng chỉ cách cứu kho. Chưa ăn sáng xong đã bán sạch báo."],
+  ["A letter the paper refused to print. “My barn caught fire the moment I finished reading your article.”","Thư bị từ chối đăng. “Tôi vừa đọc xong bài của quý báo thì kho thóc nhà tôi bốc cháy.”"],
+  ["A staff notice puts the librarian on leave. Where her signature should be, the newspaper has signed its own name.","Thông báo cho bà thủ thư nghỉ phép. Chỗ bà cần ký lại có chữ ký của chính tờ báo."],
+  ["An order for two identical suits of armour. The second one is for the knight’s replacement.","Đơn đặt hai bộ giáp giống hệt nhau. Bộ thứ hai dành cho người thế chỗ hiệp sĩ."],
+  ["One crossing paid for with a name. Someone has snipped the name out of the receipt.","Phí qua cầu là một cái tên. Có người đã cắt mất phần ghi tên trên biên lai."],
+  ["An ad from the print shop. “We pay cash for shadows. Dark ones make excellent ink.”","Tin rao của nhà in. “Thu mua bóng người, trả tiền mặt. Bóng đậm làm mực rất tốt.”"],
+  ["A recipe has been struck out. The editor’s note reads “Nobody dies in this one.”","Bài dạy nấu ăn bị gạch bỏ. Lời phê bên lề ghi “Bài này chẳng có ai chết”."],
+  ["A photo for tomorrow’s paper shows your whole party. Everyone is facing away from the camera.","Ảnh định đăng báo ngày mai chụp cả đội. Lạ là ai cũng quay lưng về phía ống kính."],
+  ["A child drew Mudwick on a sunny day. The editor filed the picture under “Threats.”","Một em bé vẽ Mudwick ngày nắng đẹp. Tổng biên tập xếp tranh vào hồ sơ “Các mối đe dọa”."],
+  ["On the back of a blank page someone wrote, very carefully, “I only wanted them to get the cows to safety.”","Mặt sau trang giấy trắng có một dòng chữ nắn nót. “Tôi chỉ muốn mọi người kịp dắt bò lên chỗ cao.”"]
 ];

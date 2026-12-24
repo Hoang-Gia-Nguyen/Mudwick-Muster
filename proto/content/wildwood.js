@@ -18,33 +18,33 @@ export default {
       "events": [
         {
           "title": "A Root Objection",
-          "text": "Briar represents an oak accused of trespassing beneath a bakery. The oak predates the street.",
+          "text": "A baker sues an oak for growing roots under his oven. Briar thinks the tree was here first.",
           "choices": [
             {
               "label": "Count the rings",
               "reward": "drill",
-              "result": "The oldest ring contains a nail from the first bakery sign."
+              "result": "The oak is older than the street by a hundred years."
             },
             {
               "label": "Interview the roots",
               "reward": "lantern",
-              "result": "The roots remember a warm oven and a promise of shade."
+              "result": "The roots remember when the baker’s grandfather planted the tree."
             }
           ]
         },
         {
           "title": "A Shared Roof",
-          "text": "The baker needs a larger kitchen. The oak needs room for a family of owls.",
+          "text": "The baker wants a bigger kitchen. A family of owls needs the oak. Briar has to make room for both.",
           "choices": [
             {
               "label": "Build around the trunk",
               "reward": "lesson",
-              "result": "The oven warms the nest and the owls keep mice from the flour."
+              "result": "The owls get an upstairs entrance. The baker gets a shady kitchen."
             },
             {
               "label": "Open a garden café",
               "reward": "supper",
-              "result": "The oak receives its first payment in crumbs."
+              "result": "Customers eat under the branches. The owls take the night shift."
             }
           ]
         }
@@ -67,33 +67,33 @@ export default {
       "events": [
         {
           "title": "Buried Minutes",
-          "text": "Bram strikes a sealed brass tube in a tunnel. Inside are the minutes of Mudwick's first council.",
+          "text": "Bram’s shovel hits a brass tube. Inside is a record of the first town meeting.",
           "choices": [
             {
               "label": "Read them aloud",
               "reward": "rally",
-              "result": "The walls echo a unanimous vote against building on a swamp."
+              "result": "The first vote was to stop digging. Bram pauses mid-swing."
             },
             {
               "label": "Look for a signature",
               "reward": "permit",
-              "result": "The founding mayor signed with a muddy paw."
+              "result": "The mayor signed with a paw print just like Bram’s."
             }
           ]
         },
         {
           "title": "The First Mistake",
-          "text": "A second tunnel leads to the original town hall, perfectly dry and entirely underground.",
+          "text": "Bram follows a second tunnel to the old town hall. Even underground the rooms are warm and dry.",
           "choices": [
             {
               "label": "Move the archives down",
               "reward": "drill",
-              "result": "Bram starts a filing system based on the smell of paper."
+              "result": "Even the oldest maps stay dry through the next flood."
             },
             {
               "label": "Open a public shelter",
               "reward": "lantern",
-              "result": "The next storm finds everyone safe beneath the council floor."
+              "result": "The town has room underground for every family and one surprised cow."
             }
           ]
         }
@@ -116,33 +116,33 @@ export default {
       "events": [
         {
           "title": "Fungal Press",
-          "text": "Cap's newspaper sprouts a headline accusing the gardener of stealing rain.",
+          "text": "Mushrooms sprout on Cap’s newspaper. They spell out a charge against the gardener for stealing rain.",
           "choices": [
             {
               "label": "Check the gutters",
               "reward": "lantern",
-              "result": "A new pipe leads from the roof into the mayor's lily pond."
+              "result": "A blocked pipe has been collecting the rain. The gardener goes free."
             },
             {
               "label": "Print a correction",
               "reward": "permit",
-              "result": "The gardener replies with a basket of mushrooms spelling THANKS."
+              "result": "Cap prints an apology. Mushrooms sprout over every word."
             }
           ]
         },
         {
           "title": "The Morning Edition",
-          "text": "Every mushroom now wants a byline. Cap has room for one name above the fold.",
+          "text": "Every mushroom claims it wrote the story. Cap has room for one name on page one.",
           "choices": [
             {
               "label": "Credit the whole root",
               "reward": "rally",
-              "result": "The colony wins a prize for collective reporting."
+              "result": "One signature covers the entire forest floor."
             },
             {
               "label": "Rotate the editors",
               "reward": "drill",
-              "result": "The first sports edition covers a snail race for six days."
+              "result": "A new mushroom takes charge each morning. Nobody misses a deadline."
             }
           ]
         }
@@ -165,33 +165,33 @@ export default {
       "events": [
         {
           "title": "A Thousand Ballots",
-          "text": "Honey's bees vote to move the hive into a brass helmet. The knight is still inside.",
+          "text": "Honey’s bees have picked a knight’s helmet for their new hive. The knight is still wearing it.",
           "choices": [
             {
               "label": "Offer a smoked apple",
               "reward": "supper",
-              "result": "The bees pause for lunch and the knight learns to breathe quietly."
+              "result": "The bees follow the scent. The knight slips out of his helmet."
             },
             {
               "label": "Lend him a veil",
               "reward": "lesson",
-              "result": "He reads the hive charter through a fine mesh."
+              "result": "The knight can see again, though the buzzing continues."
             }
           ]
         },
         {
           "title": "The Queen's Address",
-          "text": "The queen promises to move if given a view of the orchard. Honey knows two vacant homes.",
+          "text": "The queen bee agrees to leave the helmet for a home overlooking the orchard. Honey knows two places.",
           "choices": [
             {
               "label": "Offer the bell tower",
               "reward": "lantern",
-              "result": "The honey hums in a clear high note when poured."
+              "result": "The bells ring at noon. Honey rains down on the square."
             },
             {
               "label": "Offer the royal carriage",
               "reward": "permit",
-              "result": "The bees get a moving orchard tour each Sunday."
+              "result": "The hive tours the orchard every afternoon."
             }
           ]
         }
@@ -214,33 +214,33 @@ export default {
       "events": [
         {
           "title": "A Royal Puddle",
-          "text": "Prince Hop's pond has been declared a pothole. A road crew is bringing gravel.",
+          "text": "The road crew thinks Prince Hop’s pond is a pothole. The first cart of gravel is here.",
           "choices": [
             {
               "label": "Demand a state visit",
               "reward": "permit",
-              "result": "The foreman arrives in his best boots and bows to a tadpole."
+              "result": "Hop receives the crew on a lily pad. They take off their boots."
             },
             {
               "label": "Divert a spring",
               "reward": "lesson",
-              "result": "The pond deepens. The road crew applies for swimming lessons."
+              "result": "The pond doubles in size. The road crew starts building a bridge."
             }
           ]
         },
         {
           "title": "Lily Pad Parliament",
-          "text": "The new pond needs a constitution. Hop insists on a clause covering herons.",
+          "text": "The frogs are drafting their first law. Hop wants to know what to do if a heron lands.",
           "choices": [
             {
               "label": "Give every frog a whistle",
               "reward": "rally",
-              "result": "A thousand shrill warnings persuade the heron to fish elsewhere."
+              "result": "The first alarm empties the pond in seconds."
             },
             {
               "label": "Invite the heron to dinner",
               "reward": "supper",
-              "result": "The treaty is signed over a generous plate of eels."
+              "result": "The heron agrees to eat fish. The frogs put it in writing."
             }
           ]
         }
@@ -263,33 +263,33 @@ export default {
       "events": [
         {
           "title": "A Bird's Orders",
-          "text": "Kit's hawk brings a sealed order to arrest a cloud for loitering over the parade.",
+          "text": "Kit’s hawk delivers an arrest warrant. A cloud has been hanging over the parade for too long.",
           "choices": [
             {
               "label": "Follow its shadow",
               "reward": "lantern",
-              "result": "The shadow stops at a hill where a rainmaker is sleeping."
+              "result": "Kit follows the shade to a very nervous rainmaker."
             },
             {
               "label": "Question the messenger",
               "reward": "drill",
-              "result": "The hawk drops a smaller order requesting an umbrella."
+              "result": "The hawk points a wing at the rainmaker’s roof."
             }
           ]
         },
         {
           "title": "Cleared Skies",
-          "text": "The rainmaker can steer the cloud once. Two streets are begging for it.",
+          "text": "The rainmaker can steer that cloud down one street. Two streets need the water.",
           "choices": [
             {
               "label": "Water the vegetable beds",
               "reward": "supper",
-              "result": "Kit receives an armful of carrots. The hawk gets a bewildered worm."
+              "result": "The cabbages perk up. The gardeners put away their buckets."
             },
             {
               "label": "Wash the parade route",
               "reward": "rally",
-              "result": "The brass band shines and every chalk debt vanishes."
+              "result": "The rain clears the confetti and most of the crowd."
             }
           ]
         }
@@ -312,33 +312,33 @@ export default {
       "events": [
         {
           "title": "Dew on Deposit",
-          "text": "Snow Bell finds the town's frozen dew locked in a cellar. The custodian demands a summer receipt.",
+          "text": "Snow Bell finds the town’s morning frost locked in a cellar. The keeper wants proof it belongs to the town.",
           "choices": [
             {
               "label": "Thaw a single drop",
               "reward": "lantern",
-              "result": "A tiny sunrise flickers in the water."
+              "result": "The drop reflects the town square. The keeper unlocks the door."
             },
             {
               "label": "Search the ice ledger",
               "reward": "drill",
-              "result": "Last July's heat is still listed as an unpaid balance."
+              "result": "Snow finds the mayor’s signature beside the missing frost."
             }
           ]
         },
         {
           "title": "A Warm Front",
-          "text": "A baker offers a tray of hot buns for enough frost to save a shipment of cream.",
+          "text": "A baker offers hot buns for the last of the frost. His cream will spoil, but the clinic needs ice too.",
           "choices": [
             {
               "label": "Cool the cream",
               "reward": "supper",
-              "result": "Snow tastes her first ice cream and quietly asks for a second."
+              "result": "The cream keeps. The baker sends warm buns to the clinic."
             },
             {
               "label": "Save frost for the clinic",
               "reward": "permit",
-              "result": "The doctor opens the first cold ward and names a window after her."
+              "result": "The medicine stays cold. The baker makes butter instead."
             }
           ]
         }
@@ -361,33 +361,33 @@ export default {
       "events": [
         {
           "title": "Scarecrow Strike",
-          "text": "Jack's crows refuse to be frightened until he settles an outstanding card debt.",
+          "text": "Jack owes the crows money from last night’s game. Until he pays up, they refuse to be scared.",
           "choices": [
             {
               "label": "Play one hand",
               "reward": "lesson",
-              "result": "The queen of seeds slides from Jack's sleeve. The crows demand a rematch."
+              "result": "Jack wins his debt back and loses his hat."
             },
             {
               "label": "Count out sunflower seeds",
               "reward": "supper",
-              "result": "An exact payment leaves one seed in the bottom of his hat."
+              "result": "The crows count each seed twice before signing the receipt."
             }
           ]
         },
         {
           "title": "The Harvest Bluff",
-          "text": "A flock of starlings approaches. The crows offer to defend the field for a share.",
+          "text": "Starlings are heading for the grain. The crows offer to guard it for a share of the harvest.",
           "choices": [
             {
               "label": "Appoint feathered guards",
               "reward": "rally",
-              "result": "The crows march in rows so straight the farmer hires them for planting."
+              "result": "The crows chase off the starlings and collect their share at sunset."
             },
             {
               "label": "Set up a decoy feast",
               "reward": "lantern",
-              "result": "The starlings settle in an empty pasture and sing until dusk."
+              "result": "The starlings fill up on scraps and fly past the field."
             }
           ]
         }
@@ -410,33 +410,33 @@ export default {
       "events": [
         {
           "title": "No Answer",
-          "text": "Brother Zen's echo has failed to return. A small sign inside the cave reads ON BREAK.",
+          "text": "Zen calls into the cave. Instead of an echo he finds a sign saying “On my break.”",
           "choices": [
             {
               "label": "Wait beside the sign",
               "reward": "drill",
-              "result": "A second sign appears thanking you for your patience."
+              "result": "At last a quiet voice asks Zen to stop waiting so loudly."
             },
             {
               "label": "Leave a bowl of rice",
               "reward": "supper",
-              "result": "The empty bowl returns with two wooden spoons."
+              "result": "From deep in the cave comes a very clear “Thank you.”"
             }
           ]
         },
         {
           "title": "Two Voices",
-          "text": "The echo wants to say a word of its own. Zen offers it the morning bell.",
+          "text": "The echo is tired of repeating Zen. This morning it wants to choose its own words.",
           "choices": [
             {
               "label": "Let it lead the chant",
               "reward": "rally",
-              "result": "A single clear note brings every traveller home for breakfast."
+              "result": "Zen repeats every word. The echo enjoys the change."
             },
             {
               "label": "Ask it for directions",
               "reward": "lantern",
-              "result": "A secret path repeats itself all the way down the mountain."
+              "result": "For the first time the cave gives a useful answer. “Left.”"
             }
           ]
         }
@@ -459,33 +459,33 @@ export default {
       "events": [
         {
           "title": "A Sandwich Short",
-          "text": "Mara reaches a pass one sandwich earlier than her map predicts. A milestone is walking away.",
+          "text": "Mara reaches the pass before lunch. That’s odd. Then she spots a milestone walking away.",
           "choices": [
             {
               "label": "Follow the stone",
               "reward": "lantern",
-              "result": "It joins a circle of tired milestones warming up in the sun."
+              "result": "The stone stops for lunch. Mara marks the real pass."
             },
             {
               "label": "Remeasure the trail",
               "reward": "lesson",
-              "result": "A rockslide has opened a safe shortcut through the ridge."
+              "result": "The trail is right. The milestone has wandered half a mile."
             }
           ]
         },
         {
           "title": "The Last Marker",
-          "text": "A rescue team needs directions in the fog. Mara has one bright scarf left.",
+          "text": "Fog hides the pass from the rescue team. Mara has one bright scarf and a shivering climber beside her.",
           "choices": [
             {
               "label": "Tie it to the pass",
               "reward": "rally",
-              "result": "The team finds the ridge and returns with three missing climbers."
+              "result": "The rescuers spot a flash of colour and find the pass."
             },
             {
               "label": "Wrap the coldest climber",
               "reward": "supper",
-              "result": "The child leads everyone home by the smell of the bakery."
+              "result": "The climber stops shaking long enough to blow the rescue whistle."
             }
           ]
         }

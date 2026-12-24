@@ -70,17 +70,17 @@ export function tracker(j,tr) {
     <span class="steps">${steps.map((s,i)=>`<i class="${i<q.stage?"done":i===q.stage?"now":""}">${i<q.stage?"✓ ":""}${s}</i>`).join("")}</span></button>`;
 }
 
-const boon=(i,tr)=>i===0?tr("Leader begins fights with +25 ultimate gauge","Đội trưởng vào trận với sẵn 25 điểm tuyệt chiêu"):tr("+1 sight in the marsh","Nhìn xa thêm 1 ô trong đầm lầy");
+const boon=(i,tr)=>i===0?tr("Leader begins fights with +25 ultimate gauge","Đội trưởng vào trận với sẵn 25 điểm tuyệt chiêu"):tr("See 1 tile farther","Nhìn xa thêm 1 ô");
 export function lines(id,stage,tr,choice){
-  const c=chronicles[id], w=c.witness, place=tr(...places[c.place]),site=tr(...sites[c.site]);
+  const c=chronicles[id], w=c.witness, site=tr(...sites[c.site]);
   const first=[id,tr(...c.motive)], secret=[id,tr(...c.secret)];
   if(stage===0)return [first,[w,tr(...c.question)],secret,
-    [w,tr(`Then search the marsh. Look for the ${site} marked ✦. Someone left you a message.`,`Vậy hãy vào đầm lầy. Tìm ${site} có dấu ✦. Có người để lại lời nhắn cho bạn.`)]];
-  if(stage===1)return [secret,[w,tr(`Remember our talk at the ${place}? Find the ${site} in the marsh. Check the marked chest or portal if the landmark is gone.`,`Còn nhớ cuộc gặp ở ${place} chứ? Tìm ${site} trong đầm lầy. Nếu không có, tìm dấu ✦ ở rương hoặc cổng xanh.`)]];
-  if(stage===2)return [[id,tr(...c.clue)],[w,tr("The press is already rolling. What will you do?","Máy in đã chạy rồi. Bạn định làm gì?")]];
+    [w,tr(`Look for a ✦ on your next expedition. Start at the ${site}.`,`Chuyến tới, hãy tìm dấu ✦. Thử đến chỗ ${site} trước nhé.`)]];
+  if(stage===1)return [first,[w,tr(`Check the ${site} for a ✦. If it’s missing, follow the ✦ to a chest or the blue portal.`,`Tìm dấu ✦ ở ${site}. Nếu không thấy, hãy tìm ở rương hoặc cổng xanh.`)]];
+  if(stage===2)return [[id,tr(...c.clue)],[w,tr("Now that you know, what will you do?","Biết chuyện rồi, bạn định làm gì?")]];
   const path=c.choices[choice];
-  if(stage===3)return [[id,tr(...path.label)+"."],[w,tr("Beyond the guardian, the eastern stairs lead to the press.","Qua được kẻ canh cửa, cầu thang phía đông sẽ đưa ta tới xưởng in.")]];
-  return [[id,tr(...c.clue)],[id,tr(...path.label)+"."],[id,tr(...path.ending)]];
+  if(stage===3)return [[id,tr(...path.label)+"."],[w,tr("Defeat the guardian on the last floor, then take the stairs.","Hạ kẻ canh cửa ở tầng cuối rồi đi lên cầu thang nhé.")]];
+  return [first,[id,tr(...c.clue)],[id,tr(...path.ending)]];
 }
 
 export function actors(left,right,speaker){

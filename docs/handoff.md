@@ -1,5 +1,13 @@
 # Agent handoff and project status
 
+## Mudwick Muster v2 · Dice checks and lost journeys
+
+- Rules, story and UI. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `b65222f7-6e79-4a16-ac89-b9b0355a7873`, built from `0b1ab14`.
+- Encounter choices can ask one hero for a dice check. Class and level add to the roll, 6 always works, 1 always fails, and a failure gives the hero who tried 15 XP. See `engine/checks.js` and `checks-ui.js`.
+- A lost journey opens one of eight scenes and a gift for the next journey. See `content/story/falls.js`, `engine/falls.js` and `falls-ui.js`. The dm2 save gains an optional `falls` record. Rules are in the [v2 guide](../proto/README.md).
+- 56 Node checks and TypeScript passed on the release copy. The falls, guilds, presentation, crawl, chronicle, muster and main story (375 px) browser suites passed on the public URL. Live JS and CSS matched the build. No image generation. Pacing with people and physical phones remain untested.
+- Not in this release: the uncommitted side expeditions, creatures and Advance art in the working tree.
+
 ## Mudwick Muster v2 · English and Vietnamese story rewrite
 
 - Codex · narrative and localization. Released on [mm.hgnlab.org](https://mm.hgnlab.org/) as `e6a11f0d-a410-4eaf-bf54-78142bd0b146`. The release uses the rules and assets from `014e8a8` with the new text. Save format `dm2`, story IDs, branches and rewards are unchanged.

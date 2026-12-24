@@ -1,0 +1,135 @@
+# Agent handoff and project status
+
+## Mudwick Muster v2 · The Last Edition
+
+- Story, regions, rules, UI and sound. Adds the three-chapter main story, the Crypt of Mild Regret and the Printing House, three town places, 21 small scenes, 12 clippings, Advance at level 10, music and sound made in code, battle barks and the Vietnamese guild scenes. See the [v2 guide](../proto/README.md).
+- New files: `content/story/*`, `content/advance.js`, `content/barks.js`, `content/vi/*`, `engine/saga.js`, `engine/tales.js`, `engine/regions.js`, `saga-ui.js`, `screens.js`, `scene.js`, `audio.js`, `spectacle.css`. The dm2 save gains optional `saga` and `advances` records. Old saves load unchanged.
+- Built and dry-run for the Worker `mudwick-muster`, but not deployed yet. Production still serves the previous build. Run the public checks after deploying.
+- No image generation in this pass at the user's request. The Printing House, the Library and the Square reuse existing art. The user plans to replace it.
+- `genFloor` picks the new event cell last, so earlier seeded layouts are unchanged. Outcomes can differ because scenes give XP and health. The journey test now uses seed 5 as its losing run in place of 555.
+- Win rate of random parties, simulated: Crypt boss 55% at level 7 and 72% at level 10, Printing House boss 63% and 79%. Human pacing, phones in hand and sound levels remain unverified.
+
+## Mudwick Muster v2 · Main quests and visual novel
+
+- Content, UI, simulation and deployment · Codex. [Production](https://mm.hgnlab.org/) Worker version `d59a03b7-8a1d-4410-9062-abedcec4387f`. Production entry asset names, JS, CSS and all three scene images matched staging.
+- Added 57 bilingual arcs with 114 endings in proto/content/quests, engine/chronicle.js, novel.js, novel.css and media/novel. Updated main, board, map, crawl, combat and the browser entry. Leader confirmation is separate from preview. The existing dm2 format accepts optional personal, chronicles and readEndings records. [Guide](guilds.md).
+- 21 Node checks including both outcomes for every story, the ferry regression and save replay passed. TypeScript passed. All five browser suites passed on staging and production. Isolated Reginald and Finn saves at 375 and 1280 px verified dialogue, clue collection, decisions, reload and the archive. Separate browser checks covered six journeys, 50 guild heroes, 100 recruitment scenes and dungeon controls.
+- The five-step story structure and final crossing are shared. Leader stories are bilingual. Earlier guild and battle writing still includes English-only content. Physical phones and human pacing feedback remain unverified.
+
+## Mudwick Muster v2 · Combat motion, night visibility and exploration
+
+- Codex · presentation, art and dungeon navigation. [Production](https://mm.hgnlab.org/) version `84458bc2-e564-4a5a-a2d0-a0496a9c6dd6`.
+- proto/fx.js and stage.js synchronize the wind-up, travel, impact, reactions and HP changes. Night lighting uses media/dusk.webp. The dungeon uses the 16-tile media/delve.webp atlas, crawl.js, crawl.css and the existing movement resolver. The entry page, main.js, delve.js, style.css, theme.css and muster.css integrate these changes.
+- Explored routes are temporary previews. Only committed steps advance the simulation. A new visible threat, pickup, transition or interruption stops the walk. Save key dm2 is unchanged. Optional noticeTurn limits how long event text replaces nearby hints.
+- 18 Node tests and TypeScript passed. Source Chrome covered 18 effect recipes, 58 cut-ins and actor framing. All four bundled and public browser suites passed including six journeys, 100 guild scenes, two display widths, a controlled dungeon with swipe, zoom, gate, loot, night, new enemy and stop checks. Checked the encounter ribbon on production. A further 40 emulated touch swipes across 320, 430, 768 and 1440 px verified that the player stays visible at map edges. Public JS and CSS matched staging.
+- No physical handset or low-power GPU profiling. Continue with player feedback on visual clarity and speed.
+
+## Mudwick Muster v2 · Founder art, positioning and destination hints
+
+- Art, UI, rules and release · Codex. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `4618f19a-08fd-4092-b801-3b4cf2768086`.
+- Updated proto/media/founders, stage.js and main.js with 20 poses and a shared roster renderer. Updated town-map.js and theme.css with bilingual action captions, keyboard and hover hints. The ferry changes from recruitment to party swaps when its candidate leaves.
+- proto/sim.js now uses the same target checks for skill execution and movement. An out-of-range actor takes one orthogonal step immediately. A blocked or rooted actor may still scuffle. Updated founder and guild notes, keywords, the v2 README and design proposal. Existing dm2 saves remain local. A pending fight resolves under the new movement rules.
+- All 17 Node checks passed including both ferry histories, range, control and blockers. TypeScript passed. The source browser check decoded 20 poses and tested 58 cut-ins. The bundled preview and public site passed presentation, guild and journey checks. Seeds 71 and 123 cleared each route. Seed 555 lost on step 16. All 20 public pose files, JS and CSS matched staging. Real handset testing and balance feedback remain open.
+
+## Mudwick Muster v2 · Town and battle presentation
+
+- UI, art, animation and deployment · Codex. Live at [mm.hgnlab.org](https://mm.hgnlab.org/) on Worker version `dc30f783-3b03-453f-9942-fc4757d98a13`. The guild release below is prior history.
+- Town navigation uses proto/town-map.js and media/town.webp. Shared controls and icons live in theme.css, icons.js, board.css, style.css and muster.css. Combat uses stage.js, kw.js, ultimate.js, combat.css and 58 images in media/ultimate/. Entry points are main.js and index.html. Simulation and dm2 save contracts remain unchanged.
+- 14 Node tests including the ferry dispute and the TypeScript check passed. The source presentation test exercised 58 unique caster signatures, 12 statuses, expiry and camera bounds. Inspected five Ultimate frames from a simulated battle involving the Toll Troll. Production matched all 149 non-HTML files and both entry asset names. On the public URL, Chrome completed six seeded journeys, all 100 guild scenes and the presentation checks at 375 and 1280 px.
+- Physical handset performance and player feedback on 1× pacing remain unverified. Follow [the release guide](../proto/README.md) for subsequent checks.
+
+## Mudwick Muster v2 · Guild content and architecture
+
+- Live on [mm.hgnlab.org](https://mm.hgnlab.org/) via Worker `mudwick-muster` version `dd882957-9d58-42c5-bb4a-50ad6236cc46`. After refreshing stale entry HTML, verified both public browser suites (50 guild heroes, 100 events and six journeys), the bundled JS and CSS filenames, and all 89 non-HTML files against the staged build.
+
+- Integration, rules, content, art and checks · Codex. The workspace includes five guilds, 50 new recruitable heroes, 100 quest scenes and 200 authored choices. See the [authoring guide](guilds.md).
+- The public module proto/data.js assembles proto/content via proto/engine/catalog.js. The other engine modules own quest and town decisions, party selection and saves. proto/main.js, board.js, board.css, index.html, stage.js and sim.js integrate the changes. Each new hero has a transparent WebP under proto/media/recruits.
+- The local dm2 save upgrades unversioned data to version 2, preserving existing encounters. Hero IDs and the order of choices within published stories are persistent. The original pilot is unchanged.
+- 14 Node tests passed with the ferry history regression, 200 two-decision paths, 100 hero/style battle configurations, quest rewards and an old save. TypeScript checked the pilot. Playwright on the Vite preview unlocked all 50 recruits, used one in combat and completed six regression journeys with seeds 555, 71 and 123. See [commands](../proto/README.md).
+- New scenes are English. The next content pass should assess balance with players and localize authored text. The following deployment record applies to the previous build.
+
+## Mudwick Muster v2 · Cloudflare release
+
+- Integration, game rules, UI, art and verification · Codex. [Live Worker](https://mm.hgnlab.org/) version `2879fb4e-b8d5-44fd-9b68-5b2379045bd9`. See [v2 guide](../proto/README.md). The original pilot remains separate.
+- Changed proto/index.html, main.js, stage.js, sim.js, data.js and delve.js. Added muster.css, three WebP illustrations, media and tests/muster*. The v2 local dm2 save now includes optional encounter, reward, route, retreat, daily and score data.
+- Verified eight Node checks including 500 generated route layouts, TypeScript and six Chrome journeys on localhost and production. Seeds 71 and 123 cleared each route. Seed 555 lost the leader on both viewport sizes. Reload checks cover formation, prize, fork and single settlement. Viewed live 2× combat and checked 43 public files, allowing for the Cloudflare-injected challenge script.
+- Next owner · playtesting. Measure repeat play, navigation and route balance with human players. Physical devices, full localization and full accessibility remain unverified.
+
+## Earlier pilot
+
+**Playable pilot.** The newspaper, three acts, local district, six map locations and four [painted portraits](../art/pilot/README.md) are playable. The [map and fallback](../art/district.md) are generated woodcuts. Additional citizens use the fallback with initials. The original milestones below remain reference targets.
+
+## Current implementation
+
+- `src/game.ts` owns seeded transitions. `src/world.ts` holds authored content. `src/main.ts` and `src/style.css` render screens. `src/save.ts` persists version 1 seed and choices through IndexedDB. Exported saves replay decisions, so keep deterministic rules compatible or migrate before changing them.
+- The pilot models three local disputes with reusable scenes, faction influence, witness bargains, ownership changes and returning survivors. It uses a five-run cooldown for minor portraits. A fourth group, the Lantern League, can join as allies. Full district history is scoped to this campaign.
+- Verified by the build, six Node tests and Chromium runs using the local server and the standalone file. Checks include all 216 rolls, two 60-ending campaigns, backup restore, invalid import, desktop and narrow layouts. See [run instructions](../README.md).
+- Next, run the [human playtest](verification.md) to measure pacing and repetition. The 10–15 minute duration is a target. Broader portrait coverage, full accessibility testing and play balance remain open. Cloud sync stays deferred.
+
+## Workstreams
+
+Use these boundaries for coordination. They describe ownership, not a mandated directory layout. One person or agent can cover multiple roles. The integrator maintains the shared status table and resolves overlapping edits.
+
+| Workstream | Owns | First deliverable | Dependency | Status |
+| --- | --- | --- | --- | --- |
+| Integration | Tooling, shared definitions, app entry point, board | Agree on the [record boundaries](architecture.md) and the M1 example | Implementation authorization | Unassigned |
+| Rules | Dice, actions, prices, goals, endings | Preview and resolve both [customs choices](rules.md) | Shared definitions | Unassigned |
+| District | Residents, conflict updates, visibility, roster | Two [ferry histories](district.md) | Run result and event records | Unassigned |
+| Content | Scenes, voices, traits, authored text | Two leads, witness bargain, follow-ups and headlines | Scene fields and public facts | Unassigned |
+| Interface and art | Screen flow, accessibility, [portrait library](portraits.md) | Playable M1 path using agreed example state | Choice preview and roster | Unassigned |
+| Persistence | Local snapshots, restore, import and export | Resume same rolls and exactly one settlement | Save version and ending ID | Unassigned |
+| Verification | Reproducible scenarios, regression coverage, playtest notes | Compare the two histories after reload | [Acceptance cases](verification.md) and working M1 | Unassigned |
+
+## Joining the work
+
+1. Confirm the requested milestone and read [agent instructions](../AGENTS.md). Check whether any dependencies changed since this board was updated.
+2. Tell the integrator which files you intend to change. Shared definitions, dependency files and cross-cutting renames need a single coordinated writer.
+3. For M1, agree on one example state before parallel work. The interface and content can use the same fixed example while rules and storage develop. Integration must exercise the actual rules and persistence.
+4. Run the relevant checks. Record actual results, assumptions, remaining risks and the next safe step. The integrator updates status after reviewing the evidence.
+
+## Decision register
+
+| Status | Topic | Where to check |
+| --- | --- | --- |
+| Settled | Player experience, population, narrative, unlocks, art, saves | [Design](design.md) |
+| Proposed | Three acts and three dice, thresholds, trait interactions | [Rules](rules.md) |
+| Proposed | Stack, record names, update order, backup validation | [Architecture](architecture.md) |
+| Proposed | Named factions, 30 residents, 30 traits, six locations, six voices | [Roadmap](roadmap.md) and [content](content.md) |
+| Open for testing | Pacing, pair usage, how often former citizens return, risk of repetitive stories | [Verification](verification.md) |
+| Proposed | Funny fantasy theme, Muster Book, Callings, grid battle rules, local art pipeline, reusable effects library, persistent metroidvania map, party-based secret Ties, Main-only Spotlight and storylines, XP leveling, event or battle recruitment, relics, seven classes, battle statuses and roles, range and positioning, cooldowns, keyword tooltips, ultimate cut-ins, day and night, towns, delves and a world map (proposed redesign), code plan | [Funny fantasy](funny-fantasy.md) |
+| Settled | Notables are laid up, then Wary, instead of dying |
+| Settled | Party of three, one chosen Main and recruited companions from unlocked characters, 3 by 3 grid per side (18 tiles, at most 3 characters per side), auto battle, two fight styles each, level 10 Advance into one of two branches | [Funny fantasy](funny-fantasy.md#4-grid-battles-auto-fought-won-by-position-and-style) |
+| Open | Recruitment details, levels, save version, art style | [Funny fantasy](funny-fantasy.md#open-decisions) | [Funny fantasy](funny-fantasy.md#open-decisions) |
+| Deferred | Automatic cloud synchronization | [Design](design.md) |
+
+## Copy for each handoff
+
+- Milestone, workstream, owner and status
+- Files changed and shared contracts affected
+- Decisions made, assumptions and unresolved questions
+- Checks run, commands, expected and observed outcomes
+- Save version, seed or reproduction path when relevant
+- Outstanding risks, dependencies and next owner
+
+## Revision history
+
+- **v1.3** — Added the [funny fantasy proposal](funny-fantasy.md). It is a draft for review and changes no settled rule or code.
+- **v1.2** — Protected played citizens’ portraits permanently within each district. Test the cooldown length for minor NPCs.
+- **v1.1** — Added the development-time portrait library, proposed pilot and identity checks. Post-death reuse was undecided in this edition.
+
+- **v1.0** — Captured the planning brief, proposed roadmap, working examples and coordination rules before implementation. Future revisions should identify the changed decision, reason and affected workstreams.
+
+## Quest, Guild and unlock clarity (2026-12-24)
+
+- Status · built and tested locally. Public deploy to mm.hgnlab.org is not done yet.
+- Files · `proto/board.js` (to-do rows, how-to steps, card states, unlock screen), `proto/novel.js` and `novel.css` (main quest step bar), `proto/board.css`, `proto/main.js` (wiring and guide text). UI only: rules, content and save format `dm2` are unchanged.
+- Checks · `npm test` 21/21. muster, guilds, presentation, crawl, chronicle, effects and ultimate browser checks pass against a local server.
+- Open · guild and character story text is still English only.
+
+## Recruit quest lines (2026-12-24)
+
+- Request · the person rejected "click a hero, make two choices" unlocks and asked for quest lines.
+- Built · three steps per guild hero (meet, deed with two routes, final meeting), after the Petition idea in `funny-fantasy.md`. `engine/petition.js` owns places and deeds. The two existing scenes per hero are unchanged.
+- Save · adds `petitions` and `petition` to `dm2`. Old unlocks stay; a half-finished guild story keeps its first choice. `J.stories` is no longer written.
+- Checks · `npm test` 22/22; muster, guilds, presentation, crawl and chronicle browser checks pass locally; one full line played at 1280 and 375 px. Public deploy not done.
+- Not done from the proposal · five-chapter storylines, rescue captives beyond Wick, ten starters, bespoke step text per hero. Scene text is English only.

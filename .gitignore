@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+tools/imagegen/.venv/
+tools/imagegen/models/
+tools/imagegen/hf/
+tools/imagegen/tmp/
+tools/imagegen/uvcache/
+tools/imagegen/cache/
+._*
+.serena/
+*.zip

@@ -74,3 +74,9 @@ Find the stairs on the right. Choose a relic or healing after each marsh victory
 - Save key dm2 is local to this browser and origin. Reloading during combat restores the formation before that combat. Pending rewards and route choices survive reload. There is no cross-device sync.
 
 The 50 guild heroes use individual WebP sprites with shared combat animation and skill effects. The five founders share the guild chibi style. Each has four pose files in media/founders and uses the idle pose in the roster. Wick, the reserve and ten enemy types use an illustrated atlas. Vietnamese covers menus, the main story, leader stories, guild scenes, combat text and relics. At level 10 a hero can Advance into one of two callings (`content/advance.js`).
+
+## Dice checks and lost journeys
+
+Rules live in `engine/checks.js`. The player picks who tries: d6 + trade bonus (0 to 2) + level bonus (1 from level 4, 2 from level 8). A 6 always works and a 1 always fails. The chance on each button comes from the same function as the roll. After a failure only the hero who tried takes the damage, and gains 15 XP. Checks are used by town scenes, crawl meetings, the customs office and Wick's rescue.
+
+A lost journey opens the next scene in Lily's parlour (`content/story/falls.js`, 8 scenes, then 3 short visits in rotation) and leaves one gift for the next ordinary journey: 40 XP, a map or a relic. The last scene raises the leader's second wind from 25% to 40% HP. The save gains an optional `falls` record. Old saves load unchanged. Run `node tests/falls-browser.mjs` for the whole path at three widths.

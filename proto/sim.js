@@ -192,7 +192,7 @@ function wound(ctx, u, t, d) {
   if (t.hp > 0) return;
   // A leader with a friend still standing gets one second wind per battle.
   if (t.isMain && !t.stood && alliesOf(ctx.units, t).some(x => x !== t)) {
-    t.stood = true; t.hp = Math.max(1, Math.round(t.maxHp * STAND_HP)); t.gauge += 25;
+    t.stood = true; t.hp = Math.max(1, Math.round(t.maxHp * (ctx.opts.stand ?? STAND_HP))); t.gauge += 25;
     ctx.pop(t, "Second wind!", "heal"); ctx.log(`${t.name} gets a second wind.`); applyStatus(ctx, null, t, "ward"); return;
   }
   if (owns(ctx, t, "candle") && !ctx.candle) {

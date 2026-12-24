@@ -114,7 +114,7 @@ test("Town preview, requirements and settlement agree for new classes",()=>{
   const before=structuredClone(j);
   const event=previewTownEvent(j,"customs");
   assert.deepEqual(j,before);
-  assert.equal(event.options[1].need,3);
+  assert.equal(event.options[1].need,5);
   assert.equal(event.options[2].allowed,false);
   assert.equal(settleTownEvent(j,"customs",2),null);
   assert.equal(event.options[3].allowed,true);

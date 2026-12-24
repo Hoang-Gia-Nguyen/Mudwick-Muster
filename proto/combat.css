@@ -111,3 +111,23 @@ body .tryult{color:var(--gold);width:100%}
 .up{white-space:nowrap}
 @media(max-width:480px){.up{font-size:14px;padding:0 6px}}
 @media(max-width:480px){.contact b{font-size:17px;white-space:normal;line-height:1.1}}
+
+/* Dice checks: one button per hero who can try */
+.check{margin:10px 0;padding:12px 14px;border:1px solid var(--rim);border-radius:10px;background:#0d2a37cc}
+.check>b{display:block;font-size:18px;color:var(--gold)}
+.check>small{display:block;color:var(--dim);margin:2px 0 8px}
+.tries{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+body button.try{display:flex;align-items:center;gap:8px;margin:0;padding:7px 9px;text-align:left;min-width:0}
+.try .token{flex:none}
+.try span{min-width:0}.try b,.try small{display:block;line-height:1.2}.try b{font-size:15px;overflow-wrap:anywhere}.try em{font-style:normal;color:#ffe19a}
+.try.best{border-color:#ffd36b}
+div.die{display:flex;align-items:center;gap:12px;margin:12px 0}
+.die b{flex:none}.die strong,.die small{display:block}.die small{color:var(--dim)}
+.rolling .after-roll{visibility:hidden}
+.rolling .die b{animation:tumble .13s linear infinite}
+@keyframes tumble{50%{transform:rotate(14deg) scale(1.08)}100%{transform:rotate(-10deg)}}
+/* After a lost journey */
+.parlour:before{filter:saturate(.7)}
+.actor.shade .token{filter:brightness(0) drop-shadow(0 0 7px #b9c8ff)}
+.actor.shade{filter:none}
+.fall{margin:6px 0}.fall summary{cursor:pointer}.fall p{margin:4px 0 4px 14px}

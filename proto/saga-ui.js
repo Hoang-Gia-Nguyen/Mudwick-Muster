@@ -8,6 +8,8 @@ import { REGIONS } from "./engine/regions.js";
 import { token } from "./stage.js";
 import { actors } from "./novel.js";
 import { icon } from "./icons.js";
+import { checkOption, checkRule, checkSum } from "./checks-ui.js";
+import { fallsLog } from "./falls-ui.js";
 import { ARENA_LEVEL } from "./engine/levels.js";
 
 const personFor=(state,who)=>who==="me" || who===state.J?.main && !STANDINS[who] ? state.J.main : who===state.J?.main ? STANDINS[who] : who;
@@ -79,22 +81,24 @@ export const gainText=(got,tr)=>got.map(([kind,value])=>({
   hp:()=>`${value>0?"+":"−"}${Math.round(Math.abs(value)*100)}% ${tr("HP","máu")}`,
   xp:()=>`+${value} XP`, charge:()=>tr("+25 ultimate gauge next fight","+25 điểm tuyệt chiêu ở trận tới"),
   sight:()=>tr("+1 sight","nhìn xa thêm 1 ô"),
+  knock:()=>`${CHARACTERS[value.who].name} −${Math.round(-value.hp*100)}% ${tr("HP","máu")}`,
+  lesson:()=>tr(`${CHARACTERS[value.who].name} learns from it: +${value.xp} XP`,`${CHARACTERS[value.who].name} rút kinh nghiệm: +${value.xp} XP`),
   relic:()=>`${tr("Relic","Cổ vật")}: ${tr(RELICS[value].name,WORDS[RELICS[value].name])}`,
   clip:()=>`${tr("Old clipping","Mẩu báo cũ")} ${value+1}/${CLIPPINGS.length}`
 })[kind]());
 export function taleCard(view,act,tr,id="") {
   return `<section class="tale"><h2>${tr(...view.title)}</h2><p>${tr(...view.text)}</p>
     ${view.voices.map(v=>`<p class="voice"><span>${token(v.who,"46px")}</span><span><b>${CHARACTERS[v.who].name}</b> ${tr(...v.line)}</span></p>`).join("")}
-    ${view.options.map((x,i)=>`<button class="opt" data-act="${act}" data-id="${id}" data-i="${i}" ${x.allowed?"":"disabled"}>${tr(...x.label)}
-      <small>${x.need?`${tr("Dice","Xúc xắc")} ${x.need}+ · ${Math.round((7-x.need)/6*100)}%`:tr("Certain","Chắc chắn")}${x.cls?` · ${tr("only for","lựa chọn riêng của")} ${tr(x.cls,WORDS[x.cls])}`:""}</small></button>`).join("")}</section>`;
+    ${view.options.map((x,i)=>x.need ? checkOption(tr(...x.label),x,act,i,tr,"",id) : `<button class="opt" data-act="${act}" data-id="${id}" data-i="${i}" ${x.allowed?"":"disabled"}>${tr(...x.label)}
+      <small>${tr("Certain","Chắc chắn")}${x.cls?` · ${tr("only for","lựa chọn riêng của")} ${tr(x.cls,WORDS[x.cls])}`:""}</small></button>`).join("")}${view.options.some(x=>x.need)?checkRule(tr):""}</section>`;
 }
 export function taleResult(view,result,tr) {
   const clip=result.got.find(g=>g[0]==="clip");
   return `<section class="tale"><h2>${tr(...view.title)}</h2>
-    ${result.die?`<p class="die ${result.die>=result.need?"good":"bad"}"><b>${result.die}</b> ${result.die>=result.need?tr("Success","Thành công"):tr("Not quite","Chưa được")} · ${tr("needed","cần")} ${result.need}+</p>`:""}
+    ${result.check?checkSum(result.check,tr):""}<div class="after-roll">
     <p>${tr(...result.text)}</p>${clip?`<blockquote class="clip">${tr(...CLIPPINGS[clip[1]])}</blockquote>`:""}
     <p class="goal">${gainText(result.got,tr).join(" · ")}</p>
-    <p><button class="primary" data-act="closedlg">${tr("Carry on","Tiếp tục")}</button></p></section>`;
+    <p><button class="primary" data-act="closedlg">${tr("Carry on","Tiếp tục")}</button></p></div></section>`;
 }
 export function scrapbook(state,tr) {
   const s=saga(state);
@@ -103,5 +107,5 @@ export function scrapbook(state,tr) {
     ${boons(state).map(b=>`<p class="goal">★ ${tr(...b)}</p>`).join("")}
     <h3>${tr("Clippings","Mẩu báo cũ")} ${s.clips}/${CLIPPINGS.length}</h3>
     ${CLIPPINGS.slice(0,s.clips).map(c=>`<blockquote class="clip">${tr(...c)}</blockquote>`).join("")}
-    ${s.clips<CLIPPINGS.length?`<p class="tip">${tr("Find more in strange meetings in town and underground.","Tìm thêm trong những cuộc gặp lạ ở thị trấn và dưới hầm.")}</p>`:""}`;
+    ${s.clips<CLIPPINGS.length?`<p class="tip">${tr("Find more in strange meetings in town and underground.","Tìm thêm trong những cuộc gặp lạ ở thị trấn và dưới hầm.")}</p>`:""}${fallsLog(state,tr)}`;
 }

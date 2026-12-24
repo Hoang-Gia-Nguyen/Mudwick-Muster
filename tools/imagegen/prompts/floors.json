@@ -1,0 +1,10 @@
+{
+  "output": "../../art/generated/crypt",
+  "width": 1024, "height": 1024,
+  "style": { "prefix": "Top-down orthographic view straight down, hand painted fantasy game ground texture filling the whole image, even lighting, detailed, no characters, no text, no border.", "suffix": "" },
+  "images": [
+    {"id": "floor-town", "seed": 41, "prompt": "warm sandstone cobblestone plaza, irregular rounded paving stones, a few fallen flower petals and tufts of grass between stones, sunset warmth."},
+    {"id": "floor-marsh", "seed": 42, "prompt": "ancient mossy teal flagstones in a swamp, bright moss and tiny glowing mushrooms growing in the cracks, small puddles, cool blue green."},
+    {"id": "floor-crypt", "seed": 43, "prompt": "polished dark violet marble crypt floor slabs with thin inlaid gold lines and worn engraved runes, scattered dust and candle wax drops."}
+  ]
+}

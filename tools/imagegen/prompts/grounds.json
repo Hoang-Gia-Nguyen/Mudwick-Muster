@@ -1,0 +1,8 @@
+{
+  "output": "../../art/generated/crypt",
+  "width": 1536, "height": 1024,
+  "style": { "prefix": "Lush painterly anime fantasy game background, highly detailed, rich cinematic lighting, vivid colors, no people, no characters, no text.", "suffix": "" },
+  "images": [
+    {"id": "crypt-bg", "seed": 31, "prompt": "Vast underground crypt library cathedral, towering bookshelves carved into tomb walls, hundreds of floating candles with teal ghost flames, purple stained glass window glowing with moonlight in the centre distance, stone arches, drifting mist, hanging chains, violet and teal palette with warm gold candle accents, wide open stone floor in the foreground."}
+  ]
+}

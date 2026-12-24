@@ -1,0 +1,82 @@
+// Vietnamese for fixed English strings in the rules content, keyed by the original text, and for the battle log.
+export const WORDS={
+  // foes
+  "Dock Brawler":"Võ Sĩ Bến Tàu","Goblin Intern":"Yêu Tinh Thực Tập","Customs Clerk":"Nhân Viên Hải Quan","Frog Netter":"Ếch Quăng Lưới","Marsh Brute":"Lợn Lòi Đầm Lầy","Bog Muddler":"Cóc Pháp Sư","Mimic Cousin":"Em Họ Rương Quái","Greased Piglet":"Heo Con Bôi Mỡ","Toll Troll":"Troll Thu Phí","Guild Inspector":"Thanh Tra Hội",
+  "Cardigan Bat":"Dơi Áo Len","Ghost Clerk":"Thư Ký Ma","Union Skeleton":"Bộ Xương Công Đoàn","Drowned Netter":"Ếch Chết Đuối","Garden Gargoyle":"Lợn Đá Canh Vườn","The Late Librarian":"Thủ Thư Quá Cố",
+  "Living Typo":"Lỗi Chính Tả Sống","Special Edition":"Số Đặc Biệt","Red Pen":"Bút Đỏ","Proof Knight":"Hiệp Sĩ In Thử","Gossip Columnist":"Cây Bút Lá Cải","The Final Draft":"Bản Thảo Cuối Cùng",
+  Misprint:"In Sai","Read All About It":"Tin Nóng Đây","Strike Out":"Gạch Bỏ","Bold Type":"Chữ In Đậm","I Heard That":"Nghe Nói Là","Correction":"Đính Chính",Deadline:"Giờ Chốt Bài",
+  "Hits everyone within 4 and [[Mark]]s them.":"Đánh mọi người trong 4 ô và gây [[Mark]].",
+  // foe moves
+  "Haymaker":"Đấm Vòng Cầu","Pebble":"Ném Sỏi","Form 27-B":"Mẫu Đơn 27-B","Net Throw":"Quăng Lưới","Gore":"Húc","Splash":"Tạt Bùn","Chomp":"Ngoạm","Squeal":"Eng Éc","Toll Smash":"Nện Thu Phí","Citation":"Biên Bản Phạt","Toll Hike":"Tăng Phí",
+  "Tutting Bite":"Cắn Tặc Lưỡi","Flying Memo":"Công Văn Bay","List of Demands":"Bản Yêu Sách","Wet Floor":"Sàn Ướt","Bad Back":"Đau Lưng","Sharp Shush":"Suỵt!","Long Overdue":"Quá Hạn Trả",
+  "Smashes the row ahead and [[Weaken]]s it.":"Nện cả hàng trước mặt và gây [[Weaken]].","Fines everyone within 4 and [[Silence]]s them.":"Phạt mọi người trong 4 ô và gây [[Silence]].",
+  // places and formations
+  "Dockside Brawl":"Ẩu Đả Bến Tàu","Frog Patrol":"Đội Tuần Tra Ếch","Frog Captors.":"Bọn ếch bắt cóc.",
+  "Sneak attack: your party starts with a head start.":"Đánh lén: đội bạn được ra tay sớm.","Ambush! The enemy starts with a head start.":"Phục kích! Địch được ra tay sớm.","A normal start.":"",
+  // relics and items
+  "Turtle charter":"Hiến Chương Rùa","Everyone gains 20% maximum Dignity.":"Cả đội tăng 20% máu tối đa.","Borrowed boots":"Đôi Ủng Mượn","Everyone gains 2 speed.":"Cả đội tăng 2 Tốc độ.","Ivory seal":"Con Dấu Ngà","Everyone gains 18% power.":"Cả đội tăng 18% Sức mạnh.",
+  "Cleansing Spoon":"Chiếc Thìa Thanh Tẩy","At the start of a battle the whole party is cleansed.":"Đầu trận, cả đội được xóa hiệu ứng xấu.","Pocket Watch, Wound Down":"Đồng Hồ Hết Cót","Every status you apply lasts one action longer (cap 5).":"Mọi hiệu ứng bạn gây kéo dài thêm một hành động (tối đa 5).","Earplugs":"Nút Bịt Tai","The wearer is immune to [[Silence]].":"Đội trưởng miễn nhiễm [[Silence]].",
+  "Permit A (damp)":"Giấy phép A (hơi ẩm)","Permit A":"Giấy phép A",
+  // rewards
+  "+20% HP":"+20% máu","+10 XP":"+10 XP","+1 sight next floor":"+1 tầm nhìn ở tầng tới","+25 starting charge next battle":"+25 điểm hành động ở trận tới","+20 XP · −10% HP":"+20 XP · −10% máu",
+  // Customs House
+  "Customs House":"Sở Hải Quan","A clerk slides three forms across the desk. 'You'll need Permit A. For Permit A, Form A-bis. For A-bis, Permit A.'":"Thư ký đẩy ba tờ đơn qua bàn. \"Cần Giấy phép A. Muốn có Giấy phép A, nộp Mẫu A-bis. Muốn có A-bis, nộp Giấy phép A.\"",
+  "A single yawning guard, a snoring ledger, and a Permit stamp on the open desk.":"Một lính gác đang ngáp, một cuốn sổ cái đang ngáy và con dấu giấy phép nằm hớ hênh trên bàn.",
+  "Fill the forms out honestly":"Thật thà điền đơn","Forty minutes later you hold a Permit. It is slightly damp.":"Bốn mươi phút sau bạn cầm được giấy phép. Nó hơi ẩm.","Sneak the stamp":"Lén đóng dấu","Permit stamped. Nobody was awake enough to mind.":"Đã đóng dấu. Chẳng ai đủ tỉnh để phàn nàn.","The guard wakes, offended. A fine, and a Permit anyway.":"Lính gác tỉnh dậy, tự ái. Bạn bị phạt, nhưng vẫn có giấy phép.",
+  "Smash it":"Đập luôn","The desk is now two desks. The Permit is in one of them.":"Cái bàn giờ thành hai cái bàn. Giấy phép nằm trong một cái.","Lift the keys":"Móc chùm chìa khóa","The party holds the clerk's keys, a Permit, and a rumour about a nest of frog nets in the marsh.":"Cả đội có chìa của thư ký, một giấy phép và tin đồn về ổ lưới ếch trong đầm.",
+  // fight style notes
+  "Holds the front when in range.":"Giữ tuyến đầu khi địch trong tầm.","[[Kite]]s from the back column.":"[[Kite]] từ cột sau.","[[Kite]]s from the back.":"[[Kite]] từ phía sau.","Steps up to the middle.":"Tiến lên giữa sân.","Sings from the back, moving closer when out of range.":"Hát từ phía sau, tiến lại gần khi ngoài tầm.","Steps up to be rude at range.":"Tiến lên để khiếm nhã từ xa.","Holds while in range. Moves to use Mimic.":"Đứng yên khi địch trong tầm. Di chuyển để dùng Mimic.","[[Flank]]s to hit from behind.":"[[Flank]] để đánh từ sau lưng.","[[Rush]]es the nearest foe.":"[[Rush]] kẻ địch gần nhất.","[[Kite]]s at max range.":"[[Kite]] ở tầm xa nhất.","Steps up.":"Tiến lên.","Walks forward.":"Đi thẳng tới.","Keep out of reach.":"Tránh xa tầm với của địch.","Engage the closest enemy.":"Giao chiến kẻ gần nhất.","Close into range and finish wounded targets.":"Vào tầm và kết liễu kẻ bị thương.","Rush wounded enemies first.":"Lao vào kẻ bị thương trước.",
+  // targeting
+  nearest:"gần nhất",sameRow:"cùng hàng",frontMost:"trước nhất",backMost:"sau nhất",lowestHp:"ít máu nhất",lowestHpPct:"% máu thấp nhất",marked:"bị đánh dấu",unmarked:"chưa bị đánh dấu",highestPower:"mạnh nhất",acting:"sắp ra đòn",lastAttacker:"kẻ vừa đánh mình",isolated:"đứng một mình",
+  "same row":"cùng hàng","front-most":"trước nhất","back-most":"sau nhất","lowest Dignity":"ít máu nhất","lowest Dignity %":"% máu thấp nhất","highest Power":"mạnh nhất","acting soonest":"sắp ra đòn","last attacker":"kẻ vừa đánh mình",
+  // pops
+  Miss:"Trượt",Immune:"Miễn nhiễm","Warded!":"Khiên đỡ!",Pushed:"Bị đẩy",Stunned:"Choáng",Stun:"Choáng",Slow:"Chậm",Silence:"Câm lặng",Root:"Trói",Taunt:"Khiêu khích",Dazzle:"Chói mắt",Mark:"Đánh dấu",Weaken:"Suy yếu",Haste:"Tăng tốc",Ward:"Khiên",Empower:"Cường hóa",Soothe:"Xoa dịu",Tenacity:"Kiên cường",
+  Touch:"Kề bên",Pole:"Đâm thẳng",Line:"Bắn thẳng",Arc:"Vòng cung",Burst:"Nổ",Sweep:"Quét",Kite:"Giữ khoảng cách",Rush:"Lao vào",Flank:"Đánh úp",Cooldown:"Hồi chiêu",Gauge:"Thanh hành động",Ultimate:"Tuyệt chiêu",Scuffle:"Xô xát",Exposed:"Hở sườn",Standoff:"Hòa",Humiliated:"Muối mặt",Fallen:"Gục",Deceased:"Qua đời",Wary:"Dè chừng",
+  Move:"Di chuyển",Wait:"Chờ"
+};
+const S={Stunned:"[[Stun]]",Slowed:"[[Slow]]",Silenced:"[[Silence]]",Rooted:"[[Root]]",Taunting:"[[Taunt]]",Dazzled:"[[Dazzle]]",Marked:"[[Mark]]",Weakened:"[[Weaken]]",Hasted:"[[Haste]]",Warded:"[[Ward]]",Empowered:"[[Empower]]",Soothed:"[[Soothe]]"};
+const st=x=>S[x]??x, w=x=>WORDS[x]??x;
+const LOG=[
+  [/^(.+) is (\w+) \((\d+) actions left\)\.$/,(a,b,n)=>`${a} nhận ${st(b)} (còn ${n} hành động).`],
+  [/^(.+) uses (.+) on (.+) \((.+)\)\.$/,(a,b,c,d)=>`${a} dùng ${w(b)} lên ${c} (${w(d)}).`],
+  [/^(.+)'s Ward absorbs the hit\.$/,a=>`Khiên của ${a} chặn đòn.`],
+  [/^(.+) (?:is Flustered|dies|is Fallen|is Humiliated) and leaves the field\.$/,a=>`${a} gục và rời sân.`],
+  [/^(.+)'s (.+) misses (.+) \((\d+)% to hit\)\.$/,(a,b,c,d)=>`${w(b)} của ${a} trượt ${c} (tỉ lệ trúng ${d}%).`],
+  [/^(.+) misses (.+) \((\d+)%\)\.$/,(a,b,c)=>`${a} đánh trượt ${b} (${c}%).`],
+  [/^(.+) moves to column (\d), row (\d)\.$/,(a,b,c)=>`${a} tới cột ${b}, hàng ${c}.`],
+  [/^(.+) Scuffles with (.+)\.$/,(a,b)=>`${a} xô xát với ${b}.`],
+  [/^(.+) waits \((Rooted|path blocked)\)\.$/,(a,b)=>`${a} đứng chờ (${b==="Rooted"?"bị trói":"bị chặn đường"}).`],
+  [/^(.+) is Stunned and loses the action\.$/,a=>`${a} bị choáng, mất lượt.`],
+  [/^(.+) backs off to keep range\.$/,a=>`${a} lùi lại giữ khoảng cách.`],
+  [/^Hurry! Everyone steps up and gains Haste\.$/,()=>"Nhanh lên! Mọi người tiến lên và được [[Haste]]."],
+  [/^(.+) raises Shield Up over his row\.$/,a=>`${a} giơ khiên che cả hàng.`],
+  [/^(.+) swaps with (.+) and leaves a Taunt\.$/,(a,b)=>`${a} đổi chỗ với ${b} và khiêu khích địch.`],
+  [/^(.+) casts Duck Charm on (.+) \(Arc, (\d) away\)\.$/,(a,b)=>`${a} niệm Duck Charm lên ${b}.`],
+  [/^The spell misses \(night\)\.$/,()=>"Câu thần chú trượt trong đêm."],
+  [/^(.+) bursts Duck Charm around (.+)\.$/,(a,b)=>`${a} tung Duck Charm quanh ${b}.`],
+  [/^(.+) sings Rousing Chorus\. Allies gain Haste\.$/,a=>`${a} hát Rousing Chorus. Cả đội được [[Haste]].`],
+  [/^(.+) heckles (.+)\.$/,(a,b)=>`${a} chế giễu ${b}.`],
+  [/^(.+) plays dead \(Ward\) and snaps at (.+)\.$/,(a,b)=>`${a} giả chết ([[Ward]]) rồi đớp ${b}.`],
+  [/^(.+) impersonates (.+)'s (.+)\.$/,(a,b,c)=>`${a} bắt chước ${w(c)} của ${b}.`],
+  [/^(.+) Claims (.+)'s tile\.$/,(a,b)=>`${a} đòi lại ô của ${b}.`],
+  [/^(.+) Claims the column ahead\.$/,a=>`${a} đòi lại cả cột trước mặt.`],
+  [/^(.+) throws a Frog Net at (.+)\.$/,(a,b)=>`${a} quăng lưới ếch vào ${b}.`],
+  [/^(.+) braces\.$/,a=>`${a} thủ thế.`],
+  [/^(.+): "PLEASE DON'T\."$/,a=>`${a}: "XIN ĐỪNG MÀ!"`],
+  [/^(.+) casts Grand Typo: (.+) and (.+) trade places\.$/,(a,b,c)=>`${a} niệm Grand Typo: ${b} và ${c} đổi chỗ.`],
+  [/^(.+) performs Epic Ballad for the whole party\.$/,a=>`${a} trình diễn Epic Ballad cho cả đội.`],
+  [/^(.+) does a very convincing impression of everyone\.$/,a=>`${a} bắt chước tất cả mọi người, giống đến đáng ngờ.`],
+  [/^(.+) has a Dragon Moment!$/,a=>`${a} hóa rồng trong giây lát!`],
+  [/^(.+) unleashes Pebble Storm\.$/,a=>`${a} trút cơn bão sỏi.`],
+  [/^(.+) panics loudly\.$/,a=>`${a} hoảng loạn rất to.`],
+  [/^(.+) raises the toll!$/,a=>`${a} tăng phí qua cầu!`],
+  [/^(.+) calls the DEADLINE\.$/,a=>`${a} hô tới GIỜ CHỐT BÀI.`],
+  [/^(.+) stamps everyone OVERDUE\.$/,a=>`${a} đóng dấu QUÁ HẠN lên mọi người.`],
+  [/^The foes are Flustered\. Victory!$/,()=>"Địch bối rối bỏ chạy. Thắng rồi!"],
+  [/^The party falls\.$/,()=>"Cả đội gục ngã."],[/^The party is Humiliated.*$/,()=>"Cả đội muối mặt. Không ai chết, chỉ xấu hổ thôi."],
+  [/^Time runs out.*$/,()=>"Hết giờ. Hai bên bất phân thắng bại."],[/^The Main has fallen.*$/,()=>"Đội trưởng gục ngã. Hành trình kết thúc."]
+];
+export function translateLog(line) {
+  for(const [re,fn] of LOG) { const m=line.match(re); if(m) return fn(...m.slice(1)); }
+  return line;
+}

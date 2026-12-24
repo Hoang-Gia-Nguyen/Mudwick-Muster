@@ -1,0 +1,31 @@
+import { STARTERS } from "../content/founders.js";
+
+const KEY="dm2";
+const defaults={cutin:"full",camera:true,lang:"en",speed:1};
+
+export function load(storage=localStorage) {
+  const raw=storage.getItem(KEY);
+  const state=raw ? JSON.parse(raw) : {
+    seed:(Date.now()%1e9)|1, unlocked:[...STARTERS], wary:[], history:[], journeys:0, J:null
+  };
+  if (!Array.isArray(state.unlocked) || !Array.isArray(state.history) || state.version>2) {
+    throw Error("Unsupported Mudwick save");
+  }
+  // A first visit follows the browser language; afterwards the player's own choice is kept.
+  const lang=globalThis.document && /^vi\b/i.test(globalThis.navigator?.language??"") ? "vi" : "en";
+  state.settings={...defaults,...(raw?{}:{lang}),...state.settings};
+  state.endings ??= {};
+  state.advances ??= {};
+  state.saga ??= {at:0,step:0,picks:[],clips:0};
+  if (state.J) state.J.stories ??= {};
+  // Half-finished guild stories from before quest lines keep their first choice.
+  state.petitions ??= Object.fromEntries(Object.entries(state.J?.stories ?? {})
+    .filter(([id,picks])=>picks.length===1 && !state.unlocked.includes(id))
+    .map(([id,picks])=>[id,{picks:[...picks]}]));
+  state.version=2;
+  return state;
+}
+
+export function save(state,storage=localStorage) {
+  storage.setItem(KEY,JSON.stringify(state,(_,v)=>v instanceof Set ? [...v] : v));
+}

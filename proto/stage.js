@@ -1,0 +1,267 @@
+import { flourish, signatures, splash, lookOf } from "./ultimate.js";
+import { icon } from "./icons.js";
+// 2.5D battle stage: projected 6x3 field, chibi sprites, turn camera, banner, ultimate cut-ins, replay of the sim's event log.
+import { CLASSES, STATUS, CHARACTERS, FOES } from "./data.js";
+import { WORDS } from "./content/vi/words.js";
+import { bark } from "./content/barks.js";
+import { sfx } from "./audio.js";
+import { paintFloor, ambience, confetti } from "./scene.js";
+import { createFx } from "./fx.js";
+import { kw } from "./kw.js";
+
+export const SW = 1000, SH = 520;
+export const rowY = v => 240 + v * 92;
+const rowS = v => 0.76 + v * 0.12;
+export const colX = (c, v) => 500 + (c - 3) * 152 * rowS(v);
+export const project = (col, row) => ({ x: colX(col + 0.5, row), y: rowY(row) + 34, s: rowS(row) });
+const posed = Object.keys(CHARACTERS).filter(k=>CHARACTERS[k].sprite);
+export const sprite = (key, pose = "idle") => `media/founders/${key}-${pose}.webp`;
+const atlas = ["brawler","slinger","clerk","netter","brute","toad","mimic","piglet","troll","inspector","wick","journeyman"];
+export function token(key, size = "100%") {
+  if (FOES[key]?.look) return token(lookOf(key),size).replace('class="token','class="token newsprint');
+  const portrait=CHARACTERS[key]?.sprite ? sprite(key) : CHARACTERS[key]?.portrait;
+  if (portrait) return `<img class="token recruit" src="${portrait}" style="height:${size}" alt="">`;
+  if (FOES[key]?.art) return `<img class="token recruit foeart" src="media/foes/${key}.webp" style="height:${size}" alt="">`;
+  const i = atlas.indexOf(key);
+  return `<span class="token ${key}" style="height:${size};background-position:${i%4*100/3}% ${Math.floor(i/4)*50}%"></span>`;
+}
+export const preload = () => posed.forEach(k => ["idle", "wind", "strike", "hurt"].forEach(p => { new Image().src = sprite(k, p); }));
+export const art = key => `media/${key}.webp`;
+
+export function tilesSvg(sel = new Set(), drop = new Set(), range = new Set()) {
+  let out = "";
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+    const v0 = r - 0.5, v1 = r + 0.5, p = [[colX(c, v0), rowY(v0) + 34], [colX(c + 1, v0), rowY(v0) + 34], [colX(c + 1, v1), rowY(v1) + 34], [colX(c, v1), rowY(v1) + 34]].map(q => q.join(",")).join(" ");
+    const k = c + "," + r;
+    out += `<polygon class="tile ${c < 3 ? "pt" : "et"} ${(c + r) % 2 ? "alt" : ""} ${c === 3 ? "mid" : ""} ${drop.has(k) ? "drop" : ""} ${range.has(k) ? "range" : ""}" points="${p}" data-act="tile" data-c="${c}" data-r="${r}"/>`;
+  }
+  return `<svg class="tiles" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none">${out}</svg>`;
+}
+const figureHeight=(u,p)=>150*p.s*(u.boss?1.13:.84);
+function unitHtml(u) {
+  const p = project(u.col, u.row), h = figureHeight(u,p);
+  const body = u.sprite ? `<img class="sp" src="${sprite(u.key)}" style="height:${h}px" alt="${u.name}" draggable="false">`
+    : token(u.key, h + "px");
+  return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${10 + u.row * 3 + (u.alive === false ? -1 : 0)};--s:${p.s}">
+    <div class="mark">▼</div><div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
+    <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.name}${u.isMain ? " ★" : ""}</div>
+    <div class="bar"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge"><i style="width:${u.gauge ?? 0}%"></i></div></div>`;
+}
+function statusBadge(t, detail=false) {
+  const status=STATUS[t.k]??{name:"Tenacity",kind:"buff"};
+  const stacks=t.n>1?` ×${t.n}`:"";
+  const title=`${status.name}${stacks} · ${t.dur}`;
+  return `<span class="condition ${status.kind} ${detail?"kw":""}" title="${title}" aria-label="${title}"
+    ${detail?`data-kw="${status.name}" role="button" tabindex="0"`:""}>${icon(t.k)}${detail?status.name+stacks:""}<small>${t.dur}</small></span>`;
+}
+
+export function stageHtml(units, { tiles = "", id = "stage" } = {}) {
+  for (const u of units) if(u.ult && signatures[u.key]) new Image().src=splash(u.key);
+  return `<div class="stagebox" id="${id}box"><div class="stage" id="${id}">
+    <div class="bg far"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0 220 Q150 120 300 200 T620 170 T1000 210 V300 H0Z" fill="#2c4a56"/></svg></div>
+    <div class="bg near"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0 250 Q200 170 420 240 T800 215 T1000 245 V300 H0Z" fill="#26402f"/><g fill="#1c3024"><path d="M70 230 l14 -46 l14 46z"/><path d="M180 240 l12 -38 l12 38z"/><path d="M830 220 l16 -50 l16 50z"/><path d="M930 238 l12 -40 l12 40z"/></g></svg></div>
+    <div class="cam" id="cam"><canvas class="floor" width="${SW}" height="${SH}" aria-hidden="true"></canvas>${tiles}<div class="units" id="units">${units.map(unitHtml).join("")}</div><div id="conditions"></div><canvas class="fxc" id="fxc" width="${SW}" height="${SH}"></canvas></div>
+    <canvas class="air" width="${SW}" height="${SH}" aria-hidden="true"></canvas><div class="night-veil"></div></div><div class="banner" id="banner"></div><div class="cutin" id="cutin"></div></div>`;
+}
+export function fitStage(box) { const st = box.querySelector(".stage"), f = () => { const k = box.clientWidth / SW; st.style.transform = `scale(${k})`; box.style.height = SH * k + "px"; }; f(); new ResizeObserver(f).observe(box); paintFloor(box.querySelector(".floor")); if(!matchMedia("(prefers-reduced-motion: reduce)").matches) ambience(box.querySelector(".air")); }
+
+// ---- replay ----
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+export class Replay {
+  constructor(app) { Object.assign(this, { app, speed: 1, paused: false, cancel: false, skipCut: false, seenCut:new Set() }); }
+  setCam(s, x, y) {
+    const cam = document.getElementById("cam"); if (!cam) return;
+    if (!this.settings.camera || this.reduced) { cam.style.transform = ""; return; }
+    // Frame every living unit, including overhead statuses and the lowest HP bar.
+    const live=[...cam.querySelectorAll(".u:not(.dead)")];
+    const xs=live.map(e=>parseFloat(e.style.left)), ys=live.map(e=>parseFloat(e.style.top));
+    const left=Math.min(...xs)-92, right=Math.max(...xs)+92;
+    const top=Math.min(...ys)-196, bottom=Math.max(...ys)+50;
+    s=Math.max(1,Math.min(s,SW/(right-left),SH/(bottom-top)));
+    const dx=Math.min(0,-left*s,Math.max(SW-right*s,500-x*s));
+    const dy=Math.min(0,-top*s,Math.max(SH-bottom*s,260-y*s));
+    cam.style.transform=`translate(${dx}px,${dy}px) scale(${s})`;
+    document.querySelector(".bg.far").style.transform = `scale(${1 + (s - 1) * 0.25}) translateX(${(500 - x) * (s - 1) * 0.1}px)`;
+    document.querySelector(".bg.near").style.transform = `scale(${1 + (s - 1) * 0.55}) translateX(${(500 - x) * (s - 1) * 0.25}px)`;
+  }
+  async waitUnpaused() { while (this.paused && !this.cancel) await sleep(80); }
+  apply(fr, units) {
+    fr.units.forEach(s => { const e = document.getElementById("u-" + s.id); if (!e) return; const p = project(s.col, s.row); e.style.left = p.x + "px"; e.style.top = p.y + "px"; e.style.zIndex = 10 + s.row * 3; e.style.setProperty("--s", p.s);
+      const unit=units.find(u=>u.id===s.id);
+      const fig=e.querySelector(".fig>*");
+      const height=figureHeight(unit,p);
+      fig.style.height=height+"px";
+      e.classList.toggle("dead", !s.alive); e.querySelector(".bar i").style.width = (s.hp / s.maxHp) * 100 + "%"; e.querySelector(".gauge i").style.width = s.gauge + "%";
+    });
+    const panel=document.getElementById("conditions");
+    const legend=document.getElementById("status-list");
+    let icons="",rows="";
+    for(const u of fr.units){
+      const effects=[...u.st];
+      if(u.tenacity>0)effects.push({k:"tenacity",dur:u.tenacity});
+      if(!u.alive || !effects.length) continue;
+      const p=project(u.col,u.row), name=units.find(unit=>unit.id===u.id).name;
+      icons+=`<div class="sts" data-owner="${u.id}" style="left:${p.x}px;top:${p.y-135*p.s-28}px">${effects.map(t=>statusBadge(t)).join("")}</div>`;
+      rows+=`<div><b>${name}</b>${effects.map(t=>statusBadge(t,true)).join("")}</div>`;
+    }
+    if(panel.innerHTML!==icons) panel.innerHTML=icons;
+    if(legend && legend.innerHTML!==rows) legend.innerHTML=rows;
+  }
+  pose(id, key, pose, ms = 0) { const im = document.querySelector(`#u-${id} .sp`); if (!im || !key) return; im.src = sprite(key, pose); if (ms) setTimeout(() => (im.src = sprite(key, "idle")), ms); }
+  // A shout over a fighter's head. Purely decorative.
+  say(id, kind, n, chance=1) {
+    const unit=this.units?.find(u=>u.id===id), el=document.getElementById("u-"+id);
+    if(!unit || !el || !this.speed || Math.random()>chance) return;
+    const text=bark(kind,unit.key,unit.side,n,this.settings.lang);
+    if(!text) return;
+    document.querySelectorAll(".shout").forEach(b=>b.remove());
+    const bubble=document.createElement("div");
+    bubble.className="shout "+(unit.side?"foe":"ally"); bubble.textContent=text; bubble.setAttribute("aria-hidden","true");
+    // Keep the bubble inside the stage: it hangs towards the middle of the field.
+    const edge=innerWidth<520?250:160;
+    bubble.style.left=Math.max(edge,Math.min(SW-edge,parseFloat(el.style.left)))+"px";
+    bubble.style.top=Math.max(74,parseFloat(el.style.top)-(unit.boss?205:158)*rowS((parseFloat(el.style.top)-274)/92))+"px";
+    document.getElementById("units").append(bubble);
+    setTimeout(()=>bubble.remove(),2300/this.speed);
+  }
+  // A beaten foe leaves the way comedy villains do: over the horizon, with a twinkle.
+  launch(id) {
+    const el=document.getElementById("u-"+id);
+    if(!el || this.reduced || !this.speed) return;
+    const out=el.classList.contains("foe")?1:-1, ms=950/this.speed;
+    el.animate([{opacity:1},{opacity:1,offset:.9},{opacity:0}],{duration:ms});
+    const x=out>0?SW-60-parseFloat(el.style.left):60-parseFloat(el.style.left), y=70-parseFloat(el.style.top);
+    el.querySelector(".fig").animate([{translate:"0 0",rotate:"0deg",scale:"1"},{translate:`${x*.55}px ${y*.8}px`,rotate:`${out*420}deg`,scale:".6",offset:.55},{translate:`${x}px ${y}px`,rotate:`${out*900}deg`,scale:".06"}],{duration:ms,easing:"cubic-bezier(.2,.6,.5,1)"});
+    const star=document.createElement("div");
+    star.className="twinkle"; star.textContent="✦"; star.style.left=parseFloat(el.style.left)+x+"px"; star.style.top="60px"; star.style.animationDelay=ms*.86+"ms";
+    document.getElementById("units").append(star); setTimeout(()=>star.remove(),ms+700);
+  }
+  async cheer(units) {
+    const party=units.filter(u=>!u.side && u.alive);
+    confetti(document.getElementById("stagebox")); sfx("win");
+    if(party.length) this.say(party[0].id,"cheer",units.length+party[0].hp);
+    for(const [i,u] of party.entries()) document.querySelector(`#u-${u.id} .fig`)?.animate(
+      [{translate:"0 0"},{translate:"0 -46px",rotate:"-7deg"},{translate:"0 0",scale:"1.08 .9"},{translate:"0 -30px",rotate:"7deg"},{translate:"0 0"}],{duration:820,delay:i*110,iterations:2,easing:"ease-in-out"});
+    await sleep(1900/this.speed);
+  }
+  async cutIn(ult, mode) {
+    const el = document.getElementById("cutin"); if (!el || mode === "off" || this.speed === 0) return;
+    const short = mode==="short" || (mode==="first" && this.seenCut.has(ult.key));
+    this.seenCut.add(ult.key);
+    const duration=(short?850:2150)/(this.speed || 1);
+    const enemy=ult.side===1;
+    sfx("ult");
+    const [motion,,color]=signatures[ult.key];
+    el.style.setProperty("--light","#"+color);
+    el.style.setProperty("--length",duration+"ms");
+    el.innerHTML=`<div class="burst-art ${lookOf(ult.key)!==ult.key?"printed":""}"><img src="${splash(ult.key)}" alt="${ult.who}"></div>
+      <canvas width="1000" height="520" aria-hidden="true"></canvas>
+      <div class="legend"><span>${ult.who}</span><strong>${ult.name}</strong>${ult.branch?`<em class="rank">♛ ${ult.branch[this.settings.lang==="vi"?1:0]}</em>`:""}<div>${kw(ult.text)}</div></div>
+      <span class="dismiss">${this.settings.lang==="vi"?"Chạm để bỏ qua":"Tap to skip"}</span>`;
+    el.className=`cutin on ${enemy?"enemy":"ally"} ${motion} ${this.reduced?"rm":""}`;
+    const paint=this.reduced?null:flourish(el.querySelector("canvas"),ult.key);
+    this.skipCut=false;
+    let elapsed=0,prev=performance.now();
+    while(elapsed<duration && !this.skipCut && !this.cancel && el.isConnected){
+      const now=await new Promise(requestAnimationFrame);
+      if(!this.paused) {
+        elapsed+=Math.max(0,now-prev);
+        paint?.(Math.min(1,elapsed/duration));
+      }
+      el.classList.toggle("paused",this.paused);
+      prev=now;
+    }
+    el.className="cutin"; el.replaceChildren();
+  }
+  async play(frames, units, ctx) {
+    const field = document.getElementById("units"), banner = document.getElementById("banner");
+    const fx = createFx(document.getElementById("fxc"), ([c, r]) => { const p = project(c, r); return [p.x, p.y - 60 * p.s]; }, this.reduced);
+    const vi=this.settings.lang==="vi", word=text=>vi?WORDS[text]??text:text;
+    this.units=units;
+    let turn=frames.length, down=new Set(units.filter(u=>!u.hp).map(u=>u.id));
+    this.seenCut = new Set(); const byId = Object.fromEntries(units.map(u => [u.id, u]));
+    for (const fr of frames) {
+      if (this.cancel) return;
+      await this.waitUnpaused();
+      const skip = this.speed === 0, actor = fr.actor && byId[fr.actor];
+      const normal=this.speed===1;
+      turn++;
+      if(!skip && fr.kind==="start") {
+        const foes=units.filter(u=>u.side), boss=foes.find(u=>u.boss);
+        await sleep(260); this.say((boss??foes[0]).id,"start",turn); if(boss) sfx("alarm");
+        await sleep((boss?1500:900)/this.speed);
+      }
+      if (!skip && actor && ["attack", "skill", "ult", "move", "skip", "wait"].includes(fr.kind)) {
+        const pos = fr.units.find(u => u.id === fr.actor), p = project(pos.col, pos.row);
+        banner.className = "banner on " + (actor.side ? "red" : "teal"); const action=fr.ult?.name ?? actor[fr.kind]?.name ?? word(({move:"Move",skip:"Stunned",wait:"Wait"})[fr.kind]);
+        banner.textContent=actor.name+" · "+action;
+        document.getElementById("u-" + actor.id)?.classList.add("acting");
+        this.setCam(1.2, p.x, p.y - 50); await sleep(normal?530:150); await this.waitUnpaused(); }
+      if (fr.ult && this.speed) { await this.cutIn(fr.ult, this.settings.cutin); }
+      if(this.speed===0){this.apply(fr,units);ctx.onFrame?.(fr);continue;}
+      const hit=()=>{
+        this.apply(fr,units);
+        ctx.onFrame?.(fr);
+        if(!this.speed) return;
+        const wards=fr.pops.some(p=>p.text==="Ward"||p.text==="Warded!"), good=fr.pops.some(p=>["Haste","Empower","Soothe"].includes(p.text));
+        if(fr.hurt.length) sfx(fr.kind==="ult"?"heavy":"hit");
+        if(wards) sfx("ward"); else if(good) sfx("magic"); else if(!fr.hurt.length && fr.pops.length) sfx("curse");
+        if(fr.pops.some(p=>p.kind==="heal")) sfx("heal");
+        const fallen=fr.units.filter(u=>!u.alive && !down.has(u.id));
+        for(const u of fallen){ down.add(u.id); this.launch(u.id); sfx("ko"); }
+        if(fallen.length && actor && !fallen.some(u=>u.id===actor.id)) this.say(actor.id,"start",turn,.75);
+        else if(fr.hurt.length && !fallen.length) this.say(fr.hurt[0],"pain",turn,.16);
+        for(const id of fr.hurt) {
+          const el=field.querySelector("#u-"+id);
+          this.pose(id,byId[id].key,"hurt",300/this.speed);
+          if(!this.reduced) {
+            const dir=byId[id].side?1:-1;
+            el.querySelector(".fig").animate([
+              {filter:"brightness(1.9)",translate:"0"},
+              {translate:`${dir*18}px -6px`,rotate:`${dir*9}deg`},
+              {translate:"0",rotate:"0deg"}
+            ],{duration:350/this.speed,easing:"ease-out"});
+          }
+        }
+        for(const pop of fr.pops){
+          const s=fr.units.find(x=>x.id===pop.id), pr=project(s.col,s.row);
+          const label=document.createElement("div");
+          label.className="pop "+pop.kind;label.textContent=word(pop.text);
+          label.style.left=pr.x+"px";label.style.top=pr.y-104*pr.s+"px";
+          field.appendChild(label);setTimeout(()=>label.remove(),1100);
+        }
+      };
+      if(actor && fr.fx.length){
+        const effect=fr.fx[0], tgt=effect.to[0];
+        const origin=project(...effect.from), dest=tgt?project(...tgt):origin;
+        const dx=dest.x-origin.x, dy=dest.y-origin.y;
+        const melee=fr.kind==="attack" && Math.hypot(dx,dy)<184;
+        const dir=Math.sign(dx) || (actor.side?-1:1);
+        this.setCam(1.14,(origin.x+dest.x)/2,(origin.y+dest.y)/2-42);
+        this.pose(actor.id,actor.key,"wind");
+        const figure=field.querySelector("#u-"+actor.id+" .fig");
+        const motion=this.reduced?null:figure.animate([
+          {translate:"0",rotate:"0deg"},
+          {offset:.23,translate:`${-dir*15}px 5px`,rotate:`${-dir*8}deg`},
+          {offset:.51,translate:melee?`${dx*.55}px ${dy*.55-8}px`:`${dir*13}px -14px`,rotate:`${dir*6}deg`},
+          {offset:.62,translate:melee?`${dx*.53}px ${dy*.53}px`:`${dir*11}px -10px`},
+          {translate:"0",rotate:"0deg"}
+        ],{duration:1000,easing:"linear"});
+        motion?.pause();
+        await fx.play(fr,this,()=>{this.pose(actor.id,actor.key,"strike");sfx("swing");},hit,motion);
+        motion?.cancel();
+        this.pose(actor.id,actor.key,"idle");
+      } else hit();
+      if(this.speed && fr.kind!=="start") await sleep(this.speed===1?(fr.fx.length?410:630):130);
+      this.setCam(1,500,260);
+      banner.className="banner";
+      document.querySelectorAll(".u.acting").forEach(e=>e.classList.remove("acting"));
+
+    }
+    banner.className="banner";
+    field.querySelectorAll(".acting").forEach(e=>e.classList.remove("acting"));
+    this.setCam(1, 500, 260);
+    const last=frames.at(-1).units;
+    if(this.speed && !this.cancel && !last.some(u=>byId[u.id].side && u.alive)) await this.cheer(last.map(u=>({...byId[u.id],...u})));
+  }
+}

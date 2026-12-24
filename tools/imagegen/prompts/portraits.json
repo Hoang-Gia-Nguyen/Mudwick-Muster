@@ -1,0 +1,15 @@
+{
+  "output": "../../art/generated/portraits",
+  "width": 832, "height": 1040,
+  "style": {
+    "prefix": "Dark fantasy character portrait, expressionist oil painting with thick scraped brushwork, moody chiaroscuro, single warm lantern light from the left, deep teal and black shadows, ochre and rust accents, gritty grimdark atmosphere with a dry sense of humor, head and shoulders centered, detailed expressive face, in the spirit of Disco Elysium.",
+    "suffix": "Foggy ruined background. No text, no letters, no frame, no border, no watermark."
+  },
+  "images": [
+    {"id": "reginald", "seed": 11, "prompt": "Sir Reginald, a weary old gatehouse captain in dented armor, grey moustache, tired deadpan stare, a round shield painted with a crossed broom on his shoulder, chipped sword hilt."},
+    {"id": "griselda", "seed": 12, "prompt": "Griselda, a haggard witch with wild hair and ink-stained fingers holding a forbidden spellbook full of typos, a small sullen undead duck with glowing eyes perched on her shoulder."},
+    {"id": "hilda",    "seed": 13, "prompt": "Dame Hilda, a huge middle-aged landlord dragon with tarnished green scales, tiny reading glasses on her snout, clutching a ledger of unpaid rents, smoke curling from her nostrils, unimpressed."},
+    {"id": "bardolph", "seed": 14, "prompt": "Bardolph, a scruffy wandering minstrel with a confident crooked grin, plumed hat, a lute whose headstock is a carved skull, one string snapped."},
+    {"id": "chester",  "seed": 15, "prompt": "Chester, a polite mimic that looks like an old iron-banded treasure chest, with rows of sharp teeth and a long tongue inside the lid, a tiny bow tie, gold coins spilling, eerily courteous."}
+  ]
+}

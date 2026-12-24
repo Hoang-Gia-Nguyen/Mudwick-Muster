@@ -1,0 +1,16 @@
+{
+  "output": "../../art/generated/crypt",
+  "width": 768, "height": 768,
+  "style": {
+    "prefix": "Anime chibi fantasy game sprite, super-deformed 2.5 heads tall, huge head, tiny body, thick clean dark outline, detailed cel shading with soft highlights, rich saturated colors, full body, three-quarter side view facing left, single character centered, flat solid pure magenta #FF00FF background, no shadow, no text.",
+    "suffix": ""
+  },
+  "images": [
+    {"id": "bat", "seed": 21, "prompt": "A grumpy fluffy purple bat wearing a knitted mustard yellow cardigan with wooden buttons, wings spread mid-flight, tiny fangs, reading glasses on its nose."},
+    {"id": "candle", "seed": 22, "prompt": "A small mischievous wax candle spirit, melting cream wax body with stubby arms, big teal ghost-fire flame for hair, sitting in an ornate brass candle holder, glowing eyes, sly grin."},
+    {"id": "skeleton", "seed": 23, "prompt": "A stocky cartoon skeleton worker wearing a dented flat cap and a red neckerchief, holding a wooden picket sign like a club, with a blank board, determined scowl, blue glowing eye sockets."},
+    {"id": "mopghost", "seed": 24, "prompt": "A tired pale blue ghost janitor with a long translucent wispy tail instead of legs, wearing a worn grey apron and cap, thrusting a long wet mop forward like a spear, bags under the eyes."},
+    {"id": "gargoyle", "seed": 25, "prompt": "A bulky old stone gargoyle with chipped horns and cracked mossy grey stone skin, small folded wings, wearing a tartan blanket on its shoulders and slippers, huge fists, angry orange eyes."},
+    {"id": "librarian", "seed": 26, "prompt": "A towering menacing undead lich librarian queen boss, elegant tattered violet and gold robe, tall silver hair bun pierced by quill pens, pale skeletal face with glowing emerald eyes behind pince-nez glasses, one hand raising a giant chained open spellbook glowing green, floating pages around her, imposing."}
+  ]
+}

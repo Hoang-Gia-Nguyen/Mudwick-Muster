@@ -1,0 +1,51 @@
+.token.recruit{background:none;object-fit:contain;max-width:100%}
+.mini .recruit{width:100%}
+.portrait:has(.recruit){background:radial-gradient(ellipse at center,#799082,#173648 75%)}
+.portrait .recruit{padding:8px;position:relative;z-index:1}
+dialog:has(.board){max-width:850px}
+.boardhead,.guilds,.hero-detail{display:flex;align-items:center;gap:8px}
+.boardhead{justify-content:space-between;flex-wrap:wrap}
+.boardhead h2{margin:0;font-size:28px}
+.boardhead button,.guilds button{padding:7px 10px;font-size:16px}
+.guilds{flex-wrap:wrap;margin:14px 0}
+.guilds button[aria-pressed=true]{background:var(--gold);color:#222}
+.postings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.postings button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px;background:linear-gradient(105deg,#3c574f,#122d38 60%)}
+.postings button:hover:not(:disabled){background:#285664}
+.postings img{width:75px;transition:transform .22s}
+.postings button:hover img{transform:translateY(-3px) scale(1.09)}
+.postings small,.postings em{display:block;font-size:15px;color:var(--dim)}
+.postings em,.earned{color:var(--gold)}
+.hero-detail{margin:18px 0;padding:10px;background:radial-gradient(ellipse at left,#456450,#112532);border-radius:10px}
+.hero-detail img{width:110px;flex-shrink:0}
+.hero-detail summary{font-size:16px;margin:0}
+#dlgbody blockquote{border-left:3px solid var(--gold);padding:0 12px;margin:14px 0;color:var(--dim);font-style:italic}
+#dlgbody>.earned{animation:come .3s both}
+@media(max-width:630px){
+.postings{grid-template-columns:1fr}
+.boardhead h2{font-size:21px}
+dialog:has(.boardhead){padding:12px}
+.hero-detail img{width:76px}
+.guilds{gap:5px}
+.boardhead button,.guilds button{font-size:15px;padding:8px}
+}
+
+.questlog{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:-6px 0 14px}
+body .questlog button.todo{display:flex;align-items:center;gap:10px;text-align:left;line-height:1.2;padding:8px 14px}
+.todo b,.todo small{display:block}
+.todo b{font-size:17px}
+.todo small{font-size:14px;color:var(--dim)}
+.todo>span:last-child{margin-left:auto}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:0;list-style:none;counter-reset:how;font-size:14px}
+.howto li{counter-increment:how;background:#061c2877;border:1px solid var(--rim);border-radius:8px;padding:8px}
+.howto b{display:block;color:var(--gold);font-size:16px}
+.howto b:before{content:counter(how) ". "}
+.postings button.doing{outline:2px solid var(--gold)}
+.postings button.owned em{color:#9be4bf}
+.postings button.locked em{color:var(--dim)}
+.goal{border-left:3px solid var(--gold);background:#061c2877;padding:7px 10px}
+@media(max-width:630px){.howto{grid-template-columns:1fr}.steps i{font-size:12px}}
+.line{margin:12px 0;padding-left:22px;color:var(--dim)}
+.line li{margin:5px 0}
+.line li.now{color:var(--gold);font-weight:700}
+.line li.done{color:#9be4bf}

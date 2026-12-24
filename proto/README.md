@@ -1,0 +1,64 @@
+# Mudwick Muster v2
+
+Play at [mm.hgnlab.org](https://mm.hgnlab.org/). Run locally with `rtk npm run proto` on port 5180. The local server also exposes v1 and the art studies. The public Worker only serves v2.
+
+## Town and combat
+
+Tap a building or its plaque on the illustrated map. The pointer marks your current location and the gold outline marks the selection. Every plaque lists its main action. Hover or focus for details. On touchscreens, tap for the location panel. The palace opens Guild quests. Pick Preview ultimate on a formation card to see the character's cut-in without starting combat. During battle, the overhead number shows remaining actions. Tap a status under the field for its explanation. At 1×, replay shows the action for 530 ms before an attack or spell. Damage, hit reactions and status updates land 56% through the animation. Speed does not affect simulation results.
+
+When nothing is in range, even a Hold unit spends its turn moving one free tile horizontally or vertically. It seeks a position for an available Ultimate, Skill or basic attack, accounting for cooldowns and minimum range. Root prevents movement. Scuffle is a fallback when pinned beside a foe. Pending formations in existing saves use the updated rules.
+
+## Dungeon controls
+
+Use the directional pad, arrows, WASD or a swipe for one step. Tap a distant explored tile to preview the route. Tap the same destination again or choose Walk to follow it. Stop cancels the remaining steps. The game resolves and saves each step separately. Travel pauses for new threats, pickups, watch changes and other encounters. A route preview is temporary and free. Use Full map or Zoom in to switch views. Narrow screens start zoomed in.
+
+The day and night art is independent of sight range. Light marks the active party, faded terrain marks explored tiles, and uncharted tiles conceal the layout. The map key lists doors, stairs, the return gate, pickups and encounters.
+
+## Main story
+
+The gold ★ banner is the main story, "The Last Edition": three chapters about a newspaper that prints bad news before it happens. It lives in `S.saga` and survives failed journeys and changes of leader. Each chapter has four steps: talk, prepare, expedition, decide. Tapping the banner goes straight to the next step, and the town map shows a star on the place to visit.
+
+- Text: `content/story/saga.js`. Rules: `engine/saga.js`. Screens: `saga-ui.js`. Every line is `[English, Vietnamese]`.
+- Regions open with the story. Moat Marsh is open from the start, the Crypt of Mild Regret opens in chapter 2, the Printing House in chapter 3. A region already cleared in an older save stays open. Clearing a region early skips the remaining errands of its chapter.
+- Chapter 3 asks for three witnesses. Every finished guild quest line and every finished leader story counts as one.
+- Each decision has a lasting effect on later journeys. After a win, **Carry on with this party** returns to town with the same levels and relics.
+
+## Small scenes and clippings
+
+The Old Library, Fountain Square and the Newsroom each rotate three scenes. Every expedition floor hides one more, marked `?`. Scenes are in `content/story/encounters.js`, their rules in `engine/tales.js`. They can hurt but never kill. Some give one of 12 clippings, kept in Heroes & records.
+
+The Printing House uses no new art. Its enemies set `look` to a hero id and are drawn from that hero's sprite with a newsprint filter. To replace them later, add `media/foes/<id>.webp`, then replace `look` with `art: true` in `content/opposition.js`.
+
+## Leader stories
+
+Tap any of the three portraits for the leader’s background, motive, basic attack, two skill variants and Ultimate. Close the profile to compare another candidate. Confirm to start.
+
+Follow the gold star in town. Talk to the witness, accept the lead, then locate the marked object in the marsh. Open the quest banner to examine the evidence. Your decision grants either +25 starting Ultimate gauge for the leader or +1 party sight in the marsh. Defeat the guardian and take the eastern stairs to see the ending. The main quest is separate from guild recruitment. All leaders share the same world and final crossing.
+
+Click dialogue to reveal the line, use Next or the arrow keys to turn pages, and use Heroes & records to revisit a completed ending. Progress resumes with the same leader after a failed journey. A completed story can be replayed for its other ending. The main quest text and skill summaries are available in English and Vietnamese.
+
+## Guild quests
+
+After picking a leader, open **Guild quests** in town. Each of the 50 guild heroes has a three-step recruit quest line: meet them at a named place, prove yourself (either of two deeds, such as winning at the Arena or opening a marsh chest), then finish their story at a second place. One line is tracked at a time and progress is kept across journeys. Finishing unlocks the hero for good. Places and deeds per guild are in `engine/petition.js`. Content guide: [docs/guilds.md](../docs/guilds.md).
+
+## Journey
+
+Pick one of three leaders. Recruit free allies at the tavern or ferry. Practice at the docks, rest at the inn or enter Moat Marsh. Choose a style and formation. Battles play automatically. A leader's death in the marsh ends the Journey. Rescue Wick to add him to the roster. Make amends in Heroes & records to return Wary heroes to the pool.
+
+Find the stairs on the right. Choose a relic or healing after each marsh victory. The Toll Bridge heals the party before the last floor. The Guild Vault pays 350 extra points for a harder fight. The daily challenge changes at midnight UTC, rotates three rules and increases enemy health by 20%. Scores and honours stay local.
+
+## Checks and release
+
+- `rtk npm test` runs the pilot and v2 rules checks. The browser test uses Playwright with an installed Chromium. Set CHROMIUM to override the executable.
+- `rtk env GAME_URL=http://localhost:5180/ node tests/muster-browser.mjs` plays both routes and checks reloads, wins and deaths in isolated browser contexts.
+- Run `rtk env GAME_URL=http://localhost:5180/ node tests/guilds-browser.mjs` for the new board. The tests use isolated browser storage.
+- For a bundled preview, run `rtk npx vite build proto --outDir ../dist/mudwick-muster`, then `rtk cp -R proto/media dist/mudwick-muster/`. Serve with `rtk npx vite preview proto --outDir ../dist/mudwick-muster --port 5185 --host 127.0.0.1`. Vite's pilot build clears dist, so rebuild this preview after running the pilot build.
+- For each game update, deploy the tested build to the existing Cloudflare Worker `mudwick-muster`. Use a clean staging directory named `mudwick-muster` and put the Vite build and media under `public/`. Run `rtk npx -y cf@1.4.0 deploy public --dry-run` from that directory. Confirm the Worker name in `.cloudflare/output/v1/workers/default/worker.config.json`, then deploy without --dry-run. Keep the existing custom domain.
+- Compare live HTML at https://mm.hgnlab.org/ with the bundled JS and CSS filenames. If stale, purge only the site root and /index.html from Cloudflare cache. Run all five public browser checks with GAME_URL set to https://mm.hgnlab.org/ and confirm the new content is playable.
+- Run `rtk env GAME_URL=http://localhost:5180/ node tests/presentation-browser.mjs` for desktop and narrow layouts. Run `rtk env SOURCE_URL=http://localhost:5180/ node tests/ultimate-browser.mjs` on the source server to exercise all caster assets, status badges and camera bounds. The latter test imports source modules directly.
+- `rtk env GAME_URL=http://localhost:5180/ node tests/crawl-browser.mjs` exercises the dungeon in an isolated mobile browser, including route previews, interruptions, swipes, lighting and map scale. `rtk env SOURCE_URL=http://localhost:5180/ node tests/effects-browser.mjs` checks every canvas recipe on the source server.
+- Run `rtk env GAME_URL=http://localhost:5180/ node tests/chronicle-browser.mjs` for two leader paths in isolated browser profiles. The test positions clues and cleared exits in those profiles to isolate story transitions.
+- `rtk env GAME_URL=http://localhost:5180/ node tests/saga-browser.mjs` plays the whole main story at three widths. Set WIDTH to 1280, 375 or 800 for one of them.
+- Save key dm2 is local to this browser and origin. Reloading during combat restores the formation before that combat. Pending rewards and route choices survive reload. There is no cross-device sync.
+
+The 50 guild heroes use individual WebP sprites with shared combat animation and skill effects. The five founders share the guild chibi style. Each has four pose files in media/founders and uses the idle pose in the roster. Wick, the reserve and ten enemy types use an illustrated atlas. Vietnamese covers menus, the main story, leader stories, guild scenes, combat text and relics. At level 10 a hero can Advance into one of two callings (`content/advance.js`).

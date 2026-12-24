@@ -1,0 +1,65 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
+const errors=[];
+try {
+  for(const width of [1280,375]) {
+    const p=await browser.newPage({viewport:{width,height:840}});
+    p.on("pageerror",e=>errors.push(e.message));
+    p.on("response",r=>{if(r.status()>=400) errors.push(r.url())});
+    p.setDefaultTimeout(10000);
+    await p.goto(process.env.GAME_URL || "http://localhost:5183/");
+    const click=(a,more="")=>p.locator(`[data-act="${a}"]${more}`).first().click();
+    const capture=async name=>{
+      await p.waitForTimeout(600);
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" overflow");
+      if(process.env.SHOTS) await p.screenshot({path:`${process.env.SHOTS}/ui-${name}-${width}.png`});
+    };
+    await capture("menu");
+    await click("settings");await capture("settings");await click("closedlg");
+    await click("guide");await capture("guide");await click("closedlg");
+    await click("book");await capture("roster");await click("closedlg");
+    await click("newjourney");await capture("pick");
+    await click("inspect");await click("main");
+    await capture("town");
+    const roof=await p.locator(".atlas").evaluate(map=>{
+      const r=map.getBoundingClientRect();
+      return document.elementFromPoint(r.left+r.width*.50,r.top+r.height*.10)?.closest("button")?.dataset.id;
+    });
+    assert.equal(roof,"guild");
+    assert.equal(await p.locator(".landmark").count(),10);
+    assert.equal(await p.locator(".landmark .pin small").count(),10);
+    await p.locator(".landmark[data-id=marsh]").hover();
+    await p.locator("#tip-marsh").waitFor({state:"visible"});
+    assert.match(await p.locator("#tip-marsh").textContent(),/relics/);
+    for(const id of ["inn","ferry","customs","marsh","tavern"]){
+      await click("sel",`[data-id="${id}"]`);
+      assert.equal(await p.locator(".landmark.chosen").getAttribute("data-id"),id);
+    }
+    await click("board");await capture("board");await click("closedlg");
+    await click("hire");await click("hire");
+    await click("sel",'[data-id=brawl]');await click("go");
+    await capture("setup");
+    await click("tryult");
+    await p.waitForFunction(()=>document.querySelector(".burst-art img")?.naturalWidth);
+    await p.waitForTimeout(600);await capture("cut");
+    await p.keyboard.press("Escape");
+    await p.locator(".cutin.on").waitFor({state:"hidden"});
+    await click("fight");
+    const start=Date.now();
+    await p.waitForFunction(()=>document.querySelector("#tick")?.textContent!=="tick 0" && document.querySelector("#tick")?.textContent);
+    const elapsed=Date.now()-start;
+    await p.locator("#status-list .condition").first().waitFor({timeout:35000});
+    await click("pause");await capture("status");
+    assert(await p.locator(".sts .condition").count()>0);
+    await click("spd",'[data-v="2"]');await click("pause");await click("stopb");
+    await click("afterbattle");await capture("result");
+    await click("sel",'[data-id=marsh]');await click("go");await capture("warning");
+    await click("enterdelve");await capture("delve");
+    console.log(width, "first action ms",elapsed);
+    await p.close();
+  }
+  assert.deepEqual(errors,[]);
+}finally{await browser.close()}
+

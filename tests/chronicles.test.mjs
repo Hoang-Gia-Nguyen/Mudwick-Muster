@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { CHARACTERS, TOWN } from "../proto/data.js";
+import { beginChronicle, chronicles, progress, trace } from "../proto/engine/chronicle.js";
+import { genFloor } from "../proto/delve.js";
+import { load,save } from "../proto/engine/save.js";
+
+const ids=Object.keys(CHARACTERS);
+const journey=main=>({main,node:"tavern",loc:"town",watch:0,party:[],stories:{}});
+
+test("Every leader has a bilingual, personal motive, witness, secret, clue and two outcomes",()=>{
+  assert.deepEqual(Object.keys(chronicles).sort(),[...ids].sort());
+  for(const id of ids){
+    const c=chronicles[id];
+    assert(c.witness!==id && CHARACTERS[c.witness]);
+    assert(TOWN[c.place]);
+    assert(["key","chest","altar","heal"].includes(c.site));
+    assert.equal(c.choices.length,2);
+    for(const text of [c.bio,c.title,c.motive,c.question,c.secret,c.clue,...c.choices.flatMap(b=>[b.label,b.ending])]){
+      assert.equal(text.length,2);
+      assert(text.every(t=>t.trim().length>0));
+    }
+  }
+  for(const lang of [0,1]){
+    for(const field of ["title","motive","secret","question","clue"])
+      assert.equal(new Set(ids.map(id=>chronicles[id][field][lang])).size,ids.length);
+    assert.equal(new Set(ids.flatMap(id=>chronicles[id].choices.map(c=>c.ending[lang]))).size,ids.length*2);
+  }
+});
+
+test("All leader paths gate discoveries, survive reloads and archive each branch once",()=>{
+  for(const [i,main] of ids.entries()){
+    let s={unlocked:[main],history:[]},raw;
+    const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v}};
+    for (const choice of [0,1]){
+      s.J=journey(main);beginChronicle(s);
+      assert.equal(s.J.personal.stage,0);
+      assert(!progress(s,"talk","marsh"));
+      assert(progress(s,"talk",chronicles[main].place));
+      assert(!progress(s,"choose",choice));
+      const F=genFloor(i+5,1,{altar:true});
+      Object.assign(s.J,{loc:"delve",delve:{floor:1,F,pos:[-1,-1]}});
+      assert(!progress(s,"find"));
+      s.J.delve.pos=trace(s.J).pos;
+      assert(progress(s,"find"));
+      save(s,storage);s=load(storage);
+      assert(progress(s,"choose",choice));
+      assert(!progress(s,"choose",1-choice));
+      assert(!progress(s,"cross"));
+      const floor=genFloor(555,2,{boss:true,crypt:!!choice});
+      s.J.delve={floor:2,F:floor,pos:floor.exit};
+      assert(!progress(s,"cross"));
+      floor.monsters.find(m=>m.id==="boss").alive=false;
+      assert(progress(s,"cross"));
+      assert(!progress(s,"cross"));
+      assert.deepEqual(s.J.stories,{});
+      assert.equal(s.J.watch,0);
+      assert.equal(s.readEndings[main],choice?3:1);
+    }
+  }
+});
+
+test("Incomplete stories resume only for the same leader and never advance after death",()=>{
+  const s={J:journey("reginald")};beginChronicle(s);
+  progress(s,"talk","brawl");
+  s.J.over={win:false};assert(!progress(s,"find"));
+  s.J=journey("hilda");beginChronicle(s);assert.equal(s.J.personal.stage,0);
+  s.J=journey("reginald");beginChronicle(s);assert.equal(s.J.personal.stage,1);
+});

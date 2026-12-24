@@ -183,13 +183,27 @@ function damage(ctx, u, t, mult, o = {}) {
   if (t.alive && owns(ctx, u, "pen") && !t.inked) { t.inked = true; applyStatus(ctx, u, t, "mark"); }
   return d;
 }
+// Habits two friends share: calls back for each one of this kind while the other is still standing.
+function habit(ctx, u, id, run) {
+  if (u.side === 0) for (const h of ctx.opts.habits ?? []) {
+    if (h.habit !== id || !h.between.includes(u.key)) continue;
+    const mate = ctx.units.find(x => x.side === 0 && x.alive && x !== u && h.between.includes(x.key));
+    if (mate) run(mate, h.close);
+  }
+}
+function shaken(ctx, t) { // the first time someone drops below half HP
+  if (t.shaken || t.hp >= t.maxHp / 2) return;
+  t.shaken = true;
+  habit(ctx, t, "cover", (mate, close) => { ctx.log(`${mate.name} covers ${t.name}.`); applyStatus(ctx, null, t, "ward"); if (close) heal(ctx, t, Math.round(t.maxHp * .05)); });
+  habit(ctx, t, "avenge", (mate, close) => { ctx.log(`${mate.name} wants payback for ${t.name}.`); applyStatus(ctx, null, mate, "empower"); if (close) applyStatus(ctx, null, mate, "haste"); });
+}
 function heal(ctx, u, n) { const h = Math.min(u.maxHp - u.hp, n); if (h > 0) { u.hp += h; ctx.pop(u, "+" + h, "heal"); } }
 // Takes HP away, keeps the tally behind the "why" line, and settles who falls.
 function wound(ctx, u, t, d) {
   const real = Math.min(d, t.hp);
   u.dealt += real; t.taken += real; t.hitBy[u.id] = (t.hitBy[u.id] ?? 0) + real;
   t.hp -= d; ctx.pop(t, "-" + d, "dmg"); ctx.hurt.add(t.id);
-  if (t.hp > 0) return;
+  if (t.hp > 0) return shaken(ctx, t);
   // A leader with a friend still standing gets one second wind per battle.
   if (t.isMain && !t.stood && alliesOf(ctx.units, t).some(x => x !== t)) {
     t.stood = true; t.hp = Math.max(1, Math.round(t.maxHp * (ctx.opts.stand ?? STAND_HP))); t.gauge += 25;
@@ -373,6 +387,10 @@ export function simulate(setup, o = {}) {
     if (u.branch.start) applyStatus(ctx, u, u, u.branch.start);
     if (u.branch.startAll) alliesOf(units, u).forEach(a => applyStatus(ctx, u, a, u.branch.startAll));
   }
+  for (const h of opts.habits ?? []) if (h.habit === "side") {
+    const [x, y] = h.between.map(k => units.find(u => u.side === 0 && u.key === k));
+    if (x && y && md(x, y) === 1) { for (const u of [x, y]) { u.charge += h.close ? 35 : 20; ctx.pop(u, "Side by side"); } ctx.log(`${x.name} and ${y.name} start side by side.`); }
+  }
   if (cur.pops.length) flush(null, "note");
   const fastest = Math.max(...units.map(u => u.speed)), mainDead = () => units.some(u => u.isMain && !u.alive);
   let ended = null;
@@ -399,6 +417,7 @@ export function simulate(setup, o = {}) {
       if (readyUltimate(ctx,u)) {
         const pending = { name: u.ult.name, text: u.ult.text, band: u.ult.band ?? "#e0304a", key: u.key, side: u.side, face: u.face, who: u.name };
         u.gauge = 0; u.ucd = u.ult.cd; ULTS[u.ult.id].run(ctx, u); kind = "ult"; ctx.ultInfo = pending;
+        habit(ctx, u, "relay", (mate, close) => { mate.gauge += close ? 60 : 35; ctx.pop(mate, "Passed on"); ctx.log(`${u.name} passes the energy on to ${mate.name}.`); });
         if (owns(ctx, u, "ticket")) { u.charge += 60; applyStatus(ctx, null, u, "haste"); }
         if (u.branch) {
           const allies = A(ctx, u);

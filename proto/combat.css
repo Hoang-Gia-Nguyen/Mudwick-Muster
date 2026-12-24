@@ -131,3 +131,15 @@ div.die{display:flex;align-items:center;gap:12px;margin:12px 0}
 .actor.shade .token{filter:brightness(0) drop-shadow(0 0 7px #b9c8ff)}
 .actor.shade{filter:none}
 .fall{margin:6px 0}.fall summary{cursor:pointer}.fall p{margin:4px 0 4px 14px}
+/* Party bonds */
+.hearts{color:#ff8f8a;letter-spacing:1px;white-space:nowrap}
+body button.talk.bond{display:block;width:100%;margin:8px 0 0;color:#ffd9d2;border-color:#d9736d;background:linear-gradient(100deg,#6a2734,#3b2547)}
+.bonds{margin-top:6px}.bonds summary{cursor:pointer;font-size:15px;color:var(--gold)}.bonds .tip{margin:8px 0}
+.fireside:after{content:"";position:absolute;z-index:-1;inset:0 0 20%;background:radial-gradient(ellipse at 50% 92%,#ff9a3d66,transparent 55%);animation:hearth 2.6s ease-in-out infinite alternate}
+@keyframes hearth{to{opacity:.55}}
+.fireside .ask{margin:8px 0 0;color:#ffdc9a}
+.decision[aria-pressed=true]{border-color:#ffd36b!important}
+.duo{display:flex;align-items:center;justify-content:center;gap:12px}.duo .hearts{font-size:40px}
+.bond-news{color:#ffc4bc}
+.habits{display:flex;flex-wrap:wrap;gap:4px 16px;color:#ffd9d2}.habits .off{color:var(--dim)}
+@media(prefers-reduced-motion:reduce){.fireside:after{animation:none}}

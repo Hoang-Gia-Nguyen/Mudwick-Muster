@@ -80,3 +80,9 @@ The 50 guild heroes use individual WebP sprites with shared combat animation and
 Rules live in `engine/checks.js`. The player picks who tries: d6 + trade bonus (0 to 2) + level bonus (1 from level 4, 2 from level 8). A 6 always works and a 1 always fails. The chance on each button comes from the same function as the roll. After a failure only the hero who tried takes the damage, and gains 15 XP. Checks are used by town scenes, crawl meetings, the customs office and Wick's rescue.
 
 A lost journey opens the next scene in Lily's parlour (`content/story/falls.js`, 8 scenes, then 3 short visits in rotation) and leaves one gift for the next ordinary journey: 40 XP, a map or a relic. The last scene raises the leader's second wind from 25% to 40% HP. The save gains an optional `falls` record. Old saves load unchanged. Run `node tests/falls-browser.mjs` for the whole path at three widths.
+
+## Friendships
+
+Two heroes who are both standing at the end of a won battle gain a shared win (`engine/bonds.js`, saved in `state.bonds` as `"a+b": {wins, habit}`). At 2 wins they have a talk and the player picks one of two habits for the pair. At 6 wins the habit gets stronger. Friendships carry over between journeys and never go down. Talking again changes the habit. Habits have no effect in daily journeys.
+
+Talks and habits are in `content/story/bonds.js`: 10 written for pairs of founders and 28 by trade, so any two heroes have one. Add a talk for an exact pair to `PAIRS` with the hero ids as its key. The battle reads `opts.habits` in `sim.js`. Run `node tests/bonds-browser.mjs` for the whole path at three widths.

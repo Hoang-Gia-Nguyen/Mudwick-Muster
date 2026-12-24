@@ -39,7 +39,7 @@ test("Every line of the battle log is translated",()=>{
   const left=new Set(), foes=Object.keys(FOES), heroes=Object.keys(CHARACTERS);
   for(let seed=0;seed<90;seed++) {
     const pick=(list,n)=>list[(seed*7+n*13)%list.length];
-    const r=simulate(buildSetup([0,1,2].map(n=>({key:pick(heroes,n),isMain:!n,styleIndex:seed%2,level:5})),[0,1,2].map(n=>pick(foes,n)),{lvl:4,relics:["ticket","candle","bell"]}),{seed,lethal:seed%3>0,night:seed%2===1});
+    const r=simulate(buildSetup([0,1,2].map(n=>({key:pick(heroes,n),isMain:!n,styleIndex:seed%2,level:5})),[0,1,2].map(n=>pick(foes,n)),{lvl:4,relics:["ticket","candle","bell"]}),{seed,lethal:seed%3>0,night:seed%2===1,habits:["cover","relay","side","avenge"].map(habit=>({between:[pick(heroes,0),pick(heroes,1)],habit,close:true}))});
     for(const line of r.frames.flatMap(f=>f.log)) if(translateLog(line)===line) left.add(line);
   }
   localize("en");

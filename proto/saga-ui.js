@@ -10,6 +10,7 @@ import { actors } from "./novel.js";
 import { icon } from "./icons.js";
 import { checkOption, checkRule, checkSum } from "./checks-ui.js";
 import { fallsLog } from "./falls-ui.js";
+import { bondLog } from "./bonds-ui.js";
 import { ARENA_LEVEL } from "./engine/levels.js";
 
 const personFor=(state,who)=>who==="me" || who===state.J?.main && !STANDINS[who] ? state.J.main : who===state.J?.main ? STANDINS[who] : who;
@@ -107,5 +108,5 @@ export function scrapbook(state,tr) {
     ${boons(state).map(b=>`<p class="goal">★ ${tr(...b)}</p>`).join("")}
     <h3>${tr("Clippings","Mẩu báo cũ")} ${s.clips}/${CLIPPINGS.length}</h3>
     ${CLIPPINGS.slice(0,s.clips).map(c=>`<blockquote class="clip">${tr(...c)}</blockquote>`).join("")}
-    ${s.clips<CLIPPINGS.length?`<p class="tip">${tr("Find more in strange meetings in town and underground.","Tìm thêm trong những cuộc gặp lạ ở thị trấn và dưới hầm.")}</p>`:""}${fallsLog(state,tr)}`;
+    ${s.clips<CLIPPINGS.length?`<p class="tip">${tr("Find more in strange meetings in town and underground.","Tìm thêm trong những cuộc gặp lạ ở thị trấn và dưới hầm.")}</p>`:""}${bondLog(state,tr)}${fallsLog(state,tr)}`;
 }

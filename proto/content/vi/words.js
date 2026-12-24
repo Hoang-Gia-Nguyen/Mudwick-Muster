@@ -34,7 +34,7 @@ export const WORDS={
   Aura:"Hào quang",Global:"Toàn sân",Hurry:"Giục giã",Frenzy:"Say máu",Spellcraft:"Giỏi phép",Backstab:"Đâm lén",Flustered:"Bối rối","Retreat Gate":"Cổng xanh",Watch:"Buổi","Night sight":"Nhìn trong đêm",Prep:"Chuẩn bị trước",
   Status:"Trạng thái",Range:"Tầm đánh",Battle:"Trong trận",Class:"Riêng từng nghề",Term:"Luật chơi",
   // pops
-  "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Shrugged off":"Bỏ qua",
+  "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Shrugged off":"Bỏ qua","Side by side":"Kề vai","Passed on":"Tiếp sức",
   Miss:"Trượt",Immune:"Miễn nhiễm","Warded!":"Khiên đỡ!",Pushed:"Bị đẩy",Stunned:"Choáng",Stun:"Choáng",Slow:"Chậm",Silence:"Câm lặng",Root:"Trói",Taunt:"Khiêu khích",Dazzle:"Chói mắt",Mark:"Đánh dấu",Weaken:"Suy yếu",Haste:"Tăng tốc",Ward:"Khiên",Empower:"Cường hóa",Soothe:"Xoa dịu",Tenacity:"Kiên cường",
   Touch:"Kề bên",Pole:"Đâm thẳng",Line:"Bắn thẳng",Arc:"Vòng cung",Burst:"Nổ",Sweep:"Quét",Kite:"Giữ khoảng cách",Rush:"Lao vào",Flank:"Đánh úp",Cooldown:"Hồi chiêu",Gauge:"Thanh hành động",Ultimate:"Tuyệt chiêu",Scuffle:"Xô xát",Exposed:"Hở sườn",Standoff:"Hòa",Humiliated:"Muối mặt",Fallen:"Gục",Deceased:"Qua đời",Wary:"Dè chừng",
   Move:"Di chuyển",Wait:"Chờ"
@@ -43,6 +43,10 @@ const S={Stunned:"[[Stun]]",Slowed:"[[Slow]]",Silenced:"[[Silence]]",Rooted:"[[R
 const st=x=>S[x]??x, w=x=>WORDS[x]??x;
 const LOG=[
   [/^(.+) gets a second wind\.$/,a=>`${a} gượng dậy nhờ có đồng đội bên cạnh.`],
+  [/^(.+) covers (.+)\.$/,(a,b)=>`${a} che cho ${b}.`],
+  [/^(.+) wants payback for (.+)\.$/,(a,b)=>`${a} quyết trả đũa cho ${b}.`],
+  [/^(.+) and (.+) start side by side\.$/,(a,b)=>`${a} và ${b} kề vai vào trận.`],
+  [/^(.+) passes the energy on to (.+)\.$/,(a,b)=>`${a} tiếp sức cho ${b}.`],
   [/^(.+) refuses to fall\.$/,a=>`${a} nhất quyết không gục.`],
   [/^(.+) is (\w+) \((\d+) actions left\)\.$/,(a,b,n)=>`${a} nhận ${st(b)} (còn ${n} lượt).`],
   [/^(.+) uses (.+) on (.+) \((.+)\)\.$/,(a,b,c,d)=>`${a} dùng ${w(b)} lên ${c} (${w(d)}).`],

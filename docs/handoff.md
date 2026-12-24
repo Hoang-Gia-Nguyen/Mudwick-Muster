@@ -4,7 +4,7 @@
 
 - Story, regions, rules, UI and sound. Adds the three-chapter main story, the Crypt of Mild Regret and the Printing House, three town places, 21 small scenes, 12 clippings, Advance at level 10, music and sound made in code, battle barks and the Vietnamese guild scenes. See the [v2 guide](../proto/README.md).
 - New files: `content/story/*`, `content/advance.js`, `content/barks.js`, `content/vi/*`, `engine/saga.js`, `engine/tales.js`, `engine/regions.js`, `saga-ui.js`, `screens.js`, `scene.js`, `audio.js`, `spectacle.css`. The dm2 save gains optional `saga` and `advances` records. Old saves load unchanged.
-- Built and dry-run for the Worker `mudwick-muster`, but not deployed yet. Production still serves the previous build. Run the public checks after deploying.
+- [Production](https://mm.hgnlab.org/) Worker version `f345141a-a37b-452b-8ee5-b5365351cd0c`. Its region picker misses one background, `marsh.webp`. The fix is in `screens.js` and passed 35 Node checks and all browser suites on the bundled build, but still needs a deploy and the public checks.
 - No image generation in this pass at the user's request. The Printing House, the Library and the Square reuse existing art. The user plans to replace it.
 - `genFloor` picks the new event cell last, so earlier seeded layouts are unchanged. Outcomes can differ because scenes give XP and health. The journey test now uses seed 5 as its losing run in place of 555.
 - Win rate of random parties, simulated: Crypt boss 55% at level 7 and 72% at level 10, Printing House boss 63% and 79%. Human pacing, phones in hand and sound levels remain unverified.

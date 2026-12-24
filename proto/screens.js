@@ -7,7 +7,7 @@ import { token } from "./stage.js";
 import { splash } from "./ultimate.js";
 import { chronicles } from "./engine/chronicle.js";
 
-const looks={marsh:["marsh.webp","troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"]};
+const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"]};
 export function worldMap(state,level,tr) {
   const retreat=state.J.retreat, cleared=id=>state.history.some(h=>h.win && (REGIONS[h.route]?h.route:"marsh")===id);
   return `<h2>${tr("Where to?","Đi đâu đây?")}</h2>

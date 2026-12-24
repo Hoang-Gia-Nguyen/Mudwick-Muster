@@ -1,0 +1,21 @@
+{
+  "name": "the-daily-misfortune",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node portable.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "vite preview",
+    "test:browser": "node tests/browser.mjs",
+    "proto": "node proto/serve.mjs 5180"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/alegreya-sc": "^5.3.1",
+    "@fontsource/unifrakturcook": "^5.3.1",
+    "@playwright/test": "^1.66.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

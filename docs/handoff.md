@@ -4,13 +4,13 @@
 
 Asked for by the owner: fewer relics, because one after every battle fills the five places at once, and relics with their own pictures and effects strong enough to matter.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `595aa0ec-e109-43f5-96be-c84424477d2d` (commit ef961ef).
 
 - Ordinary fights no longer give relics. Tough fights, guardians, chests, iron doors, the swap stall and some meetings do. The map holds fewer chests, doors and stalls. Simulated parties collect 3 in the marsh and 4 on three floors, the guardian's included; before, every battle offered one.
 - All 24 relics have new rules built around a moment you can see: the jar bursts after five harmful statuses, the first hit of each hero lands triple, a Ward throws quills. One relic alone adds 3 to 10 points to the win rate of an even fight, about double the old set.
 - Every relic has a picture drawn in code (`relic-art.js`) and its own animation in battle (`relic-fx.js`).
 - The Printing House starts one level lower, to make up for fewer relics. Simulated wins: marsh 85%, crypt 84 to 87%, Printing House 74 to 81%, side trips 74 to 90%.
-- Evidence: 111 Node tests, 22 browser suites on the bundle, the new `relics` suite among them. @@LIVE@@
+- Evidence: 111 Node tests, 22 browser suites on the bundle, the new `relics` suite among them. 434 live files identical; 6 suites pass on the public site.
 - Unverified: how it feels to real players, and a real phone.
 
 ## 2026-12-25: Safari pass and lighter first load, released

@@ -4,12 +4,12 @@
 
 The player did not enjoy walking the dungeon tile by tile and asked for branching events, keeping the auto battle as it is. Each floor is now a map of stops with paths that split and join. Battles did not change. Guide: the expedition paragraphs in [the release guide](../proto/README.md).
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `a135e3d9-c540-42df-945b-0057bbd13781` (commit 5ce6d48).
 
 - New `path.js` replaces `delve.js`. Stories, quests, relics, falls and saves carry over; a journey saved inside the old maze opens on the same floor.
 - Side trips had no meetings of their own, so six were written for them (`WAYSIDE`).
 - Whole expeditions, simulated 600 times with random parties: marsh at level 1 86%, crypt at levels 3 and 4 84 and 88%, Printing House at levels 5, 6, 7, 9 68, 72, 77, 83%, side trips at their advised level 79 to 91%. Before: 92, 83 and 87, 74, 77, 79, 84, and 77 to 95%.
-- Evidence: 108 Node tests, type check, 21 browser suites on the bundle. @@LIVE@@
+- Evidence: 108 Node tests, type check, 21 browser suites on the bundle. 8 suites that walk expeditions pass on the public site, and the live media and code match the build.
 - No image generation.
 - Unverified: real phones, iPhone Safari, balance with real players, how long a floor feels.
 

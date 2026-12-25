@@ -1,5 +1,13 @@
 # Agent handoff and project status
 
+## Mudwick Muster v2 · Side storylines and the beast book
+
+- Story, rules and UI. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `76f3104c-3e0a-4788-833b-872cf0209cbd`, built from `5d2ec99`.
+- The 30 side expeditions now form five storylines of six places. Each has someone asking for help, an outcome per place, an ending and one lasting help for ordinary journeys. The beast book has a page for each of the 100 creatures. See `content/story/errands.js`, `content/story/beasts.js`, `engine/errands.js`, `errands-ui.js` and the [v2 guide](../proto/README.md). The dm2 save gains `beasts`. Earlier wins count.
+- Callings now write a line in the battle log in both languages.
+- Simulated over 3,000 boss fights, the win rate is 76.5% without help and 88.4% with a full-health start, one extra relic and 10 action points together. The +40 XP was not simulated.
+- 74 Node checks and TypeScript passed. All 433 live assets and media files matched the build. Eleven browser suites passed on the public URL (main story at 375 px only). The errands and expeditions suites failed once in the first minute after the deploy, while one file still differed at the edge, then passed four times each. The errands test also gained a missing wait. No image generation. Physical phones and pacing with people remain untested.
+
 ## Mudwick Muster v2 · Calling balance
 
 - Rules only. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `b067e412-61d2-4cde-94f6-89a6365cd176`, built from `71739d0`.

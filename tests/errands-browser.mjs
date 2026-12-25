@@ -46,7 +46,7 @@ try{
     await p.locator(".new-pages").waitFor();
     const pages=await p.locator(".new-pages p").count(); assert(pages>=1);
     await fits("reward"); await p.locator(".new-pages").scrollIntoViewIfNeeded(); await shot("pages");
-    await p.reload(); assert.equal(await p.locator(".new-pages p").count(),pages);
+    await p.reload(); await p.locator(".new-pages").waitFor(); assert.equal(await p.locator(".new-pages p").count(),pages);
     await click("prize",'[data-k="heal"]'); await p.keyboard.press("ArrowRight");
     await p.locator("body[data-screen=end]").waitFor();
     assert.match(await p.locator(".finale").allInnerTexts().then(x=>x.join()),/6\/6/);

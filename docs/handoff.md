@@ -1,5 +1,17 @@
 # Agent handoff and project status
 
+## 2026-12-25: Safari pass and lighter first load, released
+
+The game was played in WebKit, Safari's engine, at iPhone size: a whole marsh expedition with a win, no script errors, nothing wider than the screen. This Mac has no Xcode, so no iPhone simulator was used.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- Opening the list of destinations fetched about 100 foe pictures (over 3 MB) for side trips still folded away, and the marsh foes queued behind them. They now load when the list is opened, and the common foe sheet loads first.
+- Safari drew the language box 27 pixels tall; it is 36 to 40 now. Boxes for save codes use 16 px text, because iPhones zoom the page in on anything smaller.
+- Evidence: 108 Node tests, 21 browser suites on the bundle. @@LIVE@@
+- No image generation. Unverified: a real iPhone, including sound and touch.
+- Next ideas: heroes near the style-gap limit (Dame Hilda, Wick).
+
 ## 2026-12-25: choices on the expedition map, released
 
 Measured on the first forking maps: 40 to 60% of forks offered two stops of the same kind. Fights now show different spoils, all roads before a guardian meet at one camp, a swap stall joins the stops, and every region draws from its own meetings plus ten shared ones (four new). Forks between equal stops are down to 2%.

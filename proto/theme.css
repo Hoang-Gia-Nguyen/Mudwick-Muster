@@ -24,7 +24,7 @@ body button:not(.landmark):is(.primary,.on,[aria-pressed=true]),body button.prim
   box-shadow:inset 0 0 0 2px #794a24b0,inset 0 0 0 3px #fff6bb84,0 2px #543619,0 5px 12px #010d1755
 }
 body button:not(.landmark):disabled{filter:grayscale(.75);opacity:.6}
-body select{padding:5px 8px;font:500 16px Muster,Georgia,serif;cursor:pointer}
+body select{-webkit-appearance:none;appearance:none;padding:5px 26px 5px 10px;min-height:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffe9b0' stroke-width='2'/%3E%3C/svg%3E"),linear-gradient(#25595f,#173b48)!important;background-repeat:no-repeat,repeat!important;background-position:right 9px center,0 0!important;background-size:11px,auto!important;font:500 16px Muster,Georgia,serif;cursor:pointer}
 option{background:#102935;color:var(--ink)}
 input[type=checkbox]{width:18px;height:18px;accent-color:#eab85d;vertical-align:middle}
 body button.small{padding:5px 11px}
@@ -153,3 +153,5 @@ nav button{font-size:14px}
 /* Said on the title when the device asks for less motion and the player has not chosen yet */
 .menu .still-note{margin:16px auto 0;max-width:340px;font-size:15px;font-style:normal;line-height:1.35}
 body .menu .still-note button{min-width:0;min-height:44px;margin:6px auto 0;padding:4px 16px;font-size:16px}
+/* Fingers need a taller fold line than a mouse does. */
+@media(pointer:coarse){summary{padding-block:8px}body select{min-height:40px}}

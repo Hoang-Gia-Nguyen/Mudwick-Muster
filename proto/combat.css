@@ -146,7 +146,7 @@ body button.talk.bond{display:block;width:100%;margin:8px 0 0;color:#ffd9d2;bord
 
 /* Carrying a save to another device */
 .move{border-top:1px solid #ffffff22;padding:4px 0 8px}
-.move textarea{width:100%;box-sizing:border-box;font:13px/1.4 ui-monospace,monospace;resize:none;word-break:break-all;background:#061c28;color:#f3e6c8;border:1px solid #ffffff33;border-radius:8px;padding:8px}
+.move textarea{width:100%;box-sizing:border-box;font:16px/1.35 ui-monospace,monospace;resize:none;word-break:break-all;background:#061c28;color:#f3e6c8;border:1px solid #ffffff33;border-radius:8px;padding:8px}
 .move .row,.compare+p+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .savecard{border:1px solid #ffffff2e;border-radius:10px;padding:10px 12px;min-width:0}

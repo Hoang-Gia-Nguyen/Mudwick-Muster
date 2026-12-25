@@ -10,6 +10,8 @@ import { actors } from "./novel.js";
 
 const PAGE=20, total=Object.keys(EXPEDITIONS).length;
 const met=state=>Object.keys(beasts(state)).length;
+// Pictures inside a folded list wait until it is opened: thirty trips are a hundred foes.
+const later=html=>html.replace("<img ","<img loading=\"lazy\" ");
 const voice=(who,text)=>`<p class="voice"><span>${token(who,"46px")}</span><span><b>${CHARACTERS[who].name}</b> ${text}</span></p>`;
 const bookButton=(state,tr,set=0)=>`<button class="small" data-act="beasts" data-i="${set}">${tr("Beast book","Sổ quái vật")} ${met(state)}/${BESTIARY.length}</button>`;
 const endingButton=(errand,tr)=>`<button class="primary" data-act="errandend" data-k="${errand.id}">${tr("Read how it ended","Đọc đoạn kết")}</button>`;
@@ -29,9 +31,9 @@ export function sideTrips(state,level,tr) {
         <div class="world">${Object.entries(e.sites).map(([id,site])=>{
           const r=EXPEDITIONS[id], clear=clearedSite(state,id);
           return `<button class="region" data-act="enterdelve" data-region="${id}">
-            <span class="view" style="background-image:url(${r.art})">${token(r.guardian,"80%")}</span>
+            <span class="view" style="background-image:url(${r.art})">${later(token(r.guardian,"80%"))}</span>
             <span class="say"><b>${clear?"✓ ":""}${tr(...r.name)}</b><small>${tr(...(clear?site.done:site.ask))}</small>
-            <span class="locals" aria-hidden="true">${r.monsters[1].map(k=>`<i class="${seen[k]?"":"unmet"}">${token(k,"38px")}</i>`).join("")}</span>
+            <span class="locals" aria-hidden="true">${r.monsters[1].map(k=>`<i class="${seen[k]?"":"unmet"}">${later(token(k,"38px"))}</i>`).join("")}</span>
             <small class="facts">${tr("Suggested level","Nên đạt cấp")} ${r.advice} · ${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
             ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. Expect trouble.`,`Đội trưởng đang cấp ${level}. Sẽ vất vả đấy.`)}</small>`:""}
             ${paused===id?`<small>↩ ${tr("Continue","Đi tiếp")}</small>`:""}</span></button>`;}).join("")}</div></details>`;}).join("")}</details>`;

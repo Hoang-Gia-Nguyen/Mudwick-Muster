@@ -45,7 +45,8 @@ export function preloadFoes(keys) {
 // Large backgrounds, fetched one step before they are shown so a slow connection does not reveal an empty map.
 const scenery={
   town:()=>new URL("./media/town.webp",import.meta.url).href, marsh:()=>new URL("./marsh.webp",import.meta.url).href,
-  delve:()=>new URL("./media/delve.webp",import.meta.url).href, dusk:()=>new URL("./media/dusk.webp",import.meta.url).href
+  delve:()=>new URL("./media/delve.webp",import.meta.url).href, dusk:()=>new URL("./media/dusk.webp",import.meta.url).href,
+  cast:()=>new URL("./cast.webp",import.meta.url).href
 };
 export function preloadScenes(...names) {
   return Promise.all(names.map(n=>scenery[n]()).filter(src=>!fetched.has(src)).map(src=>new Promise(done=>{

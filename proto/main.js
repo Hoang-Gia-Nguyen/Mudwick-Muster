@@ -235,7 +235,7 @@ function pick() {
 
 // ---------- Town ----------
 function townScreen() {
-  preloadScenes("town","dusk","marsh","delve");
+  preloadScenes("cast","town","dusk","marsh","delve");
   const j=J(), sel=ui.sel??j.node;
   const hiring=j.party.length<2;
   app.innerHTML=`<div class="town-title"><h2>Mudwick</h2><span>${hiring?tr("Recruit companions","Tuyển đồng đội"):tr("Party ready","Đội đã đủ")} · ${live().length}/3</span>

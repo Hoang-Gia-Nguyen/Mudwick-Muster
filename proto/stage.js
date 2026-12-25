@@ -26,6 +26,12 @@ export function token(key, size = "100%") {
   return `<span class="token ${key}" style="height:${size};background-position:${i%4*100/3}% ${Math.floor(i/4)*50}%"></span>`;
 }
 export const preload = () => posed.forEach(k => ["idle", "wind", "strike", "hurt"].forEach(p => { new Image().src = sprite(k, p); }));
+// Foe pictures and their ultimates are fetched while the party is still walking towards them.
+const fetched=new Set();
+export function preloadFoes(keys) {
+  for(const k of keys) for(const src of [token(k).match(/src="([^"]+)"/)?.[1],signatures[k] && splash(k)])
+    if(src && !fetched.has(src)) { fetched.add(src); new Image().src=src; }
+}
 export const art = key => `media/${key}.webp`;
 
 export function tilesSvg(sel = new Set(), drop = new Set(), range = new Set()) {

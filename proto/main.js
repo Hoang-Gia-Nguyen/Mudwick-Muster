@@ -13,7 +13,7 @@ import { CHARACTERS, STORIES, CLASSES, ROLES, UNLOCK_HINT, FOES, FORMATIONS, TOW
 import { buildSetup, simulate, firstTargets, foeAims, rangeTiles, describeShape, attackRange } from "./sim.js";
 import { surroundings, encounterIntro, animateStep, fieldGuide, floorMap, visible, visibleEnemy } from "./crawl.js";
 import { genFloor, exploredRoute, W, H, sightRadius, reveal, monsterTurn, touching } from "./delve.js";
-import { stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, token } from "./stage.js";
+import { stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
 import { REGIONS, lastFloor, regionOf } from "./engine/regions.js";
 import { worldMap, triumph, crossroads, ascended, canAdvance, rank, guardianName } from "./screens.js";
@@ -34,13 +34,18 @@ import { WORDS, translateLog } from "./content/vi/words.js";
 import { music, sfx, configure, nowPlaying } from "./audio.js";
 
 import { load, save as persist } from "./engine/save.js";
+import { pack, unpack, replaceSave, bringBack, TRIAL } from "./engine/transfer.js";
+import { transferScreen, compareScreen } from "./transfer-ui.js";
 const $ = s => document.querySelector(s), app = $("#app"), dlg = $("#dlg"), dlgbody = $("#dlgbody");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const hash = str => { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 let S;
+// A save that was just brought in from a code and does not open gives way to the one it replaced.
+const undoTrial=()=>{ if(!sessionStorage.getItem(TRIAL)) return false; sessionStorage.removeItem(TRIAL); if(!bringBack()) localStorage.removeItem("dm2"); location.reload(); return true; };
 try { S=load(); }
 catch {
+  undoTrial();
   app.textContent="This save could not be opened. Your original data is unchanged. Try a browser with local storage enabled or a compatible version of Mudwick.";
   throw Error("Unable to open dm2");
 }
@@ -140,7 +145,8 @@ function title() {
     <button class="primary" data-act="${active?"continue":"newjourney"}">${active?tr("Continue","Chơi tiếp"):tr("Start journey","Bắt đầu")}　◆</button>
     ${active?`<button data-act="newjourney">${tr("New journey","Hành trình mới")}</button>`:""}
     <button data-act="daily">${tr("Daily challenge","Thử thách ngày")} <small>${best || today().slice(5)}</small></button>
-    <button data-act="book">${tr("Heroes & records","Nhân vật và kỷ lục")}</button></div></section>`;
+    <button data-act="book">${tr("Heroes & records","Nhân vật và kỷ lục")}</button>
+    ${!J() && !S.journeys?`<button data-act="transfer">⇄ ${tr("Continue from another device","Chơi tiếp từ máy khác")}</button>`:""}</div></section>`;
 }
 function info(html) {
   dlgbody.innerHTML = html + `<p><button class="primary" data-act="closedlg">${tr("Close","Đóng")}</button></p>`;
@@ -155,7 +161,7 @@ function guide() {
   <li>${tr("Enter Moat Marsh. Tap adjacent paths or use arrow keys. Find the stairs on the right. Keys open locks. The fountain heals once.","Vào Đầm lầy. Chạm ô bên cạnh hoặc dùng phím mũi tên. Tìm cầu thang ở phía bên phải. Nhặt chìa khóa để mở cửa sắt. Đài phun nước hồi máu một lần.")}</li>
   <li>${tr("Win fights to level up. At level 10 a hero Advances: choose one of two callings, for good. The gate also leads to the Crypt of Mild Regret, a harder three-floor region.","Thắng trận để lên cấp. Đạt cấp 10, nhân vật được Thăng tiến: chọn một trong hai con đường, vĩnh viễn. Từ cổng còn đi được tới Hầm Mộ Hối Tiếc Nhẹ, vùng ba tầng khó hơn.")}</li>
   <li>${tr("Relics work in families and pairs: look for “Works well with”. You carry five, then you swap. Choose a route, beat its boss and reach the final stairs. Daily mode repeats the same map until midnight UTC with tougher enemies.","Nhiều cổ vật đi cùng nhau sẽ mạnh hơn: để ý dòng “Hợp với”. Mang tối đa 5 món, lấy thêm thì phải đổi. Chọn đường, hạ trùm rồi tới cầu thang cuối. Thử thách ngày có địch mạnh hơn và đổi bản đồ lúc 7 giờ sáng giờ Việt Nam.")}</li></ol>
-  <p>★ ${tr("Clear 1,000 · Vault +350 · Rescue +250 · Enemy +80 · Step −2 · Watch −5. Saves stay in this browser.","Về đích 1.000 · Hầm bạc +350 · Giải cứu +250 · Mỗi địch +80 · Mỗi bước −2 · Mỗi buổi −5. Tiến độ được lưu ngay trên trình duyệt này.")}</p>`);
+  <p>★ ${tr("Clear 1,000 · Vault +350 · Rescue +250 · Enemy +80 · Step −2 · Watch −5. Saves stay in this browser. Settings has a code to carry them to another device.","Về đích 1.000 · Hầm bạc +350 · Giải cứu +250 · Mỗi địch +80 · Mỗi bước −2 · Mỗi buổi −5. Tiến độ được lưu ngay trên trình duyệt này. Muốn chơi tiếp ở máy khác, bạn lấy mã trong Cài đặt.")}</p>`);
 }
 function reward() {
   const j = J(), full = j.relics.length >= MAX_RELICS;
@@ -325,6 +331,7 @@ let trip=null;
 let zoom=matchMedia("(max-width:600px)").matches;
 function delveScreen() {
   const j=J(), d=j.delve, F=d.F;
+  preloadFoes([...F.monsters.map(m=>m.type),...(region().guards??["clerk","netter","slinger"])]);
   const atGate=d.pos[0]===F.entrance[0] && d.pos[1]===F.entrance[1];
   const boss=F.monsters.find(m=>m.id==="boss" && m.alive);
   const destination=d.floor===2&&j.route==="crypt"?tr("Guild vault","Hầm bạc"):tr(...region().name);
@@ -746,6 +753,33 @@ function turnPage(delta) {
   if(next>=0 && next<lines(id,stage,tr,choice).length) openNovel(id,stage,choice,next);
 }
 
+// ---------- Another device ----------
+async function openTransfer(error="") {
+  dlgbody.innerHTML=transferScreen(tr,error); if(!dlg.open) dlg.showModal();
+  const code=await pack(S), box=$("#mycode"); if(box) box.value=code;
+}
+async function copyCode() {
+  const box=$("#mycode"); let ok=false;
+  // Plain http pages have no clipboard, so fall back to copying the selected text.
+  try { await navigator.clipboard.writeText(box.value); ok=true; }
+  catch { box.focus(); box.select(); try { ok=document.execCommand("copy"); } catch {} }
+  const note=$("#copied"); if(note) note.textContent=ok ? tr("Copied. Paste it on the other device.","Đã chép. Giờ bạn dán mã trên máy kia.") : tr("Press and hold the code to copy it.","Bạn nhấn giữ vào mã để chép.");
+}
+function fileCode() {
+  const link=document.createElement("a"), url=URL.createObjectURL(new Blob([$("#mycode").value],{type:"text/plain"}));
+  link.href=url; link.download=`mudwick-${today()}.txt`; link.click(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+async function readCode(text) {
+  try { ui.incoming=await unpack(text); dlgbody.innerHTML=compareScreen(S,ui.incoming,tr); dlg.scrollTop=0; }
+  catch(e) { openTransfer(e.message==="newer" ? "newer" : "damaged"); }
+}
+function swapSave(change) {
+  let done=false;
+  try { sessionStorage.setItem(TRIAL,"1"); done=change(); }
+  catch { sessionStorage.removeItem(TRIAL); info(`<p class="warn">${tr("Storage full or unavailable. Nothing was changed.","Bộ nhớ đã đầy hoặc không dùng được. Chưa có gì thay đổi.")}</p>`); }
+  if(done) location.reload();
+}
+
 // ---------- Events (clicks) ----------
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, j = J();
@@ -882,7 +916,14 @@ document.addEventListener("click", e => {
     case "bench": { const k = el.dataset.k; j.party = j.party.filter(x => x !== k); j.bench.push(k); save(); render(); break; }
     case "opt": chooseOption(el.dataset.id,Number(el.dataset.i),el.dataset.who); break;
     case "closedlg": dlg.close(); render(); break;
-    case "settings": dlgbody.innerHTML = `<h2>${tr("Settings","Cài đặt")}</h2><p class="tip">${tr("Sound and battle display. They never change a result.","Chỉnh âm thanh và cách xem trận đấu. Không làm thay đổi thắng thua.")}</p>${soundSettings()}${presentationSettings(S.settings,"2")}<p><button class="primary" data-act="closedlg">${tr("Done","Xong")}</button></p>`; dlg.showModal(); break;
+    case "transfer": openTransfer(); break;
+    case "copycode": copyCode(); break;
+    case "filecode": fileCode(); break;
+    case "pickfile": $("#codefile").click(); break;
+    case "readcode": readCode($("#theircode").value); break;
+    case "usecode": if(ui.incoming) swapSave(()=>{ replaceSave({...ui.incoming,settings:{...S.settings}}); return true; }); break;
+    case "oldsave": swapSave(bringBack); break;
+    case "settings": dlgbody.innerHTML = `<h2>${tr("Settings","Cài đặt")}</h2><p class="tip">${tr("Sound and battle display. They never change a result.","Chỉnh âm thanh và cách xem trận đấu. Không làm thay đổi thắng thua.")}</p>${soundSettings()}${presentationSettings(S.settings,"2")}<p><button data-act="transfer">⇄ ${tr("Play on another device","Chơi tiếp trên máy khác")}</button></p><p><button class="primary" data-act="closedlg">${tr("Done","Xong")}</button></p>`; dlg.showModal(); break;
     case "mv": moveParty(Number(el.dataset.dx), Number(el.dataset.dy)); break;
     case "cell": if(swiped && e.detail) break; tapTile(Number(el.dataset.x),Number(el.dataset.y)); break;
     case "walk": walk(); break;
@@ -916,6 +957,7 @@ document.addEventListener("click", e => {
   }
 });
 document.addEventListener("change", e => {
+  if (e.target.id === "codefile" && e.target.files[0]) e.target.files[0].text().then(readCode);
   if (e.target.id === "lang") { S.settings.lang = e.target.value; setLang(S.settings.lang); localize(S.settings.lang); save(); render(); }
   if (e.target.id === "musicopt") { S.settings.music = e.target.checked; configure(S.settings); save(); }
   if (e.target.id === "sfxopt") { S.settings.sfx = e.target.checked; configure(S.settings); save(); sfx("chest"); }
@@ -940,5 +982,6 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("click", e => { if (e.target.closest("#cutin")) replay && (replay.skipCut = true); });
 dlg.addEventListener("cancel",()=>{ if (ui.screen==="town") render(); });
-resume();
+try { resume(); sessionStorage.removeItem(TRIAL); }
+catch(e) { if(!undoTrial()) throw e; }
 if (["localhost","127.0.0.1"].includes(location.hostname)) window.__p = { nowPlaying, S: () => S, ui: () => ui, J, moveParty, startDelveBattle, enterDelve, finishJourney, save, render };

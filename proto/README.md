@@ -71,7 +71,7 @@ Find the stairs on the right. Choose a relic or healing after each marsh victory
 - Run `rtk env GAME_URL=http://localhost:5180/ node tests/chronicle-browser.mjs` for two leader paths in isolated browser profiles. The test positions clues and cleared exits in those profiles to isolate story transitions.
 - `rtk env GAME_URL=http://localhost:5180/ node tests/saga-browser.mjs` plays the whole main story at three widths. Set WIDTH to 1280, 375 or 800 for one of them.
 - Before a release, run the browser checks on the bundled build as well as the source server. The source server also serves files that the bundle leaves out.
-- Save key dm2 is local to this browser and origin. Reloading during combat restores the formation before that combat. Pending rewards and route choices survive reload. There is no cross-device sync.
+- Save key dm2 is local to this browser and origin. Reloading during combat restores the formation before that combat. Pending rewards and route choices survive reload. There is no cross-device sync, but a code carries a save to another device (see below).
 
 The 50 guild heroes use individual WebP sprites with shared combat animation and skill effects. The five founders share the guild chibi style. Each has four pose files in media/founders and uses the idle pose in the roster. Wick, the reserve and ten enemy types use an illustrated atlas. Vietnamese covers menus, the main story, leader stories, guild scenes, combat text and relics. At level 10 a hero can Advance into one of two callings (`content/advance.js`).
 
@@ -86,3 +86,14 @@ A lost journey opens the next scene in Lily's parlour (`content/story/falls.js`,
 Two heroes who are both standing at the end of a won battle gain a shared win (`engine/bonds.js`, saved in `state.bonds` as `"a+b": {wins, habit}`). At 2 wins they have a talk and the player picks one of two habits for the pair. At 6 wins the habit gets stronger. Friendships carry over between journeys and never go down. Talking again changes the habit. Habits have no effect in daily journeys.
 
 Talks and habits are in `content/story/bonds.js`: 10 written for pairs of founders and 28 by trade, so any two heroes have one. Add a talk for an exact pair to `PAIRS` with the hero ids as its key. The battle reads `opts.habits` in `sim.js`. Run `node tests/bonds-browser.mjs` for the whole path at three widths.
+
+## Playing on another device
+
+Settings has **Play on another device**. It turns the whole save into a text code (`engine/transfer.js`: JSON, gzip, base64url and a checksum, usually a few thousand characters) that can be copied or saved as a file. Nothing is uploaded. On the other device the player pastes the code or opens the file, compares both saves, then confirms. A new player also finds this on the title screen.
+
+- The save that was replaced stays in `dm2-before` and can be brought back from the same screen. Sound and display settings stay with the device.
+- `unpack` refuses cut codes and codes with heroes, foes, relics or regions this version does not have. It strips markup from saved text, because that text is shown on the page. Extend the `known` checks when a save gains a new kind of id.
+- If an imported save cannot be opened, the next load puts the earlier one back.
+- Run `node tests/transfer-browser.mjs` for two separate browsers at three widths.
+
+`preloadFoes` in `stage.js` fetches foe pictures and their ultimate art when a floor is shown, so they are ready before a battle on a slow connection.

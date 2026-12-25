@@ -9,6 +9,8 @@ import { paintFloor, ambience, confetti } from "./scene.js";
 import { createFx } from "./fx.js";
 import { readLook } from "./foefx.js";
 import { kw, label } from "./kw.js";
+import { RELICS } from "./content/relics.js";
+import { relicBurst } from "./relic-fx.js";
 
 // Two shapes of the same field: wide, and tall for a phone held upright, where fighters are drawn about twice as large.
 const SHAPES = {
@@ -171,6 +173,21 @@ export class Replay {
     if(legend && legend.innerHTML!==rows) legend.innerHTML=rows;
   }
   pose(id, key, pose, ms = 0) { const im = document.querySelector(`#u-${id} .sp`); if (!im || !key) return; im.src = sprite(key, pose); if (ms) setTimeout(() => (im.src = sprite(key, "idle")), ms); }
+  // Relics at work: a full show the first time each one acts in a battle, a quick nod afterwards.
+  relics(fr, field) {
+    const later={}; let queue=0;
+    for(const {id,unit} of fr.sparks??[]) {
+      const chip=document.querySelector(`.relicbar [data-relic="${id}"]`);
+      if(chip) { chip.classList.add("used"); if(!this.reduced) chip.animate([{scale:"1"},{scale:"1.45",filter:"brightness(1.7)",offset:.3},{scale:"1"}],{duration:520/this.speed}); }
+      const s=fr.units.find(u=>u.id===unit), p=project(s.col,s.row), big=!this.shownRelics.has(id);
+      const nth=later[unit]=(later[unit]??-1)+1; this.shownRelics.add(id);
+      if(big) sfx("magic");
+      const wait=big?queue++*480/this.speed:0, show=()=>relicBurst(field,id,Math.max(big?120:50,Math.min(SW-(big?120:50),p.x+nth*46)),Math.max(big?105:60,p.y-(big?150:128)*p.s),{big,speed:this.speed,still:this.reduced,name:label(RELICS[id].name)});
+      if(wait) setTimeout(()=>field.isConnected && show(),wait); else show();
+    }
+    // First appearances get a moment of their own before the fight goes on.
+    this.relicPause=queue ? (queue-1)*480+380 : 0;
+  }
   // A shout over a fighter's head. Purely decorative.
   say(id, kind, n, chance=1) {
     const unit=this.units?.find(u=>u.id===id), el=document.getElementById("u-"+id);
@@ -285,7 +302,7 @@ export class Replay {
     const field = document.getElementById("units"), banner = document.getElementById("banner");
     const fx = createFx(document.getElementById("fxc"), ([c, r]) => { const p = project(c, r); return [p.x, p.y - 60 * p.s]; }, this.reduced);
     const vi=this.settings.lang==="vi", word=text=>vi?popVi(text):text;
-    this.units=units;
+    this.units=units; this.shownRelics=new Set();
     let turn=frames.length, down=new Set(units.filter(u=>!u.hp).map(u=>u.id));
     this.seenCut = new Set(); const byId = Object.fromEntries(units.map(u => [u.id, u]));
     for (const fr of frames) {
@@ -333,6 +350,7 @@ export class Replay {
             ],{duration:350/this.speed,easing:"ease-out"});
           }
         }
+        this.relics(fr,field);
         const stacked={}; // several notes over one head sit above each other
         for(const pop of fr.pops){
           const nth=stacked[pop.id]=(stacked[pop.id]??-1)+1, big=fr.kind==="ult";
@@ -365,6 +383,8 @@ export class Replay {
         motion?.cancel();
         this.pose(actor.id,actor.key,"idle");
       } else hit();
+      if(this.speed && this.relicPause) await sleep(this.relicPause/this.speed);
+      this.relicPause=0;
       if(this.speed && fr.kind!=="start") await sleep(this.speed===1?PACE[fr.kind]?.[1]??630:130);
       this.setCam(1,SW/2,SH/2);
       banner.className="banner";

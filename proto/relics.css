@@ -1,0 +1,27 @@
+/* Relics: pictures on a plinth of light, the row under the battlefield, and the burst when one goes to work. */
+.relic-art{display:inline-grid;place-items:center;flex:none;vertical-align:middle;position:relative;isolation:isolate}
+.relic-art:before{content:"";position:absolute;inset:4%;z-index:-1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tint) 60%,transparent),transparent 70%)}
+.relic-art img{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px #0007)}
+body button.relic-pick{display:flex;align-items:center;gap:14px;text-align:left;width:100%}
+.relic-pick>span:last-child{flex:1;min-width:0}
+.relic-pick b,.relic-line b{color:#ffe39a;font-size:1.06em}
+.relic-pick:is(:hover,:focus-visible) .relic-art img{animation:relic-nod .5s}
+@keyframes relic-nod{30%{transform:scale(1.12) rotate(-7deg)}65%{transform:scale(1.06) rotate(6deg)}}
+.relic-line{display:flex;align-items:center;gap:12px;margin:8px 0;text-align:left}
+.relic-line p{margin:0}
+.relics summary .relic-art{margin-left:4px}
+.relicbar{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:8px 0}
+.relicbar>span{display:grid;justify-items:center;width:84px;text-align:center}
+.relicbar small{font-size:12px;line-height:1.15;color:var(--dim)}
+.relicbar .used small{color:#ffe39a}
+.relic-burst{position:absolute;width:0;height:0;z-index:70;pointer-events:none;display:grid;place-items:center}
+.relic-burst>*{position:absolute}
+.relic-burst img{width:62px;height:62px;filter:drop-shadow(0 0 8px var(--tint)) drop-shadow(0 4px 3px #0009)}
+.relic-burst.big img{width:138px;height:138px;filter:drop-shadow(0 0 16px var(--tint)) drop-shadow(0 5px 4px #000a)}
+.relic-burst .halo{width:84px;height:84px;border-radius:50%;border:5px solid var(--tint);background:radial-gradient(circle,#fff9,color-mix(in srgb,var(--tint) 55%,transparent) 45%,transparent 72%);opacity:0}
+.relic-burst.big .halo{width:200px;height:200px;border-width:8px}
+.relic-burst .bit{font-style:normal;font-weight:900;font-size:17px;color:var(--tint);text-shadow:0 1px 2px #000,0 0 7px var(--tint)}
+.relic-burst.big .bit{font-size:27px}
+.relic-burst b{top:68px;white-space:nowrap;font-size:21px;color:#fff6d6;padding:2px 13px;border-radius:4px 12px;background:#0c1e2be8;border:2px solid var(--tint);animation:relic-name 1.3s both}
+@keyframes relic-name{0%{opacity:0;transform:translateY(12px)}18%,80%{opacity:1;transform:none}to{opacity:0}}
+@media(max-width:559px){.relic-burst b{font-size:27px;top:76px}.relicbar{gap:4px 6px}.relicbar>span{width:66px}.relicbar small{font-size:11px}}

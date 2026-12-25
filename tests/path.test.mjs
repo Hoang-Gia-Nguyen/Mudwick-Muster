@@ -28,7 +28,7 @@ test("There is always a choice, elites are optional and there is a rest before t
   for(const {map,last} of maps()) {
     count++; assert.ok(map.nodes[0].next.length>=2);
     forks+=map.nodes.filter(n=>n.row>0&&n.next.length>1).length;
-    for(const kind of ["fight","event","chest","rest"]) assert.ok(map.nodes.some(n=>n.kind===kind),kind);
+    for(const kind of ["fight","event","rest"]) assert.ok(map.nodes.some(n=>n.kind===kind),kind);
     for(const n of map.nodes) {
       if(n.kind==="elite") { assert.ok(n.row>2); for(const p of parents(map,n)) assert.ok(p.next.some(id=>map.nodes.find(m=>m.id===id).kind!=="elite")); }
       if(last&&n.row===map.rows) assert.equal(n.kind,"rest");
@@ -59,4 +59,10 @@ test("Wayside stories are whole in both languages",()=>{
   assert.equal(new Set(WAYSIDE.map(t=>t.id)).size,WAYSIDE.length);
   for(const t of WAYSIDE) { for(const x of [t.title,t.text,...Object.values(t.voices)]) assert.ok(x.length===2&&x.every(Boolean)); assert.ok(t.options.length>=2);
     for(const o of t.options) for(const res of o.need?[o.win,o.lose]:[o.out]) assert.ok(res.text.length===2&&res.text.every(Boolean)); }
+});
+
+test("Relics are rare: about one stop in five or fewer can hold one",()=>{
+  let stops=0,relics=0;
+  for(const {map} of maps()) for(const n of map.nodes) if(n.row&&n.kind!=="end") { stops++; relics+=["elite","chest","vault","trader"].includes(n.kind); }
+  assert.ok(relics/stops<.24,`${relics} of ${stops}`); assert.ok(relics/stops>.08);
 });

@@ -3,14 +3,15 @@
 export const COLS=4;
 // What a stop can be. "end" is the way down, or the guardian on the last floor.
 export const KINDS=["start","fight","elite","event","rest","chest","vault","trader","captive","end"];
-// What a won fight leaves behind, shown on the map beforehand: a wide pick of relics, food or a lesson.
-export const SPOILS=["relic","feast","lesson"];
+// What a won fight leaves behind, shown on the map beforehand: a head start for the next fight, food or a lesson.
+// Relics are rare: only tough fights, guardians, chests, iron doors, the swap stall and a few meetings have them.
+export const SPOILS=["spark","feast","lesson"];
 
 const MARSH={1:["netter","toad","piglet","mimic","slinger"],2:["brute","netter","mimic","toad","piglet"]}, OFFICE=["clerk","slinger","mimic","brawler","netter"];
 export const poolOf=(region,floor,route)=>region.monsters?.[floor] ?? (route==="crypt" && floor>1 ? OFFICE : MARSH[Math.min(2,floor)]);
 
 function rng(seed) { let a=seed>>>0; return ()=>{ a=(a+0x6d2b79f5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
-const WEIGHTS={fight:34,event:24,chest:12,rest:11,elite:13,vault:8,trader:10};
+const WEIGHTS={fight:40,event:30,chest:5,rest:13,elite:9,vault:4,trader:5};
 
 // o: pool (foes), rows, long (one of several deep floors), boss (guardian key, last floor only), guards, captive (is somebody waiting here?), gentle (first steps of a new party)
 export function genMap(seed,floor,o) {
@@ -59,12 +60,12 @@ export function genMap(seed,floor,o) {
     n.kind=open.find(k=>(roll-=WEIGHTS[k])<0)??"fight";
   }
   if(o.captive) { const row2=free.filter(n=>n.row===2); row2.sort((a,b)=>parents(b).length-parents(a).length)[0].kind="captive"; }
-  for(const kind of ["chest","rest","event","elite"]) if(!free.some(n=>n.kind===kind)) {
+  for(const kind of ["rest","event","elite"]) if(!free.some(n=>n.kind===kind)) {
     const spare=free.filter(n=>n.row>1 && !(n.row===rows&&o.boss) && n.kind!=="captive" && fits(n,kind) && (n.kind==="fight" || free.filter(m=>m.kind===n.kind).length>1));
     if(spare.length) pick(spare).kind=kind;
   }
   // Long expeditions start small and fill up floor by floor; a short trip is busy from the start.
-  const crowd=o.long ? [0,.15,.4][Math.min(2,floor-1)] : .55;
+  const crowd=o.long ? [0,.08,.2][Math.min(2,floor-1)] : .48;
   const plain=o.pool.filter(k=>k!=="mimic"), squad=size=>{ const bag=[...plain], out=[]; while(out.length<size) out.push(bag.length ? bag.splice(Math.floor(r()*bag.length),1)[0] : pick(plain)); return out; };
   for(const n of free) {
     if(n.kind==="fight") { n.foes=squad(o.gentle&&n.row<4 ? 2 : n.row===1 ? (o.long&&floor===1&&r()<.7 ? 1 : 2) : r()<crowd ? 3 : 2); if(n.row>1&&r()<.22) n.nap=true; }

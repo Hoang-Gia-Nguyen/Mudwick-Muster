@@ -105,5 +105,6 @@ body.night.marsh:before{background-image:linear-gradient(#132e4d80,#082237cc),ur
 }
 .stop .spoil,.field-guide .spoil{display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;line-height:1;width:24px;height:24px;border-radius:50%;background:#10202f;border:2px solid currentColor;color:#ffd65e;flex:none}
 .stop .spoil{position:absolute;left:-2px;bottom:-2px;z-index:4;pointer-events:none}
+.spoil.spark{color:#9fd8ff!important}
 .spoil.feast{color:#ff8fa3!important}
 .spoil.lesson{color:#7cf0d8!important}

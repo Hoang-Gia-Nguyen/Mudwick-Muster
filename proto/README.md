@@ -45,11 +45,13 @@ After picking a leader, open **Guild quests** in town. Each of the 50 guild hero
 
 Pick one of three leaders. Recruit free allies at the tavern or ferry. Practice at the docks, rest at the inn or enter Moat Marsh. Choose a style and formation. Battles play automatically. A leader's death in the marsh ends the Journey. Rescue Wick to add him to the roster. Make amends in Heroes & records to return Wary heroes to the pool.
 
-Find the stairs on the right. Choose a relic or healing after each marsh victory. The Toll Bridge heals the party before the last floor. The Guild Vault pays 350 extra points for a harder fight. The daily challenge changes at midnight UTC, rotates three rules and increases enemy health by 20%. Scores and honours stay local.
+Find the stairs on the right. Choose healing or extra XP after a marsh victory, or a relic after a tough one. The Toll Bridge heals the party before the last floor. The Guild Vault pays 350 extra points for a harder fight. The daily challenge changes at midnight UTC, rotates three rules and increases enemy health by 20%. Scores and honours stay local.
 
 ## Balance, relics and levels
 
 - A leader's death still ends the journey. Close-range leaders get extra health (`LEADER_HP` in `sim.js`), and any leader gets one second wind per battle while a companion is standing.
+- Relics are rare: only tough fights, guardians, chests, iron doors, the swap stall and some meetings hold them, about one for every six or seven stops. Ordinary fights leave food, a lesson or a head start, and a choice of 35% HP or extra XP.
+- `sim.js` calls `spark(ctx, id, unit)` whenever a relic does its work. `relic-fx.js` plays it over the fighter (each relic has its own move and bits), and the row under the battlefield lights up. `relic-art.js` draws the 24 pictures in code; put a file path in `PAINTED` to replace one with painted art.
 - `content/relics.js` holds 24 relics in five families. The reward screen marks relics that work together. A party carries five, then has to swap one.
 - `engine/levels.js` holds the XP curve. Each level costs more than the last and Arena practice teaches up to level 4 until the Moat Cup raises it. Journeys saved on the old curve keep their level.
 - The formation screen shows who every foe is after (`foeAims`). After a battle `insight.js` explains the result in one to three lines, computed from the damage tallies.

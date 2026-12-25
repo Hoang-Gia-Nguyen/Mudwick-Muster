@@ -11,7 +11,8 @@ import { decide } from "./engine/stories.js";
 import { draw, recruit } from "./engine/party.js";
 import { CHARACTERS, CLASSES, ROLES, UNLOCK_HINT, FOES, FORMATIONS, TOWN, ITEMS, RELICS, MAX_RELICS, matches, STATUS } from "./data.js";
 import { buildSetup, simulate, firstTargets, foeAims, rangeTiles, describeShape, attackRange } from "./sim.js";
-import { encounterIntro, animateWalk, mapKey, pathMap, stopName, stopText } from "./crawl.js";
+import { encounterIntro, animateWalk, mapKey, pathMap, spoilKey, stopName, stopText } from "./crawl.js";
+import { relicArt } from "./relic-art.js";
 import { genMap, poolOf, enter, step, look, nexts, nodeOf, sightRadius } from "./path.js";
 import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
@@ -178,22 +179,23 @@ function guide() {
   <li>${tr(`🎲 In a dice check you choose who tries: trade and level both add to the roll. Practise in the Arena: nobody is lost there, and it teaches up to level ${arenaLevel(S)}. Pick a style, tap a hero then a tile to move. Red lines show who the enemy is aiming at. Battles play automatically. The inn heals everyone.`,`🎲 Khi phải tung xúc xắc, bạn chọn ai thử: nghề hợp và cấp cao sẽ được cộng điểm. Đấu thử ở Đấu trường: thua cũng không mất ai, luyện được tới cấp ${arenaLevel(S)}. Chọn lối đánh, chạm nhân vật rồi chạm ô để dời chỗ. Đường đỏ cho biết địch nhắm vào ai. Trận đấu tự diễn ra. Nhà trọ hồi máu cho cả đội.`)}</li>
   <li>${tr("An expedition is a map of forking paths. Tap a stop to see what waits there, tap again to go. You never turn back, so plan the road: fights give XP and prizes, tough ones give more, rest stops heal or bring back the fallen, chests hold relics. The guardian waits at the end.","Mỗi chuyến thám hiểm là một bản đồ rẽ nhánh. Chạm một chặng để xem ở đó có gì, chạm lần nữa để đi. Không quay đầu được nên hãy tính trước: đánh quái được XP và phần thưởng, quái mạnh cho nhiều hơn, trạm nghỉ để hồi máu hoặc gọi người đã gục dậy, rương có cổ vật. Trùm đợi ở cuối đường.")}</li>
   <li>${tr("Win fights to level up. At level 10 a hero Advances: choose one of two callings, for good. The gate also leads to the Crypt of Mild Regret, a harder three-floor region.","Thắng trận để lên cấp. Đạt cấp 10, nhân vật được Thăng tiến: chọn một trong hai con đường, vĩnh viễn. Từ cổng còn đi được tới Hầm Mộ Hối Tiếc Nhẹ, vùng ba tầng khó hơn.")}</li>
-  <li>${tr("Relics work in families and pairs: look for “Works well with”. You carry five, then you swap. Choose a route, beat its guardian. Daily mode repeats the same map until midnight UTC with tougher enemies.","Nhiều cổ vật đi cùng nhau sẽ mạnh hơn: để ý dòng “Hợp với”. Mang tối đa 5 món, lấy thêm thì phải đổi. Chọn đường, hạ trùm là về đích. Thử thách ngày có địch mạnh hơn và đổi bản đồ lúc 7 giờ sáng giờ Việt Nam.")}</li></ol>
+  <li>${tr("Relics are rare: tough fights, guardians, chests, iron doors and a few meetings have them. Look for “Works well with”. You carry five, then you swap. Choose a route, beat its guardian. Daily mode repeats the same map until midnight UTC with tougher enemies.","Cổ vật hiếm: có ở trận quái mạnh, trùm, rương, cửa sắt và vài chuyện dọc đường. Để ý dòng “Hợp với” để ghép món hợp nhau. Mang tối đa 5 món, lấy thêm thì phải đổi. Chọn đường, hạ trùm là về đích. Thử thách ngày có địch mạnh hơn và đổi bản đồ lúc 7 giờ sáng giờ Việt Nam.")}</li></ol>
   <p>★ ${tr("Clear 1,000 · Vault +350 · Rescue +250 · Enemy +80 · Stop −2 · Watch −5. Saves stay in this browser. Settings has a code to carry them to another device.","Về đích 1.000 · Hầm bạc +350 · Giải cứu +250 · Mỗi địch +80 · Mỗi chặng −2 · Mỗi buổi −5. Tiến độ được lưu ngay trên trình duyệt này. Muốn chơi tiếp ở máy khác, bạn lấy mã trong Cài đặt.")}</p>`);
 }
 function reward() {
   const j = J(), full = j.relics.length >= MAX_RELICS;
-  const relic = (k, extra, note="") => `<button class="opt" data-act="prize" data-k="${k}" ${extra}>✦　${t(RELICS[k].name)}<small>${kw(t(RELICS[k].text))}</small>${note}</button>`;
+  const relic = (k, extra, note="") => `<button class="opt relic-pick" data-act="prize" data-k="${k}" ${extra}>${relicArt(k,"84px")}<span><b>${t(RELICS[k].name)}</b><small>${kw(t(RELICS[k].text))}</small>${note}</span></button>`;
   const why = j.reward.loot ? "" : whyBox(j.reward.why, tr("How it went","Trận vừa rồi"));
   if (ui.swap && j.reward.options.includes(ui.swap)) { app.innerHTML = `<section class="choice"><h2>${tr("Your relic shelf is full","Túi cổ vật đã đầy")}</h2>
     <p>${tr("Which one do you leave behind for","Bạn bỏ món nào để lấy")} <b>${t(RELICS[ui.swap].name)}</b>?</p>
-    ${j.relics.map(k => `<button class="opt" data-act="prize" data-k="${ui.swap}" data-out="${k}">✕　${t(RELICS[k].name)}<small>${kw(t(RELICS[k].text))}</small></button>`).join("")}
+    ${j.relics.map(k => `<button class="opt relic-pick" data-act="prize" data-k="${ui.swap}" data-out="${k}">${relicArt(k,"64px")}<span><b>✕ ${t(RELICS[k].name)}</b><small>${kw(t(RELICS[k].text))}</small></span></button>`).join("")}
     <button class="opt" data-act="unswap">‹　${tr("Pick something else","Chọn món khác")}</button></section>`; return; }
   app.innerHTML = `<section class="choice">${j.reward.loot ? `<h2>${j.reward.loot==="vault"?tr("The iron door swings open","Cánh cửa sắt mở ra"):tr("The chest opens","Chiếc rương mở ra")}</h2>` : triumph(S,live(),j.reward.xp,tr("Victory!","Chiến thắng!"),`+${j.reward.xp} XP`,tr)}
-  ${j.reward.fallen?.length?`<p class="warn">${tr("Fallen","Đã gục ngã")} · ${j.reward.fallen.map(k=>C(k).name).join(", ")}</p>`:""}${j.reward.loot?"":bondNews(S,j.reward.closer,tr)+newPages(j.reward.fresh,tr)}${j.reward.spoils==="feast"?`<p class="good">♥ ${tr("There was food. Everyone healed 25%.","Có đồ ăn. Cả đội hồi 25% máu.")}</p>`:j.reward.spoils==="lesson"?`<p class="good">▲ ${tr("A good lesson: 50% more XP included.","Bài học hay: đã tính thêm 50% XP.")}</p>`:""}${why}
-  <h3>${tr("Choose one prize for the whole party","Chọn một phần thưởng cho cả đội")}${full?` <small>${tr("(relic shelf full: swap one)","(túi đầy: phải đổi một món)")}</small>`:""}</h3>
+  ${j.reward.fallen?.length?`<p class="warn">${tr("Fallen","Đã gục ngã")} · ${j.reward.fallen.map(k=>C(k).name).join(", ")}</p>`:""}${j.reward.loot?"":bondNews(S,j.reward.closer,tr)+newPages(j.reward.fresh,tr)}${j.reward.spoils==="feast"?`<p class="good">♥ ${tr("There was food. Everyone healed 25%.","Có đồ ăn. Cả đội hồi 25% máu.")}</p>`:j.reward.spoils==="spark"?`<p class="good">⚡ ${tr("In high spirits: your party moves sooner in the next fight.","Đang hăng: trận sau phe mình được ra tay sớm hơn.")}</p>`:j.reward.spoils==="lesson"?`<p class="good">▲ ${tr("A good lesson: 50% more XP included.","Bài học hay: đã tính thêm 50% XP.")}</p>`:""}${why}
+  <h3>${j.reward.options.length?tr("A relic! Choose one prize","Có cổ vật! Chọn một phần thưởng"):tr("Choose what to do next","Chọn việc làm tiếp theo")}${full&&j.reward.options.length?` <small>${tr("(relic shelf full: swap one)","(túi đầy: phải đổi một món)")}</small>`:""}</h3>
   ${j.reward.options.map(k=>{ const with_=matches(k,j.relics); return relic(k,"",with_.length?`<small class="fits">⇄ ${tr("Works well with","Hợp với")} ${with_.map(x=>t(RELICS[x].name)).join(", ")}</small>`:""); }).join("")}
-  <button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${tr("+35% HP for everyone","Cả đội hồi 35% máu")}</small></button></section>`;
+  <button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${tr("+35% HP for everyone","Cả đội hồi 35% máu")}</small></button>
+  ${j.reward.drill?`<button class="opt" data-act="prize" data-k="drill">▲　${tr("Talk the fight over","Ngồi lại rút kinh nghiệm")}<small>+${j.reward.drill} XP ${tr("for everyone","cho cả đội")}</small></button>`:""}</section>`;
 }
 function route() {
   app.innerHTML = `<section class="choice"><h2>${tr("The bridge forks","Cầu rẽ hai ngả")}</h2><p>${tr("One way only. Choose your final floor.","Chỉ được chọn một đường, không quay lại được.")}</p>
@@ -247,7 +249,7 @@ function townScreen() {
       <details class="gazette"><summary>${tr("The Classifieds","Rao vặt")}</summary>${classifieds()}</details></div>
     </div>`;
 }
-const relicShelf = () => J().relics.length ? `<details class="relics"><summary>${tr("Relics","Cổ vật")} ${J().relics.length}/${MAX_RELICS} · ${J().relics.map(r => t(RELICS[r].name)).join(", ")}</summary>${J().relics.map(r => `<p class="tip"><b>${t(RELICS[r].name)}</b> · ${kw(t(RELICS[r].text))}</p>`).join("")}</details>` : "";
+const relicShelf = () => J().relics.length ? `<details class="relics"><summary>${tr("Relics","Cổ vật")} ${J().relics.length}/${MAX_RELICS} ${J().relics.map(r => relicArt(r,"36px")).join("")}</summary>${J().relics.map(r => `<div class="relic-line">${relicArt(r,"52px")}<p class="tip"><b>${t(RELICS[r].name)}</b> · ${kw(t(RELICS[r].text))}</p></div>`).join("")}</details>` : "";
 function partyPanel() {
   const j = J(), slots = live(); const card = (k, m) => `<div class="pc ${m ? "main" : ""}">${face(k)}<b>${C(k).name}</b>${m ? ` <span class="tag">${tr("Leader","Đội trưởng")}</span>` : ""}<br>${chip(k)} <span class="tip">${tr("Lv","Cấp")} ${lvl(k)}</span><div class="hpbar"><i style="width:${hpOf(k) * 100}%"></i></div><div class="tip">${tr("Knack","Sở trường")}: ${C(k).knack}</div>${rank(S,k,tr)}</div>`;
   return `<div class="card party"><div class="row3">${slots.map((k, i) => card(k, i === 0)).join("")}${slots.length < 3 ? `<div class="pc empty">${tr("Open slot","Ô trống")}</div>` : ""}</div>
@@ -469,9 +471,9 @@ function stock() {
   return out;
 }
 function openTrader() {
-  const j=J(), [a,b]=stock(), full=j.relics.length>=MAX_RELICS, about=k=>`<b>${t(RELICS[k].name)}</b><br><small>${kw(t(RELICS[k].text))}</small>`;
+  const j=J(), [a,b]=stock(), full=j.relics.length>=MAX_RELICS, about=k=>`<div class="relic-line">${relicArt(k,"72px")}<span><b>${t(RELICS[k].name)}</b><br><small>${kw(t(RELICS[k].text))}</small></span></div>`;
   showBoard(`<h2>${tr("The swap stall","Sạp đổi đồ")}</h2><p>${tr("“No coins, please. Coins have feelings.” The badger behind the stall takes relics, or a little of your health.","“Miễn trả tiền xu nhé. Tiền xu cũng biết buồn.” Con lửng sau sạp chỉ nhận cổ vật, hoặc một ít sức khỏe của bạn.")}</p>
-    ${a?`<div class="card">${about(a)}<p class="tip">${j.relics.length?tr("Give one of yours for it:","Đưa một món của bạn để đổi:"):tr("You have no relic to give.","Bạn chưa có cổ vật để đổi.")}</p>${j.relics.map(k=>`<button class="opt" data-act="swapstall" data-k="${k}">${t(RELICS[k].name)}<small>${kw(t(RELICS[k].text))}</small></button>`).join("")}</div>`:""}
+    ${a?`<div class="card">${about(a)}<p class="tip">${j.relics.length?tr("Give one of yours for it:","Đưa một món của bạn để đổi:"):tr("You have no relic to give.","Bạn chưa có cổ vật để đổi.")}</p>${j.relics.map(k=>`<button class="opt relic-pick" data-act="swapstall" data-k="${k}">${relicArt(k,"48px")}<span><b>${t(RELICS[k].name)}</b><small>${kw(t(RELICS[k].text))}</small></span></button>`).join("")}</div>`:""}
     ${b?`<div class="card">${about(b)}<button class="opt" data-act="paystall" ${full?"disabled":""}>♥ ${tr("Pay with 20% of everyone’s HP","Trả bằng 20% máu của cả đội")}<small>${full?tr("Your relic shelf is full.","Túi cổ vật đã đầy."):tr("Nobody drops below 15%.","Không ai tụt xuống dưới 15%.")}</small></button></div>`:""}
     <button class="opt" data-act="skipstop">${tr("Just looking","Chỉ xem thôi")}<small>${tr("Walk on. Nothing lost.","Đi tiếp. Không mất gì.")}</small></button>`);
 }
@@ -512,7 +514,7 @@ function startSetup(b) {
 }
 function startStopBattle(n) {
   const elite=n.kind==="elite", ambush=n.kind==="event"||n.kind==="chest";
-  startSetup({ foes:[...n.foes], lvl:foeLevel()+(elite?1:0), kind:"delve", elite, ...(n.kind==="fight"?{spoils:n.spoils??"relic"}:{}), ...(elite?{foeHp:1.15}:{}), headStart:n.nap?{0:30,1:0}:ambush?{0:0,1:30}:{0:0,1:0},
+  startSetup({ foes:[...n.foes], lvl:foeLevel()+(elite?1:0), kind:"delve", elite, ...(n.kind==="fight"?{spoils:spoilKey(n)}:{}), ...(elite?{foeHp:1.15}:{}), headStart:n.nap?{0:30,1:0}:ambush?{0:0,1:30}:{0:0,1:0},
     start:n.nap ? "Sneak attack: your party starts with a head start." : ambush ? "Ambush! The enemy starts with a head start." : "A normal start." });
 }
 function curSetup() { const b = ui.battle; const s = buildSetup(b.party, b.foes, { lvl: b.lvl, relics: J().relics, foeHp: (J().daily ? 1.2 : 1) * (J().route==="crypt" && b.kind==="delve" ? 1.3 : 1) * (b.foeHp ?? 1) });
@@ -586,6 +588,7 @@ const reachVI=a=>{const {min,max}=attackRange(a); return ({touch:"đánh kẻ k�
 function battleScreen() {
   const b = ui.battle, s = curSetup(), set = S.settings;
   app.innerHTML = `<h2>${tr("Battle","Trận đấu")}</h2>${stageHtml(s.units, { tiles: tilesSvg() })}
+  ${J().relics.length?`<div class="relicbar" aria-label="${tr("Relics","Cổ vật")}">${J().relics.map(r=>`<span data-relic="${r}" title="${t(RELICS[r].name)}">${relicArt(r,"44px")}<small>${t(RELICS[r].name)}</small></span>`).join("")}</div>`:""}
   <div class="statusbar"><span class="tag">${tr("Speed","Tốc độ")}</span><button class="small" data-act="spd" aria-pressed="${set.speed!==2}" data-v="1">1×</button><button class="small" data-act="spd" aria-pressed="${set.speed===2}" data-v="2">2×</button><button class="small" data-act="pause">⏸ ${tr("Pause","Tạm dừng")}</button><button class="small" data-act="stopb">${tr("Skip battle","Xem kết quả luôn")}</button>
   ${presentationSettings(set)}<span class="tip" id="tick"></span></div>
   <div id="status-list"></div><div class="log card" id="log" aria-live="polite"></div><div id="after"></div>`;
@@ -619,14 +622,15 @@ function finishBattle(res) {
   if (res.result === "victory") { const xp = b.xp ?? Math.round(battleXp(b.foes.length, b.lvl) * (b.elite || b.spoils==="lesson" ? 1.5 : 1)), gain = Object.fromEntries(live().map(k => [k, b.kind === "town" && !(b.cup >= 0) ? arenaXp(j.xp[k], xp, arenaLevel(S)) : xp])); if(live().some(k=>levelAt((j.xp[k]??0)+gain[k])>lvl(k))) setTimeout(()=>sfx("level"),1500);
     live().forEach(k => (j.xp[k] = (j.xp[k] ?? 0) + gain[k]));
     const closer=shareWin(S,live()), fresh=recordBeasts(S,b.foes);
-    if (b.kind === "town") j.done[b.node] = true; else { j.delve.open = false; if (b.captors) freeWick(); if (b.elite) heal(.2); if (b.spoils==="feast") heal(.25); }
+    if (b.kind === "town") j.done[b.node] = true; else { j.delve.open = false; if (b.captors) freeWick(); if (b.elite) heal(.2); if (b.spoils==="feast") heal(.25); if (b.spoils==="spark") j.charge=Math.max(j.charge??0,25); }
     if (b.kind === "delve") {
       j.kills=(j.kills||0)+b.foes.length;
       const quest=deed("kill"); if(quest) dlogPush(quest);
-      const pool=Object.keys(RELICS).filter(k=>!j.relics.includes(k));
+      // Only a tough fight or a guardian guards a relic. Everyone else leaves food for thought, or food.
+      const pool=b.elite || nodeOf(j.delve).kind==="end" ? Object.keys(RELICS).filter(k=>!j.relics.includes(k)) : [];
       const options=[];
-      while (pool.length && options.length<(["feast","lesson"].includes(b.spoils)?1:3)) options.push(pool.splice(hash(j.seed+":"+j.kills+":"+options.length)%pool.length,1)[0]);
-      j.reward={xp,options,spoils:b.spoils,why,closer,fresh,fallen:b.party.filter(p=>!live().includes(p.key)).map(p=>p.key)};
+      while (pool.length && options.length<3) options.push(pool.splice(hash(j.seed+":"+j.kills+":"+options.length)%pool.length,1)[0]);
+      j.reward={xp,drill:Math.round(xp*.4),options,spoils:b.spoils,why,closer,fresh,fallen:b.party.filter(p=>!live().includes(p.key)).map(p=>p.key)};
       fillGuest(); j.watch++; updateSight(); save(); return resume();
     }
     const quest=deed("brawl"); if(quest) html+=`<p class="goal">${quest}</p>`;
@@ -820,6 +824,7 @@ document.addEventListener("click", e => {
       const k=el.dataset.k;
       if (!j.reward) break;
       if (k==="heal") heal(.35);
+      else if (k==="drill" && j.reward.drill) live().forEach(who=>(j.xp[who]=(j.xp[who]??0)+j.reward.drill));
       else if (!j.reward.options.includes(k)) break;
       else if (j.relics.length<MAX_RELICS) j.relics.push(k);
       else if (j.relics.includes(el.dataset.out)) j.relics.splice(j.relics.indexOf(el.dataset.out),1,k);

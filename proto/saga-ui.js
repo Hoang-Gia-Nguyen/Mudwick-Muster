@@ -1,5 +1,6 @@
 // Main story on screen: banner, front page, conversations, small scenes and the scrapbook.
 import { CHARACTERS, FOES, RELICS } from "./data.js";
+import { relicArt } from "./relic-art.js";
 import { SAGA, AFTERMATH, STANDINS, CLIPPINGS } from "./content/story/saga.js";
 import { saga, chapter, meeting, witnesses, boons } from "./engine/saga.js";
 import { WORDS } from "./content/vi/words.js";
@@ -80,11 +81,11 @@ export function sagaResult(state,at,index,tr) {
 }
 export const gainText=(got,tr)=>got.map(([kind,value])=>({
   hp:()=>`${value>0?"+":"−"}${Math.round(Math.abs(value)*100)}% ${tr("HP","máu")}`,
-  xp:()=>`+${value} XP`, charge:()=>tr("+25 ultimate gauge next fight","+25 điểm tuyệt chiêu ở trận tới"),
+  xp:()=>`+${value} XP`, charge:()=>tr("your party moves sooner next fight","trận sau phe mình ra tay sớm hơn"),
   sight:()=>tr("+1 sight","nhìn xa thêm 1 ô"),
   knock:()=>`${CHARACTERS[value.who].name} −${Math.round(-value.hp*100)}% ${tr("HP","máu")}`,
   lesson:()=>tr(`${CHARACTERS[value.who].name} learns from it: +${value.xp} XP`,`${CHARACTERS[value.who].name} rút kinh nghiệm: +${value.xp} XP`),
-  relic:()=>`${tr("Relic","Cổ vật")}: ${tr(RELICS[value].name,WORDS[RELICS[value].name])}`,
+  relic:()=>`${relicArt(value,"64px")} ${tr("Relic","Cổ vật")}: ${tr(RELICS[value].name,WORDS[RELICS[value].name])}`,
   clip:()=>`${tr("Old clipping","Mẩu báo cũ")} ${value+1}/${CLIPPINGS.length}`
 })[kind]());
 export function taleCard(view,act,tr,id="") {

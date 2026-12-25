@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import {buildSetup,simulate} from "../proto/sim.js";
 
 test("Relics improve the party, leave enemies alone and replay the same fight",()=>{
-  const party=[{key:"hilda",isMain:true},{key:"chester"}], foes=["inspector","clerk"];
+  const party=[{key:"hilda",isMain:true},{key:"chester"}], foes=["inspector","clerk"], crowd=["brute","netter","slinger"];
   const base=buildSetup(party,foes), boosted=buildSetup(party,foes,{relics:["fang","shell","boots"]});
-  for(let i=0;i<2;i++)for(const stat of ["maxHp","speed","power"]) assert.ok(boosted.units[i][stat]>base.units[i][stat]);
+  for(let i=0;i<2;i++) assert.ok(boosted.units[i].speed>base.units[i].speed);
+  const wins=relics=>Array.from({length:40},(_,seed)=>simulate(buildSetup(party,crowd,{relics}),{seed,lethal:true}).result==="victory").filter(Boolean).length; assert.ok(wins(["fang","shell","boots"])>wins([]));
   assert.deepEqual(base.units.slice(2),boosted.units.slice(2));
   const options={seed:49,lethal:true};
   assert.deepEqual(simulate(boosted,options),simulate(boosted,options));

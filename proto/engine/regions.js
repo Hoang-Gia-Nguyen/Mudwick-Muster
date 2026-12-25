@@ -18,7 +18,7 @@ export const REGIONS={
     guardian:"librarian", guards:["skeleton","memo"]
   },
   press:{
-    name:["The Printing House","Nhà In Ngày Mai"], floors:3, foeLevel:7, advice:7, bonus:1200,
+    name:["The Printing House","Nhà In Ngày Mai"], floors:3, foeLevel:6, advice:7, bonus:1200,
     text:["Three floors of machinery under the newsroom, printing people who never make mistakes.","Ba tầng máy móc dưới tòa soạn, ngày đêm in ra những con người không bao giờ mắc lỗi."],
     boss:["The Final Draft, who looks like you","Bản Thảo Cuối Cùng, trông y hệt bạn"],
     won:["The press coughs, once, and stops. Tomorrow has nothing written on it yet.","Máy in ho một tiếng rồi dừng hẳn. Ngày mai chưa có chữ nào trên đó cả."], title:["PRESSES STOPPED","MÁY IN ĐÃ DỪNG"],

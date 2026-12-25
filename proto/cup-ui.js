@@ -1,6 +1,7 @@
 // The Moat Cup on the Arena panel, after each match, and in Heroes & records.
 import { CHARACTERS, FOES, RELICS } from "./data.js";
 import { CUP, RULES } from "./content/story/cup.js";
+import { relicArt } from "./relic-art.js";
 import { MAX_RELICS } from "./content/relics.js";
 import { cupWins, matchXp, nextMatch } from "./engine/cup.js";
 import { token } from "./stage.js";
@@ -29,7 +30,7 @@ export function cupResult(at,won,t,tr) {
   if(!won) return "";
   const m=CUP[at], full=m.prize && !won.relic;
   return `<div class="card cup">${ladder(at+1,tr)}<p><b>🏆 ${tr(`The Moat Cup: ${at+1} of ${CUP.length}`,`Cúp Hào Nước: ${at+1}/${CUP.length}`)}</b></p>${voice(m.after,tr)}
-    ${won.relic?`<p class="goal">${tr("Relic","Cổ vật")}: <b>${t(RELICS[won.relic].name)}</b> · ${t(RELICS[won.relic].text).replace(/\[\[(.+?)\]\]/g,(_,w)=>t(w))}</p>`:full?`<p class="tip">${tr(`You already carry ${MAX_RELICS} relics, so this one stays in the case.`,`Bạn đã mang đủ ${MAX_RELICS} cổ vật nên món này ở lại trong tủ kính.`)}</p>`:""}
+    ${won.relic?`<p class="goal">${relicArt(won.relic,"64px")} ${tr("Relic","Cổ vật")}: <b>${t(RELICS[won.relic].name)}</b> · ${t(RELICS[won.relic].text).replace(/\[\[(.+?)\]\]/g,(_,w)=>t(w))}</p>`:full?`<p class="tip">${tr(`You already carry ${MAX_RELICS} relics, so this one stays in the case.`,`Bạn đã mang đủ ${MAX_RELICS} cổ vật nên món này ở lại trong tủ kính.`)}</p>`:""}
     ${won.teaches?`<p class="goal">★ ${lesson(won.teaches,tr)}</p>`:""}</div>`;
 }
 export const cupRecord=(state,tr)=>cupWins(state) ? `<p>🏆 ${tr("The Moat Cup","Cúp Hào Nước")} ${cupWins(state)}/${CUP.length}</p>` : "";

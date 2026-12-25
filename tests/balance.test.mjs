@@ -21,10 +21,27 @@ test("Every relic is bilingual, belongs to a family and changes some battle",()=
       const team=[{key:main,isMain:true},{key:"hilda"},{key:"bardolph"}], foes=["netter","toad","memo"], o={seed,night};
       return JSON.stringify(fight([id],o,team,foes,4).units)!==JSON.stringify(fight([],o,team,foes,4).units);
     })));
-    // Earplugs only matter against foes that silence.
-    if(id==="earplugs") assert.ok(!pops(fight([id],{},TEAM,["librarian"],3)).some(p=>p.id[0]==="p"&&p.text==="Silence"));
-    else assert.ok(changed,id);
+    assert.ok(changed,id);
   }
+});
+// The point of a relic is to be seen working, so each one has to show itself in ordinary fights.
+test("Every relic shows itself at work, only for heroes who carry it",()=>{
+  const teams=[["reginald","griselda","hilda"],["chester","bardolph","nell"],["griselda","reginald","bardolph"],["hilda","chester","red"]];
+  const runs=(relics,lvl)=>teams.flatMap(ks=>[1,2,3].map(seed=>simulate(buildSetup(ks.map((key,i)=>({key,isMain:!i})),["brute","netter","slinger"],{relics,lvl}),{seed,relics,lethal:true})));
+  const sparks=r=>r.frames.flatMap(f=>f.sparks??[]);
+  for(const id of Object.keys(RELICS)) {
+    const all=[...runs([id],3),...runs([id],6)];
+    assert.ok(all.filter(r=>sparks(r).length).length>=(id==="candle"?1:5),id);
+    assert.ok(all.every(r=>sparks(r).every(s=>s.id===id && r.units.some(u=>u.id===s.unit))),id);
+  }
+  assert.ok(runs([],5).every(r=>!sparks(r).length));
+});
+test("Relics do what their text says",()=>{
+  const shown=(r,id)=>r.frames.flatMap(f=>(f.sparks??[]).filter(s=>s.id===id));
+  const deaf=fight(["earplugs"],{},TEAM,["brute","netter","slinger"],4); assert.ok(shown(deaf,"earplugs").length<=3);
+  const seals=fight(["fang"]); assert.ok(shown(seals,"fang").length<=3);
+  const spoons=fight(["spoon"],{},TEAM,["netter","memo","clerk"],3); for(const id of ["p0","p1","p2"]) assert.ok(shown(spoons,"spoon").filter(s=>s.unit===id).length<=2);
+  const note=fight(["bell"]).frames.find(f=>f.kind==="note"); assert.equal(note.units[0].gauge,100); assert.equal(note.units[1].gauge,65);
 });
 test("Opening relics apply to heroes only",()=>{
   assert.ok(start(fight(["umbrella"])).every(u=>has(u,"ward")));

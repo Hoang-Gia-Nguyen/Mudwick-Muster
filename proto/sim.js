@@ -2,6 +2,7 @@
 // A pure function of its inputs (no Math.random). Hit rolls come from a seeded hash.
 import { CHARACTERS, FOES, STATUS, OPPOSITE, SHAPES } from "./data.js";
 import { branchOf } from "./content/advance.js";
+import { RELICS } from "./content/relics.js";
 
 const ATTACK_FX = { "Shield Bash": "bash", "Hex Bolt": "hex", Strum: "sparkle", Snap: "slash", "Eviction Notice": "ember", Slingshot: "cards", Pebble: "cards" };
 for (const d of [...Object.values(CHARACTERS), ...Object.values(FOES)]) if (ATTACK_FX[d.attack.name]) d.attack.effect ??= ATTACK_FX[d.attack.name];
@@ -24,12 +25,11 @@ export const STAND_HP = .25;
 export const GUARD = .8; // the Brandisher trait: heroes who stand in front take less damage
 export function makeUnit(id, side, def, col, row, style, o = {}) {
   const f = 1 + ((o.level ?? 1) - 1) * 0.08;
-  const bonus = k => o.relics?.includes(k) ? 1 : 0;
-  const hp = Math.round(def.hp * f * (1 + .2 * bonus("shell") + (o.isMain ? LEADER_HP[def.cls] ?? 0 : 0)));
+  const hp = Math.round(def.hp * f * (1 + (o.isMain ? LEADER_HP[def.cls] ?? 0 : 0)));
   return {
     id, key: o.key ?? null, side, name: def.name, cls: def.cls, role: def.role, face: def.face, sprite: !!def.sprite, color: def.color,
-    boss: !!def.boss, immune: [...(def.immune ?? []), ...(bonus("earplugs") ? ["silence"] : [])],
-    maxHp: hp, hp: Math.max(1, Math.round(hp * (o.hpPct ?? 1))), power: def.power * f * (1 + .18 * bonus("fang")), speed: def.speed + 2 * bonus("boots"),
+    boss: !!def.boss, immune: [...(def.immune ?? [])],
+    maxHp: hp, hp: Math.max(1, Math.round(hp * (o.hpPct ?? 1))), power: def.power * f, speed: def.speed + (o.relics?.includes("boots") ? 1 : 0),
     col, row, charge: 35 + def.speed * 2, gauge: 0, st: {}, fresh: {}, tenacity: 0,
     attack: def.attack, skill: def.skill ?? null, ult: def.ult ?? null, turn: def.turn ?? null, scd: def.skill?.open ?? 0, ucd: def.ult?.open ?? 0,
     move: style.move, home: style.home, prio: style.prio, variant: style.variant ?? "a", isMain: !!o.isMain,
@@ -296,18 +296,24 @@ const why = u => WHY[u.prio[0]] ?? u.prio[0];
 function statusPower(ctx, src, t, name, dur) {
   const S = STATUS[name]; let d = dur ?? S.dur;
   if (src && src.cls === "Muddler") d += 1;
-  if (owns(ctx, src, "watch")) d = Math.min(5, d + 1);
+  if (owns(ctx, src, "watch")) d = Math.max(d, Math.min(6, d * 2));
   if (S.kind === "control" && t.cls === "Flailer") d += 1;
   if (S.kind === "control" && t.boss) d = Math.max(1, Math.ceil(d / 2));
   return d;
 }
 const owns = (ctx, u, k) => u?.side === 0 && !!ctx.opts.relics?.includes(k);
+// A relic does its work: the replay shows its picture over this fighter, and the log names it.
+function spark(ctx, id, u) {
+  if (ctx.sparks.some(s => s.id === id && s.unit === u.id)) return;
+  if (!ctx.sparks.some(s => s.id === id)) ctx.log(`Relic · ${RELICS[id].name}.`);
+  ctx.sparks.push({ id, unit: u.id });
+}
 function applyStatus(ctx, src, t, name, dur, spread = true) {
   if (!t.alive) return false;
   const S = STATUS[name], harmful = S.kind === "control" || S.kind === "debuff";
   if (t.immune.includes(name)) { ctx.pop(t, "Immune"); return false; }
   if (S.hard && t.tenacity > 0) { if (name === "stun") { ctx.pop(t, "Tenacity"); return false; } }
-  if (harmful && src && src.side !== t.side && owns(ctx, t, "spoon") && !t.spoon) { t.spoon = true; ctx.pop(t, "Shrugged off"); return false; }
+  if (harmful && src && src.side !== t.side && owns(ctx, t, "spoon") && (t.spoon ?? 0) < 2) { t.spoon = (t.spoon ?? 0) + 1; ctx.pop(t, "Sent back"); spark(ctx, "spoon", t); applyStatus(ctx, t, src, name, dur); return false; }
   let d = statusPower(ctx, src, t, name, dur);
   if (S.hard && t.tenacity > 0) d = Math.max(1, Math.floor(d / 2));
   const opp = OPPOSITE[name];
@@ -318,8 +324,9 @@ function applyStatus(ctx, src, t, name, dur, spread = true) {
   t.fresh[name] = true;
   ctx.pop(t, S.name); ctx.log(`${t.name} is ${NAMES[name]} (${t.st[name].dur} actions left).`);
   if (harmful && src && src.side !== t.side) {
-    if (owns(ctx, src, "jar")) src.gauge += 10;
-    if (spread && owns(ctx, src, "echo")) { const next = alliesOf(ctx.units, t).find(x => x !== t && md(x, t) === 1 && !has(x, name)); if (next) applyStatus(ctx, src, next, name, dur, false); }
+    if (owns(ctx, src, "watch")) { t.charge = Math.max(0, t.charge - 15); spark(ctx, "watch", t); }
+    if (spread && owns(ctx, src, "echo")) if (name !== "stun") { const rest = alliesOf(ctx.units, t).filter(x => x !== t && !has(x, name)); if (rest.length) spark(ctx, "echo", src); for (const x of rest) applyStatus(ctx, src, x, name, 1, false); }
+    if (owns(ctx, src, "jar") && ++ctx.jar % 5 === 0) { spark(ctx, "jar", src); for (const x of foesOf(ctx.units, src)) wound(ctx, src, x, Math.max(1, Math.round(src.power * 1.5))); }
   }
   return true;
 }
@@ -344,24 +351,27 @@ function damage(ctx, u, t, mult, o = {}) {
   if (has(t, "mark")) m *= 1 + 0.25 * t.st.mark.n;
   if (exposed(t) && !owns(ctx, t, "cushion")) m *= 1.25;
   if (u.side === 0 && ctx.opts.relics?.length) {
-    if (owns(ctx, u, "salt")) m *= 1 + Math.min(.45, .15 * Object.keys(t.st).filter(k => ["control", "debuff"].includes(STATUS[k].kind)).length);
-    if (owns(ctx, u, "temper") && u.hp < u.maxHp / 2) m *= 1.35;
-    if (owns(ctx, u, "kettle") && has(u, "haste")) m *= 1.25;
-    if (owns(ctx, u, "cushion") && exposed(u)) m *= 1.15;
-    if (owns(ctx, u, "lantern") && ctx.opts.night) m *= 1.12;
+    const sores = Object.keys(t.st).filter(k => ["control", "debuff"].includes(STATUS[k].kind)).length;
+    if (owns(ctx, u, "salt") && sores) { m *= 1 + Math.min(.75, .25 * sores); spark(ctx, "salt", t); }
+    if (owns(ctx, u, "temper") && u.hp < u.maxHp / 2) { m *= 1.7; spark(ctx, "temper", u); }
+    if (owns(ctx, u, "cushion") && exposed(u)) { m *= 1.4; spark(ctx, "cushion", u); }
+    if (owns(ctx, u, "lantern") && ctx.opts.night) m *= 1.25;
+    if (owns(ctx, u, "fang") && !u.sealed) { u.sealed = true; m *= 3; spark(ctx, "fang", t); }
   }
-  if (owns(ctx, t, "helmet") && alliesOf(ctx.units, t).some(x => x !== t && md(x, t) === 1)) m *= .85;
   if (t.st.ward) {
     t.st.ward.n--; if (t.st.ward.n <= 0) delete t.st.ward; ctx.pop(t, "Warded!"); ctx.log(`${t.name}'s Ward absorbs the hit.`);
-    if (owns(ctx, t, "receipt")) { heal(ctx, t, Math.round(t.maxHp * .08)); t.gauge += 20; }
-    if (owns(ctx, t, "needles") && u.alive) wound(ctx, t, u, Math.max(1, Math.round(t.power * .9)));
+    if (owns(ctx, t, "receipt")) { heal(ctx, t, Math.round(t.maxHp * .1)); t.gauge += 50; spark(ctx, "receipt", t); }
+    if (owns(ctx, t, "needles") && u.alive) { spark(ctx, "needles", t); for (const x of alliesOf(ctx.units, u).filter(x => md(x, u) <= 1)) wound(ctx, t, x, Math.max(1, Math.round(t.power * 1.6))); }
     return 0;
   }
-  const d = Math.max(1, Math.round(m));
-  if (owns(ctx, u, "bandage")) heal(ctx, u, Math.round(d * .15));
+  const mate = owns(ctx, t, "helmet") && alliesOf(ctx.units, t).filter(x => x !== t && md(x, t) === 1).sort((a, b) => b.hp - a.hp)[0];
+  const d = Math.max(1, Math.round(mate ? m * .4 : m));
+  if (mate) { spark(ctx, "helmet", mate); wound(ctx, u, mate, d); }
+  if (owns(ctx, u, "bandage")) for (const x of new Set([u, alliesOf(ctx.units, u).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]])) if (x.hp < x.maxHp) { heal(ctx, x, Math.max(1, Math.round(d * .2))); spark(ctx, "bandage", x); }
   t.gauge += d * 0.9; u.gauge += d * 0.7; t.lastHitBy = u.id;
   wound(ctx, u, t, d);
-  if (t.alive && owns(ctx, u, "pen") && !t.inked) { t.inked = true; applyStatus(ctx, u, t, "mark"); }
+  if (t.alive && owns(ctx, u, "pen") && !t.inked) { t.inked = true; spark(ctx, "pen", t); for (const x of alliesOf(ctx.units, t).filter(x => md(x, t) <= 1)) applyStatus(ctx, u, x, "mark"); }
+  if (owns(ctx, u, "kettle") && has(u, "haste")) { const rest = foesOf(ctx.units, u).filter(x => x !== t); if (rest.length) spark(ctx, "kettle", u); for (const x of rest) wound(ctx, u, x, Math.max(1, Math.round(d * .4))); }
   return d;
 }
 // Habits two friends share: calls back for each one of this kind while the other is still standing.
@@ -376,6 +386,7 @@ function shaken(ctx, t) { // the first time someone drops below half HP
   if (t.shaken || t.hp >= t.maxHp / 2) return;
   t.shaken = true;
   if (t.turn) ctx.turning.push(t);
+  if (owns(ctx, t, "shell")) { spark(ctx, "shell", t); heal(ctx, t, Math.round(t.maxHp * .25)); applyStatus(ctx, null, t, "ward"); }
   habit(ctx, t, "cover", (mate, close) => { ctx.log(`${mate.name} covers ${t.name}.`); applyStatus(ctx, null, t, "ward"); if (close) heal(ctx, t, Math.round(t.maxHp * .05)); });
   habit(ctx, t, "avenge", (mate, close) => { ctx.log(`${mate.name} wants payback for ${t.name}.`); applyStatus(ctx, null, mate, "empower"); if (close) applyStatus(ctx, null, mate, "haste"); });
 }
@@ -392,12 +403,14 @@ function wound(ctx, u, t, d) {
     ctx.pop(t, "Second wind!", "heal"); ctx.log(`${t.name} gets a second wind.`); applyStatus(ctx, null, t, "ward"); return;
   }
   if (owns(ctx, t, "candle") && !ctx.candle) {
-    ctx.candle = true; t.hp = 1; ctx.pop(t, "Still standing!", "heal"); ctx.log(`${t.name} refuses to fall.`); applyStatus(ctx, null, t, "ward"); return;
+    ctx.candle = true; t.hp = Math.max(1, Math.round(t.maxHp * .4)); t.gauge = 100; ctx.pop(t, "Still standing!", "heal"); ctx.log(`${t.name} refuses to fall.`); spark(ctx, "candle", t); return;
   }
   t.hp = 0; t.alive = false;
   const fell = t.side === 1 ? "is Flustered" : ctx.lethal ? (t.isMain ? "dies" : "is Fallen") : "is Humiliated";
   ctx.log(`${t.name} ${fell} and leaves the field.`); ctx.died.push(t.id);
-  if (t.side === 1 && ctx.opts.relics?.includes("pie")) live(ctx.units, x => x.side === 0).forEach(x => heal(ctx, x, Math.round(x.maxHp * .12)));
+  if (t.side !== 1) return;
+  if (owns(ctx, u, "boots") && u.alive) { u.charge = Math.max(100, u.charge); applyStatus(ctx, null, u, "empower"); spark(ctx, "boots", u); }
+  if (ctx.opts.relics?.includes("pie")) live(ctx.units, x => x.side === 0).forEach(x => { heal(ctx, x, Math.round(x.maxHp * .15)); x.gauge += 20; spark(ctx, "pie", x); });
 }
 // A boss below half HP changes the fight once (content/bosses.js). It happens between two actions, so nobody loses a blow to it.
 function turnTables(ctx, u) {
@@ -563,27 +576,30 @@ export function simulate(setup, o = {}) {
   const units = setup.units.map(u => ({ ...u, st: { ...u.st }, fresh: {} }));
   const opts = { ...setup.opts, ...o };
   const frames = []; let cur = null, tick = 0, order = 0;
-  const reset = () => (cur = { log: [], fx: [], pops: [], hurt: new Set() });
+  const reset = () => (cur = { log: [], fx: [], pops: [], hurt: new Set(), sparks: [] });
   reset();
-  const ctx = { units, opts, seed: opts.seed ?? 1, rolls: 0, lethal: !!opts.lethal, died: [], turning: [], get fx() { return cur.fx; }, log: m => cur.log.push(m), pop: (u, text, kind = "") => cur.pops.push({ id: u.id, text, kind }), get hurt() { return cur.hurt; } };
-  const flush = (actor, kind, extra = {}) => { frames.push({ tick, actor: actor?.id ?? null, kind, units: units.map(snapUnit), log: cur.log, fx: cur.fx, pops: cur.pops, hurt: [...cur.hurt], ...extra }); reset(); };
+  const ctx = { units, opts, seed: opts.seed ?? 1, rolls: 0, jar: 0, beats: 0, deaf: 0, lethal: !!opts.lethal, died: [], turning: [], get fx() { return cur.fx; }, get sparks() { return cur.sparks; }, log: m => cur.log.push(m), pop: (u, text, kind = "") => cur.pops.push({ id: u.id, text, kind }), get hurt() { return cur.hurt; } };
+  const flush = (actor, kind, extra = {}) => { frames.push({ tick, actor: actor?.id ?? null, kind, units: units.map(snapUnit), log: cur.log, fx: cur.fx, pops: cur.pops, hurt: [...cur.hurt], ...(cur.sparks.length && { sparks: cur.sparks }), ...extra }); reset(); };
   frames.push({ tick: 0, actor: null, kind: "start", units: units.map(snapUnit), log: [], fx: [], pops: [], hurt: [] });
   // start-of-battle: head start, prep, relics, cleanse
   if (opts.headStart) units.forEach(u => (u.charge += opts.headStart[u.side] ?? 0));
   if (opts.storyGauge) { const main=units.find(u=>u.isMain); if(main) main.gauge+=25; }
   if (opts.prep) { const u = units.find(x => x.side === 0); if (u) u.gauge += 25; }
   for (const u of units) {
-    if (owns(ctx, u, "bell")) u.gauge += 40;
+    if (owns(ctx, u, "bell")) { u.gauge = u.isMain ? Math.max(100, u.gauge) : u.gauge + 35; if (u.isMain) spark(ctx, "bell", u); }
     if (owns(ctx, u, "lantern")) u.lantern = true;
-    if (owns(ctx, u, "umbrella")) applyStatus(ctx, null, u, "ward");
-    if (owns(ctx, u, "drum")) applyStatus(ctx, null, u, "haste");
+    if (u.side === 1 && opts.relics?.includes("lantern")) { applyStatus(ctx, null, u, "dazzle"); spark(ctx, "lantern", u); }
+    if (owns(ctx, u, "umbrella")) { applyStatus(ctx, null, u, "ward"); spark(ctx, "umbrella", u); }
+    if (u.isMain && owns(ctx, u, "kettle")) applyStatus(ctx, null, u, "haste");
+    if (u.isMain && !u.st.ward && (owns(ctx, u, "needles") || owns(ctx, u, "receipt"))) applyStatus(ctx, null, u, "ward");
+    if (owns(ctx, u, "drum")) { applyStatus(ctx, null, u, "haste"); spark(ctx, "drum", u); }
   }
   for(const u of units)invokeCalling(ctx,u,"open");
   for (const h of opts.habits ?? []) if (h.habit === "side") {
     const [x, y] = h.between.map(k => units.find(u => u.side === 0 && u.key === k));
     if (x && y && md(x, y) === 1) { for (const u of [x, y]) { u.charge += h.close ? 35 : 20; ctx.pop(u, "Side by side"); } ctx.log(`${x.name} and ${y.name} start side by side.`); }
   }
-  if (cur.pops.length) flush(null, "note");
+  if (cur.pops.length || cur.sparks.length) flush(null, "note");
   const fastest = Math.max(...units.map(u => u.speed)), mainDead = () => units.some(u => u.isMain && !u.alive);
   let ended = null;
   while (!ended) {
@@ -610,11 +626,14 @@ export function simulate(setup, o = {}) {
         const pending = { name: u.ult.name, text: u.ult.text, vi: u.ult.vi, band: u.ult.band ?? "#e0304a", key: u.key, side: u.side, face: u.face, who: u.name };
         u.gauge = 0; u.ucd = u.ult.cd; ctx.unleashed = true; /* an ultimate never misses */ if (u.ult.rules) { ctx.log(`${u.name} unleashes ${u.ult.name}.`); runArt(ctx, u, u.ult.rules, u.ult); } else ULTS[u.ult.id].run(ctx, u); ctx.unleashed = false; kind = "ult"; ctx.ultInfo = pending;
         habit(ctx, u, "relay", (mate, close) => { mate.gauge += close ? 60 : 35; ctx.pop(mate, "Passed on"); ctx.log(`${u.name} passes the energy on to ${mate.name}.`); });
-        if (owns(ctx, u, "ticket")) { u.charge += 60; applyStatus(ctx, null, u, "haste"); }
+        if (owns(ctx, u, "ticket")) { u.charge = Math.max(100, u.charge); applyStatus(ctx, null, u, "haste"); spark(ctx, "ticket", u); }
+        if (owns(ctx, u, "umbrella")) for (const x of A(ctx, u)) { applyStatus(ctx, null, x, "ward"); spark(ctx, "umbrella", x); }
         if (u.branch) {
           pending.branch = u.branch.name;
           pending.branchIndex = u.branchIndex;
         }
+      } else if (skill && u.side === 1 && opts.relics?.includes("earplugs") && ctx.deaf < 3) {
+        ctx.deaf++; u.scd = u.skill.cd; kind = "skill"; ctx.pop(u, "Not heard"); ctx.log(`Nobody hears ${u.name}'s ${u.skill.name}.`); spark(ctx, "earplugs", u);
       } else if (skill) { if (u.skill.rules) { ctx.log(`${u.name} uses ${u.skill.name}.`); runArt(ctx, u, skill, u.skill); } else SKILLS[u.skill.id](ctx,u,skill); u.scd = u.skill.cd; kind = "skill"; }
       else if (pick && u.move === "kite" && !hurry && md(u, nearestFoe(ctx, u)) === 1 && attackRange(u.attack).max > 1 && stepAway(ctx, u)) kind = "move";
       else if (pick) { // normal attack
@@ -642,6 +661,7 @@ export function simulate(setup, o = {}) {
       }
       if (kind !== "skip") { if (u.scd > 0) u.scd--; if (u.ucd > 0) u.ucd--; }
       invokeCalling(ctx,u,kind);
+      if (owns(ctx, u, "drum") && ++ctx.beats % 4 === 0) for (const x of A(ctx, u)) { x.charge += 25; spark(ctx, "drum", x); }
       tick1(u);
       flush(u, kind, { ...(ctx.ultInfo && { ult: ctx.ultInfo }), ...(u.turned && { attack: u.attack.name }) }); ctx.ultInfo = null;
       if (ctx.lethal && mainDead()) { ended = "mainDied"; break; }

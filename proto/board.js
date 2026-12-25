@@ -8,6 +8,7 @@ import { SCENES } from "./content/vi/scenes.js";
 import { WORDS } from "./content/vi/words.js";
 import { biography } from "./screens.js";
 import { joinLevel } from "./engine/levels.js";
+import { splash } from "./ultimate.js";
 
 const groups=[...new Set(Object.values(STORIES).map(s=>s.guild))];
 const cards=Object.entries(STORIES);
@@ -19,6 +20,8 @@ const deeds={
   chest:["open a chest in the marsh","mở một rương trong đầm lầy"],
   kill:["win a fight in the marsh","thắng một trận trong đầm lầy"]
 };
+// Where each task is done, so a button can lead there.
+const grounds={brawl:"brawl",customs:"customs",chest:"marsh",kill:"marsh"};
 const deedText=(id,tr)=>line(id).goals.map(g=>tr(...deeds[g])).join(tr(" or "," hoặc "));
 // The three steps of one hero's quest line, in order.
 function steps(id,tr) {
@@ -70,7 +73,27 @@ export function board(state, group, tr) {
     }).join("")}</div></div>`;
 }
 
+// The moment a hero says yes: who they are, what they bring, and the way into the party.
+function welcome(state,id,tr,receipt) {
+  const j=state.J, hero=CHARACTERS[id], arc=STORIES[id], events=tr(arc.events,SCENES[id]), picks=state.endings?.[id]??[];
+  const ready=j.bench.includes(id), free=ready && j.party.length<2, count=cards.filter(([k])=>state.unlocked.includes(k)).length;
+  const join=free ? `<button class="primary" data-act="join" data-k="${id}">${tr("Join the party now","Vào đội ngay")} · ${tr("Level","Cấp")} ${joinLevel(j,id)}</button>`
+    : ready ? `<p>${tr(`Bring them along now at level ${joinLevel(j,id)}? Choose who makes room.`,`Cho vào đội ngay, bắt đầu từ cấp ${joinLevel(j,id)}? Chọn người nhường chỗ.`)}</p><div class="swaps">${j.party.map(k=>`<button data-act="join" data-k="${id}" data-swap="${k}">${token(k,"44px")}<span>${tr("Swap with","Đổi với")}<b>${CHARACTERS[k].name}</b></span></button>`).join("")}</div>`
+    : `<p>${tr("They can lead or join from your next journey.","Từ hành trình sau, họ có thể làm đội trưởng hoặc đồng đội.")}</p>`;
+  return `<section class="welcome triumph"><div class="rays"></div>
+    <div class="welcome-art"><img src="${splash(id)}" alt=""></div>
+    <p class="welcome-tag">${tr("New hero","Nhân vật mới")} · ${count}/${cards.length}</p>
+    <h2>${hero.name}</h2><p class="rankline">${word(hero.cls)} · ${word(hero.role)}</p>
+    <p class="vow">${events.at(-1).choices[picks.at(-1)]?.result??""}</p>
+    <div class="brings"><p><b>★ ${hero.ult.name}</b>${kw(tr(hero.ult.text,hero.ult.vi))}</p>
+      <p><b>${tr("Two ways to fight","Hai lối đánh")}</b>${hero.styles.map(s=>s.name).join(" · ")}</p></div>
+    ${join}
+    <p><button data-act="closedlg">${ready?tr("Keep in reserve","Để ở đội dự bị"):tr("Back to town","Về thị trấn")}</button> <button data-act="board">${tr("More quests","Nhiệm vụ khác")}</button></p>
+    <details><summary>${tr("How it ended","Câu chuyện đã kết thúc thế nào")}</summary>${events.map((e,i)=>`<p><b>${e.title}</b><br>${e.choices[picks[i]]?.result??""}</p>`).join("")}
+      <p class="tip">${tr(receipt.reward,WORDS[receipt.reward]??receipt.reward)} · ${j.watch%2?tr("Night","Đêm"):tr("Day","Ngày")}</p></details></section>`;
+}
 export function chapter(state,id,tr,receipt) {
+  if(receipt?.complete) return welcome(state,id,tr,receipt);
   const j=state.J, hero=CHARACTERS[id], arc=STORIES[id], view=scene(state,id);
   const events=tr(arc.events,SCENES[id]), t=text=>tr(text,WORDS[text]??text);
   const current=state.petitions?.[id]?.picks??[], at=stage(state,id), tracked=state.petition===id;
@@ -90,7 +113,7 @@ export function chapter(state,id,tr,receipt) {
     else if (here) body=`${prior}<h2>${title}</h2><p>${text}</p>
       ${view.options.map((option,i)=>`<button class="opt" data-act="decide" data-k="${id}" data-step="${view.step}" data-i="${i}">${choices[i].label}<small>${t(option.reward)} · ${tr("1 watch","tốn 1 buổi")}</small></button>`).join("")}${stepList(state,id,tr)}`;
     else body=`${prior}<h2>${tr("Next step","Việc tiếp theo")}</h2>${stepList(state,id,tr)}
-      ${at===1?"":`<button class="primary" data-act="petition">${tr("Go to the ","Đi tới ")}${tr(...places[at===0?line(id).meet:line(id).final])}</button>`}`;
+      ${at===1?`<div class="deed-go">${[...new Set(line(id).goals.map(g=>grounds[g]))].map((p,i)=>`<button class="${i?"":"primary"}" data-act="deedgo" data-id="${p}">${tr("Go to the ","Đi tới ")}${tr(...(places[p]??["Marsh","Đầm lầy"]))}</button>`).join("")}</div>`:`<button class="primary" data-act="petition">${tr("Go to the ","Đi tới ")}${tr(...places[at===0?line(id).meet:line(id).final])}</button>`}`;
   } else {
     const ready=j.bench.includes(id);
     const join=ready && j.party.length<2 ? `<button class="primary" data-act="join" data-k="${id}">${tr("Join party","Vào đội")} · ${tr("Level","Cấp")} ${joinLevel(j,id)}</button>` :

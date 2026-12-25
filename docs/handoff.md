@@ -1,5 +1,16 @@
 # Agent handoff and project status
 
+## 2026-12-26: a new hero makes an entrance, released
+
+Found by playing one guild quest line at phone size. After three steps the unlock was a line of text under the same picture as every other step, with the way into the party below the fold. Step 2 named a task and had no button.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- The unlock now shows the hero's large picture, name, role, how the story ended, the ultimate and both fighting styles, with sound and confetti, then who to swap them with. `welcome` in `board.js`. Reuses the ultimate pictures.
+- Step 2 has a button to each place where the task can be done. It selects the place on the map and spends nothing.
+- Evidence: 120 Node tests, 24 browser suites on the bundle; the guild suite unlocks all 50 heroes. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: the mopping-up is hurried, released
 
 Counted over 600 simulated ordinary fights at levels 1, 5, 10 and 15: a fight lasts an estimated 50 to 58 seconds at 1×, and 7 to 12 of its turns are spent on the last foe standing, when the result is no longer in doubt.

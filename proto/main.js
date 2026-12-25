@@ -828,9 +828,11 @@ document.addEventListener("click", e => {
     case "decide": {
       const {k,step,i}=el.dataset;
       const result=decide(S,k,Number(step),Number(i));
-      if (result) { save(); nav(); showBoard(chapter(S,k,tr,result)); }
+      if (result) { save(); nav(); showBoard(chapter(S,k,tr,result)); if(result.complete) { sfx("ascend"); if(!reduced) confetti(dlgbody); } }
       break;
     }
+    // Shows the place where the task is done. Going in is still the player's own step.
+    case "deedgo": dlg.close(); ui.sel=el.dataset.id; render(); $("#place")?.scrollIntoView({block:"center"}); break;
     case "home": ui.screen="title"; ui.notice=""; render(); break;
     case "guide": guide(); break;
     case "book": info(cupRecord(S,tr)+beastLink(S,tr)+muster()+`<h3>${tr("Guild honours","Huy hiệu hội")}</h3>${[[tr("Toll breaker","Người mở cầu"),S.history.some(h=>h.win&&h.route==="bridge")],[tr("Vault raider","Người mở hầm bạc"),S.history.some(h=>h.win&&h.route==="crypt")],[tr("Library card holder","Chủ thẻ thư viện"),S.history.some(h=>h.win&&h.route==="regret")],[tr("Editor’s nemesis","Người thắng Tổng Biên Tập"),S.history.some(h=>h.win&&h.route==="press")],[tr("Guest of honour","Khách danh dự tiệc trùm"),S.history.some(h=>h.win&&h.route==="reunion")],[tr("Daily champion","Quán quân thử thách ngày"),S.history.some(h=>h.win&&h.daily)],[tr("Wick’s rescuer","Người cứu Wick"),S.unlocked.includes("wick")]].map(([name,won])=>`<span class="tag">${won?"★":"☆"} ${name}</span>`).join(" ")}`+scrapbook(S,tr)+`<h3>${tr("Journey records","Các hành trình đã qua")}</h3>${S.history.slice(-10).reverse().map(h=>`<p>${h.daily||"#"+h.n} · ${C(h.main).name} · ${h.win?"✓":"✕"} · ★ ${h.score??0}</p>`).join("")}`); break;

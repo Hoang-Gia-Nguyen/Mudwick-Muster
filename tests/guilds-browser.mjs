@@ -43,6 +43,7 @@ try {
         await click("story",`[data-k="${id}"]`);await shot("second");
       }
       assert.equal(await page.locator("dialog [data-act=decide]").count(),0);
+      if(!total) { assert(await page.locator(".deed-go .primary").count()); }
       // The deed itself is covered by the unit and quest-line browser checks.
       await page.evaluate(k=>{const s=JSON.parse(localStorage.dm2);s.petitions[k].deed=true;localStorage.dm2=JSON.stringify(s)},id);
       await page.reload();
@@ -51,6 +52,7 @@ try {
       await click("decide",'[data-i="1"]');
       assert((await state()).unlocked.includes(id));
       total++;
+      assert(await page.locator(".welcome-art img").evaluate(i=>i.decode().then(()=>i.naturalWidth>0)),id);
       if(total===1){
         await shot("complete");await click("join");
         assert((await state()).J.party.includes(id));

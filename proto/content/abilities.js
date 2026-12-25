@@ -1,7 +1,7 @@
 export const skills = {
   shieldup: { id: "shieldup", name: "Shield Up", cd: 4, text: { a: "[[Aura]]: he and every ally within 2 gain [[Ward]].", b: "He and the most hurt ally within 3 gain [[Ward]]. He [[Taunt]]s the foes." } },
   duck: { id: "duck", name: "Duck Charm", cd: 4, text: { a: "[[Arc]] 2 to 4 on one foe: [[Stun]] for 2 actions ([[Spellcraft]]).", b: "[[Burst]] centred 2 to 4 away: [[Slow]] on each foe." } },
-  chorus: { id: "chorus", name: "Rousing Chorus", cd: 5, text: { a: "[[Aura]] (allies within 3): [[Haste]].", b: "Heckle: [[Weaken]]s and [[Slow]]s one foe within 3." } },
+  chorus: { id: "chorus", name: "Rousing Chorus", cd: 5, text: { a: "[[Aura]] (allies within 3): [[Haste]].", b: "Heckle: a foe within 3 and those beside it are [[Weaken]]ed and [[Slow]]ed." } },
   mimic: { id: "mimic", name: "Mimic", cd: 3, text: { a: "Gains [[Ward]] and [[Silence]]s the nearest foe within 3.", b: "Copies the nearest foe's normal attack (within 3) and its [[Mark]] or status." } },
   claim: { id: "claim", name: "Claim", cd: 4, text: { a: "[[Arc]] 1 to 3 on a tile: heavy damage. She gains [[Empower]].", b: "[[Sweep]] over the nearest column. She gains [[Empower]]." } },
   tangle: { id: "tangle", name: "Frog Net", cd: 4, text: { a: "[[Arc]] 2 to 4: [[Root]] one foe.", b: "[[Arc]] 2 to 4: [[Slow]] one foe." } },
@@ -22,7 +22,7 @@ export const ultimates = {
 const skillsVI={
   shieldup:["Bản thân và mọi đồng đội trong 2 ô được [[Ward]].","Bản thân và đồng đội yếu máu nhất trong 3 ô được [[Ward]]. Rồi hút đòn của địch về mình."],
   duck:["Làm choáng một mục tiêu cách 2–4 ô.","Làm chậm một cụm địch cách 2–4 ô."],
-  chorus:["Tăng tốc đồng minh trong phạm vi 3 ô.","Chế giễu một địch trong 3 ô: làm yếu và làm chậm."],
+  chorus:["Tăng tốc đồng minh trong phạm vi 3 ô.","Chế giễu một địch trong 3 ô và những kẻ đứng cạnh: làm yếu và làm chậm."],
   mimic:["Nhận khiên và khiến địch trong 3 ô câm lặng.","Sao chép đòn đánh và hiệu ứng của địch trong 3 ô."],
   claim:["Gây sát thương lớn trong 3 ô và tăng sức mạnh bản thân.","Quét cột trước mặt và tăng sức mạnh bản thân."],
   tangle:["Trói mục tiêu cách 2–4 ô.","Làm chậm mục tiêu cách 2–4 ô."],

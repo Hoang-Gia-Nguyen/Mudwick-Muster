@@ -24,6 +24,22 @@ test("Every hero can lead: none far below or above the rest",()=>{
   const mean=Object.values(rate).reduce((a,b)=>a+b)/heroes.length;
   for(const [k,r] of Object.entries(rate)) assert.ok(Math.abs(r-mean)<.2,`${k} wins ${Math.round(r*100)}%, the average is ${Math.round(mean*100)}%`);
 });
+test("Both fight styles of a hero are worth picking",()=>{
+  let seed=9; const next=()=>(seed=Math.imul(seed^seed>>>15,2246822519)+0x6D2B79F5>>>0)>>>8;
+  for(const hero of heroes) { const won=[0,0]; let n=0;
+    for(const [foes,lvl,level] of FIGHTS) for(let i=0;i<40;i++) {
+      const team=[hero]; while(team.length<3) { const k=heroes[next()%heroes.length]; if(!team.includes(k)) team.push(k); }
+      if(i%2) [team[0],team[1]]=[team[1],team[0]];
+      n++; for(const style of [0,1]) { // the same friends, places and dice for both; only this hero changes
+        const party=field(team,0,level), me=party.find(p=>p.key===hero), [col,row]=CHARACTERS[hero].styles[style].home, there=party.find(p=>p!==me && p.col===col && p.row===row);
+        if(there) [there.col,there.row]=[me.col,me.row];
+        Object.assign(me,{col,row,styleIndex:style});
+        won[style]+=simulate(buildSetup(party,foes,{lvl}),{seed:i,lethal:true}).result==="victory";
+      }
+    }
+    assert.ok(Math.abs(won[0]-won[1])/n<.17,`${hero}: ${won.map(w=>Math.round(w/n*100)+"%").join(" and ")}`);
+  }
+});
 test("Every class has a trait in both languages, and Guard does what it says",()=>{
   for(const c of Object.keys(CLASSES)) { const k=KEYWORDS[TRAITS[c]]; assert.ok(k.en && k.vi,c); }
   for(const text of [KEYWORDS.Guard.en,KEYWORDS.Guard.vi]) assert.ok(text.includes(Math.round((1-GUARD)*100)+"%"));

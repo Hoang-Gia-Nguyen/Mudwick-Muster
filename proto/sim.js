@@ -465,8 +465,9 @@ const SKILLS = {
     if (u.variant === "a") { const g=target;
       g.forEach(a => applyStatus(ctx, u, a, "haste")); fx(ctx, "sparkle", u, g); ctx.log(`${u.name} sings Rousing Chorus. Allies gain Haste.`); return true; }
     const t=target;
-    fx(ctx, "scream", u, [t]); ctx.log(`${u.name} heckles ${t.name}.`);
-    if (rollHit(ctx, u, hitChance(u, true, ctx.opts.night))) { applyStatus(ctx, u, t, "weaken"); applyStatus(ctx, u, t, "slow"); } else ctx.pop(t, "Miss"); return true;
+    const hits = [t, ...F(ctx, u).filter(x => x !== t && md(x, t) <= 1)];
+    fx(ctx, "scream", u, hits); ctx.log(`${u.name} heckles ${t.name}.`);
+    hits.forEach(x => { if (rollHit(ctx, u, hitChance(u, true, ctx.opts.night))) { applyStatus(ctx, u, x, "weaken"); applyStatus(ctx, u, x, "slow"); } else ctx.pop(x, "Miss"); }); return true;
   },
   mimic(ctx, u, t) {
     if (u.variant === "a") { applyStatus(ctx, u, u, "ward"); fx(ctx, "crumbs", u, [u, t]); ctx.log(`${u.name} plays dead (Ward) and snaps at ${t.name}.`);
@@ -478,7 +479,7 @@ const SKILLS = {
     if (u.variant === "a") { const t=target;
       fx(ctx, "inferno", u, [t]); ctx.log(`${u.name} Claims ${t.name}'s tile.`); strike(ctx, u, t, 1.7, "Claim", true); applyStatus(ctx, u, u, "empower"); return true; }
     const col=target;
-    fx(ctx, "inferno", u, col); ctx.log(`${u.name} Claims the column ahead.`); col.forEach(t => strike(ctx, u, t, 1.0, "Claim", true)); applyStatus(ctx, u, u, "empower"); return true;
+    fx(ctx, "inferno", u, col); ctx.log(`${u.name} Claims the column ahead.`); col.forEach(t => strike(ctx, u, t, 1.6, "Claim", true)); applyStatus(ctx, u, u, "empower"); return true;
   },
   tangle(ctx, u, t) {
     fx(ctx, "shuffle", u, [t]); ctx.log(`${u.name} throws a Frog Net at ${t.name}.`);

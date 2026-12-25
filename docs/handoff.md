@@ -1,5 +1,19 @@
 # Agent handoff and project status
 
+## 2026-12-25: every ordinary foe has a skill, released
+
+Ordinary foes only had a basic attack. Each of the 108 kinds now has one skill of its own, named after its joke in the beast book, with different rules from every other. The setup screen lists them under "What the foes can do", a violet bar under each foe shows how close the skill is and a "!" when it is ready, and the beast book has it on each page. Guide: "Foe skills" in [the release guide](../proto/README.md); content in `proto/content/tricks.js`.
+
+Live as Worker version `426904c7-6c66-4e96-9c6d-d7cb7cd95ac1` (commit 78f35a3).
+
+- The small bar under ordinary foes used to fill with ultimate gauge they could never spend. It now shows the skill.
+- Extra HP for ordinary foes went from 25 to 15% to pay for the skills.
+- Balance, simulated whole expeditions, before (300 runs) and after (600): marsh at level 1 83 and 88%, crypt at level 3 81 and 80%, Printing House at level 5 72 and 74%, side trips at the advised level 81 to 90 and 82 to 93%. The cup changed by up to 9 points per match in either direction. Three coast creatures (Sand Flea, Bottle Genie, Pirate Gull) were toned down after the first run; their trio is still about 10 points harder than before.
+- Evidence: 96 Node tests, type check, 19 browser suites, 434 of 434 live files identical, 14 suites on the public site. Three older tests depended on the exact course of one battle and were changed: `checks` and `muster` now weaken the party on purpose instead of relying on a seed, `presentation` opens a hero's moves by id.
+- No image generation.
+- Unverified: real phones, iPhone Safari, balance with real players.
+- Next ideas: the Printing House is still the hardest place; foes' skills share the effects of hero skills and could get their own; iPhone Safari.
+
 ## 2026-12-25: bosses turn the tables, released
 
 Eleven of the 14 bosses had no ultimate and fought the same way from start to finish. All 14 now have an ultimate and a turn of their own: below half HP the boss speaks a line, drops harmful effects, does something at once and swaps its basic attack. The setup screen lists both moves. Guide: "Bosses" in [the release guide](../proto/README.md); content in `proto/content/bosses.js`.

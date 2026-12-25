@@ -4,10 +4,10 @@
 
 Measured on the first forking maps: 40 to 60% of forks offered two stops of the same kind. Fights now show different spoils, all roads before a guardian meet at one camp, a swap stall joins the stops, and every region draws from its own meetings plus ten shared ones (four new). Forks between equal stops are down to 2%.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `ad5f0d91-a261-444a-bb62-ecc3986ad8c7` (commit 8013f96).
 
 - Simulated wins, 600 expeditions each: marsh at level 1 88%, crypt at 3 and 4 88 and 90%, Printing House at 5, 6, 7, 9 72, 77, 81, 85%, side trips at their advised level 80 to 93%.
-- Evidence: 108 Node tests, type check, 21 browser suites on the bundle. @@LIVE@@
+- Evidence: 108 Node tests, type check, 21 browser suites on the bundle. 434 live files identical, 8 expedition suites pass on the public site.
 - No image generation. Unverified: real phones, iPhone Safari, balance with real players.
 - Next ideas: iPhone Safari; heroes near the style-gap limit (Dame Hilda, Wick).
 

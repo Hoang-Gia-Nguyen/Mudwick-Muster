@@ -1,5 +1,12 @@
 # Agent handoff and project status
 
+## Mudwick Muster v2 · Upright battlefield on phones
+
+- UI only. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `8e59555a-f3db-4f19-9ccd-ee8f148f98c3`, built from `486a6fd`.
+- Screens under 560 px wide draw the battlefield upright, about twice as tall, with fighters about twice as large. Names wrap under the health bars. The fight bar on the setup screen has its own background. Wider screens are unchanged. See `SHAPES` in `stage.js`.
+- The town map now loads from the title screen. Night, marsh and dungeon art load in town, and battle poses load after the town map.
+- 74 Node checks, TypeScript and 13 browser suites passed on the bundle. All 433 live assets and media files matched it, and eleven suites passed on the public URL. The presentation suite now checks the upright field and the early town map. Rules and saves are unchanged. No image generation. Physical phones, and rotating a phone during a battle, remain untested.
+
 ## Mudwick Muster v2 · Side storylines and the beast book
 
 - Story, rules and UI. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `76f3104c-3e0a-4788-833b-872cf0209cbd`, built from `5d2ec99`.

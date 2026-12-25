@@ -1,5 +1,18 @@
 # Agent handoff and project status
 
+## 2026-12-25: difficulty restored, animations switch, released
+
+Two balance releases had made the game easier, so every foe now deals 8% more damage (`BITE` in `sim.js`). The player also reported that Brave on their Mac shows no animations. The cause was the Mac's Reduce Motion setting, which the game follows. The title screen now says so and offers a button, and Settings has an Animations choice. Guide: "Animations" in [the release guide](../proto/README.md).
+
+Live as Worker version `1ecc4475-9ba1-4042-a592-0623f5752969` (commit 9b7c2c7).
+
+- Whole expeditions, simulated 600 times, two releases ago and now: crypt at level 3 80 and 83%, at level 4 83 and 87%; Printing House at levels 5, 6, 7, 9 74, 75, 77, 79 and 74, 77, 79, 84%. The marsh stays easier at level 1: 88 and 92%. More HP was tried first; it moved little and makes battles longer.
+- Sir Pincers' first style fell behind when foes hit harder (57 against 76% in the style test), so its skill also gives Soothe.
+- Evidence: 100 Node tests, type check, 20 browser suites, 15 suites on the public site. 434 live files identical; two differed on the first download and matched on a repeat.
+- No image generation.
+- Unverified: Brave itself (tests run in Chrome with Reduce Motion emulated), real phones, iPhone Safari, balance with real players.
+- Next ideas: foes' skills share the effects of hero skills and could get their own; iPhone Safari; the style test leaves little room for some heroes (Dame Hilda, Wick).
+
 ## 2026-12-25: both fight styles worth picking, released
 
 Seven heroes had one fight style more than 10 points better than the other, measured with the same friends, foes and dice. The worst was Burrow (`burrow`) at 81 and 60% wins. Skills changed for 16 heroes. No gap is above 10 points now and the average gap fell from 6.1 to 3.7.

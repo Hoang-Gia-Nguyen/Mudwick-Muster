@@ -4,11 +4,11 @@
 
 Found by playing one guild quest line at phone size. After three steps the unlock was a line of text under the same picture as every other step, with the way into the party below the fold. Step 2 named a task and had no button.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `ef2175f2-683c-46e3-98d0-e0bbb55a6ac0` (commit 19259bc).
 
 - The unlock now shows the hero's large picture, name, role, how the story ended, the ultimate and both fighting styles, with sound and confetti, then who to swap them with. `welcome` in `board.js`. Reuses the ultimate pictures.
 - Step 2 has a button to each place where the task can be done. It selects the place on the map and spends nothing.
-- Evidence: 120 Node tests, 24 browser suites on the bundle; the guild suite unlocks all 50 heroes. @@LIVE@@
+- Evidence: 120 Node tests, 24 browser suites on the bundle; the guild suite unlocks all 50 heroes. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: the mopping-up is hurried, released

@@ -1,4 +1,4 @@
-import { flourish, signatures, splash, lookOf } from "./ultimate.js";
+import { flourish, signatures, signatureOf, splash, lookOf, advancedArt } from "./ultimate.js";
 import { icon } from "./icons.js";
 // 2.5D battle stage: projected 6x3 field, chibi sprites, turn camera, banner, ultimate cut-ins, replay of the sim's event log.
 import { CLASSES, STATUS, CHARACTERS, FOES } from "./data.js";
@@ -17,7 +17,8 @@ export const project = (col, row) => ({ x: colX(col + 0.5, row), y: rowY(row) + 
 const posed = Object.keys(CHARACTERS).filter(k=>CHARACTERS[k].sprite);
 export const sprite = (key, pose = "idle") => `media/founders/${key}-${pose}.webp`;
 const atlas = ["brawler","slinger","clerk","netter","brute","toad","mimic","piglet","troll","inspector","wick","journeyman"];
-export function token(key, size = "100%") {
+export function token(key, size = "100%", branch) {
+  if(branch===0 || branch===1) return `<img class="token recruit" src="${advancedArt(key,branch)}" style="height:${size}" alt="" draggable="false">`;
   if (FOES[key]?.look) return token(lookOf(key),size).replace('class="token','class="token newsprint');
   const portrait=CHARACTERS[key]?.sprite ? sprite(key) : CHARACTERS[key]?.portrait;
   if (portrait) return `<img class="token recruit" src="${portrait}" style="height:${size}" alt="">`;
@@ -46,8 +47,8 @@ export function tilesSvg(sel = new Set(), drop = new Set(), range = new Set()) {
 const figureHeight=(u,p)=>150*p.s*(u.boss?1.13:.84);
 function unitHtml(u) {
   const p = project(u.col, u.row), h = figureHeight(u,p);
-  const body = u.sprite ? `<img class="sp" src="${sprite(u.key)}" style="height:${h}px" alt="${u.name}" draggable="false">`
-    : token(u.key, h + "px");
+  const body = u.sprite && !u.branch ? `<img class="sp" src="${sprite(u.key)}" style="height:${h}px" alt="${u.name}" draggable="false">`
+    : token(u.key, h + "px", u.branchIndex);
   return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${10 + u.row * 3 + (u.alive === false ? -1 : 0)};--s:${p.s}">
     <div class="mark">▼</div>${u.threat?`<div class="threat ${u.threat.hot?"hot":""}" aria-hidden="true">⚠ ${u.threat.n}</div>`:""}<div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
     <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.name}${u.isMain ? " ★" : ""}</div>
@@ -70,7 +71,7 @@ export function aimsSvg(units,aims) {
   }).join("")}</svg>`;
 }
 export function stageHtml(units, { tiles = "", id = "stage" } = {}) {
-  for (const u of units) if(u.ult && signatures[u.key]) new Image().src=splash(u.key);
+  for (const u of units) if(u.ult && signatures[u.key]) new Image().src=splash(u.key,u.branchIndex);
   return `<div class="stagebox" id="${id}box"><div class="stage" id="${id}">
     <div class="bg far"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0 220 Q150 120 300 200 T620 170 T1000 210 V300 H0Z" fill="#2c4a56"/></svg></div>
     <div class="bg near"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0 250 Q200 170 420 240 T800 215 T1000 245 V300 H0Z" fill="#26402f"/><g fill="#1c3024"><path d="M70 230 l14 -46 l14 46z"/><path d="M180 240 l12 -38 l12 38z"/><path d="M830 220 l16 -50 l16 50z"/><path d="M930 238 l12 -40 l12 40z"/></g></svg></div>
@@ -165,15 +166,15 @@ export class Replay {
     const duration=(short?850:2150)/(this.speed || 1);
     const enemy=ult.side===1;
     sfx("ult");
-    const [motion,,color]=signatures[ult.key];
+    const [motion,,color]=signatureOf(ult.key,ult.branchIndex);
     el.style.setProperty("--light","#"+color);
     el.style.setProperty("--length",duration+"ms");
-    el.innerHTML=`<div class="burst-art ${lookOf(ult.key)!==ult.key?"printed":""}"><img src="${splash(ult.key)}" alt="${ult.who}"></div>
+    el.innerHTML=`<div class="burst-art ${lookOf(ult.key)!==ult.key?"printed":""}"><img src="${splash(ult.key,ult.branchIndex)}" alt="${ult.who}"></div>
       <canvas width="1000" height="520" aria-hidden="true"></canvas>
       <div class="legend"><span>${ult.who}</span><strong>${ult.name}</strong>${ult.branch?`<em class="rank">♛ ${ult.branch[this.settings.lang==="vi"?1:0]}</em>`:""}<div>${kw(ult.text)}</div></div>
       <span class="dismiss">${this.settings.lang==="vi"?"Chạm để bỏ qua":"Tap to skip"}</span>`;
     el.className=`cutin on ${enemy?"enemy":"ally"} ${motion} ${this.reduced?"rm":""}`;
-    const paint=this.reduced?null:flourish(el.querySelector("canvas"),ult.key);
+    const paint=this.reduced?null:flourish(el.querySelector("canvas"),ult.key,ult.branchIndex);
     this.skipCut=false;
     let elapsed=0,prev=performance.now();
     while(elapsed<duration && !this.skipCut && !this.cancel && el.isConnected){
@@ -240,8 +241,8 @@ export class Replay {
         for(const pop of fr.pops){
           const s=fr.units.find(x=>x.id===pop.id), pr=project(s.col,s.row);
           const label=document.createElement("div");
-          label.className="pop "+pop.kind;label.textContent=word(pop.text);
-          label.style.left=pr.x+"px";label.style.top=pr.y-104*pr.s+"px";
+          label.className="pop "+pop.kind;label.textContent=pop.kind==="calling"?byId[pop.id].branch.name[vi?1:0]:word(pop.text);
+          label.style.left=pr.x+"px";label.style.top=pr.y-(pop.kind==="calling"?178:104)*pr.s+"px";
           field.appendChild(label);setTimeout(()=>label.remove(),1100);
         }
       };

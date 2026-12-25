@@ -1,3 +1,4 @@
+import { HERO_BRANCHES } from "./content/advance.js";
 import { FOES } from "./data.js";
 // Trajectory, signature shape and light colour for each caster.
 export const signatures = {
@@ -30,7 +31,8 @@ export const signatures = {
 let double="journeyman";
 export const setDouble=key=>{double=key??"journeyman";};
 export const lookOf=key=>FOES[key]?.look==="leader" ? double : FOES[key]?.look ?? key;
-export const splash = key => `media/ultimate/${lookOf(key)}.webp`;
+export const advancedArt=(key,branch)=>`media/advance/${key}-${branch}.webp`;
+export const splash = (key,branch) => branch===0 || branch===1 ? advancedArt(key,branch) : `media/ultimate/${lookOf(key)}.webp`;
 const shapes = {
   shield:"M0 -11L9 -7 8 3 0 11 -8 3 -9 -7Z M0 -5V6 M-5 0H5",
   rune:"M0 -11L8 2 -5 8 -8 -2 0 3 6 -9 M-10 3H9",
@@ -60,8 +62,12 @@ const shapes = {
   suit:"M0 -11L8 0 0 11 -8 0Z"
 };
 
-export function flourish(canvas,key) {
-  const [motion,symbol,tint]=signatures[key];
+export function signatureOf(key,index){
+  const branch=HERO_BRANCHES[key]?.[index];
+  return branch?[branch.motion,branch.symbol,signatures[key][2]]:signatures[key];
+}
+export function flourish(canvas,key,index) {
+  const [motion,symbol,tint]=signatureOf(key,index);
   const shape=new Path2D(shapes[symbol]), c=canvas.getContext("2d");
   c.lineJoin="round"; c.lineCap="round";
   const tau=Math.PI*2;

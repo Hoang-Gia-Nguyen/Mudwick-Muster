@@ -1,9 +1,12 @@
 // Vietnamese for fixed English strings in the rules content, keyed by the original text, and for the battle log.
+import { BESTIARY, BOSS_MOVES } from "../bestiary.js";
 import { RELICS } from "../relics.js";
 import { TITLES } from "./names.js";
 export const WORDS={
   ...TITLES,...Object.fromEntries(Object.values(RELICS).flatMap(r=>[[r.name,r.vi[0]],[r.text,r.vi[1]]])),
   // foes
+  ...Object.fromEntries(Object.values(BOSS_MOVES).map(([en,vi])=>[en,vi])),
+  ...Object.fromEntries(BESTIARY.map(([,en,vi])=>[en,vi])),
   "Dock Brawler":"Võ Sĩ Bến Tàu","Goblin Intern":"Yêu Tinh Thực Tập","Customs Clerk":"Nhân Viên Hải Quan","Frog Netter":"Ếch Quăng Lưới","Marsh Brute":"Lợn Lòi Đầm Lầy","Bog Muddler":"Cóc Pháp Sư","Mimic Cousin":"Em Họ Rương Quái","Greased Piglet":"Heo Con Bôi Mỡ","Toll Troll":"Troll Thu Phí","Guild Inspector":"Thanh Tra Hội",
   "Cardigan Bat":"Dơi Áo Len","Ghost Clerk":"Thư Ký Ma","Union Skeleton":"Bộ Xương Công Đoàn","Drowned Netter":"Ếch Chết Đuối","Garden Gargoyle":"Lợn Đá Canh Vườn","The Late Librarian":"Thủ Thư Quá Cố",
   "Living Typo":"Lỗi Chính Tả Sống","Special Edition":"Số Đặc Biệt","Red Pen":"Bút Đỏ","Proof Knight":"Hiệp Sĩ In Thử","Gossip Columnist":"Cây Bút Lá Cải","The Final Draft":"Bản Thảo Cuối Cùng",

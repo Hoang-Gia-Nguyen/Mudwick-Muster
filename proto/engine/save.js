@@ -17,6 +17,11 @@ export function load(storage=localStorage) {
   state.settings={...defaults,...(raw?{}:{lang}),...state.settings};
   state.endings ??= {};
   state.advances ??= {};
+  // Callings used to be shared by class. Picks made then are set aside so each hero can choose again once.
+  if (state.callings!==2) {
+    if (Object.keys(state.advances).length) { state.oldAdvances=state.advances; state.advances={}; }
+    state.callings=2;
+  }
   state.saga ??= {at:0,step:0,picks:[],clips:0};
   state.falls ??= {at:0,gift:null};
   state.bonds ??= {};

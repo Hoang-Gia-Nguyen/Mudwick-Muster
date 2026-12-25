@@ -1,5 +1,6 @@
 // Main story state, kept across journeys: state.saga={at, step, picks, clips}.
 // Steps: 0 talk, 1 errand, 2 region, 3 decision. at===SAGA.length means the story is finished.
+import { EXPEDITIONS } from "../content/expeditions.js";
 import { SAGA } from "../content/story/saga.js";
 import { STORIES, RELICS } from "../data.js";
 import { stage } from "./petition.js";
@@ -42,6 +43,7 @@ export function advance(state,event,value) {
 }
 export function regionOpen(state,id) {
   const s=saga(state), i=SAGA.findIndex(c=>c.region===id);
+  if(i<0) return Object.hasOwn(EXPEDITIONS,id) && !state.J?.daily;
   return i===0 || s.at>i || (s.at===i && s.step>=2) || state.history.some(h=>h.win && h.route===id);
 }
 // Lasting effects of the decisions.

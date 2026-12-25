@@ -36,11 +36,99 @@ export function makeUnit(id, side, def, col, row, style, o = {}) {
   };
 }
 // The Advance: one permanent branch changes the numbers and adds one or two battle rules.
-function ascend(u, b) {
-  if (!b) return u;
-  const hp = Math.round(u.maxHp * (b.hp ?? 1));
-  return { ...u, branch: b, hp: Math.max(1, Math.round(hp * u.hp / u.maxHp)), maxHp: hp, power: u.power * (b.power ?? 1), speed: u.speed + (b.speed ?? 0), gauge: b.gauge ?? 0 };
+// Select again after each clause: a pull can change who is adjacent.
+function callingTargets(ctx,u,who) {
+  const foes=F(ctx,u), team=A(ctx,u), others=team.filter(a=>a!==u);
+  const best=(list,score)=>list.sort((a,b)=>score(a)-score(b)).slice(0,1);
+  const until=a=>(100-a.charge)/a.speed;
+  switch(who){
+    case "team":return team;
+    case "others":return others;
+    case "self":return [u];
+    case "leader":return team.filter(a=>a.isMain);
+    case "weak":return best(team,a=>a.hp/a.maxHp);
+    case "poor":return best(team,a=>a.gauge);
+    case "striker":return best(team,a=>-a.power);
+    case "slowest":return best(others.length?others:team,a=>-until(a));
+    case "near":return best(foes,a=>md(u,a));
+    case "far":return best(foes,a=>-md(u,a));
+    case "fast":return best(foes,until);
+    case "slowfoe":return best(foes,a=>-until(a));
+    case "rich":return best(foes,a=>-a.gauge);
+    case "strong":return best(foes,a=>-a.power);
+    case "frail":return best(foes,a=>a.hp);
+    case "enemies":return foes;
+    case "line":return foes.filter(a=>a.row===u.row);
+    case "marked":return foes.filter(a=>has(a,"mark"));
+    case "adjacent":return foes.filter(a=>md(u,a)===1);
+  }
+  throw Error("Unknown calling target "+who);
 }
+function callingEffect(ctx,u,t,action){
+  switch(action){
+    case "swap":
+      if(!has(t,"root")&&!has(u,"root")) [t.col,t.row,u.col,u.row]=[u.col,u.row,t.col,t.row];
+      break;
+    case "leap":{
+      const [far]=callingTargets(ctx,u,"far");
+      if(!far||has(u,"root")||md(u,far)===1)break;
+      const tile=[[1,0],[0,1],[0,-1],[-1,0]].map(([x,y])=>[far.col+x,far.row+y])
+        .find(([c,r])=>c>=0&&c<COLS&&r>=0&&r<ROWS&&!unitAt(ctx.units,c,r));
+      if(tile)[u.col,u.row]=tile;
+      break;
+    }
+    case "retreat":if(F(ctx,u).length)stepAway(ctx,u);break;
+    case "pull":{
+      const tile=bfs(ctx,t,(col,row)=>md({col,row},u)<md(t,u));
+      if(tile && md({col:tile[0],row:tile[1]},u)<md(t,u))[t.col,t.row]=tile;
+      break;
+    }
+    case "push":pushBack(ctx,u,t);break;
+    case "launch":pushBack(ctx,u,t);pushBack(ctx,u,t);break;
+    case "lure":applyStatus(ctx,u,t,"taunt");break;
+    case "focus":t.gauge+=25;break;
+    case "inspire":t.gauge+=45;break;
+    case "steal":{const n=Math.min(t.gauge,30);t.gauge-=n;u.gauge+=n;break;}
+    case "siphon":{const n=Math.min(t.charge,25);t.charge-=n;u.charge+=n;break;}
+    case "clean":case "strip":
+      for(const k of Object.keys(t.st))if((STATUS[k].kind==="buff"||k==="taunt")===(action==="strip"))delete t.st[k];
+      break;
+    case "copy":case "echoBuff":{
+      const [src,dst]=action==="copy"?[t,u]:[u,t];
+      for(const k of Object.keys(src.st))if(STATUS[k].kind==="buff")applyStatus(ctx,null,dst,k,src.st[k].dur);
+      break;
+    }
+    case "boost":t.charge+=35;break;
+    case "delay":t.charge=Math.max(0,t.charge-35);break;
+    case "relay":t.charge=Math.max(100,t.charge);break;
+    case "relaySmall":t.charge+=50;break;
+    case "encore":t.ucd=Math.ceil(t.ucd/2);t.gauge+=50;break;
+    case "rewind":t.scd=Math.max(0,t.scd-2);break;
+    case "disrupt":t.scd=Math.min(5,t.scd+2);break;
+    case "heal":heal(ctx,t,Math.round(t.maxHp*.18));break;
+    case "burn":case "echo":damage(ctx,u,t,action==="burn"?1:.65);break;
+    case "sight":t.nightSight=true;break;
+    default:applyStatus(ctx,u,t,action);
+  }
+}
+function invokeCalling(ctx,u,kind){
+  if(!u.branch||!u.alive)return;
+  const {trigger,rules,name}=u.branch;
+  if(kind!=="open")u.actions=(u.actions??0)+1;
+  if(trigger!==kind && !(trigger==="move"&&u.actions===1) &&
+    !(trigger==="second"&&u.actions%2===0) && !(trigger==="third"&&u.actions%3===0))return;
+  ctx.pop(u,name[0],"calling");
+  for(const [who,...actions] of rules){
+    const targets=callingTargets(ctx,u,who);
+    for(const action of actions){
+      if(action==="scramble"){
+        const tiles=targets.map(t=>[t.col,t.row]);
+        targets.forEach((t,i)=>{[t.col,t.row]=tiles[(i+1)%tiles.length]});
+      }else for(const t of targets)if(t.alive&&u.alive)callingEffect(ctx,u,t,action);
+    }
+  }
+}
+
 
 // party: [{key,col,row,styleIndex,level,hpPct,isMain}] ; foes: [foeId], opts: {lvl}
 export function buildSetup(party, foeIds, opts = {}) {
@@ -48,7 +136,9 @@ export function buildSetup(party, foeIds, opts = {}) {
   party.forEach((p, i) => {
     const d = CHARACTERS[p.key], s = d.styles[p.styleIndex ?? 0];
     const unit = makeUnit("p" + i, 0, d, p.col ?? s.home[0], p.row ?? s.home[1], s, { key: p.key, level: p.level, hpPct: p.hpPct, isMain: p.isMain, relics: opts.relics});
-    units.push(ascend(unit, branchOf(p.key, d.cls, p.branch)));
+    const branch=branchOf(p.key,d.cls,p.branch);
+    if(branch) Object.assign(unit,{branch,branchIndex:p.branch,gauge:branch.gauge});
+    units.push(unit);
   });
   const used = new Set();
   foeIds.forEach((k, i) => {
@@ -159,8 +249,6 @@ function damage(ctx, u, t, mult, o = {}) {
   if (u.cls === "Skulker" && (behind(u, t) || has(t, "silence") || has(t, "root"))) m *= 1.3;
   if (has(t, "mark")) m *= 1 + 0.25 * t.st.mark.n;
   if (exposed(t) && !owns(ctx, t, "cushion")) m *= 1.25;
-  if (u.branch?.finisher && t.hp < t.maxHp / 2) m *= 1 + u.branch.finisher;
-  if (u.branch?.fury) m *= 1 + (1 - u.hp / u.maxHp) * u.branch.fury;
   if (u.side === 0 && ctx.opts.relics?.length) {
     if (owns(ctx, u, "salt")) m *= 1 + Math.min(.45, .15 * Object.keys(t.st).filter(k => ["control", "debuff"].includes(STATUS[k].kind)).length);
     if (owns(ctx, u, "temper") && u.hp < u.maxHp / 2) m *= 1.35;
@@ -176,7 +264,6 @@ function damage(ctx, u, t, mult, o = {}) {
     return 0;
   }
   const d = Math.max(1, Math.round(m));
-  if (u.branch?.drain) heal(ctx, u, Math.round(d * u.branch.drain));
   if (owns(ctx, u, "bandage")) heal(ctx, u, Math.round(d * .15));
   t.gauge += d * 0.9; u.gauge += d * 0.7; t.lastHitBy = u.id;
   wound(ctx, u, t, d);
@@ -383,10 +470,7 @@ export function simulate(setup, o = {}) {
     if (owns(ctx, u, "umbrella")) applyStatus(ctx, null, u, "ward");
     if (owns(ctx, u, "drum")) applyStatus(ctx, null, u, "haste");
   }
-  for (const u of units.filter(x => x.branch)) {
-    if (u.branch.start) applyStatus(ctx, u, u, u.branch.start);
-    if (u.branch.startAll) alliesOf(units, u).forEach(a => applyStatus(ctx, u, a, u.branch.startAll));
-  }
+  for(const u of units)invokeCalling(ctx,u,"open");
   for (const h of opts.habits ?? []) if (h.habit === "side") {
     const [x, y] = h.between.map(k => units.find(u => u.side === 0 && u.key === k));
     if (x && y && md(x, y) === 1) { for (const u of [x, y]) { u.charge += h.close ? 35 : 20; ctx.pop(u, "Side by side"); } ctx.log(`${x.name} and ${y.name} start side by side.`); }
@@ -420,10 +504,8 @@ export function simulate(setup, o = {}) {
         habit(ctx, u, "relay", (mate, close) => { mate.gauge += close ? 60 : 35; ctx.pop(mate, "Passed on"); ctx.log(`${u.name} passes the energy on to ${mate.name}.`); });
         if (owns(ctx, u, "ticket")) { u.charge += 60; applyStatus(ctx, null, u, "haste"); }
         if (u.branch) {
-          const allies = A(ctx, u);
-          if (u.branch.ultAll) allies.forEach(a => applyStatus(ctx, u, a, u.branch.ultAll));
-          if (u.branch.ultHeal) allies.forEach(a => { const h = Math.min(a.maxHp - a.hp, Math.round(a.maxHp * u.branch.ultHeal)); if (h > 0) { a.hp += h; ctx.pop(a, "+" + h, "heal"); } });
           pending.branch = u.branch.name;
+          pending.branchIndex = u.branchIndex;
         }
       } else if (skill) { SKILLS[u.skill.id](ctx,u,skill); u.scd = u.skill.cd; kind = "skill"; }
       else if (pick && u.move === "kite" && !hurry && md(u, nearestFoe(ctx, u)) === 1 && attackRange(u.attack).max > 1 && stepAway(ctx, u)) kind = "move";
@@ -433,7 +515,7 @@ export function simulate(setup, o = {}) {
         for (const h of pick.hits) { if (!h.u.alive) continue;
           if (!rollHit(ctx, u, ch)) { ctx.pop(h.u, "Miss"); cur.log.push(`${u.name} misses ${h.u.name} (${ch}%).`); continue; }
           const d = damage(ctx, u, h.u, u.attack.mult, { w: h.w });
-          if (d > 0 && h.u.alive) { if (u.attack.rider) applyStatus(ctx, u, h.u, u.attack.rider.status); if (u.branch?.rider) applyStatus(ctx, u, h.u, u.branch.rider); if (u.attack.push) pushBack(ctx, u, h.u); } }
+          if (d > 0 && h.u.alive) { if (u.attack.rider) applyStatus(ctx, u, h.u, u.attack.rider.status); if (u.attack.push) pushBack(ctx, u, h.u); } }
         kind = "attack";
       } else {
         const step=chooseMove(ctx,u,hurry);
@@ -450,6 +532,7 @@ export function simulate(setup, o = {}) {
         }
       }
       if (kind !== "skip") { if (u.scd > 0) u.scd--; if (u.ucd > 0) u.ucd--; }
+      invokeCalling(ctx,u,kind);
       tick1(u);
       flush(u, kind, ctx.ultInfo ? { ult: ctx.ultInfo } : {}); ctx.ultInfo = null;
       if (ctx.lethal && mainDead()) { ended = "mainDied"; break; }

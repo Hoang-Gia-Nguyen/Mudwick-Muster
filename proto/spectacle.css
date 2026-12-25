@@ -129,3 +129,11 @@ body button.talk.story{background:linear-gradient(100deg,#7a2a3c,#40264c)!import
 .rumour{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(20px,3vw,34px);color:#ffe28c;text-shadow:0 2px 0 #4c2b12,0 0 12px #ffb84a;animation:wonder .7s ease-in-out infinite alternate;pointer-events:none}
 @keyframes wonder{to{transform:translateY(-6px)}}
 .region.shut{border:1px solid #6b7b84;border-radius:6px 15px;min-height:104px;opacity:.85}.region.shut .view{min-height:104px;filter:grayscale(.8)}.region.shut b{color:#d8dfe2}
+
+.side-trips{margin:16px 0}
+.side-trips summary{cursor:pointer;color:var(--gold);font-size:21px;padding:12px;border:1px solid var(--rim);border-radius:9px}
+body.marsh.side-trip:before,body.marsh.side-trip.night:before{background:linear-gradient(#09122685,#071324dd),var(--expedition) center/cover}
+body.marsh.side-trip .stage{background:linear-gradient(#14223833,#09172dc9),var(--expedition) center/cover}
+.side-trip .grid.vault{background-image:linear-gradient(#152335aa,#111d30cc),var(--expedition)}
+.pop.calling{color:#ffdf86;font-size:18px;white-space:nowrap}
+.paths i:empty{display:none}

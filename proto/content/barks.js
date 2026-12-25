@@ -31,12 +31,13 @@ const foe={
   editor:[["I’m your replacement.","Tôi đến thay bạn đây."],["Hold still for edits!","Đứng yên cho tôi sửa!"]],
   librarian:[["Quiet in the stacks!","Trong thư viện, nói khẽ!"],["You folded that page!","Ai cho gấp góc sách?"],["A day late already!","Quá hạn một ngày rồi!"]]
 };
+const challenge=[["Enjoy the detour?","Đường vòng vui không?"],["My stairs, my rules!","Cầu thang của ta!"],["Visiting hours are over!","Hết giờ tham quan rồi!"]];
 const start=[["Stay close!","Đi sát nhau!"],["Who brought the plan?","Ai cầm bản kế hoạch?"],["Did I turn the stove off?","Tắt bếp chưa nhỉ?"]];
 const cheer=[["We did it!","Mình thắng rồi!"],["Put that in the paper!","Đăng báo đi!"],["Who’s buying lunch?","Ai khao cơm đây?"]];
 const pain=[["Ow! I felt that!","Ái! Đau đấy!"],["Spare the face!","Chừa mặt ra!"],["Did I offend you?","Tôi đắc tội gì à?"]];
 const pick=(list,n)=>list[Math.abs(n)%list.length];
 export function bark(kind,key,side,n,lang) {
   const own=side?foe[key]:hero[key];
-  const list=kind==="cheer"?cheer:kind==="pain"&&(!own||n%2)?pain:own??(side?null:start);
+  const list=kind==="cheer"?cheer:kind==="pain"&&(!own||n%2)?pain:own??(side?challenge:start);
   return list ? pick(list,n)[lang==="vi"?1:0] : "";
 }

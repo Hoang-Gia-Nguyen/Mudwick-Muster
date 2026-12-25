@@ -67,7 +67,7 @@ const region = () => REGIONS[regionOf(J())];
 const hpOf = k => J().hp[k] ?? 1;
 const C = k => CHARACTERS[k];
 const chip = k => `<span class="chip" style="background:${CLASSES[C(k).cls].color}44">${CLASSES[C(k).cls].glyph} ${label(C(k).cls)}</span><span class="chip role">${ROLES[C(k).role]} ${label(C(k).role)}</span>`;
-const face = k => `<span class="mini">${token(k)}</span>`;
+const face = k => `<span class="mini">${token(k,"100%",J()?.xp && lvl(k)>=10 ? S.advances?.[k] : undefined)}</span>`;
 const toast = m => { ui.notice = m; render(); };
 // Returns a line to show when something the party did completes the tracked recruit deed.
 const deed = kind => {
@@ -91,7 +91,7 @@ function pickMain(k) {
 }
 function finishJourney(win, how, why = null) {
   const j = J(); if (j.over) return; j.over = { win, how, why, epitaph: null }; delete j.encounter;
-  if (!win) { S.wary.push(j.main); recordFall(S,ui.battle?.foes??[],j.route==="crypt"?"inspector":j.delve?.region??"marsh"); }
+  if (!win) { S.wary.push(j.main); recordFall(S,ui.battle?.foes??[],j.route==="crypt"?"inspector":region().art?"expedition":j.delve?.region??"marsh"); }
   j.deceased.forEach(k => { if (!S.wary.includes(k) && k !== "journeyman") S.wary.push(k); });
   S.pendingReissue = [...(!win ? [j.main] : []), ...j.deceased.filter(k => k !== "journeyman")];
   const told=win && advance(S,"region",REGIONS[j.route] ? j.route : "marsh");
@@ -107,6 +107,9 @@ function nav() {
   document.body.classList.toggle("marsh", Boolean(j?.delve && !home));
   document.body.classList.toggle("regret", Boolean(j?.delve && !home && regionOf(j)==="regret"));
   document.body.classList.toggle("press", Boolean(j?.delve && !home && regionOf(j)==="press"));
+  const background=j?.delve && !home && region().art;
+  document.body.classList.toggle("side-trip",!!background);
+  document.body.style.setProperty("--expedition",background ? `url(${new URL(background,document.baseURI).href})` : "");
   setDouble(j?.main);
   const away=j?.delve, crypt=away && regionOf(j)!=="marsh";
   music(home||ui.screen==="pick" ? "title" : ui.screen==="battle"||ui.screen==="setup" ? (ui.battle.foes.some(f=>FOES[f].boss)?"boss":"battle") : ui.screen==="end" ? "story" : crypt ? "crypt" : away ? "marsh" : "town");
@@ -314,7 +317,8 @@ function chooseOption(id,index,who) {
 // ---------- Delve ----------
 function newFloor(n) {
   const d = J().delve, r = region(), last = n >= r.floors;
-  const F = genFloor(J().seed, n, { crypt:J().route==="crypt", monsters:r.monsters?.[n], guardian:r.guardian, altar: n < r.floors, captive: n === 1 && !r.monsters && (J().daily || !S.unlocked.includes("wick")) ? "wick" : null, boss: last });
+  const F = genFloor(r.art ? hash(J().seed+":"+d.region) : J().seed, n, { crypt:J().route==="crypt", monsters:r.monsters?.[n], guardian:r.guardian, altar: n < r.floors, captive: n === 1 && !r.monsters && (J().daily || !S.unlocked.includes("wick")) ? "wick" : null, boss: last });
+  if(r.art) F.event=null; // Story encounters belong to the three campaign regions.
   d.sight=J().sight??0; J().sight=0; d.floor = n; d.F = F; d.pos = [...F.entrance]; d.rev = []; d.turn = 0; delete d.noticeTurn; d.gateOpen = false; d.hasKey = false; d.healUsed = false; d.altarUsed = false; d.freed = false; d.eventDone = false;
   if (S.unlocked.includes("wick")) F.captive=null;
   progress(S,"find");
@@ -554,7 +558,7 @@ function setup() {
   for (const u of s.units) if (danger[u.id]) u.threat = { n: danger[u.id].now.length + danger[u.id].soon.length, hot: danger[u.id].now.length > 0 };
   const cards = s.units.filter(u => u.side === 0).map((u, i) => { const p = b.party[i], c = C(p.key), st = c.styles[p.styleIndex], aim = tg[u.id], low = u.hp < u.maxHp / 2;
     return `<div class="card fighter ${b.sel === u.id ? "selc" : ""}" data-act="unit" data-id="${u.id}">
-    <div class="who">${token(p.key,"44px")}<div><b>${u.isMain ? "★ " : ""}${c.name}</b><small>${CLASSES[c.cls].glyph} ${label(c.cls)} · ${tr("Lv","Cấp")} ${p.level}${u.branch?` · ♛ ${tr(...u.branch.name)}`:""}</small></div><span class="hp ${low?"low":""}">${u.hp}/${u.maxHp}<i style="--hp:${u.hp/u.maxHp*100}%"></i></span></div>
+    <div class="who">${token(p.key,"44px",p.branch)}<div><b>${u.isMain ? "★ " : ""}${c.name}</b><small>${CLASSES[c.cls].glyph} ${label(c.cls)} · ${tr("Lv","Cấp")} ${p.level}${u.branch?` · ♛ ${tr(...u.branch.name)}`:""}</small></div><span class="hp ${low?"low":""}">${u.hp}/${u.maxHp}<i style="--hp:${u.hp/u.maxHp*100}%"></i></span></div>
     <div class="stylebtns">${c.styles.map((x, k) => `<button class="${k === p.styleIndex ? "on" : ""}" aria-pressed="${k === p.styleIndex}" data-act="style" data-k="${p.key}" data-i="${k}">${x.name}</button>`).join("")}</div>
     <p class="aim">🎯 ${aim ? `${tr("Will hit","Sẽ đánh")} <b>${aim.name}</b> (${t(aim.why)})` : tr("No foe in reach yet, will walk first","Chưa với tới ai, sẽ tiến lên trước")}</p>
     ${threatLine(danger[u.id], tr)}
@@ -898,7 +902,7 @@ document.addEventListener("click", e => {
     case "sel": ui.sel = el.dataset.id; ui.notice = ""; render(); document.querySelector(`.landmark[data-id="${ui.sel}"]`)?.focus({preventScroll:true}); if($("#place").getBoundingClientRect().top>innerHeight-180) $("#place").scrollIntoView({block:"nearest"}); break;
     case "go": goTown(el.dataset.id); break;
     case "enterdelve": sfx("page"); enterDelve(el.dataset.region); break;
-    case "advance": if(canAdvance(S,el.dataset.k) && live().includes(el.dataset.k)) showBoard(crossroads(el.dataset.k,tr)); break;
+    case "advance": if(canAdvance(S,el.dataset.k) && live().includes(el.dataset.k)) showBoard(crossroads(el.dataset.k,tr,S.oldAdvances?.[el.dataset.k]!==undefined)); break;
     case "ascend": {
       const {k,i}=el.dataset;
       if(!canAdvance(S,k) || !["0","1"].includes(i)) break;
@@ -943,7 +947,8 @@ document.addEventListener("click", e => {
       $("#stagebox").scrollIntoView({block:"center"});
       replay=new Replay(app);
       replay.settings=S.settings; replay.reduced=reduced;
-      replay.cutIn({...hero.ult,key,who:hero.name},"full");
+      const caster=curSetup().units.find(u=>u.key===key);
+      replay.cutIn({...hero.ult,key,who:hero.name,branchIndex:caster.branchIndex,branch:caster.branch?.name},"full");
       break;
     }
     case "fight": sfx("alarm"); save(); ui.screen = "battle"; render(); break;

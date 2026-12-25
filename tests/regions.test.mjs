@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { CHARACTERS, FOES, RELICS, ITEMS, STORIES } from "../proto/data.js";
 import { REGIONS, lastFloor, regionOf } from "../proto/engine/regions.js";
 import { branchesOf, branchOf } from "../proto/content/advance.js";
+import { load, save } from "../proto/engine/save.js";
 import { genFloor } from "../proto/delve.js";
 import { buildSetup, simulate } from "../proto/sim.js";
 import { SCENES } from "../proto/content/vi/scenes.js";
@@ -62,4 +63,49 @@ test("battle log lines read as Vietnamese", () => {
 test("shouts exist in both languages", () => {
   for(const id of Object.keys(FOES)) for(const lang of ["en","vi"]) assert(bark("start",id,1,3,lang),id);
   assert.notEqual(bark("cheer","wick",0,1,"en"),bark("cheer","wick",0,1,"vi"));
+});
+
+test("30 side expeditions cover 90 species and 10 bosses without changing the daily route", async()=>{
+  const {EXPEDITIONS}=await import("../proto/content/expeditions.js");
+  const {regionOpen}=await import("../proto/engine/saga.js");
+  const species=new Set(), bosses=new Set();
+  assert.equal(Object.keys(EXPEDITIONS).length,30);
+  for(const [id,r] of Object.entries(EXPEDITIONS)){
+    assert(regionOpen({J:{},history:[]},id));
+    assert(!regionOpen({J:{daily:"2026-12-24"},history:[]},id));
+    assert(existsSync(new URL("../proto/"+r.art,import.meta.url)),id);
+    const F=genFloor(11,1,{monsters:r.monsters[1],guardian:r.guardian,boss:true});
+    assert.equal(F.monsters.length,4);
+    for(const {type,behavior} of F.monsters){
+      assert(FOES[type].art && behavior);
+      (FOES[type].boss?bosses:species).add(type);
+    }
+    assert.equal(FOES[r.guardian].name,r.boss[0]);
+    assert.equal(WORDS[r.boss[0]],r.boss[1]);
+    const party=["reginald","griselda","hilda"].map((key,i)=>({key,isMain:i===0,level:r.advice}));
+    const result=simulate(buildSetup(party,[r.guardian,...r.guards],{lvl:r.foeLevel+1}),{seed:11});
+    assert(result.units.every(u=>Number.isFinite(u.hp)));
+  }
+  assert.equal(species.size,90);
+  assert.equal(bosses.size,10);
+});
+
+test("each playable calling has a dedicated sprite and keeps its branch in combat",()=>{
+  for(const key of Object.keys(CHARACTERS).filter(k=>k!=="journeyman")){
+    for(const branch of [0,1]){
+      const {units}=buildSetup([{key,level:10,branch}],["troll"]);
+      assert.equal(units[0].branchIndex,branch);
+      assert(existsSync(new URL(`../proto/media/advance/${key}-${branch}.webp`,import.meta.url)),key);
+    }
+  }
+});
+
+test("picks from the shared callings are set aside once, then new picks stay",()=>{
+  const box=v=>({v,getItem(){return this.v},setItem(_,x){this.v=x}});
+  const old=box(JSON.stringify({version:2,unlocked:["red"],history:[],J:null,advances:{red:1}}));
+  const s=load(old);
+  assert.deepEqual(s.advances,{});
+  assert.deepEqual(s.oldAdvances,{red:1});
+  s.advances.red=0; save(s,old);
+  assert.deepEqual(load(old).advances,{red:0});
 });

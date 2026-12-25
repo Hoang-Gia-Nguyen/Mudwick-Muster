@@ -1,3 +1,5 @@
+import { EXPEDITIONS } from "../content/expeditions.js";
+
 // Places beyond the town. A delve without a region is the Moat Marsh, so older saves keep working.
 export const REGIONS={
   marsh:{
@@ -23,7 +25,8 @@ export const REGIONS={
     locked:["Pip at the Newsroom will explain, later in the story.","Pip ở Tòa soạn sẽ kể bạn nghe khi câu chuyện đi xa hơn."],
     monsters:{1:["extra","typo","columnist","mimic","redpen"],2:["knight","columnist","typo","mimic","redpen"],3:["knight","extra","redpen","mimic","typo"]},
     guardian:"editor", guards:["columnist","knight"]
-  }
+  },
+  ...EXPEDITIONS
 };
 export const regionOf=j=>REGIONS[j?.delve?.region] ? j.delve.region : "marsh";
 export const lastFloor=j=>REGIONS[regionOf(j)].floors;

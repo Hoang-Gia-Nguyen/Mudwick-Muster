@@ -81,6 +81,16 @@ Rules live in `engine/checks.js`. The player picks who tries: d6 + trade bonus (
 
 A lost journey opens the next scene in Lily's parlour (`content/story/falls.js`, 8 scenes, then 3 short visits in rotation) and leaves one gift for the next ordinary journey: 40 XP, a map or a relic. The last scene raises the leader's second wind from 25% to 40% HP. The save gains an optional `falls` record. Old saves load unchanged. Run `node tests/falls-browser.mjs` for the whole path at three widths.
 
+## Side expeditions and Advance art
+
+On an ordinary journey, open the gate and expand Side expeditions. Each of the 30 locations has one seeded floor, three local species and one of ten guardians. Leaving by the final stairs ends the journey without advancing a campaign region. Daily runs keep their existing destinations. The side floors have no campaign scene, captive or restoration altar.
+
+Keep the order in `content/bestiary.js` and `content/expeditions.js` stable. Each set of 20 entries contains six trios followed by two bosses. The first boss guards the first three locations, the second guards the last three. Creature art lives in `media/foes/<key>.webp` and location art in `media/dungeons/<id>.webp`.
+
+For each of the 56 heroes who can Advance, `media/advance/<key>-0.webp` and `-1.webp` follow the order in `content/advance.js`. Each branch uses a single cutout with the shared battle motion and effects. The five founders keep their four original poses before Advance. Run `rtk env GAME_URL=http://localhost:5180/ node tests/expeditions-browser.mjs` for branch previews, dungeon entry, combat reload and victory.
+
+Callings used to be shared by class. On first load `engine/save.js` moves picks made then from `advances` to `oldAdvances` and sets `callings` to 2, so each hero can choose again once. A code brought from an older version goes through the same step.
+
 ## Friendships
 
 Two heroes who are both standing at the end of a won battle gain a shared win (`engine/bonds.js`, saved in `state.bonds` as `"a+b": {wins, habit}`). At 2 wins they have a talk and the player picks one of two habits for the pair. At 6 wins the habit gets stronger. Friendships carry over between journeys and never go down. Talking again changes the habit. Habits have no effect in daily journeys.

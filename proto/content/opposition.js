@@ -1,3 +1,5 @@
+import { BESTIARY, BOSS_MOVES } from "./bestiary.js";
+
 // Foes. behaviour is used on delve maps. boss halves control; immune lists statuses it ignores.
 export const FOES = {
   brawler: { name: "Dock Brawler", cls: "Brandisher", role: "Damage", face: "🥊", hp: 80, power: 9, speed: 9, attack: { name: "Haymaker", shape: "touch", mult: 1.1 }, home: [3, 2], move: "stepup", prio: ["nearest", "lowestHp"], behavior: "chaser" },
@@ -25,6 +27,16 @@ export const FOES = {
   columnist: { name: "Gossip Columnist", look: "viola", cls: "Plinker", role: "Debuff", face: "✉", hp: 48, power: 9, speed: 11, attack: { name: "I Heard That", shape: "arc", mult: 0.9, effect: "cards", rider: { status: "mark" } }, home: [5, 2], move: "kite", prio: ["unmarked", "lowestHp"], behavior: "wanderer" },
   editor: { name: "The Final Draft", look: "leader", cls: "Brandisher", role: "Damage", face: "✦", hp: 230, power: 14, speed: 10, boss: true, immune: ["silence"], attack: { name: "Correction", shape: "sweep", mult: 0.95 }, ult: { id: "deadline", name: "Deadline", cd: 8, open: 3, band: "#f4ead0", text: "Hits everyone within 4 and [[Mark]]s them." }, home: [4, 1], move: "hold", prio: ["nearest", "highestPower"], behavior: "boss" },
 };
+// Inherit targeting and attack shape, with independent stats and localized moves.
+BESTIARY.forEach(([key,name,,style],i)=>{
+  const base=FOES[style], move=BOSS_MOVES[key], boss=!!move;
+  FOES[key]={...base, name, art:true, boss, attack:{...base.attack,...(move && {name:move[0],rider:{status:move[2]},effect:move[3]})},
+    hp:boss ? 135+i%7*6 : base.hp-6+i%13,
+    speed:base.speed+i%3-1, power:base.power+(boss?3:Math.floor(i/3)%3-1),
+    ...(boss && {behavior:"boss",immune:["silence"],home:[4,1]})
+  };
+});
+
 export const FORMATIONS = {
   brawl: { name: "Dockside Brawl", foes: ["brawler", "slinger"], lvl: 1 },
   frogs: { name: "Frog Patrol", foes: ["netter", "toad"], lvl: 1 },

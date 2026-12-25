@@ -1,5 +1,13 @@
 # Agent handoff and project status
 
+## Mudwick Muster v2 · Friendships
+
+- Rules, story and UI. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `6e03bea5-6621-4364-936b-bb16ffea15ef`, built from `0f6802b`.
+- Two heroes who win two fights together can talk, and the player picks one of two habits for the pair. The four habits are cover, relay, side by side and avenge. Friendships persist across journeys and never decrease. The daily journey ignores them. See `content/story/bonds.js`, `engine/bonds.js` and `bonds-ui.js`. The dm2 save gains an optional `bonds` record. Rules are in the [v2 guide](../proto/README.md).
+- 60 Node checks and TypeScript passed on the release copy. The friendships, falls, guilds, presentation, crawl, chronicle, muster and main story browser suites passed on the public URL. Friendships and the main story also ran at 375 px. Live JS and CSS matched the build.
+- Simulated over 1,500 fights with all three pairs sharing one habit, the win rate rises from 82.5% to between 84% and 90%. No image generation. Pacing with people and physical phones remain untested.
+- Not in this release: the uncommitted side expeditions, creatures and Advance art in the working tree.
+
 ## Mudwick Muster v2 · Dice checks and lost journeys
 
 - Rules, story and UI. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `b65222f7-6e79-4a16-ac89-b9b0355a7873`, built from `0b1ab14`.

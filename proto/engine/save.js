@@ -1,4 +1,5 @@
 import { convertXp } from "./levels.js";
+import { catchUp } from "./errands.js";
 import { STARTERS } from "../content/founders.js";
 
 const KEY="dm2";
@@ -34,6 +35,7 @@ export function load(storage=localStorage) {
   state.petitions ??= Object.fromEntries(Object.entries(state.J?.stories ?? {})
     .filter(([id,picks])=>picks.length===1 && !state.unlocked.includes(id))
     .map(([id,picks])=>[id,{picks:[...picks]}]));
+  catchUp(state);
   state.version=2;
   return state;
 }

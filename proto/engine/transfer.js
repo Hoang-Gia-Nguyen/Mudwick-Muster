@@ -51,7 +51,8 @@ export async function unpack(text) {
   try { const plain=JSON.stringify(clean(JSON.parse(json))); state=load({getItem:()=>plain}); }
   catch { throw Error("newer"); }
   const j=state.J, list=x=>Array.isArray(x) ? x : [];
-  if(!known(CHARACTERS,[...state.unlocked,...list(state.wary)])) throw Error("newer");
+  if(!known(CHARACTERS,[...state.unlocked,...list(state.wary)]) || !known(FOES,Object.keys(state.beasts))) throw Error("newer");
+  if(!numbers(state.beasts)) throw Error("damaged");
   if(j) {
     const people=[j.main,...list(j.party),...list(j.bench),...list(j.offers),...list(j.cands).map(c=>c?.key)].filter(Boolean);
     const foes=[...list(j.delve?.F?.monsters),...list(j.retreat?.F?.monsters)].map(m=>m?.type).concat(list(j.encounter?.foes));

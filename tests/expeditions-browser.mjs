@@ -29,8 +29,8 @@ try{
   await click("closedlg");
   await click("sel",'[data-id="marsh"]');
   await click("go");
-  await p.locator(".side-trips summary").click();
-  assert.equal(await p.locator(".side-trips button").count(),30);
+  await p.locator(".side-trips>summary").click();
+  assert.equal(await p.locator(".side-trips .region").count(),30);
   assert(await p.locator("dialog").evaluate(d=>d.scrollWidth<=d.clientWidth));
   await click("enterdelve",'[data-region="reeds"]');
   await p.locator("body.side-trip").waitFor();

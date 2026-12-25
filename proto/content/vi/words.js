@@ -2,6 +2,8 @@
 import { BESTIARY, BOSS_MOVES } from "../bestiary.js";
 import { RELICS } from "../relics.js";
 import { TITLES } from "./names.js";
+import { HERO_BRANCHES } from "../advance.js";
+const CALLINGS=Object.fromEntries(Object.values(HERO_BRANCHES).flat().map(b=>b.name));
 export const WORDS={
   ...TITLES,...Object.fromEntries(Object.values(RELICS).flatMap(r=>[[r.name,r.vi[0]],[r.text,r.vi[1]]])),
   // foes
@@ -82,6 +84,7 @@ const LOG=[
   [/^(.+) does a very convincing impression of everyone\.$/,a=>`${a} bắt chước tất cả mọi người, giống đến đáng ngờ.`],
   [/^(.+) has a Dragon Moment!$/,a=>`${a} hóa rồng trong giây lát!`],
   [/^(.+) unleashes Pebble Storm\.$/,a=>`${a} trút cơn bão sỏi.`],
+  [/^(.+) answers a calling: (.+)\.$/,(a,b)=>`${a} phát huy nhánh ${CALLINGS[b]??b}.`],
   [/^(.+) panics loudly\.$/,a=>`${a} hoảng loạn rất to.`],
   [/^(.+) raises the toll!$/,a=>`${a} tăng phí qua cầu!`],
   [/^(.+) calls the DEADLINE\.$/,a=>`${a} hô tới GIỜ CHỐT BÀI.`],

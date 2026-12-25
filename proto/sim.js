@@ -117,7 +117,7 @@ function invokeCalling(ctx,u,kind){
   if(kind!=="open")u.actions=(u.actions??0)+1;
   if(trigger!==kind && !(trigger==="move"&&u.actions===1) &&
     !(trigger==="second"&&u.actions%2===0) && !(trigger==="third"&&u.actions%3===0))return;
-  ctx.pop(u,name[0],"calling");
+  ctx.pop(u,name[0],"calling"); ctx.log(`${u.name} answers a calling: ${name[0]}.`);
   for(const [who,...actions] of rules){
     const targets=callingTargets(ctx,u,who);
     for(const action of actions){

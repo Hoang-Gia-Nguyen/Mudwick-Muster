@@ -91,6 +91,14 @@ For each of the 56 heroes who can Advance, `media/advance/<key>-0.webp` and `-1.
 
 Callings used to be shared by class. On first load `engine/save.js` moves picks made then from `advances` to `oldAdvances` and sets `callings` to 2, so each hero can choose again once. A code brought from an older version goes through the same step.
 
+## Side storylines and the beast book
+
+The 30 side expeditions form five storylines of six places, each for one person: Fen Reed, Brine, Marrow Gold, Dean Quill and Cog Seven. Text is in `content/story/errands.js`, rules in `engine/errands.js`, screens in `errands-ui.js`. Places can be cleared in any order, so every ask and every outcome must stand alone. Clears are read from `state.history`, so older wins count.
+
+Finishing all six opens an ending and leaves lasting help for ordinary journeys: +1 sight on the first floor, 20% HP at the start of an expedition, one random relic, +40 XP, or +10 action points at the start of each battle. Daily journeys ignore all of it.
+
+The beast book has one page for each of the 100 creatures in `content/bestiary.js` (`content/story/beasts.js`, same order). `state.beasts` counts wins per creature. On load, places cleared before the book existed fill in their boss and its two guards. Run `node tests/errands-browser.mjs` for the whole path at three widths.
+
 ## Friendships
 
 Two heroes who are both standing at the end of a won battle gain a shared win (`engine/bonds.js`, saved in `state.bonds` as `"a+b": {wins, habit}`). At 2 wins they have a talk and the player picks one of two habits for the pair. At 6 wins the habit gets stronger. Friendships carry over between journeys and never go down. Talking again changes the habit. Habits have no effect in daily journeys.

@@ -7,6 +7,7 @@ import { token } from "./stage.js";
 import { splash } from "./ultimate.js";
 import { levelAt, progressAt } from "./engine/levels.js";
 import { chronicles } from "./engine/chronicle.js";
+import { sideTrips } from "./errands-ui.js";
 
 const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"]};
 export function worldMap(state,level,tr) {
@@ -27,14 +28,7 @@ export function worldMap(state,level,tr) {
         ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. Expect trouble.`,`Đội trưởng đang cấp ${level}. Sẽ vất vả đấy.`)}</small>`:""}
         ${paused?`<small>↩ ${tr(`Continue from floor ${retreat.floor}`,`Đi tiếp từ tầng ${retreat.floor}`)}</small>`:""}</span></button>`;
     }).join("")}</div>
-    ${state.J.daily?"":`<details class="side-trips" ${REGIONS[retreat?.region]?.art?"open":""}>
-      <summary>${tr("Side expeditions · 30","Thám hiểm phụ · 30")}</summary>
-      <p>${tr("One floor. Defeat its boss and exit to end this journey. Main story objectives stay open.","Một tầng. Hạ trùm rồi ra cửa để kết thúc hành trình. Nhiệm vụ chính vẫn chờ bạn.")}</p>
-      <div class="world">${Object.entries(REGIONS).filter(([,r])=>r.art).map(([id,r])=>`<button class="region" data-act="enterdelve" data-region="${id}">
-        <span class="view" style="background-image:url(${r.art})">${token(r.guardian,"80%")}</span>
-        <span class="say"><b>${cleared(id)?"✓ ":""}${tr(...r.name)}</b><small>${tr(...r.text)}</small>
-        <small class="facts">${tr("Suggested level","Nên đạt cấp")} ${r.advice} · ${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
-        ${retreat?.region===id?tr("Continue","Tiếp tục"):""}</span></button>`).join("")}</div></details>`}
+    ${sideTrips(state,level,tr)}
     ${retreat?`<p class="tip">${tr("Starting a different place abandons the floor you left.","Vào nơi khác sẽ bỏ dở tầng bạn đang đi.")}</p>`:""}
     <p><button data-act="closedlg">${tr("Not yet","Để sau")}</button></p>`;
 }

@@ -1,5 +1,15 @@
 # Agent handoff and project status
 
+## 2026-12-25: signature moves released
+
+Every one of the 50 guild heroes now has its own skill, ultimate and pair of fight styles (`proto/content/arts.js`, guide in [the release guide](../proto/README.md)). Before this, 18 groups covering 37 heroes shared both skill and ultimate. `tests/arts.test.mjs` fails if two heroes share the same rules, ignoring numbers.
+
+- Silence now also removes the side effects of basic attacks, and disrupt costs units without a skill 35 action points. No foe has a skill, so both did almost nothing to foes before.
+- Live as Worker version `32f2e9de-0957-4d95-8f13-ad1ea96503cd`.
+- Evidence: 85 Node tests, type check, 15 browser suites on the bundle, 433 of 433 live files identical, 13 browser suites on the public site.
+- Balance, simulated: mean win rate per hero and style 0.824 before, 0.876 after. Range 0.51 to 0.99.
+- Unverified: real phones, iPhone Safari, balance with real players.
+
 ## Mudwick Muster v2 · The town ledger
 
 - UI only. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `99303dae-2c7d-458e-8842-baeea6a92bee`, built from `bb58628`.

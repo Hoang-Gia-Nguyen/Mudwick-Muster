@@ -1,4 +1,5 @@
 // Side expeditions on the region map, the letter after each one, the five endings and the beast book.
+import { evenLevels } from "./engine/levels.js";
 import { CHARACTERS, FOES } from "./data.js";
 import { BESTIARY } from "./content/bestiary.js";
 import { EXPEDITIONS } from "./content/expeditions.js";
@@ -34,7 +35,7 @@ export function sideTrips(state,level,tr) {
             <span class="view" style="background-image:url(${r.art})">${later(token(r.guardian,"80%"))}</span>
             <span class="say"><b>${clear?"✓ ":""}${tr(...r.name)}</b><small>${tr(...(clear?site.done:site.ask))}</small>
             <span class="locals" aria-hidden="true">${r.monsters[1].map(k=>`<i class="${seen[k]?"":"unmet"}">${later(token(k,"38px"))}</i>`).join("")}</span>
-            <small class="facts">${tr("Suggested level","Nên đạt cấp")} ${r.advice} · ${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
+            <small class="facts">${tr("Suggested level","Nên đạt cấp")} ${r.advice} · ${tr("foes level","quái cấp")} ${r.foeLevel+1+(paused===id ? state.J.retreat.up??0 : evenLevels(state,level,r))} · ${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
             ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. Expect trouble.`,`Đội trưởng đang cấp ${level}. Sẽ vất vả đấy.`)}</small>`:""}
             ${paused===id?`<small>↩ ${tr("Continue","Đi tiếp")}</small>`:""}</span></button>`;}).join("")}</div></details>`;}).join("")}</details>`;
 }

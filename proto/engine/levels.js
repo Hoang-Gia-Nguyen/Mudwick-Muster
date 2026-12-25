@@ -1,5 +1,14 @@
 // Experience. LEVELS[n] is the total XP needed for level n+1. Each level costs more than the last.
-export const LEVELS=[0,40,100,175,265,370,490,625,775,940];
+// Level 10 opens the Advance and level 20 is the top.
+export const LEVELS=[0,40,100,175,265,370,490,625,775,940,1200,1520,1910,2370,2910,3530,4240,5040,5940,6940];
+export const MAX_LEVEL=LEVELS.length;
+// Two more things to look forward to after the Advance. Both start with the ultimate, the part of a fight people watch.
+export const VETERAN=15, LEGEND=20, VETERAN_GAUGE=25, LEGEND_GAUGE=40;
+// The even match: foes grow with the leader, so no place is ever outgrown. Offered from level 4; the usual choice past level 10.
+export const EVEN_FROM=4;
+export const evenMatch=(state,level)=>!state.J?.daily && level>=EVEN_FROM && (state.even ?? level>10);
+// How many levels that adds to the foes of a place.
+export const evenLevels=(state,level,region)=>evenMatch(state,level) ? Math.max(0,level-region.advice) : 0;
 export const levelAt=(xp=0)=>LEVELS.findLastIndex(need=>xp>=need)+1;
 // How far into the current level, 0 to 100.
 export const progressAt=(xp=0)=>{
@@ -21,6 +30,6 @@ export function catchUp(j,id) {
 }
 // Journeys saved when every level cost 40 XP keep the level they had reached.
 export function convertXp(old) {
-  const n=Math.min(LEVELS.length,1+Math.floor(old/40));
-  return n>=LEVELS.length ? LEVELS.at(-1) : Math.round(LEVELS[n-1]+(old%40)/40*(LEVELS[n]-LEVELS[n-1]));
+  const n=Math.min(10,1+Math.floor(old/40));
+  return n>=10 ? LEVELS[9] : Math.round(LEVELS[n-1]+(old%40)/40*(LEVELS[n]-LEVELS[n-1]));
 }

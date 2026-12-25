@@ -17,8 +17,8 @@ import { genMap, poolOf, enter, step, look, nexts, nodeOf, sightRadius } from ".
 import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
 import { REGIONS, lastFloor, regionOf } from "./engine/regions.js";
-import { worldMap, sceneArt, triumph, crossroads, ascended, canAdvance, rank, guardianName } from "./screens.js";
-import { levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
+import { worldMap, sceneArt, triumph, crossroads, ascended, canAdvance, rank, ahead, guardianName } from "./screens.js";
+import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
 import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
 import { ledgerButton, ledgerPage, nextUp } from "./ledger-ui.js";
 import { cupCard, cupRecord, cupResult, houseRule, teamName } from "./cup-ui.js";
@@ -151,7 +151,7 @@ const edictText = date => ({
   festival:tr("Festival · party starts with +25 ultimate gauge","Lễ hội · cả đội vào trận với sẵn 25 điểm tuyệt chiêu")
 })[edict(date)];
 const today = () => new Date().toISOString().slice(0,10);
-const score = j => Math.max(0, (j.over?.win ? 1000 : 0) + (j.kills || 0)*80 + (j.route==="crypt" && j.over?.win ? 350 : 0) + (j.over?.win ? REGIONS[j.route]?.bonus ?? 0 : 0) + (j.wins || 0)*500 + (j.rescued ? 250 : 0) - (j.steps || 0)*2 - j.watch*5);
+const score = j => Math.max(0, (j.over?.win ? 1000 : 0) + (j.kills || 0)*80 + (j.route==="crypt" && j.over?.win ? 350 : 0) + (j.over?.win ? (REGIONS[j.route]?.bonus ?? 0) + (j.up ?? 0)*80 : 0) + (j.wins || 0)*500 + (j.rescued ? 250 : 0) - (j.steps || 0)*2 - j.watch*5);
 function title() {
   const active = J() && !J().over;
   const best = Math.max(0,...S.history.filter(h=>h.daily===today()).map(h=>h.score));
@@ -178,7 +178,7 @@ function guide() {
   <li>${tr("✦ is your leader’s own story, different for each leader. ◆ is a guild quest line in 3 steps: meet a hero, prove yourself, finish their story to unlock them for good. Finished friends also vouch for you in the main story. ☾ Losing opens a story of its own, with a gift for the next journey. ♥ Heroes who win together grow closer: let them talk, then pick a habit they use in battle.","✦ là chuyện riêng của đội trưởng, mỗi người một chuyện. ◆ là nhiệm vụ hội gồm 3 bước: gặp nhân vật, lập công, kết thúc câu chuyện để mở khóa họ vĩnh viễn. Những người bạn này còn làm chứng cho bạn trong cốt truyện chính. ☾ là chuyện chỉ mở ra khi bạn thua, kèm một món quà cho hành trình sau. ♥ Ai hay thắng trận cùng nhau sẽ thân nhau hơn: cho họ nói chuyện rồi chọn một thói quen phối hợp khi đánh.")}</li>
   <li>${tr(`🎲 In a dice check you choose who tries: trade and level both add to the roll. Practise in the Arena: nobody is lost there, and it teaches up to level ${arenaLevel(S)}. Pick a style, tap a hero then a tile to move. Red lines show who the enemy is aiming at. Battles play automatically. The inn heals everyone.`,`🎲 Khi phải tung xúc xắc, bạn chọn ai thử: nghề hợp và cấp cao sẽ được cộng điểm. Đấu thử ở Đấu trường: thua cũng không mất ai, luyện được tới cấp ${arenaLevel(S)}. Chọn lối đánh, chạm nhân vật rồi chạm ô để dời chỗ. Đường đỏ cho biết địch nhắm vào ai. Trận đấu tự diễn ra. Nhà trọ hồi máu cho cả đội.`)}</li>
   <li>${tr("An expedition is a map of forking paths. Tap a stop to see what waits there, tap again to go. You never turn back, so plan the road: fights give XP and prizes, tough ones give more, rest stops heal or bring back the fallen, chests hold relics. The guardian waits at the end.","Mỗi chuyến thám hiểm là một bản đồ rẽ nhánh. Chạm một chặng để xem ở đó có gì, chạm lần nữa để đi. Không quay đầu được nên hãy tính trước: đánh quái được XP và phần thưởng, quái mạnh cho nhiều hơn, trạm nghỉ để hồi máu hoặc gọi người đã gục dậy, rương có cổ vật. Trùm đợi ở cuối đường.")}</li>
-  <li>${tr("Win fights to level up. At level 10 a hero Advances: choose one of two callings, for good. The gate also leads to the Crypt of Mild Regret, a harder three-floor region.","Thắng trận để lên cấp. Đạt cấp 10, nhân vật được Thăng tiến: chọn một trong hai con đường, vĩnh viễn. Từ cổng còn đi được tới Hầm Mộ Hối Tiếc Nhẹ, vùng ba tầng khó hơn.")}</li>
+  <li>${tr("Win fights to level up. At level 10 a hero Advances: choose one of two callings, for good. They go on to level 20, with a boost at 15 and 20. From level 4 the gate map can set foes to your own level for more XP. The gate also leads to the Crypt of Mild Regret, a harder three-floor region.","Thắng trận để lên cấp. Đạt cấp 10, nhân vật được Thăng tiến: chọn một trong hai con đường, vĩnh viễn. Sau đó vẫn lên tiếp tới cấp 20, cấp 15 và 20 được thêm sức mạnh. Từ cấp 4, bạn có thể chọn “Quái ngang sức” ở bản đồ cổng thành để được nhiều XP hơn. Từ cổng còn đi được tới Hầm Mộ Hối Tiếc Nhẹ, vùng ba tầng khó hơn.")}</li>
   <li>${tr("Relics are rare: tough fights, guardians, chests, iron doors and a few meetings have them. Look for “Works well with”. You carry five, then you swap. Choose a route, beat its guardian. Daily mode repeats the same map until midnight UTC with tougher enemies.","Cổ vật hiếm: có ở trận quái mạnh, trùm, rương, cửa sắt và vài chuyện dọc đường. Để ý dòng “Hợp với” để ghép món hợp nhau. Mang tối đa 5 món, lấy thêm thì phải đổi. Chọn đường, hạ trùm là về đích. Thử thách ngày có địch mạnh hơn và đổi bản đồ lúc 7 giờ sáng giờ Việt Nam.")}</li></ol>
   <p>★ ${tr("Clear 1,000 · Vault +350 · Rescue +250 · Enemy +80 · Stop −2 · Watch −5. Saves stay in this browser. Settings has a code to carry them to another device.","Về đích 1.000 · Hầm bạc +350 · Giải cứu +250 · Mỗi địch +80 · Mỗi chặng −2 · Mỗi buổi −5. Tiến độ được lưu ngay trên trình duyệt này. Muốn chơi tiếp ở máy khác, bạn lấy mã trong Cài đặt.")}</p>`);
 }
@@ -251,7 +251,7 @@ function townScreen() {
 }
 const relicShelf = () => J().relics.length ? `<details class="relics"><summary>${tr("Relics","Cổ vật")} ${J().relics.length}/${MAX_RELICS} ${J().relics.map(r => relicArt(r,"36px")).join("")}</summary>${J().relics.map(r => `<div class="relic-line">${relicArt(r,"52px")}<p class="tip"><b>${t(RELICS[r].name)}</b> · ${kw(t(RELICS[r].text))}</p></div>`).join("")}</details>` : "";
 function partyPanel() {
-  const j = J(), slots = live(); const card = (k, m) => `<div class="pc ${m ? "main" : ""}">${face(k)}<b>${C(k).name}</b>${m ? ` <span class="tag">${tr("Leader","Đội trưởng")}</span>` : ""}<br>${chip(k)} <span class="tip">${tr("Lv","Cấp")} ${lvl(k)}</span><div class="hpbar"><i style="width:${hpOf(k) * 100}%"></i></div><div class="tip">${tr("Knack","Sở trường")}: ${C(k).knack}</div>${rank(S,k,tr)}</div>`;
+  const j = J(), slots = live(); const card = (k, m) => `<div class="pc ${m ? "main" : ""}">${face(k)}<b>${C(k).name}</b>${m ? ` <span class="tag">${tr("Leader","Đội trưởng")}</span>` : ""}<br>${chip(k)} <span class="tip">${tr("Lv","Cấp")} ${lvl(k)}</span><div class="hpbar"><i style="width:${hpOf(k) * 100}%"></i></div><div class="tip">${tr("Knack","Sở trường")}: ${C(k).knack}</div>${rank(S,k,tr)}${ahead(lvl(k),tr)}</div>`;
   return `<div class="card party"><div class="row3">${slots.map((k, i) => card(k, i === 0)).join("")}${slots.length < 3 ? `<div class="pc empty">${tr("Open slot","Ô trống")}</div>` : ""}</div>
   ${j.items.length ? `<p class="tip">${tr("Items","Vật phẩm")}: ${j.items.map(i => t(ITEMS[i])).join(", ")}</p>` : ""}${relicShelf()}${bondStrip(S,slots,tr)}</div>`;
 }
@@ -366,10 +366,11 @@ function enterDelve(id="marsh") {
   dlg.close(); ui.notice=""; ui.stop=null; j.loc="delve";
   if(j.retreat && (j.retreat.region??"marsh")===id) { j.delve=j.retreat; delete j.retreat; updateSight(); progress(S,"find"); ui.screen="delve"; save(); return render(); }
   delete j.retreat; j.route=id==="marsh" ? undefined : id; startExpedition(S); errandExpedition(S);
-  j.delve={region:id,floor:1,fallen:[],restored:{},log:[],guest:null}; newFloor(1);
+  const up=evenLevels(S,lvl(j.main),REGIONS[id]); j.up=up;
+  j.delve={region:id,floor:1,...(up?{up}:{}),fallen:[],restored:{},log:[],guest:null}; newFloor(1);
   dlogPush(tr("Pick a path. You cannot turn back, but a rest stop lets you leave.","Chọn một lối đi. Không quay đầu được, nhưng tới trạm nghỉ thì có thể rút lui.")); ui.screen="delve"; save(); render();
 }
-const foeLevel=()=>J().delve.floor+region().foeLevel;
+const foeLevel=()=>J().delve.floor+region().foeLevel+(J().delve.up??0);
 const canRetreat=()=>["start","rest"].includes(nodeOf(J().delve).kind);
 function delveScreen() {
   const j=J(), d=j.delve, here=nodeOf(d), open=nexts(d);
@@ -901,6 +902,7 @@ document.addEventListener("click", e => {
       const match=ui.screen==="town" && !j.done.brawl && cupBattle(S); if(!match) break;
       j.prev=j.node; j.node="brawl"; startSetup({...match,kind:"town",node:"brawl"}); break;
     }
+    case "even": S.even=el.dataset.v==="1"; save(); { const y=dlg.scrollTop, open=dlgbody.querySelector(".side-trips")?.open; dlgbody.innerHTML=worldMap(S,lvl(j.main),tr); if(open) dlgbody.querySelector(".side-trips").open=true; dlg.scrollTop=y; dlgbody.querySelector(".pace .on")?.focus({preventScroll:true}); } break;
     case "enterdelve": sfx("page"); enterDelve(el.dataset.region); break;
     case "advance": if(canAdvance(S,el.dataset.k) && live().includes(el.dataset.k)) showBoard(crossroads(el.dataset.k,tr,S.oldAdvances?.[el.dataset.k]!==undefined)); break;
     case "ascend": {

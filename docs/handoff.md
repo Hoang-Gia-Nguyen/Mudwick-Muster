@@ -1,5 +1,17 @@
 # Agent handoff and project status
 
+## 2026-12-26: level 20 is the top, released
+
+Asked for by the owner: level 20 should be the maximum, and heroes should keep levelling after the Advance.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- Levels run to 20 on a curve that keeps getting steeper. The first ten cost what they did. Simulated parties gain about five levels past 10 in a three-floor region, so 20 takes about three of them. XP saved beyond level 10 now counts.
+- Level 15 starts every fight with 25% more of the ultimate. Level 20 keeps 40% of it after use, with a golden outline in battle.
+- Even match: from level 4 the gate map can lift foes to the leader's level for more XP and stars. It is on by default past level 10 and off in daily journeys. Simulated wins from level 8 to 20: 70 to 86%.
+- Evidence: 113 Node tests, 23 browser suites on the bundle, the new `levels` suite among them. @@LIVE@@
+- Unverified: how long 20 levels feel to real players, and a real phone.
+
 ## 2026-12-26: rare, visible relics, released
 
 Asked for by the owner: fewer relics, because one after every battle fills the five places at once, and relics with their own pictures and effects strong enough to matter.

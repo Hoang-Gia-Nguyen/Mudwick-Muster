@@ -5,15 +5,28 @@ import { regionOpen } from "./engine/saga.js";
 import { TRIGGERS, ADVANCE_LEVEL, branchesOf, branchOf } from "./content/advance.js";
 import { token } from "./stage.js";
 import { splash } from "./ultimate.js";
-import { levelAt, progressAt } from "./engine/levels.js";
+import { levelAt, progressAt, MAX_LEVEL, VETERAN, LEGEND, VETERAN_GAUGE, LEGEND_GAUGE, EVEN_FROM, evenMatch, evenLevels } from "./engine/levels.js";
 import { chronicles } from "./engine/chronicle.js";
 import { sideTrips } from "./errands-ui.js";
+
+// Foe levels follow the place, or the leader when an even match is on.
+export function foesHere(state,level,r,tr) {
+  const up=evenLevels(state,level,r), low=r.foeLevel+1+up, high=r.foeLevel+r.floors+up;
+  return tr(`foes level ${low}${high>low?`–${high}`:""}`,`quái cấp ${low}${high>low?`–${high}`:""}`);
+}
+function pace(state,level,tr) {
+  if(state.J.daily || level<EVEN_FROM) return "";
+  const on=evenMatch(state,level), pick=(v,name,text)=>`<button class="${on===v?"on":""}" aria-pressed="${on===v}" data-act="even" data-v="${v?1:0}"><b>${name}</b><small>${text}</small></button>`;
+  return `<div class="pace" role="group" aria-label="${tr("Foe strength","Sức của quái")}">${pick(false,tr("As written","Quái giữ nguyên cấp"),tr("Easier for you now, less XP.","Dễ hơn, nhưng ít XP."))}
+    ${pick(true,tr("Even match","Quái ngang sức"),tr("Foes match your leader: far more XP and stars.","Quái mạnh theo cấp đội trưởng, được nhiều XP và ★ hơn."))}</div>`;
+}
 
 const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"]};
 export function worldMap(state,level,tr) {
   const retreat=state.J.retreat, cleared=id=>state.history.some(h=>h.win && (REGIONS[h.route]?h.route:"marsh")===id);
   return `<h2>${tr("Where to?","Đi đâu đây?")}</h2>
     <p class="warn">${tr("If your leader falls out there, the journey ends. Fallen allies can be brought back at a rest stop, which is also where you can retreat.","Đội trưởng gục ngã thì hành trình kết thúc. Đồng đội gục có thể được gọi dậy ở trạm nghỉ. Muốn rút lui cũng phải tới trạm nghỉ.")}</p>
+    ${pace(state,level,tr)}
     <div class="world">${Object.entries(REGIONS).map(([id,r])=>{
       if(r.art) return "";
 
@@ -24,7 +37,7 @@ export function worldMap(state,level,tr) {
         <span class="view" style="background-image:linear-gradient(transparent 40%,#071521d9),url(${looks[id][0]})">${token(looks[id][1],"88%")}</span>
         <span class="say">${cleared(id)?"":`<span class="new">${tr("Not cleared yet","Chưa chinh phục")}</span>`}
         <b>${tr(...r.name)}</b><small>${tr(...r.text)}</small>
-        <small class="facts">${tr(`${r.floors} floors · suggested level ${r.advice}`,`${r.floors} tầng · nên đạt cấp ${r.advice}`)}${r.bonus?` · +${r.bonus} ★`:""}<br>${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
+        <small class="facts">${tr(`${r.floors} floors · suggested level ${r.advice}`,`${r.floors} tầng · nên đạt cấp ${r.advice}`)} · ${foesHere(paused?{J:{daily:1}}:state,level,paused?{...r,foeLevel:r.foeLevel+(retreat.up??0)}:r,tr)}${r.bonus?` · +${r.bonus} ★`:""}<br>${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
         ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. Expect trouble.`,`Đội trưởng đang cấp ${level}. Sẽ vất vả đấy.`)}</small>`:""}
         ${paused?`<small>↩ ${tr(`Continue from floor ${retreat.floor}`,`Đi tiếp từ tầng ${retreat.floor}`)}</small>`:""}</span></button>`;
     }).join("")}</div>
@@ -35,6 +48,14 @@ export function worldMap(state,level,tr) {
 
 export const sceneArt=Object.fromEntries(Object.entries(looks).map(([id,[src]])=>[id,src]));
 const within=progressAt;
+// What the levels after the Advance bring.
+export const milestone=(level,tr)=>level===VETERAN ? tr(`Veteran: starts every fight with ${VETERAN_GAUGE}% more of the ultimate ready.`,`Lão luyện: vào trận đã có thêm ${VETERAN_GAUGE}% thanh tuyệt chiêu.`)
+  : level===LEGEND ? tr(`Legend: keeps ${LEGEND_GAUGE}% of the ultimate after using it.`,`Huyền thoại: tung tuyệt chiêu xong vẫn còn ${LEGEND_GAUGE}% thanh.`) : "";
+// The next thing to reach for, on the party card.
+export function ahead(level,tr) {
+  const next=level<ADVANCE_LEVEL ? 0 : level<VETERAN ? VETERAN : level<LEGEND ? LEGEND : 0;
+  return next ? `<div class="ahead">${tr("At level","Tới cấp")} ${next}: ${milestone(next,tr)}</div>` : level>=MAX_LEVEL ? `<div class="ahead">✦ ${tr("Highest level","Cấp cao nhất")}</div>` : "";
+}
 export const canAdvance=(state,k)=>levelAt(state.J.xp[k]??0)>=ADVANCE_LEVEL && state.advances?.[k]===undefined && k!=="journeyman";
 export function rank(state,k,tr) {
   const b=levelAt(state.J.xp[k]??0)>=ADVANCE_LEVEL && branchOf(k,CHARACTERS[k].cls,state.advances?.[k]);
@@ -47,15 +68,15 @@ export function triumph(state,keys,gain,title,line,tr) {
       const now=state.J.xp[k]??0, before=Math.max(0,now-(typeof gain==="object"?gain[k]??0:gain)), up=levelAt(now)>levelAt(before);
       return `<div>${token(k,"120px",levelAt(now)>=ADVANCE_LEVEL ? state.advances?.[k] : undefined)}<b>${CHARACTERS[k].name}</b>
         <div class="xp"><i style="--from:${up?0:within(before)}%;--to:${within(now)}%"></i></div>
-        <small>${tr("Level","Cấp")} ${levelAt(now)} · ${Math.round((state.J.hp[k]??1)*100)}% ${tr("HP","máu")}</small>
-        ${up?`<br><span class="up">▲ ${tr("Level up!","Lên cấp!")}</span>`:""}${rank(state,k,tr)}</div>`;
+        <small>${tr("Level","Cấp")} ${levelAt(now)}${levelAt(now)>=MAX_LEVEL?` (${tr("max","tối đa")})`:""} · ${Math.round((state.J.hp[k]??1)*100)}% ${tr("HP","máu")}</small>
+        ${up?`<br><span class="up">▲ ${tr("Level up!","Lên cấp!")}</span>${[VETERAN,LEGEND].filter(n=>levelAt(before)<n && levelAt(now)>=n).map(n=>`<p class="milestone">✦ ${milestone(n,tr)}</p>`).join("")}`:""}${rank(state,k,tr)}</div>`;
     }).join("")}</div></div>`;
 }
 export function crossroads(k,tr,again=false) {
   const c=CHARACTERS[k];
   return `<section class="crossroads"><div class="hero-art"><img src="${splash(k)}" alt=""></div>
     <h2>${c.name} ${tr("reaches a crossroads","đứng trước ngã rẽ")}</h2>
-    <p>${tr("Level 10. Who are they, really? The choice is permanent and returns every time they reach level 10.","Cấp 10. Rốt cuộc họ là ai? Lựa chọn này là vĩnh viễn, và có hiệu lực mỗi lần họ đạt cấp 10.")}</p>
+    <p>${tr("Level 10. Who are they, really? The choice is permanent and returns every time they reach level 10. They keep levelling after this, up to 20.","Cấp 10. Rốt cuộc họ là ai? Lựa chọn này là vĩnh viễn, và có hiệu lực mỗi lần họ đạt cấp 10. Sau đó họ vẫn lên cấp tiếp, tới cấp 20.")}</p>
     ${again?`<p class="tip">${tr("Every hero now has two callings of their own, so your earlier pick was set aside. Choose again.","Giờ mỗi nhân vật có hai nhánh riêng, nên lựa chọn cũ đã được gỡ ra. Mời bạn chọn lại.")}</p>`:""}
     <div class="paths">${branchesOf(k,c.cls).map((b,i)=>`<button data-act="ascend" data-k="${k}" data-i="${i}">${token(k,"92px",i)}<b>${tr(...b.name)}</b><i>${b.vow===TRIGGERS[b.trigger]?"":`“${tr(...b.vow)}”`}</i><small>${tr(...b.text)}</small></button>`).join("")}</div>
     <button data-act="closedlg">${tr("Think about it","Để nghĩ thêm")}</button></section>`;

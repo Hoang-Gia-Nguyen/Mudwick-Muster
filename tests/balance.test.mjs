@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {CHARACTERS,FOES} from "../proto/data.js";
 import {RELICS,FAMILIES,matches} from "../proto/content/relics.js";
 import {buildSetup,simulate,foeAims,LEADER_HP} from "../proto/sim.js";
-import {LEVELS,levelAt,progressAt,arenaXp,ARENA_LEVEL,convertXp} from "../proto/engine/levels.js";
+import {LEVELS,levelAt,progressAt,arenaXp,ARENA_LEVEL,convertXp,evenLevels} from "../proto/engine/levels.js";
 import {load} from "../proto/engine/save.js";
 import {recap,threats} from "../proto/insight.js";
 
@@ -77,7 +77,7 @@ test("A leader gets one second wind per battle, and none when alone",()=>{
 });
 test("Each level costs more, and the Arena stops teaching",()=>{
   for(let n=2;n<LEVELS.length;n++) assert.ok(LEVELS[n]-LEVELS[n-1]>LEVELS[n-1]-LEVELS[n-2]);
-  assert.equal(levelAt(),1); assert.equal(levelAt(39),1); assert.equal(levelAt(40),2); assert.equal(levelAt(9999),10);
+  assert.equal(levelAt(),1); assert.equal(levelAt(39),1); assert.equal(levelAt(40),2); assert.equal(levelAt(940),10); assert.equal(levelAt(9999),20);
   assert.equal(progressAt(20),50); assert.equal(progressAt(9999),100);
   let xp=0; for(let i=0;i<50;i++) xp+=arenaXp(xp,50);
   assert.equal(levelAt(xp),ARENA_LEVEL);
@@ -121,4 +121,19 @@ test("The recap names real units, adds up, and speaks both languages",()=>{
   assert.ok(losses>0);
   const setup=buildSetup(TEAM,FOE), after=threats(setup,foeAims(setup));
   assert.equal(Object.values(after).flatMap(t=>[...t.now,...t.soon]).length,FOE.length);
+});
+test("Levels go on after the Advance, up to 20, and each step past it is felt",()=>{
+  assert.equal(LEVELS.length,20);
+  const unit=level=>buildSetup([{key:"hilda",isMain:true,level}],["clerk"]).units[0];
+  for(let n=2;n<=20;n++) assert.ok(unit(n).maxHp>unit(n-1).maxHp && unit(n).power>unit(n-1).power);
+  assert.ok(unit(15).gauge>unit(14).gauge); assert.ok(!unit(19).legend && unit(20).legend);
+  const party=["hilda","nell","red"].map((key,i)=>({key,isMain:!i,level:20,branch:0}));
+  const seen=[1,2,3,4].some(seed=>simulate(buildSetup(party,["troll","brute","slinger"],{lvl:20}),{seed,lethal:true}).frames.some(f=>f.kind==="ult"&&f.pops.some(p=>p.text==="Legend")));
+  assert.ok(seen);
+});
+test("An even match lifts foes to the leader, never lowers them, and stays out of daily journeys",()=>{
+  const place={advice:4}, s={J:{}};
+  assert.equal(evenLevels(s,3,place),0); assert.equal(evenLevels(s,9,place),0); assert.equal(evenLevels(s,12,place),8);
+  assert.equal(evenLevels({J:{},even:true},9,place),5); assert.equal(evenLevels({J:{},even:true},4,{advice:7}),0);
+  assert.equal(evenLevels({J:{},even:false},20,place),0); assert.equal(evenLevels({J:{daily:"x"},even:true},20,place),0);
 });

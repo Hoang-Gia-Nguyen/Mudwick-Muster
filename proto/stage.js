@@ -72,7 +72,7 @@ function unitHtml(u) {
   const p = project(u.col, u.row), h = figureHeight(u,p);
   const body = u.sprite && !u.branch ? `<img class="sp" src="${sprite(u.key)}" style="height:${h}px" alt="${u.name}" draggable="false">`
     : token(u.key, h + "px", u.branchIndex);
-  return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${10 + u.row * 3 + (u.alive === false ? -1 : 0)};--s:${p.s}">
+  return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.legend?"legendary":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${10 + u.row * 3 + (u.alive === false ? -1 : 0)};--s:${p.s}">
     <div class="mark">▼</div>${u.threat?`<div class="threat ${u.threat.hot?"hot":""}" aria-hidden="true">⚠ ${u.threat.n}</div>`:""}<div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
     <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.name}${u.isMain ? "\u00a0★" : ""}</div>
     <div class="bar ${u.turn?"halved":""}"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge ${u.side && u.skill?"trick":""}"><i style="width:${gaugeOf(u,u)}%"></i></div></div>`;

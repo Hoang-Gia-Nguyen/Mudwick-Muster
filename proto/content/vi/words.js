@@ -41,7 +41,7 @@ export const WORDS={
   Aura:"Hào quang",Global:"Toàn sân",Hurry:"Giục giã",Guard:"Đỡ đòn",Pierce:"Đâm xuyên",Lob:"Bắn cầu vồng",Charge:"Phi thẳng",Frenzy:"Say máu",Spellcraft:"Giỏi phép",Backstab:"Đâm lén",Flustered:"Bối rối","Retreat Gate":"Cổng xanh",Watch:"Buổi","Night sight":"Nhìn trong đêm",Prep:"Chuẩn bị trước",
   Status:"Trạng thái",Range:"Tầm đánh",Battle:"Trong trận",Class:"Riêng từng nghề",Term:"Luật chơi",
   // pops
-  "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Sent back":"Hất trả","Not heard":"Không ai nghe","Side by side":"Kề vai","Passed on":"Tiếp sức",
+  "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Sent back":"Hất trả","Not heard":"Không ai nghe","Legend":"Huyền thoại","Side by side":"Kề vai","Passed on":"Tiếp sức",
   Miss:"Trượt",Immune:"Miễn nhiễm","Warded!":"Khiên đỡ!",Pushed:"Bị đẩy",Stunned:"Choáng",Stun:"Choáng",Slow:"Chậm",Silence:"Câm lặng",Root:"Trói",Taunt:"Khiêu khích",Dazzle:"Chói mắt",Mark:"Đánh dấu",Weaken:"Suy yếu",Haste:"Tăng tốc",Ward:"Khiên",Empower:"Cường hóa",Soothe:"Xoa dịu",Tenacity:"Kiên cường",
   Touch:"Kề bên",Pole:"Đâm thẳng",Line:"Bắn thẳng",Arc:"Vòng cung",Burst:"Nổ",Sweep:"Quét",Kite:"Giữ khoảng cách",Rush:"Lao vào",Flank:"Đánh úp",Cooldown:"Hồi chiêu",Gauge:"Thanh hành động",Ultimate:"Tuyệt chiêu",Scuffle:"Xô xát",Exposed:"Hở sườn",Standoff:"Hòa",Humiliated:"Muối mặt",Fallen:"Gục",Deceased:"Qua đời",Wary:"Dè chừng",
   Move:"Di chuyển",Wait:"Chờ"
@@ -89,6 +89,7 @@ const LOG=[
   [/^(.+) turns the tables: (.+)\.$/,(a,b)=>`${a} trở mặt: ${b}.`],
   [/^(.+) unleashes (.+)\.$/,(a,b)=>`${a} tung ${b}.`],
   [/^(.+) uses ([^(]+)\.$/,(a,b)=>`${a} dùng ${b}.`],
+  [/^(.+) is a legend and is not done yet\.$/,a=>`${a} là huyền thoại, chưa chịu dừng.`],
   [/^(.+) answers a calling: (.+)\.$/,(a,b)=>`${a} phát huy nhánh ${CALLINGS[b]??b}.`],
   [/^(.+) panics loudly\.$/,a=>`${a} hoảng loạn rất to.`],
   [/^(.+) raises the toll!$/,a=>`${a} tăng phí qua cầu!`],

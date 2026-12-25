@@ -1,5 +1,6 @@
 // Deterministic auto-battle: 6x3 field, shapes with ranges, 12 statuses, cooldowns, ultimate gauge, Scuffle, Idle/Hurry rules.
 // A pure function of its inputs (no Math.random). Hit rolls come from a seeded hash.
+import { VETERAN, LEGEND, VETERAN_GAUGE, LEGEND_GAUGE } from "./engine/levels.js";
 import { CHARACTERS, FOES, STATUS, OPPOSITE, SHAPES } from "./data.js";
 import { branchOf } from "./content/advance.js";
 import { RELICS } from "./content/relics.js";
@@ -226,7 +227,8 @@ export function buildSetup(party, foeIds, opts = {}) {
   party.forEach((p, i) => {
     const d = CHARACTERS[p.key], s = d.styles[p.styleIndex ?? 0];
     const unit = makeUnit("p" + i, 0, d, p.col ?? s.home[0], p.row ?? s.home[1], s, { key: p.key, level: p.level, hpPct: p.hpPct, isMain: p.isMain, relics: opts.relics});
-    unit.gauge=30; // so that most fights see at least one ultimate
+    unit.gauge=30+(p.level>=VETERAN ? VETERAN_GAUGE : 0); // so that most fights see at least one ultimate
+    if(p.level>=LEGEND) unit.legend=true;
     const branch=branchOf(p.key,d.cls,p.branch);
     if(branch) Object.assign(unit,{branch,branchIndex:p.branch,gauge:unit.gauge+branch.gauge});
     units.push(unit);
@@ -626,6 +628,7 @@ export function simulate(setup, o = {}) {
         const pending = { name: u.ult.name, text: u.ult.text, vi: u.ult.vi, band: u.ult.band ?? "#e0304a", key: u.key, side: u.side, face: u.face, who: u.name };
         u.gauge = 0; u.ucd = u.ult.cd; ctx.unleashed = true; /* an ultimate never misses */ if (u.ult.rules) { ctx.log(`${u.name} unleashes ${u.ult.name}.`); runArt(ctx, u, u.ult.rules, u.ult); } else ULTS[u.ult.id].run(ctx, u); ctx.unleashed = false; kind = "ult"; ctx.ultInfo = pending;
         habit(ctx, u, "relay", (mate, close) => { mate.gauge += close ? 60 : 35; ctx.pop(mate, "Passed on"); ctx.log(`${u.name} passes the energy on to ${mate.name}.`); });
+        if (u.legend) { u.gauge = LEGEND_GAUGE; ctx.pop(u, "Legend", "legend"); ctx.log(`${u.name} is a legend and is not done yet.`); }
         if (owns(ctx, u, "ticket")) { u.charge = Math.max(100, u.charge); applyStatus(ctx, null, u, "haste"); spark(ctx, "ticket", u); }
         if (owns(ctx, u, "umbrella")) for (const x of A(ctx, u)) { applyStatus(ctx, null, x, "ward"); spark(ctx, "umbrella", x); }
         if (u.branch) {

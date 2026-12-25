@@ -1,5 +1,19 @@
 # Agent handoff and project status
 
+## 2026-12-25: both fight styles worth picking, released
+
+Seven heroes had one fight style more than 10 points better than the other, measured with the same friends, foes and dice. The worst was Burrow (`burrow`) at 81 and 60% wins. Skills changed for 16 heroes. No gap is above 10 points now and the average gap fell from 6.1 to 3.7.
+
+Live as Worker version `9d1d2698-46b6-42da-b0d0-d0a84a3d0925` (commit a57b8af).
+
+- Changed skills, by id: burrow, hop, forge, pincers, wisp, briar, lance, dawn, cog, honey, jack, cliff, chord, fizz (rules in `content/arts.js`), and hilda and bardolph (`sim.js`). Bardolph's Heckle now also reaches foes beside the target.
+- `tests/heroes.test.mjs` plays both styles of every hero and fails at a gap of 17 points or more. It fails on the previous kits (`hop`).
+- The game got easier again. Simulated whole expeditions over the last two releases (600, 400, 400 runs): marsh at level 1 88, 91, 93%; crypt at level 3 80, 84, 88%; Printing House at level 5 74, 79, 81%.
+- Evidence: 100 Node tests, type check, 19 browser suites, 14 suites on the public site. 434 live files identical; three differed on the first download and matched on a repeat.
+- No image generation.
+- Unverified: real phones, iPhone Safari, balance with real players.
+- Next ideas: bring the difficulty back to where it was before these two releases (`GRIT` in `sim.js`, or boss HP); foes' skills share the effects of hero skills; iPhone Safari.
+
 ## 2026-12-25: heroes closer in strength, released
 
 Simulated losses were mostly at the last boss, and they depended heavily on which leader was on offer: 47% wins with the weakest and 89% with the strongest. HP and power changed for nearly every hero, a few kits changed, and Brandishers (the shield class) now take 20% less damage. The range is 64 to 85%. The hero page has a new line with the class and its trait. Guide: "Hero strength" in [the release guide](../proto/README.md).

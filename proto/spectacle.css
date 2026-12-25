@@ -175,3 +175,20 @@ body.marsh.side-trip .stage{background:linear-gradient(#14223833,#09172dc9),var(
 .tall .sts .condition{font-size:22px;padding:3px}
 .tall .sts{max-width:150px}
 @media(max-width:700px){.fightbar{margin:0 -10px;padding:14px 10px 10px;background:linear-gradient(#0b2433e0,#0b2433 40%);border-top:1px solid #46697a}.fightbar>*{box-shadow:none}}
+.stagebox.tall{max-width:560px;margin-inline:auto}
+body .questlog button.todo.need{border-color:#ffd56a;box-shadow:0 0 0 1px #ffd56a}
+/* Phones: goals fit in two rows so the town map stays on the first screen. */
+@media(max-width:700px){
+  .goals{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+  .goals .questlog{display:contents}
+  .goals .saga,.goals .todo.need{grid-column:1/-1}
+  .goals .todo.need{order:-1}
+  body .goals button.storyline:not(.landmark),body .goals button.todo{margin:0;padding:7px 10px;min-width:0}
+  .goals .storyline:not(.focus) .steps{display:none}
+  body .goals button.storyline:not(.saga){display:block}
+  .goals .storyline:not(.saga)>span:nth-child(3){display:block;max-width:none;margin-top:2px;text-align:left}
+  .goals .todo:not(.need) .seal,.goals .todo:not(.need)>span:last-child{display:none}
+  .goals .todo:not(.need) b,.goals .storyline:not(.saga) b{font-size:15px}
+
+}
+.todo.need b{line-height:1.5}

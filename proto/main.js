@@ -228,7 +228,7 @@ function townScreen() {
   const hiring=j.party.length<2;
   app.innerHTML=`<div class="town-title"><h2>Mudwick</h2><span>${hiring?tr("Recruit companions","Tuyển đồng đội"):tr("Party ready","Đội đã đủ")} · ${live().length}/3</span>
     <span>${icon("guild")} ${tr("Unlocked","Đã mở khóa")} ${Object.keys(STORIES).filter(k=>S.unlocked.includes(k)).length}/${Object.keys(STORIES).length}</span></div>
-    ${sagaBanner(S,tr,{focus:!hiring,level:lvl(j.main)})}${tracker(j,tr)}${sideLog(S,tr)}<div class="borough">${townMap(j,sel,tr,S.petition && placeOf(S,S.petition),meeting(S)?.place ?? (saga(S).step===2?"marsh":null))}
+    <div class="goals">${sagaBanner(S,tr,{focus:!hiring,level:lvl(j.main)})}${tracker(j,tr)}${sideLog(S,tr)}</div><div class="borough">${townMap(j,sel,tr,S.petition && placeOf(S,S.petition),meeting(S)?.place ?? (saga(S).step===2?"marsh":null))}
       <aside id="place" aria-live="polite">${townPanel(sel)}</aside>
       <div class="company">${partyPanel()}
       ${j.charge || j.sight ? `<p class="tip">${[j.sight && tr("+1 sight next floor","Tầng tới nhìn xa thêm 1 ô"),j.charge && tr("+25 starting charge next battle","Trận tới được ra tay sớm hơn")].filter(Boolean).join(" · ")}</p>`:""}

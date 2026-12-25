@@ -39,9 +39,9 @@ export function sideLog(state,tr) {
   const j=state.J, id=state.petition;
   const count=cards.filter(([k])=>state.unlocked.includes(k)).length;
   const need=2-j.party.length, at=j.cands.some(c=>c.at==="tavern") || !j.cands.length?"tavern":"ferry";
-  const row=(act,mark,title,text)=>`<button class="todo" ${act}><span class="seal">${mark}</span><span><b>${title}</b><small>${text}</small></span><span>›</span></button>`;
+  const row=(act,mark,title,text)=>`<button class="todo ${mark==="!"?"need":""}" ${act}><span class="seal">${mark}</span><span><b>${title}</b><small>${text}</small></span><span>›</span></button>`;
   return `<div class="questlog">
-    ${need>0?row(`data-act="sel" data-id="${at}"`,"!",tr(`Hire ${need} more`,`Tuyển thêm ${need} đồng đội`),
+    ${need>0?row(`data-act="sel" data-id="${at}"`,"!",`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `+tr(`Hire ${need} more`,`Tuyển thêm ${need} đồng đội`),
       at==="tavern"?tr("Free at the Tavern","Miễn phí ở Quán rượu"):tr("Waiting at the Ferry","Đang chờ ở Bến phà")):""}
     ${id?row(`data-act="sidequest" data-k="${id}"`,"◆",tr(`Recruit ${CHARACTERS[id].name} · ${stage(state,id)+1}/3`,`Chiêu mộ ${CHARACTERS[id].name} · ${stage(state,id)+1}/3`),nextStep(state,id,tr)):
       row(`data-act="board"`,"◇",tr("Guild: pick a hero to recruit","Hội: chọn người bạn muốn chiêu mộ"),

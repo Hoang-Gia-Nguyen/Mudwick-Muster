@@ -11,8 +11,8 @@ import { kw, label } from "./kw.js";
 
 // Two shapes of the same field: wide, and tall for a phone held upright, where fighters are drawn about twice as large.
 const SHAPES = {
-  wide:{ w:1000, h:520, top:240, row:92, near:.76, grow:.12, col:152, size:.84, boss:1.13, head:135, foot:50 },
-  tall:{ w:640, h:690, top:196, row:189, near:.92, grow:.05, col:101, size:.94, boss:1.16, head:143, foot:74 },
+  wide:{ w:1000, h:520, top:240, row:92, near:.76, grow:.12, col:152, size:.84, boss:1.13, head:135, foot:50, side:92 },
+  tall:{ w:640, h:690, top:196, row:189, near:.92, grow:.05, col:101, size:.94, boss:1.16, head:143, foot:74, side:62 },
 };
 let G = SHAPES.wide;
 export let SW = G.w, SH = G.h;
@@ -101,6 +101,8 @@ export function stageHtml(units, { tiles = "", id = "stage" } = {}) {
 export function fitStage(box) { const st = box.querySelector(".stage"), f = () => { const k = box.clientWidth / SW; st.style.transform = `scale(${k})`; box.style.height = SH * k + "px"; }; f(); new ResizeObserver(f).observe(box); paintFloor(box.querySelector(".floor")); if(!matchMedia("(prefers-reduced-motion: reduce)").matches) ambience(box.querySelector(".air")); }
 
 // ---- replay ----
+// Pauses at 1x, in milliseconds: before an action and after it. Walking is brisk, blows get room.
+const PACE={move:[190,340],wait:[190,340],skip:[380,420],attack:[430,330],skill:[480,400],ult:[480,420]};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 export class Replay {
   constructor(app) { Object.assign(this, { app, speed: 1, paused: false, cancel: false, skipCut: false, seenCut:new Set() }); }
@@ -110,11 +112,14 @@ export class Replay {
     // Frame every living unit, including overhead statuses and the lowest HP bar.
     const live=[...cam.querySelectorAll(".u:not(.dead)")];
     const xs=live.map(e=>parseFloat(e.style.left)), ys=live.map(e=>parseFloat(e.style.top));
-    const left=Math.min(...xs)-92, right=Math.max(...xs)+92;
+    const left=Math.min(...xs)-G.side, right=Math.max(...xs)+G.side;
     const top=Math.min(...ys)-G.head-61, bottom=Math.max(...ys)+G.foot;
     s=Math.max(1,Math.min(s,SW/(right-left),SH/(bottom-top)));
-    const dx=Math.min(0,-left*s,Math.max(SW-right*s,SW/2-x*s));
-    const dy=Math.min(0,-top*s,Math.max(SH-bottom*s,SH/2-y*s));
+    // Look at the actor as far as everyone still fits.
+    const within=(want,low,high)=>low>high?(low+high)/2:Math.max(low,Math.min(high,want));
+    // Pan no further than the edge of the field, unless someone would be cut off.
+    const dx=within(within(SW/2-x*s,SW-SW*s-40,40),-left*s,SW-right*s);
+    const dy=within(within(SH/2-y*s,SH-SH*s,0),-top*s,SH-bottom*s);
     cam.style.transform=`translate(${dx}px,${dy}px) scale(${s})`;
     document.querySelector(".bg.far").style.transform = `scale(${1 + (s - 1) * 0.25}) translateX(${(SW / 2 - x) * (s - 1) * 0.1}px)`;
     document.querySelector(".bg.near").style.transform = `scale(${1 + (s - 1) * 0.55}) translateX(${(SW / 2 - x) * (s - 1) * 0.25}px)`;
@@ -231,7 +236,7 @@ export class Replay {
         banner.className = "banner on " + (actor.side ? "red" : "teal"); const action=fr.ult?.name ?? actor[fr.kind]?.name ?? word(({move:"Move",skip:"Stunned",wait:"Wait"})[fr.kind]);
         banner.textContent=actor.name+" · "+action;
         document.getElementById("u-" + actor.id)?.classList.add("acting");
-        this.setCam(1.2, p.x, p.y - 50); await sleep(normal?530:150); await this.waitUnpaused(); }
+        if(fr.kind!=="move") this.setCam(1.2, p.x, p.y - 50); await sleep(normal?PACE[fr.kind][0]:150); await this.waitUnpaused(); }
       if (fr.ult && this.speed) { await this.cutIn(fr.ult, this.settings.cutin); }
       if(this.speed===0){this.apply(fr,units);ctx.onFrame?.(fr);continue;}
       const hit=()=>{
@@ -287,7 +292,7 @@ export class Replay {
         motion?.cancel();
         this.pose(actor.id,actor.key,"idle");
       } else hit();
-      if(this.speed && fr.kind!=="start") await sleep(this.speed===1?(fr.fx.length?410:630):130);
+      if(this.speed && fr.kind!=="start") await sleep(this.speed===1?PACE[fr.kind]?.[1]??630:130);
       this.setCam(1,SW/2,SH/2);
       banner.className="banner";
       document.querySelectorAll(".u.acting").forEach(e=>e.classList.remove("acting"));

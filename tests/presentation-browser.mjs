@@ -25,6 +25,8 @@ try {
     assert(await p.evaluate(()=>performance.getEntriesByType("resource").some(r=>/\/town[^/]*\.webp/.test(r.name))),"town art preloaded");
     await click("inspect");await click("main");
     await capture("town");
+    if(width===375) assert(await p.evaluate(()=>document.querySelector(".atlas").getBoundingClientRect().top+scrollY)<330,"goals push the map down");
+    assert.equal(await p.locator(".now-tag").count(),1);
     const roof=await p.locator(".atlas").evaluate(map=>{
       const r=map.getBoundingClientRect();
       return document.elementFromPoint(r.left+r.width*.50,r.top+r.height*.10)?.closest("button")?.dataset.id;
@@ -64,6 +66,18 @@ try {
     const elapsed=Date.now()-start;
     await p.locator("#status-list .condition").first().waitFor({timeout:35000});
     await click("pause");await capture("status");
+    // A status word that appears under a resting mouse must not open its tooltip, because that pauses the battle.
+    if(width===1280) {
+      const hover=(x,y)=>p.evaluate(async([x,y])=>{
+        document.querySelector("#status-list .kw").dispatchEvent(new MouseEvent("mouseover",{bubbles:true,clientX:x,clientY:y}));
+        await new Promise(r=>setTimeout(r,400));
+        return !!document.querySelector("#kwtip.on");
+      },[x,y]);
+      await p.evaluate(()=>document.dispatchEvent(new MouseEvent("mousemove",{clientX:5,clientY:5})));
+      assert.equal(await hover(5,5),false);
+      assert.equal(await hover(6,5),true);
+      await p.evaluate(()=>document.querySelector("#status-list .kw").dispatchEvent(new MouseEvent("mouseout",{bubbles:true})));
+    }
     assert(await p.locator(".sts .condition").count()>0);
     await click("spd",'[data-v="2"]');await click("pause");await click("stopb");
     await click("afterbattle");await capture("result");

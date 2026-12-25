@@ -116,4 +116,4 @@ Settings has **Play on another device**. It turns the whole save into a text cod
 
 `preloadFoes` in `stage.js` fetches foe pictures and their ultimate art when a floor is shown, so they are ready before a battle on a slow connection. `preloadScenes` fetches the town map on the title screen, and the night, marsh and dungeon art once the player is in town.
 
-The battlefield has two shapes, set in `SHAPES` in `stage.js`: a wide one, and an upright one for screens under 560 px where fighters are larger. The shape is picked each time a stage is drawn, so read `SW` and `SH` instead of assuming 1000 by 520.
+The battlefield has two shapes, set in `SHAPES` in `stage.js`: a wide one, and an upright one for screens under 560 px where fighters are larger. The shape is picked each time a stage is drawn, so read `SW` and `SH` instead of assuming 1000 by 520. `PACE` in the same file sets the pauses around each action at 1×.

@@ -22,7 +22,11 @@ export function openTip(el) {
   el.setAttribute("aria-describedby", "kwtip"); onOpen?.();
 }
 export function closeTip() { if (tip?.classList.contains("on")) { tip.className = ""; onClose?.(); } }
-document.addEventListener("mouseover", e => { const k = e.target.closest?.(".kw"); if (k && matchMedia("(hover:hover)").matches) { clearTimeout(timer); timer = setTimeout(() => openTip(k), 250); } });
+// A word that appears under a resting mouse is not a hover: opening it would pause a battle nobody asked to pause.
+let at = "";
+const moved = e => { const now = e.clientX + "," + e.clientY, yes = now !== at; at = now; return yes; };
+document.addEventListener("mousemove", moved);
+document.addEventListener("mouseover", e => { const real = moved(e), k = e.target.closest?.(".kw"); if (k && real && matchMedia("(hover:hover)").matches) { clearTimeout(timer); timer = setTimeout(() => openTip(k), 250); } });
 document.addEventListener("mouseout", e => { if (e.target.closest?.(".kw")) { clearTimeout(timer); closeTip(); } });
 document.addEventListener("focusin", e => { const k = e.target.closest?.(".kw"); if (k) openTip(k); });
 document.addEventListener("focusout", e => { if (e.target.closest?.(".kw")) closeTip(); });

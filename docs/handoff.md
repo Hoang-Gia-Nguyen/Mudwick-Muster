@@ -1,5 +1,12 @@
 # Agent handoff and project status
 
+## Mudwick Muster v2 · The town ledger
+
+- UI only. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `99303dae-2c7d-458e-8842-baeea6a92bee`, built from `bb58628`.
+- **To do** in the town title opens a page with seven strands: main story, leader stories, guild heroes, the Moat Cup, side expeditions, friendships and the beast book. Each shows progress, the next step and a button that goes there. After the main story the ★ banner names one suggested strand instead of a general line. The count of unlocked heroes moved from the town title into this page. See `engine/ledger.js`, `ledger-ui.js` and the [v2 guide](../proto/README.md). Saves are unchanged. Daily journeys have no ledger.
+- 82 Node checks, TypeScript and 15 browser suites passed on the bundle. All 433 live assets and media files matched it, and thirteen suites passed on the public URL. Before the release the main story suite caught that the banner opened the ledger instead of the guild board during chapter 3, and this was fixed. No image generation. Physical phones and pacing with people remain untested.
+- Ideas for the next round: rotate a phone during a battle, try the game in Safari on an iPhone, and simulate how fast a second journey levels with the cup's practice cap.
+
 ## Mudwick Muster v2 · The Moat Cup
 
 - Rules, story and UI. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `a3de8cd7-8fc3-4fad-b411-cfb6a9c239e5`, built from `99a470b`.

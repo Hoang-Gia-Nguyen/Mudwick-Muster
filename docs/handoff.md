@@ -1,5 +1,20 @@
 # Agent handoff and project status
 
+## 2026-12-25: heroes closer in strength, released
+
+Simulated losses were mostly at the last boss, and they depended heavily on which leader was on offer: 47% wins with the weakest and 89% with the strongest. HP and power changed for nearly every hero, a few kits changed, and Brandishers (the shield class) now take 20% less damage. The range is 64 to 85%. The hero page has a new line with the class and its trait. Guide: "Hero strength" in [the release guide](../proto/README.md).
+
+Live as Worker version `cba6dc75-e86c-4054-babb-51788622d29b` (commit fd54109).
+
+- Changed kits: Sir Reginald (both skill styles, stronger ultimate), Bardolph, Cog Seven, Roar IX, Kit Wing, Snow Bell and June Bloom. Reginald's second style no longer swaps places; it shields himself and the most hurt friend, then draws attacks.
+- `tests/heroes.test.mjs` fails when a leader drifts 20 points or more from the average.
+- Balance, simulated whole expeditions, before (600 runs) and after (400): marsh at level 1 88 and 91%, crypt at level 3 80 and 84%, Printing House at level 5 74 and 79%, at level 7 77 and 86%. The game is a little easier overall. In the last cup match an average team wins 73 to 83% at level 10, but only 26 to 36% at level 9, before Advance.
+- Evidence: 99 Node tests, type check, 19 browser suites, 14 suites on the public site. 434 live files identical; two of them differed on the first download and matched on three repeats. `chronicle` now expects the extra line on the hero page.
+- After the full browser run one Vietnamese sentence was reworded; the Node tests and two suites ran again on the final build.
+- No image generation.
+- Unverified: real phones, iPhone Safari, balance with real players.
+- Next ideas: some heroes have one fight style much stronger than the other (Prince Hop, Forge Flint, Cog Seven); foes' skills share the effects of hero skills; iPhone Safari.
+
 ## 2026-12-25: every ordinary foe has a skill, released
 
 Ordinary foes only had a basic attack. Each of the 108 kinds now has one skill of its own, named after its joke in the beast book, with different rules from every other. The setup screen lists them under "What the foes can do", a violet bar under each foe shows how close the skill is and a "!" when it is ready, and the beast book has it on each page. Guide: "Foe skills" in [the release guide](../proto/README.md); content in `proto/content/tricks.js`.

@@ -1,5 +1,6 @@
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
+import { road } from "./road.mjs";
 
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 try{
@@ -34,17 +35,10 @@ try{
   assert(await p.locator("dialog").evaluate(d=>d.scrollWidth<=d.clientWidth));
   await click("enterdelve",'[data-region="reeds"]');
   await p.locator("body.side-trip").waitFor();
-  await p.evaluate(()=>{
-    const s=JSON.parse(localStorage.dm2),d=s.J.delve;
-    if(d.region!=="reeds"||d.F.monsters.length!==4)throw Error("Unexpected floor");
-    // Position the party beside the actual guardian in this isolated save.
-    const boss=d.F.monsters.find(m=>m.id==="boss");
-    d.F.monsters=[boss];d.F.exit=[3,3];boss.x=3;boss.y=3;d.pos=[2,3];
-    d.F.grid[3][2]=d.F.grid[3][3]=".";d.F.gate=null;d.F.chests=[];d.F.heal=null;
-    localStorage.dm2=JSON.stringify(s);
-  });
+  const guardian=await p.evaluate(()=>JSON.parse(localStorage.dm2).J.delve.map.nodes.at(-1).foes); assert.equal(guardian.length,3);
+    await p.evaluate(road,["end",guardian]);
   await p.reload();
-  await p.keyboard.press("ArrowRight");
+  await p.keyboard.press("ArrowDown");
   await p.locator('[data-act="fight"]').waitFor();
   await p.reload();
   const check=async()=>{
@@ -56,7 +50,6 @@ try{
   await check();
   await click("stopb");
   await click("prize",'[data-k="heal"]');
-  await p.keyboard.press("ArrowRight");
   await p.locator("body[data-screen=end]").waitFor();
   const s=await p.evaluate(()=>JSON.parse(localStorage.dm2));
   assert.equal(s.history[0].route,"reeds");

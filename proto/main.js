@@ -11,18 +11,18 @@ import { decide } from "./engine/stories.js";
 import { draw, recruit } from "./engine/party.js";
 import { CHARACTERS, CLASSES, ROLES, UNLOCK_HINT, FOES, FORMATIONS, TOWN, ITEMS, RELICS, MAX_RELICS, matches, STATUS } from "./data.js";
 import { buildSetup, simulate, firstTargets, foeAims, rangeTiles, describeShape, attackRange } from "./sim.js";
-import { surroundings, encounterIntro, animateStep, fieldGuide, floorMap, visible, visibleEnemy } from "./crawl.js";
-import { genFloor, exploredRoute, W, H, sightRadius, reveal, monsterTurn, touching } from "./delve.js";
+import { encounterIntro, animateWalk, mapKey, pathMap, stopName, stopText } from "./crawl.js";
+import { genMap, poolOf, enter, step, look, nexts, nodeOf, sightRadius } from "./path.js";
 import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
 import { REGIONS, lastFloor, regionOf } from "./engine/regions.js";
-import { worldMap, triumph, crossroads, ascended, canAdvance, rank, guardianName } from "./screens.js";
+import { worldMap, sceneArt, triumph, crossroads, ascended, canAdvance, rank, guardianName } from "./screens.js";
 import { levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
 import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
 import { ledgerButton, ledgerPage, nextUp } from "./ledger-ui.js";
 import { cupCard, cupRecord, cupResult, houseRule, teamName } from "./cup-ui.js";
 import { checkOption, checkRule, checkSum, tumble } from "./checks-ui.js";
-import { testers, attempt, LESSON } from "./engine/checks.js";
+import { testers, attempt, knock, LESSON } from "./engine/checks.js";
 import { falls, recordFall, fallScript, leaveGift, openGift, standOf } from "./engine/falls.js";
 import { fallScene, fallCard, giftResult } from "./falls-ui.js";
 import { shareWin, agree, habitsIn, talkOf } from "./engine/bonds.js";
@@ -136,7 +136,6 @@ function nav() {
      <button data-act="settings" aria-label="${tr("Settings","Cài đặt")}">${icon("settings")}</button>`);
 }
 function render() {
-  if(ui.screen!=="delve" && trip) clearPath();
   const changed = document.body.dataset.screen !== ui.screen;
   nav(); document.body.classList.toggle("night", !!J()?.main && (isNight() || !!ui.battle?.dark && ["setup","battle"].includes(ui.screen)));
   ({ title, pick, town: townScreen, delve: delveScreen, setup, battle: battleScreen, end: endScreen, reward, route })[ui.screen]();
@@ -177,21 +176,21 @@ function guide() {
   <li>${tr("★ is the main story: three chapters about a newspaper that prints bad news before it happens. It is kept even when a journey ends. Tap its banner and you go straight to the next step.","★ là cốt truyện chính: ba chương về tờ báo in tin xấu trước khi nó xảy ra. Tiến độ được giữ kể cả khi hành trình kết thúc. Chạm vào bảng ★ để tới thẳng việc tiếp theo.")}</li>
   <li>${tr("✦ is your leader’s own story, different for each leader. ◆ is a guild quest line in 3 steps: meet a hero, prove yourself, finish their story to unlock them for good. Finished friends also vouch for you in the main story. ☾ Losing opens a story of its own, with a gift for the next journey. ♥ Heroes who win together grow closer: let them talk, then pick a habit they use in battle.","✦ là chuyện riêng của đội trưởng, mỗi người một chuyện. ◆ là nhiệm vụ hội gồm 3 bước: gặp nhân vật, lập công, kết thúc câu chuyện để mở khóa họ vĩnh viễn. Những người bạn này còn làm chứng cho bạn trong cốt truyện chính. ☾ là chuyện chỉ mở ra khi bạn thua, kèm một món quà cho hành trình sau. ♥ Ai hay thắng trận cùng nhau sẽ thân nhau hơn: cho họ nói chuyện rồi chọn một thói quen phối hợp khi đánh.")}</li>
   <li>${tr(`🎲 In a dice check you choose who tries: trade and level both add to the roll. Practise in the Arena: nobody is lost there, and it teaches up to level ${arenaLevel(S)}. Pick a style, tap a hero then a tile to move. Red lines show who the enemy is aiming at. Battles play automatically. The inn heals everyone.`,`🎲 Khi phải tung xúc xắc, bạn chọn ai thử: nghề hợp và cấp cao sẽ được cộng điểm. Đấu thử ở Đấu trường: thua cũng không mất ai, luyện được tới cấp ${arenaLevel(S)}. Chọn lối đánh, chạm nhân vật rồi chạm ô để dời chỗ. Đường đỏ cho biết địch nhắm vào ai. Trận đấu tự diễn ra. Nhà trọ hồi máu cho cả đội.`)}</li>
-  <li>${tr("Enter Moat Marsh. Tap adjacent paths or use arrow keys. Find the stairs on the right. Keys open locks. The fountain heals once.","Vào Đầm lầy. Chạm ô bên cạnh hoặc dùng phím mũi tên. Tìm cầu thang ở phía bên phải. Nhặt chìa khóa để mở cửa sắt. Đài phun nước hồi máu một lần.")}</li>
+  <li>${tr("An expedition is a map of forking paths. Tap a stop to see what waits there, tap again to go. You never turn back, so plan the road: fights give XP and prizes, tough ones give more, rest stops heal or bring back the fallen, chests hold relics. The guardian waits at the end.","Mỗi chuyến thám hiểm là một bản đồ rẽ nhánh. Chạm một chặng để xem ở đó có gì, chạm lần nữa để đi. Không quay đầu được nên hãy tính trước: đánh quái được XP và phần thưởng, quái mạnh cho nhiều hơn, trạm nghỉ để hồi máu hoặc gọi người đã gục dậy, rương có cổ vật. Trùm đợi ở cuối đường.")}</li>
   <li>${tr("Win fights to level up. At level 10 a hero Advances: choose one of two callings, for good. The gate also leads to the Crypt of Mild Regret, a harder three-floor region.","Thắng trận để lên cấp. Đạt cấp 10, nhân vật được Thăng tiến: chọn một trong hai con đường, vĩnh viễn. Từ cổng còn đi được tới Hầm Mộ Hối Tiếc Nhẹ, vùng ba tầng khó hơn.")}</li>
-  <li>${tr("Relics work in families and pairs: look for “Works well with”. You carry five, then you swap. Choose a route, beat its boss and reach the final stairs. Daily mode repeats the same map until midnight UTC with tougher enemies.","Nhiều cổ vật đi cùng nhau sẽ mạnh hơn: để ý dòng “Hợp với”. Mang tối đa 5 món, lấy thêm thì phải đổi. Chọn đường, hạ trùm rồi tới cầu thang cuối. Thử thách ngày có địch mạnh hơn và đổi bản đồ lúc 7 giờ sáng giờ Việt Nam.")}</li></ol>
-  <p>★ ${tr("Clear 1,000 · Vault +350 · Rescue +250 · Enemy +80 · Step −2 · Watch −5. Saves stay in this browser. Settings has a code to carry them to another device.","Về đích 1.000 · Hầm bạc +350 · Giải cứu +250 · Mỗi địch +80 · Mỗi bước −2 · Mỗi buổi −5. Tiến độ được lưu ngay trên trình duyệt này. Muốn chơi tiếp ở máy khác, bạn lấy mã trong Cài đặt.")}</p>`);
+  <li>${tr("Relics work in families and pairs: look for “Works well with”. You carry five, then you swap. Choose a route, beat its guardian. Daily mode repeats the same map until midnight UTC with tougher enemies.","Nhiều cổ vật đi cùng nhau sẽ mạnh hơn: để ý dòng “Hợp với”. Mang tối đa 5 món, lấy thêm thì phải đổi. Chọn đường, hạ trùm là về đích. Thử thách ngày có địch mạnh hơn và đổi bản đồ lúc 7 giờ sáng giờ Việt Nam.")}</li></ol>
+  <p>★ ${tr("Clear 1,000 · Vault +350 · Rescue +250 · Enemy +80 · Stop −2 · Watch −5. Saves stay in this browser. Settings has a code to carry them to another device.","Về đích 1.000 · Hầm bạc +350 · Giải cứu +250 · Mỗi địch +80 · Mỗi chặng −2 · Mỗi buổi −5. Tiến độ được lưu ngay trên trình duyệt này. Muốn chơi tiếp ở máy khác, bạn lấy mã trong Cài đặt.")}</p>`);
 }
 function reward() {
   const j = J(), full = j.relics.length >= MAX_RELICS;
   const relic = (k, extra, note="") => `<button class="opt" data-act="prize" data-k="${k}" ${extra}>✦　${t(RELICS[k].name)}<small>${kw(t(RELICS[k].text))}</small>${note}</button>`;
-  const why = whyBox(j.reward.why, tr("How it went","Trận vừa rồi"));
+  const why = j.reward.loot ? "" : whyBox(j.reward.why, tr("How it went","Trận vừa rồi"));
   if (ui.swap && j.reward.options.includes(ui.swap)) { app.innerHTML = `<section class="choice"><h2>${tr("Your relic shelf is full","Túi cổ vật đã đầy")}</h2>
     <p>${tr("Which one do you leave behind for","Bạn bỏ món nào để lấy")} <b>${t(RELICS[ui.swap].name)}</b>?</p>
     ${j.relics.map(k => `<button class="opt" data-act="prize" data-k="${ui.swap}" data-out="${k}">✕　${t(RELICS[k].name)}<small>${kw(t(RELICS[k].text))}</small></button>`).join("")}
     <button class="opt" data-act="unswap">‹　${tr("Pick something else","Chọn món khác")}</button></section>`; return; }
-  app.innerHTML = `<section class="choice">${triumph(S,live(),j.reward.xp,tr("Victory!","Chiến thắng!"),`+${j.reward.xp} XP`,tr)}
-  ${j.reward.fallen?.length?`<p class="warn">${tr("Fallen","Đã gục ngã")} · ${j.reward.fallen.map(k=>C(k).name).join(", ")}</p>`:""}${bondNews(S,j.reward.closer,tr)}${newPages(j.reward.fresh,tr)}${why}
+  app.innerHTML = `<section class="choice">${j.reward.loot ? `<h2>${j.reward.loot==="vault"?tr("The iron door swings open","Cánh cửa sắt mở ra"):tr("The chest opens","Chiếc rương mở ra")}</h2>` : triumph(S,live(),j.reward.xp,tr("Victory!","Chiến thắng!"),`+${j.reward.xp} XP`,tr)}
+  ${j.reward.fallen?.length?`<p class="warn">${tr("Fallen","Đã gục ngã")} · ${j.reward.fallen.map(k=>C(k).name).join(", ")}</p>`:""}${j.reward.loot?"":bondNews(S,j.reward.closer,tr)+newPages(j.reward.fresh,tr)}${why}
   <h3>${tr("Choose one prize for the whole party","Chọn một phần thưởng cho cả đội")}${full?` <small>${tr("(relic shelf full: swap one)","(túi đầy: phải đổi một món)")}</small>`:""}</h3>
   ${j.reward.options.map(k=>{ const with_=matches(k,j.relics); return relic(k,"",with_.length?`<small class="fits">⇄ ${tr("Works well with","Hợp với")} ${with_.map(x=>t(RELICS[x].name)).join(", ")}</small>`:""); }).join("")}
   <button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${tr("+35% HP for everyone","Cả đội hồi 35% máu")}</small></button></section>`;
@@ -205,7 +204,7 @@ function heal(amount) {
   for (const k of live()) J().hp[k] = Math.min(1,hpOf(k)+amount);
 }
 function resume() {
-  const j=J();
+  const j=J(); if(j) oldMaze();
   beginChronicle(S);
   if(j?.encounter && !j.over) {
     ui.battle=j.encounter; ui.screen="setup"; ui.notice=""; return render();
@@ -244,7 +243,7 @@ function townScreen() {
     <div class="goals">${sagaBanner(S,tr,{focus:!hiring,level:lvl(j.main),after:j.daily?"":nextUp(S,tr)})}${tracker(j,tr)}${sideLog(S,tr)}</div><div class="borough">${townMap(j,sel,tr,S.petition && placeOf(S,S.petition),meeting(S)?.place ?? (saga(S).step===2?"marsh":null))}
       <aside id="place" aria-live="polite">${townPanel(sel)}</aside>
       <div class="company">${partyPanel()}
-      ${j.charge || j.sight ? `<p class="tip">${[j.sight && tr("+1 sight next floor","Tầng tới nhìn xa thêm 1 ô"),j.charge && tr("+25 starting charge next battle","Trận tới được ra tay sớm hơn")].filter(Boolean).join(" · ")}</p>`:""}
+      ${j.charge || j.sight ? `<p class="tip">${[j.sight && tr("+1 sight next floor","Tầng tới nhìn trước thêm 1 chặng"),j.charge && tr("+25 starting charge next battle","Trận tới được ra tay sớm hơn")].filter(Boolean).join(" · ")}</p>`:""}
       <details class="gazette"><summary>${tr("The Classifieds","Rao vặt")}</summary>${classifieds()}</details></div>
     </div>`;
 }
@@ -334,200 +333,144 @@ function chooseOption(id,index,who) {
 }
 
 // ---------- Delve ----------
+function layMap(d,j) {
+  const r=REGIONS[d.region]??REGIONS.marsh, n=d.floor, crypt=j.route==="crypt"&&!r.art&&!r.monsters, last=n>=r.floors;
+  enter(d,genMap(r.art ? hash(j.seed+":"+d.region) : j.seed,n,{
+    pool:poolOf(r,n,j.route), rows:r.floors===1?5:6, long:r.floors>2, gentle:!r.monsters&&n===1,
+    captive:n===1 && !r.monsters && !S.unlocked.includes("wick"),
+    boss:last ? r.guardian ?? (crypt?"inspector":"troll") : null,
+    guards:r.guards ?? (crypt?["clerk","slinger"]:["netter"])
+  }));
+  delete d.F;
+}
 function newFloor(n) {
-  const d = J().delve, r = region(), last = n >= r.floors;
-  const F = genFloor(r.art ? hash(J().seed+":"+d.region) : J().seed, n, { crypt:J().route==="crypt", monsters:r.monsters?.[n], guardian:r.guardian, altar: n < r.floors, captive: n === 1 && !r.monsters && (J().daily || !S.unlocked.includes("wick")) ? "wick" : null, boss: last });
-  if(r.art) F.event=null; // Story encounters belong to the three campaign regions.
-  d.sight=J().sight??0; J().sight=0; d.floor = n; d.F = F; d.pos = [...F.entrance]; d.rev = []; d.turn = 0; delete d.noticeTurn; d.gateOpen = false; d.hasKey = false; d.healUsed = false; d.altarUsed = false; d.freed = false; d.eventDone = false;
-  if (S.unlocked.includes("wick")) F.captive=null;
-  progress(S,"find");
-  updateSight();
+  const j=J(), d=j.delve; d.floor=n; d.sight=j.sight??0; j.sight=0;
+  layMap(d,j); updateSight(); progress(S,"find");
 }
-function updateSight() { const d = J().delve, set = new Set(d.rev), rad = (J().personal?.choice===1?1:0) + (d.sight||0) + Math.max(1,sightRadius(isNight(), live().some(k => C(k).nightSight)) - (edict(J().daily)==="fog"?1:0)); reveal(d.F, set, d.pos, rad); d.rev = [...set]; d.rad = rad; }
+// Journeys saved in the old tile maze go on from the same floor. A guardian already met is still the next thing.
+function oldMaze() {
+  const j=J();
+  for(const d of [j?.delve,j?.retreat]) if(d && !d.map) {
+    const boss=d.F?.monsters?.find(m=>m.id==="boss"), beaten=boss && !boss.alive, facing=d===j.delve && j.encounter?.pack?.includes("boss");
+    d.seen=[]; layMap(d,j);
+    if(beaten||facing) Object.assign(d,{at:"end",open:!beaten,trail:["0-0","end"]});
+    look(d,3);
+  }
+}
+function updateSight() { const j=J(); look(j.delve,(j.personal?.choice===1?1:0)+(j.delve.sight||0)+Math.max(1,sightRadius(isNight(),live().some(k=>C(k).nightSight))-(edict(j.daily)==="fog"?1:0))); }
 function enterDelve(id="marsh") {
-  const j = J(); if(!Object.hasOwn(REGIONS,id) || j.loc!=="town" || j.over || j.encounter) return;
+  const j=J(); if(!Object.hasOwn(REGIONS,id) || j.loc!=="town" || j.over || j.encounter) return;
   if(!regionOpen(S,id)) return;
-  dlg.close(); ui.notice=""; j.loc = "delve"; if(j.retreat && (j.retreat.region??"marsh")===id) { j.delve=j.retreat; delete j.retreat; progress(S,"find"); updateSight(); ui.screen="delve"; save(); return render(); } delete j.retreat; j.route = id==="marsh" ? undefined : id; startExpedition(S); errandExpedition(S); j.delve = { region: id, floor: 1, fallen: [], restored: {}, log: [], guest: null }; newFloor(1);
-  j.delve.log.push(tr("Return to the blue portal to retreat.","Quay lại cổng xanh để rút lui.")); ui.screen = "delve"; save(); render();
+  dlg.close(); ui.notice=""; ui.stop=null; j.loc="delve";
+  if(j.retreat && (j.retreat.region??"marsh")===id) { j.delve=j.retreat; delete j.retreat; updateSight(); progress(S,"find"); ui.screen="delve"; save(); return render(); }
+  delete j.retreat; j.route=id==="marsh" ? undefined : id; startExpedition(S); errandExpedition(S);
+  j.delve={region:id,floor:1,fallen:[],restored:{},log:[],guest:null}; newFloor(1);
+  dlogPush(tr("Pick a path. You cannot turn back, but a rest stop lets you leave.","Chọn một lối đi. Không quay đầu được, nhưng tới trạm nghỉ thì có thể rút lui.")); ui.screen="delve"; save(); render();
 }
-let trip=null;
-let zoom=matchMedia("(max-width:600px)").matches;
+const foeLevel=()=>J().delve.floor+region().foeLevel;
+const canRetreat=()=>["start","rest"].includes(nodeOf(J().delve).kind);
 function delveScreen() {
-  const j=J(), d=j.delve, F=d.F;
-  preloadFoes([...F.monsters.map(m=>m.type),...(region().guards??["clerk","netter","slinger"])]);
-  const atGate=d.pos[0]===F.entrance[0] && d.pos[1]===F.entrance[1];
-  const boss=F.monsters.find(m=>m.id==="boss" && m.alive);
-  const destination=d.floor===2&&j.route==="crypt"?tr("Guild vault","Hầm bạc"):tr(...region().name);
-  const objective=boss?tr("Defeat the guardian at the eastern stairs","Hạ trùm ở thang phía đông"):tr("Find the stairs to the east","Tìm cầu thang phía đông");
-  const fallen=d.fallen.filter(f=>!f.gone);
-  const old=$(".grid"), oldMessage=$("#echo")?.textContent;
-  const offsetX=Math.max(0,Math.min(W-7,d.pos[0]-3));
-  const offsetY=Math.max(0,Math.min(H-5,d.pos[1]-2));
-  const buttons=[[0,-1,"▲","Up","Lên"],[-1,0,"◀","Left","Trái"],[0,1,"▼","Down","Xuống"],[1,0,"▶","Right","Phải"]];
-  const countdown=12-d.turn%12;
+  const j=J(), d=j.delve, here=nodeOf(d), open=nexts(d);
+  preloadFoes([...new Set(d.map.nodes.flatMap(n=>n.foes??[]))]);
+  const destination=d.floor===2&&j.route==="crypt"?tr("Guild vault","Hầm bạc"):tr(...region().name), last=d.floor>=lastFloor(j);
+  const fallen=d.fallen.filter(f=>!f.gone), pickd=open.find(n=>n.id===ui.stop) ?? (ui.stop ? nodeOf(d,ui.stop) : null);
+  const go=pickd && open.includes(pickd), resumeHere=d.open || here.kind==="end";
+  const bar=pickd ? `<div class="stop-info"><b>${stopName(d,pickd,tr)}</b>${stopText(d,pickd,tr,foeLevel())}</div>${go?`<button class="primary" data-act="walk">${tr("Go","Đi tới")}</button>`:""}`
+    : resumeHere ? `<div class="stop-info"><b>${stopName(d,here,tr)}</b>${d.open?stopText(d,here,tr,foeLevel()):`<small>${tr("The way is clear.","Đường đã thông.")}</small>`}</div><button class="primary" data-act="visit">${d.open?tr("Continue","Tiếp tục"):tr("Move on","Đi tiếp")}</button>`
+    : `<div class="stop-info"><b>${tr("Choose the next stop","Chọn chặng tiếp theo")}</b><small id="echo">${kw(d.log.at(-1)??"")}</small></div>`;
+  const from=ui.walkedFrom; ui.walkedFrom=null;
   app.innerHTML=`<section class="expedition">
-    <div class="exp-head"><h2>${destination} <small>${d.floor}/${region().floors}</small></h2>
-      <span>${icon(isNight()?"moon":"sun")} ${countdown} ${isNight()?tr("to dawn","bước tới bình minh"):tr("to dusk","bước tới hoàng hôn")}</span></div>
+    <div class="exp-head"><h2>${destination} <small>${tr("floor","tầng")} ${d.floor}/${lastFloor(j)}</small></h2>
+      <span>${icon(isNight()?"moon":"sun")} ${isNight()?tr("Night","Ban đêm"):tr("Day","Ban ngày")} · ${tr(`sight ${d.rad}`,`nhìn trước ${d.rad} chặng`)}</span></div>
     <div class="twolines">${sagaBanner(S,tr)}${tracker(j,tr)}</div><div class="maplay"><section>
-      <div class="bearing"><b>${objective}</b><span>${d.hasKey&&!d.gateOpen?tr("Key found","Đã có chìa"):tr("Sight","Tầm nhìn")+" "+d.rad}</span></div>
-      <div class="map-window ${zoom?"close-view":""}" style="--left:${offsetX*100/W}%;--top:${offsetY*100/H}%">
-        ${floorMap(j,tr,face)}
-      </div>
-      <div class="trail-bar" role="status"><div id="trail"></div><div id="echo">${kw(surroundings(d,tr))}</div>
-        <button class="small" data-act="zoom" aria-pressed="${zoom}">${zoom?tr("Full map","Xem cả bản đồ"):tr("Zoom in","Phóng to")}</button></div>
-      <div class="steer"><div class="dpad">${buttons.map(([dx,dy,g,en,vi])=>`<button data-act="mv" aria-disabled="${F.grid[d.pos[1]+dy]?.[d.pos[0]+dx]!=="."}" data-dx="${dx}" data-dy="${dy}" aria-label="${tr(en,vi)}">${g}</button>`).join("")}</div>
-        <div class="trail-help"><b>${tr("Turn","Lượt")} ${d.turn} · ★ ${score(j)}</b>
-        <p>${tr("Swipe, use arrows or tap a path. Tap a distant tile twice to walk there.","Vuốt, dùng phím mũi tên hoặc chạm ô bên cạnh. Chạm hai lần vào ô xa để đi tới.")}</p></div></div>
+      <div class="bearing"><b>${last?tr("Beat the guardian at the end of the road","Hạ trùm ở cuối đường"):tr("Find a way to the stairs","Tìm đường tới cầu thang")}</b><span>★ ${score(j)}</span></div>
+      <div class="map-window ${j.route==="crypt"&&d.floor===2?"vaulted":""}" style="--scene:url(${new URL(region().art??sceneArt[regionOf(j)],document.baseURI).href})">${pathMap(j,tr,face,pickd?.id)}</div>
+      <div class="stop-bar" role="status">${bar}</div>
     </section>
-    <aside><div class="leader-hud">${face(j.main)}<div><b>${C(j.main).name} · ${Math.round(hpOf(j.main)*100)}% HP</b>
+    <aside><div class="leader-hud">${face(j.main)}<div><b>${C(j.main).name} · ${Math.round(hpOf(j.main)*100)}% ${tr("HP","máu")}</b>
       <small>${tr("Keep your leader alive","Bảo vệ đội trưởng")}</small></div></div>
-      ${atGate?`<button class="return-gate" data-act="retreat">${tr("Retreat · 1 watch","Rút lui · tốn 1 buổi")}</button>`:""}
+      ${canRetreat()?`<button class="return-gate" data-act="retreat">${tr("Retreat · 1 watch","Rút lui · tốn 1 buổi")}</button>`:""}
       ${partyPanel()}
       ${fallen.length?`<p class="warn">${tr("Fallen","Đã gục")} · ${fallen.map(f=>C(f.key).name).join(", ")}</p>`:""}
-      <details class="card atlas-key" open><summary>${tr("Map key","Ký hiệu trên bản đồ")}</summary>${fieldGuide(tr)}
-      <p class="tip">${tr("Monsters move each step. Watch for ambushes. A key, permit or Hilda opens the iron door.","Quái di chuyển sau mỗi bước. Cẩn thận phục kích. Dùng chìa khóa, giấy phép hoặc Hilda để mở cửa sắt.")}</p></details>
+      <details class="card atlas-key" open><summary>${tr("Map key","Ký hiệu trên bản đồ")}</summary>${mapKey(tr)}</details>
       <details class="card"><summary>${tr("Travel log","Nhật ký")}</summary><div id="dlog">${d.log.slice(-10).reverse().map(l=>`<p>${kw(l)}</p>`).join("")}</div></details>
     </aside></div></section>`;
-  if(!reduced && old && d.turn>0) {
-    animateStep(old,$(".grid"));
-    if(d.noticeTurn===d.turn && oldMessage!==$("#echo").textContent) {
-      $("#echo").animate([{color:"#fff196",translate:"0 6px"},{color:"#fff3d3",translate:"0"}],650);
-      $(".leader").animate([{boxShadow:"0 0 6px 1px #fff1a4"},{boxShadow:"0 0 28px 15px #ffe383"},{boxShadow:"0 0 12px #ffed80"}],560);
-    }
-  }
-  if(trip) markPath();
+  if(from && !reduced) animateWalk(from,$(".pathmap"));
+  if(ui.shownStop!==d.floor+d.at) { ui.shownStop=d.floor+d.at; $(".stop.here")?.scrollIntoView({block:"center"}); }
 }
-
-function clearPath(){
-  if(trip) clearTimeout(trip.timer);
-  trip=null;
-  $(".grid")?.querySelectorAll(".trail").forEach(cell=>cell.classList.remove("trail","goal"));
-  $("#trail")?.replaceChildren();
+function dlogPush(m) { J().delve.log.push(m); }
+function chooseStop(id) {
+  const d=J().delve;
+  if(id===d.at) { ui.stop=null; return d.open || nodeOf(d).kind==="end" ? arrive() : render(); }
+  if(ui.stop===id && nexts(d).some(n=>n.id===id)) return walkTo(id);
+  ui.stop=id; render(); $(`.stop[data-id="${id}"]`)?.focus({preventScroll:true});
 }
-function markPath() {
-  for(const [x,y] of trip.steps){
-    const el=$(`.cell[data-x="${x}"][data-y="${y}"]`);
-    el?.classList.add("trail");
-    if(x===trip.x && y===trip.y) el?.classList.add("goal");
-  }
-  $("#trail").innerHTML=`${trip.running?"":`<button data-act="walk">${tr("Walk","Di chuyển")} · ${trip.steps.length}</button>`}
-    <button data-act="cancelwalk">${tr("Stop","Dừng")}</button>`;
-}
-function walk() {
-  if(!trip || ui.screen!=="delve" || dlg.open || document.hidden) return clearPath();
-  const d=J().delve, turn=d.turn, log=d.log.length;
-  const known=d.F.monsters.filter(m=>visibleEnemy(d,m)).map(m=>m.id);
-  const [x,y]=trip.steps.shift();
-  trip.running=true;
-  moveParty(x-d.pos[0],y-d.pos[1]);
-  if(!trip || dlg.open || ui.screen!=="delve" || !trip.steps.length || d.turn===turn || d.log.length!==log) return clearPath();
-  const threat=d.F.monsters.find(m=>visibleEnemy(d,m) && !known.includes(m.id));
-  if(threat) {
-    clearPath();
-    $("#echo").textContent=tr("Path paused · ","Dừng di chuyển · ")+t(FOES[threat.type].name);
-    return;
-  }
-  trip.timer=setTimeout(walk,310);
-}
-function tapTile(x,y) {
-  if(trip?.running) return clearPath();
-  if(trip?.x===x && trip.y===y) return walk();
-  clearPath();
-  const j=J(), d=j.delve, dx=x-d.pos[0], dy=y-d.pos[1];
-  if(!dx&&!dy) return;
-  if(Math.abs(dx)+Math.abs(dy)===1) return moveParty(dx,dy);
-  const steps=exploredRoute(d,x,y,d.gateOpen||d.hasKey||j.items.includes("permit")||live().some(k=>C(k).opensGate));
-  if(!steps.length) {
-    $("#echo").textContent=tr("No explored path to that tile.","Chưa có đường đã khám phá tới ô này.");
-    return;
-  }
-  trip={x,y,steps};
-  markPath();
-}
-
-let swipe, swiped=false;
-app.addEventListener("pointerdown",e=>{
-  swiped=false;
-  swipe=e.target.closest(".grid")&&e.isPrimary?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;
-});
-app.addEventListener("pointercancel",()=>swipe=null);
-app.addEventListener("pointerup",e=>{
-  if(!swipe || swipe.id!==e.pointerId || ui.screen!=="delve")return;
-  const x=e.clientX-swipe.x,y=e.clientY-swipe.y;
-  swipe=null;
-  if(Math.max(Math.abs(x),Math.abs(y))<24)return;
-  clearPath();
-  swiped=true;
-  if(Math.abs(x)>Math.abs(y)) moveParty(Math.sign(x),0);
-  else moveParty(0,Math.sign(y));
-});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)clearPath()});
-function dlogPush(m) { const d=J().delve; d.log.push(m); d.noticeTurn=d.turn; }
-function moveParty(dx, dy) {
-  if (ui.screen !== "delve" || dlg.open || Math.abs(dx)+Math.abs(dy)!==1) return;
-  const j = J(), d = j.delve, F = d.F, nx = d.pos[0] + dx, ny = d.pos[1] + dy;
-  if (nx < 0 || ny < 0 || nx >= W || ny >= H || F.grid[ny][nx] === "#") {
-    sfx("bump");
-    if(!reduced) $(".walker[data-walker=party]")?.animate([{translate:"0"},{translate:`${dx*20}% ${dy*20}%`},{translate:"0"}],150);
-    return;
-  }
-  const at = p => p && p[0] === nx && p[1] === ny;
-  if (F.gate && at(F.gate) && !d.gateOpen) {
-    const opener = live().map(C).find(c => c.opensGate); const permit = j.items.includes("permit");
-    if (d.hasKey) { d.gateOpen = true; sfx("key"); dlogPush(tr("The key turns. The iron door swings open.","Chìa xoay. Cửa sắt mở ra.")); }
-    else if (opener) { d.gateOpen = true; sfx("key"); dlogPush(tr(`${opener.name} opens the iron door with ${opener.knack}.`,`${opener.name} mở cửa sắt bằng ${opener.knack}.`)); }
-    else if (permit) { d.gateOpen = true; sfx("key"); dlogPush(tr("The damp Permit is accepted by the iron door, reluctantly.","Cửa sắt ngửi tờ giấy phép ẩm rồi miễn cưỡng mở ra.")); }
-    else { sfx("bump"); dlogPush(tr("The iron door is locked. Find the key, or bring a Knack or Permit.","Cửa sắt bị khóa. Tìm chìa, hoặc mang theo giấy phép hay người biết mở khóa.")); return render(); }
-  }
-  const mon = F.monsters.find(m => m.alive && m.x === nx && m.y === ny && !m.hidden); if (mon) { return startDelveBattle(mon, "party"); }
-  sfx("step"); d.pos = [nx, ny]; j.steps=(j.steps||0)+1; d.turn++; if (d.turn % 12 === 0) { j.watch++; dlogPush(isNight() ? tr("Night falls. Your sight narrows.","Đêm xuống. Tầm nhìn thu hẹp.") : tr("Dawn breaks. You can see farther.","Bình minh. Tầm nhìn mở rộng.")); }
-  updateSight();
+function walkTo(id) {
+  if(ui.screen!=="delve" || dlg.open) return;
+  const j=J(), d=j.delve, from=d.at; if(!step(d,id)) return;
+  ui.stop=null; ui.walkedFrom=from; sfx("step"); j.steps=(j.steps||0)+1; updateSight();
   const found=progress(S,"find");
   if(found) dlogPush(tr("Your leader found a clue.","Đội trưởng đã tìm thấy manh mối."));
-  if (arrive()) return;
-  const t = touching(F, d.pos); if (t) return startDelveBattle(t.m, "party");
-  const hit = monsterTurn(F, d.pos, J().seed, d.turn, (x, y) => visible(d, x, y)); updateSight();
-  if (hit) return startDelveBattle(hit.m, "monster", hit.seen);
   save(); render();
-  if(found) openNovel();
-
+  if(found) return openNovel();
+  if(reduced) return arrive();
+  const at=d.at; setTimeout(()=>{ if(J()?.delve===d && d.at===at && d.open && !dlg.open && ui.screen==="delve") arrive(); },520);
 }
+// Settles the stop the party stands on. Safe to call again after a reload: nothing is spent until a choice is made.
 function arrive() {
-  const j = J(), d = j.delve, F = d.F, p = d.pos, at = q => q && q[0] === p[0] && q[1] === p[1];
-  if (F.key && at(F.key) && !d.hasKey) { d.hasKey = true; sfx("key"); dlogPush(tr("Rusty key found. The iron gate will open.","Đã nhặt chìa khóa mở cửa sắt.")); }
-  if (at(F.heal) && !d.healUsed) { d.healUsed = true; sfx("heal"); j.hp = {}; dlogPush(tr("Fountain · Party fully healed","Suối hồi máu · Cả đội đầy máu")); }
-  const ch = F.chests.find(c => c.x === p[0] && c.y === p[1] && !c.open);
-  if (ch) { ch.open = true; sfx(ch.kind==="mimic"?"alarm":"chest");
-    const quest=ch.kind!=="mimic" && deed("chest"); if(quest) dlogPush(quest);
-    if (ch.kind === "mimic") { const m = F.monsters.find(m => m.type === "mimic" && m.alive); if (m) { m.hidden = false; dlogPush(tr("The chest is not a chest!","Cái rương không phải là rương!")); render(); startDelveBattle(m, "monster", false, true); return true; } }
-    else if (ch.kind === "supply") { j.hp = Object.fromEntries(live().map(k => [k, Math.min(1, hpOf(k) + 0.3)])); dlogPush(tr("Supplies found · +30% party HP","Tìm thấy lương thực · +30% máu cả đội")); }
-    else { const pool = Object.keys(RELICS).filter(r => !j.relics.includes(r)); if (pool.length) { const r = pool[hash(j.seed + ":chest:" + p) % pool.length]; if(j.relics.length<MAX_RELICS) j.relics.push(r); else { heal(.35); dlogPush(tr("Relic case full. +35% HP instead.","Túi cổ vật đã đầy. Đổi lấy +35% máu.")); return false; } dlogPush(`${tr("Relic found","Tìm thấy cổ vật")}: ${t(RELICS[r].name)}. ${kw(t(RELICS[r].text))}`); } else dlogPush(tr("An empty chest. It apologises.","Rương rỗng. Nó xin lỗi.")); } }
-  if (at(F.event) && !d.eventDone) { save(); render(); showBoard(taleCard(previewTale(j,taleOf(j)),"tale",tr)); return true; }
-  if (at(F.altar) && !d.altarUsed) { save(); render(); openAltar(); return true; }
-  if (F.captive && at(F.captive.pos) && !d.freed) { save(); render(); openCaptive(); return true; }
-  if (at(F.exit)) {
-    if (d.floor < lastFloor(j)) {
-      if(regionOf(j)==="marsh") { j.fork=true; save(); resume(); return true; }
-      heal(.15); newFloor(d.floor+1); sfx("page"); dlogPush(tr(`Floor ${d.floor}. Deeper, and better organised. +15% HP.`,`Tầng ${d.floor}. Sâu hơn, và ngăn nắp hơn. +15% máu.`));
-      save(); render(); return true;
-    }
-    const boss = F.monsters.find(m=>m.id==="boss" && m.alive);
-    if (boss) { startDelveBattle(boss,"party"); return true; }
-    if(j.personal?.stage===2) {
-      save(); render(); openNovel(); return true;
-    }
-    progress(S,"cross");
-    leaveDelve(); finishJourney(true, REGIONS[j.route] ? tr(...REGIONS[j.route].won) :
-      j.route==="crypt" ? tr("The Guild vault opens. The Inspector has filed her own resignation.","Hầm bạc mở ra. Thanh tra đã tự nộp đơn từ chức.") : tr(...REGIONS.marsh.won)); return true;
+  const j=J(), d=j.delve, n=nodeOf(d);
+  if(n.kind==="end") return atEnd(n);
+  if(!d.open) return render();
+  if(n.kind==="chest" && n.foes) dlogPush(tr("The chest is not a chest!","Cái rương không phải là rương!"));
+  if(n.kind==="event" && n.foes) dlogPush(tr("It was a trap!","Hóa ra là bẫy!"));
+  if(n.foes) return startStopBattle(n);
+  if(n.kind==="event") return showBoard(taleCard(previewTale(j,taleOf(j)),"tale",tr));
+  if(n.kind==="rest") return openRest();
+  if(n.kind==="chest") return openLoot("chest",2);
+  if(n.kind==="vault") return openVault();
+  if(n.kind==="captive") return S.unlocked.includes("wick") ? closeStop() : openCaptive();
+}
+function closeStop() { J().delve.open=false; save(); render(); }
+function atEnd(n) {
+  const j=J(), d=j.delve;
+  if(n.foes && d.open) return startStopBattle(n);
+  if(!n.foes) {
+    d.open=false;
+    if(regionOf(j)==="marsh") { j.fork=true; save(); return resume(); }
+    heal(.15); newFloor(d.floor+1); sfx("page"); dlogPush(tr(`Floor ${d.floor}. Deeper, and better organised. +15% HP.`,`Tầng ${d.floor}. Sâu hơn, và ngăn nắp hơn. +15% máu.`));
+    save(); return render();
   }
-  return false;
+  if(j.personal?.stage===2) { save(); render(); return openNovel(); }
+  progress(S,"cross");
+  leaveDelve(); finishJourney(true, REGIONS[j.route] ? tr(...REGIONS[j.route].won) :
+    j.route==="crypt" ? tr("The Guild vault opens. The Inspector has filed her own resignation.","Hầm bạc mở ra. Thanh tra đã tự nộp đơn từ chức.") : tr(...REGIONS.marsh.won));
 }
-function openAltar() {
-  const d = J().delve, fall = d.fallen.filter(f => !f.gone && !d.restored[f.key] && !f.noRestore);
-  dlgbody.innerHTML = `<h2>${tr("Restoration altar","Bàn thờ hồi sinh")}</h2><p>${tr("Clause 7 is carved in the stone.","Trên đá khắc dòng chữ: Điều 7.")} <i>${tr("Any adventurer who expires upon the Premises shall be restored for the purposes of continued liability.","Ai lỡ chết trong khu vực này sẽ được cho sống lại để đóng phạt cho đủ.")}</i> ${tr("Once per delve per character. Your leader cannot be restored.","Mỗi người chỉ được hồi sinh một lần mỗi chuyến. Đội trưởng thì không.")}</p>` +
-    (fall.length ? fall.map(f => `<button class="opt" data-act="restore" data-k="${f.key}">${tr("Sign the clause for","Hồi sinh")} ${C(f.key).name}<small>${tr("Returns at half HP. If they fall again this delve, they are gone for this journey.","Sống lại với nửa máu. Nếu gục lần nữa trong chuyến này, họ sẽ rời hành trình.")}</small></button>`).join("") : `<p class="tip">${tr("Nobody has fallen. The sign reads: No refunds.","Chưa ai gục. Tấm biển ghi: Không hoàn tiền.")}</p>`) + `<p><button data-act="declinealtar">${tr("Decline","Bỏ qua")}</button></p>`;
-  dlg.showModal();
+// Relics lying about. The reward screen does the choosing, as after a fight.
+function openLoot(kind,count) {
+  const j=J(), d=j.delve, pool=Object.keys(RELICS).filter(k=>!j.relics.includes(k)), options=[];
+  while(pool.length && options.length<count) options.push(pool.splice(hash(`${j.seed}:${kind}:${d.floor}:${d.at}:${options.length}`)%pool.length,1)[0]);
+  const quest=deed("chest"); if(quest) dlogPush(quest);
+  sfx("chest"); d.open=false; j.reward={loot:kind,xp:0,options}; save(); resume();
 }
+const opener=()=>live().map(C).find(c=>c.opensGate)?.name ?? (J().items.includes("permit") ? tr("The damp permit","Tờ giấy phép ẩm") : null);
+function openVault() {
+  const who=opener();
+  showBoard(`<h2>${tr("The iron door","Cánh cửa sắt")}</h2><p>${tr("Behind the bars, three relics on velvet cushions. The lock clears its throat and asks for papers.","Sau song sắt là ba món cổ vật nằm trên đệm nhung. Ổ khóa hắng giọng đòi xem giấy tờ.")}</p>
+    ${who?`<button class="opt" data-act="vault">${who} ${tr("opens it","mở được cửa")}<small>${tr("Sure thing.","Chắc chắn thành công.")}</small></button>`
+      :checkOption(tr("Force the door","Phá cửa"),{skill:"force",need:6,allowed:true,testers:testers(J(),"force",6)},"vault",0,tr,tr(" · if it fails, the one who tried gets hurt"," · thất bại thì người thử bị thương"))}
+    <button class="opt" data-act="skipstop">${tr("Leave it","Bỏ qua")}<small>${tr("Walk on. Nothing lost.","Đi tiếp. Không mất gì.")}</small></button>`);
+}
+const REST=.5, WAKE=.2;
+const drill=()=>battleXp(2,foeLevel());
+function openRest() {
+  const d=J().delve, fall=d.fallen.filter(f=>!f.gone && !d.restored[f.key] && !f.noRestore);
+  showBoard(`<h2>${tr("Rest stop","Trạm nghỉ")}</h2><p>${tr("A small fire, a spring and a stone carved with Clause 7. There is time for one thing.","Một đống lửa nhỏ, một dòng suối và phiến đá khắc Điều 7. Chỉ đủ thời gian làm một việc.")}</p>
+    <button class="opt" data-act="rest" data-k="sleep">♥　${tr("Sleep by the fire","Ngủ bên đống lửa")}<small>${tr("Everyone heals 50%.","Cả đội hồi 50% máu.")}</small></button>
+    <button class="opt" data-act="rest" data-k="train">▲　${tr("Train","Tập luyện")}<small>${tr(`+${drill()} XP for everyone, no healing.`,`Cả đội nhận ${drill()} XP, không hồi máu.`)}</small></button>
+    ${fall.map(f=>`<button class="opt" data-act="restore" data-k="${f.key}">☀　${tr("Bring back","Gọi dậy")} ${C(f.key).name}<small>${tr("Returns at half HP and the others heal 20%. Falling again on this expedition means gone for the journey.","Sống lại với nửa máu, những người khác hồi 20%. Gục lần nữa trong chuyến này là rời hẳn hành trình.")}</small></button>`).join("")}
+    <p class="tip">${tr("Whatever you choose, half a day passes: day turns to night and night to day.","Chọn gì thì cũng hết một buổi: ngày thành đêm, đêm thành ngày.")}</p>`);
+}
+function endRest(line) { const j=J(); j.watch++; j.delve.open=false; dlogPush(line); updateSight(); dlg.close(); save(); render(); }
 function openCaptive() {
   dlgbody.innerHTML = `<h2>${tr("A captive","Có người mắc lưới")}</h2><p>${tr("A frog net, a muffled voice and a polite note: “Please do not leave me.” A goblin named Wick is tangled inside. Two frogs guard the knot.","Một tấm lưới ếch, một giọng nói nghẹt và mẩu giấy lịch sự: “Xin đừng bỏ tôi lại.” Yêu tinh Wick mắc kẹt bên trong. Hai con ếch đứng gác bên cạnh.")}</p>
   ${checkOption(tr("Slip the net loose quietly","Lặng lẽ gỡ lưới"),{skill:"nimble",need:6,allowed:true,testers:testers(J(),"nimble",6)},"rescue",0,tr,tr(" · if it fails, the captors wake"," · thất bại thì bọn ếch tỉnh dậy"))}
@@ -552,17 +495,10 @@ function startSetup(b) {
   ui.battle = j.encounter = { ...b, party, sel: null, lethal: b.kind === "delve" }; ui.screen = "setup"; save(); render();
   if(b.kind==="delve" && !reduced) encounterIntro($("#stagebox"),b,tr);
 }
-function startDelveBattle(m, by, seen = true, forced = false) {
-  const j = J(), d = j.delve, F = d.F; if (m.hidden) m.hidden = false;
-  const pack = F.monsters.filter(x => x.alive && (x === m || Math.abs(x.x - m.x) + Math.abs(x.y - m.y) <= 2) && !x.hidden).slice(0, 3);
-  if (!pack.includes(m)) pack.unshift(m); const sneak = by === "party" && !m.noticed && m.behavior !== "boss" && m.behavior !== "ambusher", ambush = by === "monster" && !seen;
-  const head = sneak ? { 0: 30, 1: 0 } : ambush || forced ? { 0: 0, 1: 30 } : { 0: 0, 1: 0 };
-  const group=pack.slice(0,3), foes=group.map(x=>x.type);
-  if(group.some(x=>x.id==="boss")) {
-    if(foes.length<2) foes.push(region().guards?.[0] ?? (j.route==="crypt"?"clerk":"netter"));
-    if(j.route!=="bridge" && foes.length<3) foes.push(region().guards?.[1] ?? "slinger");
-  }
-  startSetup({ foes, lvl: d.floor + region().foeLevel, kind: "delve", pack: group.map(x => x.id), headStart: head, start: sneak ? "Sneak attack: your party starts with a head start." : ambush || forced ? "Ambush! The enemy starts with a head start." : "A normal start." });
+function startStopBattle(n) {
+  const elite=n.kind==="elite", ambush=n.kind==="event"||n.kind==="chest";
+  startSetup({ foes:[...n.foes], lvl:foeLevel()+(elite?1:0), kind:"delve", elite, ...(elite?{foeHp:1.15}:{}), headStart:n.nap?{0:30,1:0}:ambush?{0:0,1:30}:{0:0,1:0},
+    start:n.nap ? "Sneak attack: your party starts with a head start." : ambush ? "Ambush! The enemy starts with a head start." : "A normal start." });
 }
 function curSetup() { const b = ui.battle; const s = buildSetup(b.party, b.foes, { lvl: b.lvl, relics: J().relics, foeHp: (J().daily ? 1.2 : 1) * (J().route==="crypt" && b.kind==="delve" ? 1.3 : 1) * (b.foeHp ?? 1) });
   for (const u of s.units) if (u.side) u.name = t(u.name);
@@ -639,7 +575,7 @@ function battleScreen() {
   ${presentationSettings(set)}<span class="tip" id="tick"></span></div>
   <div id="status-list"></div><div class="log card" id="log" aria-live="polite"></div><div id="after"></div>`;
   fitStage($("#stagebox")); if(innerHeight<500) $("#stagebox").scrollIntoView({block:"nearest"});
-  const opts = { seed: hash(J().seed + ":" + (b.node ?? b.pack?.join("")) + ":" + J().watch), night: isNight() || !!b.dark, lethal: b.lethal, headStart: b.headStart, relics: J().relics, stand: standOf(S), habits: habitsIn(S,b.party.map(p=>p.key)) };
+  const opts = { seed: hash(J().seed + ":" + (b.node ?? J().delve.floor + J().delve.at) + ":" + J().watch), night: isNight() || !!b.dark, lethal: b.lethal, headStart: b.headStart, relics: J().relics, stand: standOf(S), habits: habitsIn(S,b.party.map(p=>p.key)) };
   if(edict(J().daily)==="rush") opts.headStart={0:b.headStart?.[0]||0,1:20+(b.headStart?.[1]||0)};
   if (J().charge) opts.headStart={0:(opts.headStart?.[0]||0)+J().charge,1:opts.headStart?.[1]||0};
   if (helps(S,"winding")) opts.headStart={0:(opts.headStart?.[0]||0)+10,1:opts.headStart?.[1]||0};
@@ -665,10 +601,10 @@ function finishBattle(res) {
   b.party.forEach((p, i) => { const u = party[i]; j.hp[p.key] = u.alive ? Math.max(0.05, u.hp / u.maxHp) : 0.3; if (!u.alive) { if (b.kind === "delve") { if (u.isMain) mainDied = true; else { const d = j.delve; const noRestore = !!d.restored[p.key]; d.fallen.push({ key: p.key, noRestore }); j.party = j.party.filter(k => k !== p.key); j.bench = j.bench.filter(k => k !== p.key); if (noRestore) { d.fallen[d.fallen.length - 1].gone = true; j.deceased.push(p.key); html += `<p>${C(p.key).name} ${tr("falls again: Deceased on the spot.","gục lần nữa: qua đời tại chỗ.")}</p>`; } else html += `<p>${kw("[[Fallen]]")}: ${C(p.key).name} ${tr("is out of the fight.","rời trận.")}</p>`; } } } });
   if (mainDied) { sfx("lose"); return finishJourney(false, tr(`${C(j.main).name} fell in the ${region().name[0]} fighting `,`${C(j.main).name} gục ngã tại ${region().name[1]} khi đấu với `)+guardianName(b,t)+".",why); }
   if (res.result==="victory" ? !replay?.speed : true) sfx(res.result==="victory"?"win":"lose");
-  if (res.result === "victory") { const xp = b.xp ?? battleXp(b.foes.length, b.lvl), gain = Object.fromEntries(live().map(k => [k, b.kind === "town" && !(b.cup >= 0) ? arenaXp(j.xp[k], xp, arenaLevel(S)) : xp])); if(live().some(k=>levelAt((j.xp[k]??0)+gain[k])>lvl(k))) setTimeout(()=>sfx("level"),1500);
+  if (res.result === "victory") { const xp = b.xp ?? Math.round(battleXp(b.foes.length, b.lvl) * (b.elite ? 1.5 : 1)), gain = Object.fromEntries(live().map(k => [k, b.kind === "town" && !(b.cup >= 0) ? arenaXp(j.xp[k], xp, arenaLevel(S)) : xp])); if(live().some(k=>levelAt((j.xp[k]??0)+gain[k])>lvl(k))) setTimeout(()=>sfx("level"),1500);
     live().forEach(k => (j.xp[k] = (j.xp[k] ?? 0) + gain[k]));
     const closer=shareWin(S,live()), fresh=recordBeasts(S,b.foes);
-    if (b.kind === "town") j.done[b.node] = true; else { const d = j.delve; b.pack.forEach(id => { const m = d.F.monsters.find(x => x.id === id); if (m) m.alive = false; }); if (b.captors) freeWick(); }
+    if (b.kind === "town") j.done[b.node] = true; else { j.delve.open = false; if (b.captors) freeWick(); if (b.elite) heal(.2); }
     if (b.kind === "delve") {
       j.kills=(j.kills||0)+b.foes.length;
       const quest=deed("kill"); if(quest) dlogPush(quest);
@@ -682,7 +618,7 @@ function finishBattle(res) {
     j.watch++; const most = Math.max(...Object.values(gain));
     const cup=b.cup>=0 ? cupResult(b.cup,winMatch(S,b.cup,hash(j.seed+":cup:"+b.cup)),t,tr) : "";
     html = triumph(S,live(),gain,tr("Victory!","Chiến thắng!"),most ? cup ? `+${most} XP` : `+${most} XP · ${tr(`The Arena teaches up to level ${arenaLevel(S)}.`,`Đấu trường dạy được tới cấp ${arenaLevel(S)}.`)}` : tr(`Nothing left to learn here past level ${arenaLevel(S)}. Real fights are outside town.`,`Từ cấp ${arenaLevel(S)} ở đây không còn gì để học. Muốn lên cấp nữa phải ra ngoài thị trấn.`),tr)+cup+newPages(fresh,tr)+bondNews(S,closer,tr)+html; }
-  else { if (b.kind === "delve") { const d = j.delve; b.pack?.forEach(id => { const m = d.F.monsters.find(x => x.id === id); if (m && m.id!=="boss") m.alive = false; }); } if (b.kind === "town") j.node = j.prev;
+  else { if (b.kind === "delve" && nodeOf(j.delve).kind !== "end") j.delve.open = false; if (b.kind === "town") j.node = j.prev;
     html = `<div class="card"><h3>${res.result === "defeat" ? tr("Humiliated","Muối mặt") : tr("A Standoff","Bất phân thắng bại")}</h3><p>${res.result === "defeat" ? tr("The party limps back to the last safe place, embarrassed but alive.","Cả đội tập tễnh về chỗ an toàn, xấu hổ nhưng còn sống.") : tr("Time ran out ([[Standoff]]). Both sides wander off.","Hết giờ ([[Standoff]]). Hai bên tản đi.")}</p></div>`.replace(/\[\[(.+?)\]\]/g, (_, w) => kw(`[[${w}]]`)); }
   $(".statusbar").hidden=true; $("#after").innerHTML = `${html}${whyBox(why, res.result==="victory"?tr("How it went","Trận vừa rồi"):tr("Why it was lost","Vì sao chưa thắng"))}<p><button class="primary" data-act="afterbattle">${tr("Continue","Tiếp tục")}</button></p>`; save(); $("#after").scrollIntoView({block:"nearest"});
 }
@@ -693,7 +629,7 @@ function endScreen() {
   app.innerHTML = `<div class="paper card"><div class="mast">${tr("The Daily Misfortune","Vận Rủi Hằng Ngày")}</div><h2>${o.win ? tr(...(REGIONS[j.route]??REGIONS.marsh).title) : tr(`${C(j.main).name.toUpperCase()} FALLS`,`${C(j.main).name.toUpperCase()} GỤC NGÃ`)}</h2>
   ${j.personal?.stage===4 ? `<div class="finale"><h3>✦ ${tr(...chronicles[j.main].title)}</h3><button data-act="personal">${tr("Read your ending","Đọc kết cục của bạn")}</button></div>`:""}
   ${saga(S).step===3?`<div class="finale"><h3>★ ${tr("Main story","Cốt truyện chính")} · ${tr(...sagaChapter(S).title)}</h3><button class="primary" data-act="saga">${tr("Decide what happens next","Quyết định chuyện tiếp theo")}</button></div>`:""}
-  ${fallCard(S,tr)}<p>${o.how}</p>${errandLetter(S,tr)}${o.why?whyBox(o.why,tr("What went wrong","Vì sao thua")):""}<h3>★ ${score(j)} · ${j.kills||0} ${tr("foes","địch")} · ${j.steps||0} ${tr("steps","bước")}</h3>${!o.win ? `<p><i>${tr("Epitaph","Văn bia")}:</i> ${o.epitaph ? o.epitaph : tr("choose how your leader is remembered:","chọn cách đội trưởng được nhớ tới:")}</p>${o.epitaph ? "" : [tr("Brave, mostly.","Dũng cảm, gần như vậy."), tr("Late, as usual.","Tới muộn, như mọi khi."), tr("Owed an apology.","Đáng được xin lỗi.")].map(e => `<button class="small" data-act="epitaph" data-e="${e}">${e}</button>`).join(" ")}` : ""}
+  ${fallCard(S,tr)}<p>${o.how}</p>${errandLetter(S,tr)}${o.why?whyBox(o.why,tr("What went wrong","Vì sao thua")):""}<h3>★ ${score(j)} · ${j.kills||0} ${tr("foes","địch")} · ${j.steps||0} ${tr("stops","chặng")}</h3>${!o.win ? `<p><i>${tr("Epitaph","Văn bia")}:</i> ${o.epitaph ? o.epitaph : tr("choose how your leader is remembered:","chọn cách đội trưởng được nhớ tới:")}</p>${o.epitaph ? "" : [tr("Brave, mostly.","Dũng cảm, gần như vậy."), tr("Late, as usual.","Tới muộn, như mọi khi."), tr("Owed an apology.","Đáng được xin lỗi.")].map(e => `<button class="small" data-act="epitaph" data-e="${e}">${e}</button>`).join(" ")}` : ""}
   <h3>${tr("The Archive keeps it all","Những gì bạn giữ được")}</h3><p class="tip">${tr(`Kept: ${S.unlocked.length} heroes, their callings and your scores. Reset: levels, relics, items and the party.`,`Còn nguyên: ${S.unlocked.length} nhân vật đã mở khóa, con đường thăng tiến, cốt truyện và điểm số. Bắt đầu lại từ đầu: cấp độ, cổ vật, vật phẩm và đội hình.`)}</p>
   ${S.wary.length ? `<h3>${tr("Corrections (next journey)","Đính chính (hành trình sau)")}</h3>${(S.pendingReissue ?? []).map(k => `<p class="tip">${C(k).name} ${tr("will be reissued by the Guild (Form 7-B) and is Wary: make amends before they join you again.","sẽ trở lại ở hành trình sau nhưng còn dè chừng. Hãy làm hòa trước khi rủ họ đi tiếp.")}</p>`).join("")}` : ""}
   ${o.win && !j.daily?`<p><button class="primary" data-act="onward">${tr("Carry on with this party","Đi tiếp với đội này")}</button><br><small class="tip">${tr("Back to Mudwick, healed, keeping levels and relics. The risk stays real.","Về thị trấn, hồi đầy máu, giữ cấp độ và cổ vật. Đội trưởng vẫn có thể gục ở chuyến sau.")}</small></p>`:""}
@@ -825,9 +761,8 @@ function swapSave(change) {
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, j = J();
   if(el.closest(".ledger")) dlg.close();
-  if(!["mv","cell","walk","enterdelve","ascend","fight","go"].includes(a)) sfx(["nextline","prevline","board","story","sidequest","inspect","book","personal","beasts","errandend"].includes(a)?"page":"tap");
+  if(!["stop","walk","enterdelve","ascend","fight","go"].includes(a)) sfx(["nextline","prevline","board","story","sidequest","inspect","book","personal","beasts","errandend"].includes(a)?"page":"tap");
   if (ui.screen === "setup" && ["unit", "tile", "peek"].includes(a)) { setupClick(e); return; }
-  if(trip && a!=="cell" && a!=="walk") clearPath();
   switch (a) {
     case "board":
       ui.group=Number(el.dataset.group??ui.group??0);
@@ -864,7 +799,7 @@ document.addEventListener("click", e => {
       if (!j.fork) break;
       j.route=el.dataset.k; j.fork=false;
       if(j.route==="bridge") heal(.25);
-      newFloor(2); dlogPush(tr("A new floor. Reach the eastern stairs.","Tầng mới. Tìm cầu thang phía đông.")); save(); resume(); break;
+      newFloor(2); dlogPush(tr("A new floor. The guardian waits at the end.","Tầng mới. Trùm đợi ở cuối đường.")); save(); resume(); break;
     case "unswap": ui.swap=null; render(); break;
     case "prize": {
       const k=el.dataset.k;
@@ -874,7 +809,7 @@ document.addEventListener("click", e => {
       else if (j.relics.length<MAX_RELICS) j.relics.push(k);
       else if (j.relics.includes(el.dataset.out)) j.relics.splice(j.relics.indexOf(el.dataset.out),1,k);
       else { ui.swap=k; render(); window.scrollTo(0,0); break; }
-      ui.swap=null; j.reward=null; save(); resume(); break;
+      ui.swap=null; j.reward=null; save(); resume(); if(ui.screen==="delve" && !j.delve.open && nodeOf(j.delve).kind==="end") atEnd(nodeOf(j.delve)); break;
     }
     case "inspect": if(ui.screen==="pick" && j.offers.includes(el.dataset.k)) showBoard(dossier(el.dataset.k,tr)); break;
     case "main": dlg.close(); pickMain(el.dataset.k); break;
@@ -882,7 +817,7 @@ document.addEventListener("click", e => {
       const arc=chronicles[j.main];
       if(j.personal.stage===0 && ui.screen==="delve"){
         info(`<h2>${tr(...arc.title)}</h2><p>${tr(...arc.motive)}</p>
-        <p>${tr("Return to town via the blue portal to speak with","Về thị trấn qua cổng xanh để gặp")} ${C(arc.witness).name}.</p>`);
+        <p>${tr("Retreat from a rest stop and go back to town to speak with","Rút lui ở trạm nghỉ rồi về thị trấn để gặp")} ${C(arc.witness).name}.</p>`);
         break;
       }
       if(j.personal.stage===0 && ui.screen==="town") {
@@ -908,9 +843,9 @@ document.addEventListener("click", e => {
     case "onward": onward(); break;
     case "tale": {
       const d=j.delve;
-      if(!d || d.eventDone || !d.F.event?.every((v,i)=>v===d.pos[i])) break;
+      if(!d?.open || nodeOf(d).kind!=="event") break;
       const tale=taleOf(j), result=settleTale(S,tale,Number(el.dataset.i),roll,el.dataset.who);
-      if(result) { d.eventDone=true; updateSight(); }
+      if(result) { d.open=false; d.tales=(d.tales??0)+1; updateSight(); }
       finishTale(result,tale); break;
     }
     case "townscene": {
@@ -934,7 +869,7 @@ document.addEventListener("click", e => {
       if(progress(S,"choose",Number(el.dataset.i))){
         if(j.delve) updateSight();
         save();
-        if(j.delve?.floor===lastFloor(j) && j.delve.F.exit.every((v,i)=>v===j.delve.pos[i])) { dlg.close(); arrive(); }
+        if(j.delve && !j.delve.open && j.delve.floor===lastFloor(j) && nodeOf(j.delve).kind==="end") { dlg.close(); arrive(); }
         else {render();openNovel();}
       }
       break;
@@ -973,18 +908,36 @@ document.addEventListener("click", e => {
     case "usecode": if(ui.incoming) swapSave(()=>{ replaceSave({...ui.incoming,settings:{...S.settings}}); return true; }); break;
     case "oldsave": swapSave(bringBack); break;
     case "settings": dlgbody.innerHTML = `<h2>${tr("Settings","Cài đặt")}</h2><p class="tip">${tr("Sound and battle display. They never change a result.","Chỉnh âm thanh và cách xem trận đấu. Không làm thay đổi thắng thua.")}</p>${soundSettings()}${motionSetting()}${presentationSettings(S.settings,"2")}<p><button data-act="transfer">⇄ ${tr("Play on another device","Chơi tiếp trên máy khác")}</button></p><p><button class="primary" data-act="closedlg">${tr("Done","Xong")}</button></p>`; dlg.showModal(); break;
-    case "mv": moveParty(Number(el.dataset.dx), Number(el.dataset.dy)); break;
-    case "cell": if(swiped && e.detail) break; tapTile(Number(el.dataset.x),Number(el.dataset.y)); break;
-    case "walk": walk(); break;
-    case "zoom": zoom=!zoom; render(); break;
-    case "cancelwalk": break;
-    case "retreat": { const d = j.delve, fall = d.fallen.filter(f => !f.gone); dlgbody.innerHTML = `<h2>${tr("Retreat","Rút lui")}</h2><p>${tr("You leave through the blue portal. XP, relics and loot are kept. It costs a watch.","Bạn ra khỏi đây qua cổng xanh. XP, cổ vật và đồ nhặt được vẫn giữ. Tốn một buổi.")}</p>${fall.length ? `<p class="warn">${tr("Fallen companions will be gone for this journey","Đồng đội đã gục sẽ rời hành trình này")}: ${fall.map(f => C(f.key).name).join(", ")}.</p>` : ""}<p><button class="primary" data-act="doretreat">${tr("Retreat","Rút lui")}</button> <button data-act="closedlg">${tr("Stay","Ở lại")}</button></p>`; dlg.showModal(); break; }
-    case "doretreat": dlg.close(); leaveDelve(true); j.node = "tavern"; save(); render(); break;
-    case "restore": { const d = j.delve, k = el.dataset.k; const f = d.fallen.find(x => x.key === k && !x.gone); d.fallen = d.fallen.filter(x => x !== f); d.restored[k] = true; j.hp[k] = 0.5; if (j.party.length < 2) j.party.push(k); else j.bench.push(k); d.altarUsed = true; sfx("ascend"); dlogPush(`${C(k).name} ${tr("is restored at half HP. (Clause 7)","sống lại với nửa máu. (Điều 7)")}`); dlg.close(); save(); render(); break; }
-    case "declinealtar": dlg.close(); save(); render(); break;
+    case "stop": if(ui.screen==="delve") chooseStop(el.dataset.id); break;
+    case "walk": if(ui.stop) walkTo(ui.stop); break;
+    case "visit": if(ui.screen==="delve") arrive(); break;
+    case "skipstop": dlg.close(); closeStop(); break;
+    case "vault": {
+      if(!j.delve?.open || nodeOf(j.delve).kind!=="vault") break;
+      const who=opener(); dlg.close();
+      if(who) { sfx("key"); openLoot("vault",3); break; }
+      const c=attempt(j,"force",6,(hash(`${j.seed}:vault:${j.delve.floor}:${j.delve.at}`)%6)+1,el.dataset.who), line=`${C(c.who).name}: 🎲 ${c.die}${c.mod?` + ${c.mod} = ${c.total}`:""}`;
+      if(c.ok) { sfx("key"); openLoot("vault",3); break; }
+      knock(j,c.who,-.12); j.xp[c.who]=(j.xp[c.who]??0)+LESSON; j.delve.open=false; sfx("bump");
+      dlogPush(tr(`${line}. The door wins. ${C(c.who).name} is hurt but learns something (+${LESSON} XP).`,`${line}. Cánh cửa thắng. ${C(c.who).name} bị thương nhưng rút ra bài học (+${LESSON} XP).`)); save(); render(); break;
+    }
+    case "rest": {
+      if(!j.delve?.open || nodeOf(j.delve).kind!=="rest") break;
+      if(el.dataset.k==="sleep") { heal(REST); sfx("heal"); endRest(tr("A good sleep. +50% HP.","Ngủ một giấc ngon. +50% máu.")); }
+      else { const xp=drill(); live().forEach(k=>j.xp[k]=(j.xp[k]??0)+xp); sfx("level"); endRest(tr(`Training done. +${xp} XP each.`,`Tập xong. Mỗi người +${xp} XP.`)); }
+      break;
+    }
+    case "retreat": { const d = j.delve, fall = d.fallen.filter(f => !f.gone); dlgbody.innerHTML = `<h2>${tr("Retreat","Rút lui")}</h2><p>${tr("You go back to town. XP, relics and loot are kept, and you can continue from this stop later. It costs a watch.","Bạn về thị trấn. XP, cổ vật và đồ nhặt được vẫn giữ, lần sau đi tiếp từ chính chặng này. Tốn một buổi.")}</p>${fall.length ? `<p class="warn">${tr("Fallen companions will be gone for this journey","Đồng đội đã gục sẽ rời hành trình này")}: ${fall.map(f => C(f.key).name).join(", ")}.</p>` : ""}<p><button class="primary" data-act="doretreat">${tr("Retreat","Rút lui")}</button> <button data-act="closedlg">${tr("Stay","Ở lại")}</button></p>`; dlg.showModal(); break; }
+    case "doretreat": if(!j.delve || !canRetreat()) break; dlg.close(); leaveDelve(true); j.node = "tavern"; save(); render(); break;
+    case "restore": {
+      const d=j.delve, k=el.dataset.k, f=d?.open && nodeOf(d).kind==="rest" && d.fallen.find(x=>x.key===k && !x.gone && !x.noRestore); if(!f) break;
+      heal(WAKE); d.fallen=d.fallen.filter(x=>x!==f); d.restored[k]=true; j.hp[k]=.5;
+      if(j.party.length<2) j.party.push(k); else j.bench.push(k);
+      sfx("ascend"); endRest(`${C(k).name} ${tr("is restored at half HP. (Clause 7)","sống lại với nửa máu. (Điều 7)")}`); break;
+    }
     case "rescue": { dlg.close(); const d = j.delve, how = el.dataset.how ?? "quiet"; const c = attempt(j, "nimble", 6, (hash(j.seed + ":rescue") % 6) + 1, el.dataset.who), r = `${C(c.who).name}: 🎲 ${c.die}${c.mod ? ` + ${c.mod} = ${c.total}` : ""}`;
-      if (how === "quiet" && c.ok) { dlogPush(`${r}. `+tr("The net comes loose without a sound.","Tấm lưới tuột ra không một tiếng động.")); freeWick(); save(); render(); }
-      else { if (how === "quiet") dlogPush(`${r}. `+tr("The captors wake!","Bọn canh giữ tỉnh dậy!")); startSetup({ foes: ["netter", "netter"], lvl: 1, kind: "delve", pack: [], captors: true, headStart: how === "quiet" ? { 0: 0, 1: 30 } : { 0: 0, 1: 0 }, start: "Frog Captors." }); } break; }
+      if (how === "quiet" && c.ok) { dlogPush(`${r}. `+tr("The net comes loose without a sound.","Tấm lưới tuột ra không một tiếng động.")); d.open = false; freeWick(); save(); render(); }
+      else { if (how === "quiet") dlogPush(`${r}. `+tr("The captors wake!","Bọn canh giữ tỉnh dậy!")); startSetup({ foes: ["netter", "netter"], lvl: 1, kind: "delve", captors: true, headStart: how === "quiet" ? { 0: 0, 1: 30 } : { 0: 0, 1: 0 }, start: "Frog Captors." }); } break; }
     case "style": { const k = el.dataset.k; j.styles[k] = Number(el.dataset.i); const p = ui.battle.party.find(x => x.key === k); p.styleIndex = Number(el.dataset.i); const h = C(k).styles[p.styleIndex].home; if (!ui.battle.party.some(q => q !== p && q.col === h[0] && q.row === h[1])) { p.col = h[0]; p.row = h[1]; } render(); break; }
     case "tryult": {
       const key=el.dataset.k, hero=C(key);
@@ -1028,12 +981,14 @@ document.addEventListener("keydown", e => {
   if(replay && ui.screen==="setup" && $("#cutin")?.classList.contains("on") && [" ","Escape"].includes(e.key)){replay.skipCut=true; e.preventDefault(); return;}
   if (replay && ui.screen === "battle" && (e.key === " " || e.key === "Escape")) { if (replay) { replay.skipCut = true; if (e.key === "Escape") { replay.speed = 0; replay.paused = false; } } e.preventDefault(); return; }
   if (ui.screen==="delve" && !dlg.open && e.target.tagName!=="SELECT") {
-    if(e.key==="Escape") clearPath();
-    if((e.key==="Enter" || e.key===" ") && e.target.matches(".cell.path")) { e.preventDefault(); e.target.click(); return; }
-    const m = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] }[e.key]; if (m) { e.preventDefault(); clearPath(); moveParty(...m); } }
+    const way=nexts(J().delve), i=way.findIndex(n=>n.id===ui.stop), turn={ArrowLeft:-1,a:-1,ArrowRight:1,d:1}[e.key];
+    if(e.key==="Escape" && ui.stop) { ui.stop=null; render(); }
+    if(turn && way.length) { e.preventDefault(); ui.stop=way[i<0 ? (turn>0?0:way.length-1) : (i+turn+way.length)%way.length].id; render(); $(`.stop[data-id="${ui.stop}"]`)?.focus({preventScroll:true}); }
+    if(["ArrowDown","s"].includes(e.key)) { e.preventDefault(); if(i>=0) walkTo(ui.stop); else if(way.length===1) walkTo(way[0].id); else if(!way.length) arrive(); }
+  }
 });
 document.addEventListener("click", e => { if (e.target.closest("#cutin")) replay && (replay.skipCut = true); });
 dlg.addEventListener("cancel",()=>{ if (ui.screen==="town") render(); });
 try { resume(); sessionStorage.removeItem(TRIAL); }
 catch(e) { if(!undoTrial()) throw e; }
-if (["localhost","127.0.0.1"].includes(location.hostname)) window.__p = { nowPlaying, S: () => S, ui: () => ui, J, moveParty, startDelveBattle, enterDelve, finishJourney, save, render };
+if (["localhost","127.0.0.1"].includes(location.hostname)) window.__p = { nowPlaying, S: () => S, ui: () => ui, J, walkTo, arrive, enterDelve, finishJourney, save, render };

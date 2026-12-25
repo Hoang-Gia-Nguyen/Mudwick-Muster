@@ -1,111 +1,78 @@
 import {trace} from "./engine/chronicle.js";
-import { W, H } from "./delve.js";
+import { known, nexts, nodeOf } from "./path.js";
 import { token } from "./stage.js";
 import { FOES } from "./data.js";
 import { WORDS } from "./content/vi/words.js";
 
-const symbols = [
-  ["Retreat gate","Cổng rút lui"],["Stairs","Cầu thang"],["Locked door","Cửa khóa"],["Key","Chìa khóa"],
-  ["Healing fountain","Suối hồi máu"],["Restoration altar","Bàn hồi sinh"],["Captive","Tù nhân"],["Chest","Rương"]
-];
-
 const foeName=(key,tr)=>tr(FOES[key].name,WORDS[FOES[key].name]??FOES[key].name);
-export const visible = (d,x,y) => Math.abs(x-d.pos[0])+Math.abs(y-d.pos[1])<=d.rad;
-const matches = (p,x,y) => p && p[0]===x && p[1]===y;
+// Painted tiles from media/delve.webp, by position in the sheet.
+const ART={start:8,stairs:9,vault:10,rest:12,captive:14,chest:15};
+const tile=index=>`<span class="tile-art" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*100/3}%"></span>`;
+const NAMES={
+  start:["Blue portal","Cổng xanh"],fight:["Fight","Trận đánh"],elite:["Tough fight","Quái mạnh"],event:["Strange meeting","Chuyện dọc đường"],
+  rest:["Rest stop","Trạm nghỉ"],chest:["Chest","Rương kho báu"],vault:["Iron door","Cửa sắt"],captive:["Captive","Người bị bắt"],
+  stairs:["Stairs","Cầu thang"],guardian:["Guardian","Trùm"],hidden:["Too far to tell","Chưa nhìn rõ"]
+};
+// What the party can tell about a stop. Surprises (a chest that bites, an ambush) stay secret until it is entered.
+export const faceOf=(d,n)=>!known(d,n) ? "hidden" : n.kind==="end" ? n.foes?"guardian":"stairs" : n.kind;
+export const stopName=(d,n,tr)=>tr(...NAMES[faceOf(d,n)]);
+const shows=(d,n)=>["fight","elite","guardian"].includes(faceOf(d,n));
 
-export function visibleEnemy(d,m) {
-  return m.alive && visible(d,m.x,m.y) && (!m.hidden || m.noticed);
-}
-
-function objectAt(d,x,y) {
-  const {F}=d;
-  if(matches(F.entrance,x,y)) return 8;
-  if(matches(F.exit,x,y)) return 9;
-  if(matches(F.gate,x,y) && !d.gateOpen) return 10;
-  if(matches(F.key,x,y) && !d.hasKey) return 11;
-  if(matches(F.heal,x,y) && !d.healUsed) return 12;
-  if(matches(F.altar,x,y) && !d.altarUsed) return 13;
-  if(matches(F.captive?.pos,x,y) && !d.freed) return 14;
-  if(F.chests.some(c=>!c.open && c.x===x && c.y===y)) return 15;
-  return null;
-}
-
-function tile(index) {
-  return `<span class="tile-art" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*100/3}%"></span>`;
-}
-
-export function fieldGuide(tr) {
-  return `<div class="field-guide">${symbols.map((names,i)=>`<span>${tile(i+8)}${tr(...names)}</span>`).join("")}</div>`;
-}
-
-export function floorMap(j,tr,face) {
-  const d=j.delve, seen=new Set(d.rev), vault=(d.region && d.region!=="marsh") || d.floor===2 && j.route==="crypt";
-  const target=trace(j);
-  const foes=d.F.monsters.filter(m=>visibleEnemy(d,m));
-  let html="";
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++) {
-    if(!seen.has(x+","+y)) {
-      html+='<div class="cell fog" aria-hidden="true"></div>';
-      continue;
-    }
-    const leader=matches(d.pos,x,y), wall=d.F.grid[y][x]==="#";
-    const distance=Math.abs(x-d.pos[0])+Math.abs(y-d.pos[1]);
-    const m=foes.find(u=>u.x===x && u.y===y);
-    const obj=objectAt(d,x,y), tale=!d.eventDone && !leader && matches(d.F.event,x,y);
-    const idx=obj??((vault?4:0)+(wall?2:0)+((x*13+y*7+x*y)%2));
-    const label=leader?tr("Party","Đội"):m?foeName(m.type,tr):obj?tr(...symbols[obj-8]):tale?tr("Strange meeting","Cuộc gặp lạ"):tr("Path","Đường đi");
-    const state=[matches(target?.pos,x,y)?"personal-site":"",wall?"wall":"path",visible(d,x,y)?"lit":"memory",obj||tale?"treasure":"",leader?"leader":"",m?"enemy":"",!wall&&distance===1?"step":""].join(" ");
-    const direction=distance===1&&!wall&&!obj&&!m&&!tale ? `<i style="rotate:${Math.atan2(y-d.pos[1],x-d.pos[0])}rad"></i>`:"";
-    const actor=leader?`<span class="walker" data-walker="party">${face(j.main)}</span>`:m?`<span class="walker" data-walker="${m.id}">${token(m.type)}</span>`:"";
-    html+=`<div class="cell ${state}" data-x="${x}" data-y="${y}" ${wall?'aria-hidden="true"':`data-act="cell" role="button" tabindex="${distance===1?0:-1}" aria-label="${label} ${x+1}, ${y+1}" title="${label}"`}>${tile(idx)}${tale?'<b class="rumour">?</b>':""}${direction}${actor}</div>`;
+export function stopText(d,n,tr,level) {
+  const face=faceOf(d,n);
+  if(shows(d,n)) {
+    const lead=face==="guardian" ? "" : n.nap ? tr("They are dozing: your party starts first. ","Chúng đang ngủ gật: đội bạn được ra tay trước. ") : "";
+    return `${n.foes.map(k=>`<span class="foechip">${token(k,"34px")}${foeName(k,tr)}</span>`).join("")}<small>${tr("Level","Cấp")} ${level+(face==="elite"?1:0)} · ${lead}${face==="elite"?tr("Harder to beat. A win gives 50% more XP, a prize and heals 20%.","Khó hơn. Thắng được thêm 50% XP, một phần thưởng và hồi 20% máu."):face==="guardian"?tr("Beat it to finish.","Hạ xong là về đích."):tr("A win gives XP and a prize.","Thắng được XP và một phần thưởng.")}</small>`;
   }
-  return `<div class="grid ${vault?"vault":""}" aria-label="${tr("Dungeon map","Bản đồ hầm")}" style="--w:${W};--px:${100*(d.pos[0]+.5)/W}%;--py:${100*(d.pos[1]+.5)/H}%">${html}</div>`;
+  return `<small>${{
+    stairs:tr("Down to the next floor. Everyone heals 15%.","Xuống tầng tiếp theo. Cả đội hồi 15% máu."),
+    event:tr("Somebody or something is waiting. You choose what to do. Now and then it is a trap.","Có ai đó hoặc thứ gì đó đang đợi. Bạn chọn cách xử lý. Thỉnh thoảng là bẫy."),
+    rest:tr("Rest, train, or bring back a fallen friend. You can also leave the expedition from here.","Nghỉ hồi máu, tập luyện hoặc gọi đồng đội đã gục dậy. Cũng có thể rút lui từ đây."),
+    chest:tr("Pick one of two relics, no fight needed. Some chests bite.","Chọn một trong hai cổ vật, không cần đánh. Vài chiếc rương biết cắn."),
+    vault:tr("Three relics behind a lock. Hilda or a permit opens it; anyone else has to force it.","Ba cổ vật sau ổ khóa. Có Hilda hoặc giấy phép là mở được, không thì phải phá cửa."),
+    captive:tr("Someone is tangled in a net and could use your help.","Có người mắc trong lưới, đang cần bạn giúp."),
+    hidden:tr("Get closer to see what is there. Night shortens your sight.","Lại gần hơn mới biết là gì. Ban đêm nhìn được gần hơn."),
+    start:tr("The way in, and the way out.","Lối vào, cũng là lối ra.")
+  }[face]}</small>`;
 }
 
-// Only interpolate actors that were actually visible on the preceding turn.
-export function animateStep(old,grid) {
-  if (!old || old.parentElement.className!==grid.parentElement.className) return;
-  if(grid.parentElement.classList.contains("close-view")){
-    const translate=map=>["--left","--top"].map(k=>"-"+map.parentElement.style.getPropertyValue(k)).join(" ");
-    grid.animate([{translate:translate(old)},{translate:translate(grid)}],{duration:210,easing:"ease-out"});
-  }
-  const stride=grid.querySelector(".cell").offsetWidth+1;
-  for(const walker of grid.querySelectorAll(".walker")) {
-    const prev=old.querySelector(`[data-walker="${walker.dataset.walker}"]`)?.parentElement.dataset;
-    const cell=walker.parentElement.dataset;
-    if(!prev) continue;
-    const dx=(prev.x-cell.x)*stride, dy=(prev.y-cell.y)*stride;
-    if(dx||dy) walker.animate([
-      {translate:`${dx}px ${dy}px`},
-      {translate:`${dx*.48}px ${dy*.48-stride*.23}px`,rotate:dx>0?"-6deg":"6deg"},
-      {translate:"0 0",rotate:"0deg"}
-    ],{duration:210,easing:"ease-out"});
-  }
-  const now=grid.querySelectorAll(".cell");
-  old.querySelectorAll(".cell").forEach((cell,i)=>{
-    if(cell.classList.contains("fog") && !now[i].classList.contains("fog"))
-      now[i].animate([{opacity:0,scale:".7"},{opacity:1,scale:"1"}],290);
-  });
+// Stops sit on four lanes with a little seeded wobble, so the roads look walked rather than ruled.
+const wobble=(n,k)=>((n.row*37+n.col*53+k*29)%13-6)/6;
+const placeX=n=>(n.col+.5)*25+(n.row&&n.kind!=="end" ? wobble(n,1)*4 : 0);
+const placeY=(n,rows)=>(n.row+.5+(n.row&&n.kind!=="end" ? wobble(n,2)*.1 : 0))*100/(rows+2);
+const heart=d=>{ const face=n=>faceOf(d,n); return n=>{
+  if(shows(d,n)) return token(n.foes[0]);
+  if(face(n)==="event") return "<b>?</b>";
+  if(face(n)==="hidden") return "<b>·</b>";
+  return tile(ART[face(n)]);
+}; };
+
+export function pathMap(j,tr,face,chosen) {
+  const d=j.delve, {rows,nodes}=d.map, open=nexts(d).map(n=>n.id), walked=new Set(d.trail), art=heart(d), clue=trace(j)?.id;
+  const reach=new Set([d.at]); for(const n of nodes) if(reach.has(n.id)) n.next.forEach(id=>reach.add(id));
+  const roads=nodes.flatMap(n=>n.next.map(id=>{
+    const to=nodeOf(d,id), x1=placeX(n), y1=placeY(n,rows), x2=placeX(to), y2=placeY(to,rows), mid=(y1+y2)/2;
+    const i=d.trail.indexOf(n.id), cls=i>=0&&d.trail[i+1]===id ? "walked" : n.id===d.at&&open.includes(id) ? "open" : reach.has(n.id) ? "" : "lost";
+    return `<path class="${cls}" d="M${x1} ${y1}C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}"/>`;
+  })).join("");
+  const stops=nodes.map(n=>{
+    const here=n.id===d.at, kind=faceOf(d,n), can=open.includes(n.id);
+    const cls=["stop",kind,here?"here":"",can?"open":"",walked.has(n.id)&&!here?"done":"",!reach.has(n.id)&&!walked.has(n.id)?"lost":"",n.id===chosen?"chosen":"",n.id===clue?"personal-site":""].filter(Boolean).join(" ");
+    return `<button class="${cls}" data-act="stop" data-id="${n.id}" style="left:${placeX(n)}%;top:${placeY(n,rows)}%" ${can||here?"":'tabindex="-1"'} aria-label="${stopName(d,n,tr)}${can?" · "+tr("you can go here","đi được"):here?" · "+tr("you are here","bạn đang ở đây"):""}">
+      <span class="disc">${art(n)}</span>${n.nap&&shows(d,n)?'<i class="nap">zZ</i>':""}${n.id===clue?'<i class="clue">✦</i>':""}${here?`<span class="walker" data-walker="party">${face(j.main)}</span>`:""}</button>`;
+  }).join("");
+  return `<div class="pathmap" role="group" aria-label="${tr("Expedition map","Bản đồ thám hiểm")}" style="--rows:${rows+2}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${stops}</div>`;
 }
-export function surroundings(d,tr) {
-  if(d.noticeTurn===d.turn) return d.log.at(-1);
-  if(matches(d.F.entrance,...d.pos)) return tr("Blue portal · Retreat available","Cổng xanh · Có thể rút lui");
-  const nearby=[];
-  for(const cell of d.rev) {
-    const [x,y]=cell.split(",").map(Number);
-    const dx=x-d.pos[0],dy=y-d.pos[1];
-    if(!visible(d,x,y)||(!dx&&!dy)) continue;
-    const foe=d.F.monsters.find(m=>m.x===x&&m.y===y&&visibleEnemy(d,m));
-    const obj=objectAt(d,x,y);
-    const tale=!d.eventDone && matches(d.F.event,x,y);
-    if(!foe && !tale && (!obj || obj===8))continue;
-    const direction=(dx<0?"←":dx>0?"→":"")+(dy<0?"↑":dy>0?"↓":"");
-    const name=foe?foeName(foe.type,tr):tale?tr("Strange meeting","Cuộc gặp lạ"):tr(...symbols[obj-8]);
-    nearby.push({distance:Math.abs(dx)+Math.abs(dy),text:`${direction} ${name}`});
-  }
-  if(nearby.length)return nearby.sort((a,b)=>a.distance-b.distance).slice(0,2).map(entry=>entry.text).join(" · ");
-  const percent=Math.round(d.rev.length*100/(W*H));
-  return tr(`${percent}% explored · Tap a path to move`,`Đã khám phá ${percent}% · Chạm đường để đi`);
+export function mapKey(tr) {
+  const line=(kind,art)=>`<span><span class="stop ${kind}"><span class="disc">${art}</span></span>${tr(...NAMES[kind])}</span>`;
+  return `<div class="field-guide">${line("fight",token("toad"))}${line("elite",token("brute"))}${line("event","<b>?</b>")}${["rest","chest","vault"].map(k=>line(k,tile(ART[k]))).join("")}</div>`;
+}
+// The party walks from the old stop to the new one.
+export function animateWalk(from,map) {
+  const walker=map.querySelector(".walker"), here=walker?.parentElement, old=from&&map.querySelector(`.stop[data-id="${from}"]`);
+  if(!old||old===here) return;
+  const dx=old.offsetLeft-here.offsetLeft, dy=old.offsetTop-here.offsetTop;
+  walker.animate([{translate:`${dx}px ${dy}px`},{translate:`${dx*.66}px ${dy*.66-10}px`,rotate:"-5deg"},{translate:`${dx*.33}px ${dy*.33-10}px`,rotate:"5deg"},{translate:"0 0"}],{duration:460,easing:"ease-in-out"});
 }
 
 export function encounterIntro(box,b,tr) {

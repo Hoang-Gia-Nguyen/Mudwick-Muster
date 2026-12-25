@@ -5,7 +5,7 @@ export const ERRANDS=[
   {id:"fen", patron:"fen", perk:"scout",
     title:["The Ranger Nobody Has Seen","Người Gác Rừng Chưa Ai Thấy"],
     why:["Fen Reed must hand in a full report on the marsh by Friday. Fen is very good at hiding and very bad at being believed.","Thứ Sáu này Fen Reed phải nộp báo cáo về đầm lầy. Fen trốn thì rất giỏi, nhưng nói chẳng ai tin."],
-    gain:["Every ordinary expedition starts with +1 sight on its first floor.","Mỗi chuyến đi thường, tầng đầu tiên nhìn xa thêm 1 ô."],
+    gain:["Every ordinary expedition starts with +1 sight on its first floor.","Mỗi chuyến đi thường, tầng đầu tiên nhìn trước thêm 1 chặng."],
     sites:{
       reeds:{ask:["The reeds have started whistling at night. It is my tune. I would like to know who told them.","Đêm nào đám sậy cũng huýt sáo. Mà lại đúng bài của tôi. Tôi muốn biết ai đã dạy chúng."],
         done:["A snail had been practising my tune for a month. It is better than me. I wrote “no unusual activity”.","Hóa ra một con ốc tập bài của tôi cả tháng nay. Nó thổi hay hơn tôi. Tôi ghi vào báo cáo: “Không có gì bất thường”."]},

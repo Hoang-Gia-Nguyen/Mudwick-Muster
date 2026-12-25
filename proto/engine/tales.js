@@ -1,14 +1,14 @@
 // Small scenes on the road and in town: who may choose what, and what it costs.
 import { CHARACTERS, RELICS, MAX_RELICS } from "../data.js";
-import { TALES, TOWN_SCENES } from "../content/story/encounters.js";
+import { TALES, WAYSIDE, TOWN_SCENES } from "../content/story/encounters.js";
 import { CLIPPINGS } from "../content/story/saga.js";
 import { saga } from "./saga.js";
 import { testers, attempt, knock, LESSON } from "./checks.js";
 
 export const sceneOf=(j,id)=>TOWN_SCENES[id]?.[((j.seed>>>0)%997+Math.floor(j.watch/2)+id.length)%TOWN_SCENES[id].length];
 export function taleOf(j) {
-  const d=j.delve, list=TALES[d.region??"marsh"];
-  return list[((j.seed>>>0)%991+d.floor)%list.length];
+  const d=j.delve, list=TALES[d.region??"marsh"]??WAYSIDE;
+  return list[((j.seed>>>0)%991+d.floor+(d.region??"").length+(d.tales??0))%list.length];
 }
 export function previewTale(j,tale) {
   const party=[j.main,...j.party].filter(k=>CHARACTERS[k]);

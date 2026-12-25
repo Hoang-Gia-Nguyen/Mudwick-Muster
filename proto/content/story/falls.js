@@ -74,7 +74,7 @@ export const ARRIVALS={
 };
 export const GIFTS={
   lesson:{label:["Write down what went wrong","Ghi lại bài học"],gain:["Next journey: everyone starts with +40 XP","Hành trình sau: cả đội bắt đầu với +40 XP"]},
-  map:{label:["Leave a map and a pot of tea","Để lại bản đồ và bình trà"],gain:["Next journey: see 1 tile farther on the first floor, and act sooner in the first fight","Hành trình sau: nhìn xa thêm 1 ô ở tầng đầu và được ra tay sớm hơn ở trận đầu"]},
+  map:{label:["Leave a map and a pot of tea","Để lại bản đồ và bình trà"],gain:["Next journey: see 1 stop farther on the first floor, and act sooner in the first fight","Hành trình sau: nhìn trước thêm 1 chặng ở tầng đầu và được ra tay sớm hơn ở trận đầu"]},
   keepsake:{label:["Pass on a keepsake","Gửi lại một món kỷ vật"],gain:["Next journey: start with a random relic","Hành trình sau: có sẵn một cổ vật ngẫu nhiên"]}
 };
 export const WATCH=["The visitor’s watch: a leader’s second wind now restores 40% HP instead of 25%","Đồng hồ của vị khách: từ nay đội trưởng gượng dậy với 40% máu thay vì 25%"];

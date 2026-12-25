@@ -55,7 +55,7 @@ export async function unpack(text) {
   if(!numbers(state.beasts) || !Number.isFinite(state.cup)) throw Error("damaged");
   if(j) {
     const people=[j.main,...list(j.party),...list(j.bench),...list(j.offers),...list(j.cands).map(c=>c?.key)].filter(Boolean);
-    const foes=[...list(j.delve?.F?.monsters),...list(j.retreat?.F?.monsters)].map(m=>m?.type).concat(list(j.encounter?.foes));
+    const foes=[j.delve,j.retreat].flatMap(d=>[...list(d?.F?.monsters).map(m=>m?.type),...list(d?.map?.nodes).flatMap(n=>list(n?.foes))]).concat(list(j.encounter?.foes));
     const e=j.encounter; if(e && ![e.lvl,e.cup??0,e.xp??0,e.foeHp??1].every(Number.isFinite)) throw Error("damaged");
     const regions=[j.delve,j.retreat].filter(Boolean).map(d=>d.region??"marsh");
     if(!known(CHARACTERS,people) || !known(FOES,foes) || !known(RELICS,list(j.relics)) || !known(REGIONS,regions)) throw Error("newer");

@@ -31,7 +31,7 @@ try{ for(const [width,lang] of [[1280,"vi"],[375,"vi"],[800,"en"]].filter(([w])=
   await Promise.all([b.p.waitForEvent("load"),b.click("usecode")]); await b.p.locator("[data-screen]").first().waitFor();
   const [sa,sb]=[await a.state(),await b.state()]; assert.deepEqual(sb.J,sa.J); assert.deepEqual(sb.unlocked,sa.unlocked); assert.equal(sb.J.delve.floor,1);
   if(await b.p.locator('[data-act="continue"]').count()) await b.click("continue");
-  await b.p.locator(".grid").waitFor(); await b.shot("arrived");
+  await b.p.locator(".pathmap").waitFor(); await b.shot("arrived");
   // A file works as well, and the earlier save can be brought back.
   await a.click("closedlg"); await b.click("settings"); await b.click("transfer"); await code(b);
   await b.p.setInputFiles("#codefile",await file.path()); await b.p.locator('[data-act="usecode"]').waitFor(); await b.click("transfer"); await code(b);

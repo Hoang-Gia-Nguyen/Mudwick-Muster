@@ -1,6 +1,7 @@
 // A side storyline from its last errand to the ending, the beast book, and the help it leaves behind.
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
+import { road } from "./road.mjs";
 
 const widths=process.env.WIDTH?[Number(process.env.WIDTH)]:[375,800,1280];
 const url=process.env.GAME_URL||"http://localhost:5180/", shots=process.env.SHOTS;
@@ -35,25 +36,21 @@ try{
     await fits("map"); await p.locator(".errand[open]").scrollIntoViewIfNeeded(); await shot("map");
     await click("enterdelve",'[data-region="reeds"]'); await p.locator("body.side-trip").waitFor();
     assert.equal((await state()).J.delve.sight,0);
-    await p.evaluate(()=>{
-      const s=JSON.parse(localStorage.dm2),d=s.J.delve,boss=d.F.monsters.find(m=>m.id==="boss");
-      d.F.monsters=[boss];d.F.exit=[3,3];boss.x=3;boss.y=3;d.pos=[2,3];
-      d.F.grid[3][2]=d.F.grid[3][3]=".";d.F.gate=null;d.F.chests=[];d.F.heal=null;
-      localStorage.dm2=JSON.stringify(s);
-    });
-    await p.reload(); await p.keyboard.press("ArrowRight"); await click("fight"); await click("stopb");
+    const guardian=await p.evaluate(()=>JSON.parse(localStorage.dm2).J.delve.map.nodes.at(-1).foes); assert.equal(guardian.length,3);
+    await p.evaluate(road,["end",guardian]);
+    await p.reload(); await p.keyboard.press("ArrowDown"); await click("fight"); await click("stopb");
     // The guardian and its two guards are met for the first time.
     await p.locator(".new-pages").waitFor();
     const pages=await p.locator(".new-pages p").count(); assert(pages>=1);
     await fits("reward"); await p.locator(".new-pages").scrollIntoViewIfNeeded(); await shot("pages");
     await p.reload(); await p.locator(".new-pages").waitFor(); assert.equal(await p.locator(".new-pages p").count(),pages);
-    await click("prize",'[data-k="heal"]'); await p.keyboard.press("ArrowRight");
+    await click("prize",'[data-k="heal"]');
     await p.locator("body[data-screen=end]").waitFor();
     assert.match(await p.locator(".finale").allInnerTexts().then(x=>x.join()),/6\/6/);
     await fits("end"); await shot("end");
     await click("errandend");
     for(let i=0;i<3;i++) { if(!i) { await fits("ending"); await shot("ending"); } await click("nextline"); }
-    assert.match(await p.locator(".novel .goal").innerText(),/nhìn xa thêm 1 ô/);
+    assert.match(await p.locator(".novel .goal").innerText(),/nhìn trước thêm 1 chặng/);
     await fits("last line"); await click("closedlg");
     // The help lasts into the next expedition of an ordinary journey.
     await click("onward"); await click("sel",'[data-id="marsh"]'); await click("go");

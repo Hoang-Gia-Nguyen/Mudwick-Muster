@@ -5,7 +5,7 @@ import { CHARACTERS, FOES, RELICS, ITEMS, STORIES } from "../proto/data.js";
 import { REGIONS, lastFloor, regionOf } from "../proto/engine/regions.js";
 import { branchesOf, branchOf } from "../proto/content/advance.js";
 import { load, save } from "../proto/engine/save.js";
-import { genFloor } from "../proto/delve.js";
+import { genMap, poolOf } from "../proto/path.js";
 import { buildSetup, simulate } from "../proto/sim.js";
 import { SCENES } from "../proto/content/vi/scenes.js";
 import { WORDS, translateLog } from "../proto/content/vi/words.js";
@@ -16,10 +16,9 @@ test("the crypt has three floors of its own foes and its own guardian", () => {
   assert.equal(lastFloor({route:"bridge"}),2);
   assert.equal(regionOf({}),"marsh");
   for(const r of [REGIONS.regret,REGIONS.press]) for(let floor=1;floor<=3;floor++) for(let seed=1;seed<=25;seed++) {
-    const F=genFloor(seed*31,floor,{boss:floor===3,monsters:r.monsters[floor],guardian:r.guardian});
-    const types=F.monsters.map(m=>m.type);
+    const types=genMap(seed*31,floor,{pool:poolOf(r,floor),long:true,boss:floor===3?r.guardian:null,guards:r.guards}).nodes.flatMap(n=>n.foes??[]);
     assert(types.length);
-    for(const type of types) assert(r.monsters[floor].includes(type) || type===r.guardian || type==="mimic",`${type} on floor ${floor}`);
+    for(const type of types) assert(r.monsters[floor].includes(type) || floor===3&&[r.guardian,...r.guards].includes(type),`${type} on floor ${floor}`);
     assert.equal(types.includes(r.guardian),floor===3);
   }
 });
@@ -74,10 +73,9 @@ test("30 side expeditions cover 90 species and 10 bosses without changing the da
     assert(regionOpen({J:{},history:[]},id));
     assert(!regionOpen({J:{daily:"2026-12-24"},history:[]},id));
     assert(existsSync(new URL("../proto/"+r.art,import.meta.url)),id);
-    const F=genFloor(11,1,{monsters:r.monsters[1],guardian:r.guardian,boss:true});
-    assert.equal(F.monsters.length,4);
-    for(const {type,behavior} of F.monsters){
-      assert(FOES[type].art && behavior);
+    const map=genMap(11,1,{pool:poolOf(r,1),rows:5,boss:r.guardian,guards:r.guards});
+    for(const type of new Set(map.nodes.flatMap(n=>n.foes??[]))){
+      assert(FOES[type].art);
       (FOES[type].boss?bosses:species).add(type);
     }
     assert.equal(FOES[r.guardian].name,r.boss[0]);

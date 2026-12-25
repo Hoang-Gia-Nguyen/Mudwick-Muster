@@ -1,5 +1,6 @@
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
+import { road } from "./road.mjs";
 import {chronicles} from "../proto/engine/chronicle.js";
 
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
@@ -42,17 +43,11 @@ try{
     await p.reload();
     await click("sel",'[data-id="marsh"]');await click("go");await click("enterdelve");
     // Put the clue next to the party in isolated local storage to test both dialog types.
-    await p.evaluate(id=>{
-      const s=JSON.parse(localStorage.dm2),d=s.J.delve;
-      d.pos=[1,3];d.rev=["1,3","2,3"];d.F.grid[3][1]=".";d.F.grid[3][2]=".";
-      d.F.monsters=[];d.F.captive=null;d.F.chests=[];d.F.gate=null;d.F.key=null;d.F.event=null;
-      d.F.altar=id==="reginald"?[2,3]:null;d.F.heal=id==="finn"?[2,3]:null;
-      localStorage.dm2=JSON.stringify(s);
-    },id);
+    await p.evaluate(road,["rest"]);
     await p.reload();
     assert.equal(await p.locator(".personal-site").count(),1);
-    await p.keyboard.press("ArrowRight");
-    if(id==="reginald")await click("declinealtar");
+    await p.keyboard.press("ArrowDown");
+    await p.locator(".novel").waitFor();
     await p.reload();
     assert.equal((await state()).J.personal.stage,2);
     await click("personal");await click("nextline");await shot("fork");
@@ -60,13 +55,11 @@ try{
     await click("nextline");await click("closedlg");
     const selected=await state();
     assert.equal(selected.J.personal.choice,branch);
-    await p.evaluate(()=>{
-      const s=JSON.parse(localStorage.dm2),d=s.J.delve;
-      d.floor=2;d.F.exit=[3,3];d.F.grid[3][3]=".";s.J.route="bridge";
-      localStorage.dm2=JSON.stringify(s);
-    });
+    await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.route="bridge";localStorage.dm2=JSON.stringify(s);});
+    await p.evaluate(road,["end",["troll"],2]);
+    await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2),d=s.J.delve;d.at="end";d.open=false;localStorage.dm2=JSON.stringify(s);});
     await p.reload();
-    await p.keyboard.press("ArrowRight");
+    await click("visit");
     await click("nextline");await click("nextline");
     await p.waitForFunction(t=>document.querySelector(".spoken")?.textContent===t,chronicles[id].choices[branch].ending[1]);
     await shot("ending");

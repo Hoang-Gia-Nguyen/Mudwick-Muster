@@ -7,7 +7,6 @@ import { saga, chapter, advance, meeting, regionOpen, witnesses, startJourney, s
 import { settleTale, previewTale, sceneOf, taleOf } from "../proto/engine/tales.js";
 import { REGIONS } from "../proto/engine/regions.js";
 import { load } from "../proto/engine/save.js";
-import { genFloor } from "../proto/delve.js";
 
 const pair=(x,at)=>assert(Array.isArray(x) && x.length===2 && x.every(s=>typeof s==="string" && s.trim()),at);
 const fresh=()=>({unlocked:["reginald","griselda","bardolph","chester","hilda"],history:[],wary:[],petitions:{},
@@ -78,14 +77,11 @@ test("every small scene settles, stays bilingual and never kills", () => {
   }
   for(const id of Object.keys(TALES)) assert(REGIONS[id] && TALES[id].length>=REGIONS[id].floors);
 });
-test("floors hide one meeting, reachable and off the other landmarks", () => {
-  let found=0;
-  for(let seed=1;seed<120;seed++) {
-    const F=genFloor(seed,1,{altar:true}); if(!F.event) continue; found++;
-    assert.equal(F.grid[F.event[1]][F.event[0]],".");
-    for(const p of [F.entrance,F.exit,F.gate,F.key,F.heal,F.altar]) assert.notDeepEqual(F.event,p);
+test("meetings on one expedition differ, on side trips too", () => {
+  for(const region of ["marsh","regret","press","reeds"]) for(let seed=1;seed<60;seed++) {
+    const d={region,floor:1,tales:0}, met=[]; for(let i=0;i<3;i++) { met.push(taleOf({seed,delve:d}).id); d.tales++; }
+    assert.equal(new Set(met).size,3,region);
   }
-  assert(found>100);
 });
 test("any seed finds a scene, negative ones too", () => {
   for(const seed of [-463861123,-1,0,7,1537883519]) for(let watch=0;watch<8;watch++) {

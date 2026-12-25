@@ -100,3 +100,31 @@ export const TALES={
       options:[o(["Move the cow","Dời con bò đi"],r("She lifts a hoof. Underneath lies the first edition, still dry.","Bò nhấc chân lên. Số báo đầu tiên nằm bên dưới, vẫn khô nguyên.",{hp:.4,clip:1})),
         o(["Ask her to carry the bags","Nhờ nó chở đồ"],r("She accepts a handful of grass. There’s already a gift in her saddlebag.","Bò đồng ý đổi công lấy một nắm cỏ. Trong túi trên lưng đã có sẵn một món quà.",{relic:1}))]}]
 };
+
+// Side trips share these. They fit a beach, a graveyard, an archive or a boiler room alike.
+export const WAYSIDE=[
+  {id:"vending",title:["A stall with no keeper","Quầy hàng vắng chủ"],text:["A tray of pies, a price list and an honesty box. The box is watching you.","Một khay bánh, một bảng giá và chiếc hộp tự giác trả tiền. Chiếc hộp đang nhìn bạn chằm chằm."],
+    voices:{Skulker:["It blinked. Did you see it blink?","Nó vừa chớp mắt đấy. Thấy không?"],Brandisher:["We pay. We are not animals.","Mình trả tiền chứ. Mình đâu phải thú rừng."]},
+    options:[o(["Pay and eat","Trả tiền rồi ăn"],r("The box burps politely and gives you change. The pies are still warm.","Chiếc hộp ợ khẽ rồi thối lại tiền lẻ. Bánh vẫn còn nóng.",{hp:.3})),
+      d(["Talk the box into a discount","Mặc cả với chiếc hộp"],"charm",5,r("Buy none, get one free. The box looks proud of the deal.","Không mua vẫn được tặng một. Chiếc hộp rất tự hào về ưu đãi này.",{relic:1}),r("It closes on your fingers and keeps your glove as a deposit.","Nó sập nắp kẹp tay bạn, giữ luôn chiếc găng làm tiền cọc.",{hp:-.12,xp:10}))]},
+  {id:"echoes",title:["An echo with opinions","Tiếng vọng thích góp ý"],text:["You shout “Hello!” The echo answers “A bit loud, don’t you think?”","Bạn gọi to “Có ai không!”. Tiếng vọng đáp: “Hơi ồn đấy, bạn không thấy sao?”"],
+    voices:{Muddler:["Ask it to repeat my best verse.","Nhờ nó đọc lại câu thơ hay nhất của tôi đi."],Poker:["I like it. It listens.","Tôi thích nó. Nó biết lắng nghe."]},
+    options:[o(["Ask what lies ahead","Hỏi phía trước có gì"],r("It has already been there and back. It tells you everything, twice.","Nó đi tới đó rồi dội về mấy lần rồi. Nó kể hết, mỗi chuyện hai lượt.",{sight:1})),
+      o(["Practise your war cry","Tập hét xung trận"],r("After nine tries the echo says “Now that one was scary.”","Tới lần thứ chín, tiếng vọng nói: “Câu này nghe mới đáng sợ.”",{charge:25}))]},
+  {id:"lostfoe",title:["A monster on its day off","Con quái đang nghỉ phép"],text:["It sits on a rock with a sandwich. “I’m not working today. Can we not?”","Nó ngồi trên tảng đá gặm bánh mì. “Hôm nay tôi nghỉ. Khỏi đánh nhau được không?”"],
+    voices:{Galloper:["What a sensible fellow.","Đúng là người biết điều."],Flailer:["I respect a good sandwich.","Bánh mì ngon thì tôi nể."]},
+    options:[o(["Share lunch","Ngồi ăn cùng"],r("It shows you where its colleagues like to be hit. They are not close.","Nó chỉ cho bạn chỗ hiểm của đồng nghiệp. Xem ra họ không thân nhau lắm.",{xp:25})),
+      d(["Ask to spar, gently","Rủ đấu tập nhẹ nhàng"],"force",6,r("It loses, laughs, and gives you something from its bag.","Nó thua, cười khì rồi lấy trong túi ra tặng bạn một món.",{relic:1}),r("Its idea of “gently” flattens you against the rock.","“Nhẹ nhàng” của nó là ép bạn dính vào tảng đá.",{hp:-.15,xp:15}))]},
+  {id:"suggestion",title:["The suggestion box","Hòm thư góp ý"],text:["“Tell us how we could be a better dungeon.” The box is stuffed full. So is the bin beside it.","“Hãy góp ý để hầm ngục phục vụ bạn tốt hơn.” Hòm thư đầy ắp. Thùng rác bên cạnh cũng vậy."],
+    voices:{Poker:["Fewer spikes. Signed, everybody.","Bớt chông lại. Ký tên: tất cả mọi người."],Plinker:["May I suggest chairs?","Cho tôi góp ý đặt thêm ghế nhé?"]},
+    options:[o(["Write something kind","Viết một lời tử tế"],r("Somewhere far off, a trap switches itself off to have a little cry.","Đâu đó xa xa, một cái bẫy tự tắt để đi khóc một lát.",{xp:20,hp:.15})),
+      d(["Fish out the old letters","Moi thư cũ ra đọc"],"nimble",5,r("Other visitors have drawn half the map while complaining about it.","Khách trước vừa than phiền vừa vẽ giúp bạn nửa tấm bản đồ.",{sight:1,xp:10}),r("The box has a very strong opinion about privacy. And teeth.","Hòm thư rất coi trọng quyền riêng tư. Nó còn có răng.",{hp:-.1,xp:10}))]},
+  {id:"mirror",title:["A flattering mirror","Tấm gương khéo nịnh"],text:["In the mirror your whole party looks taller, cleaner and better paid.","Trong gương, cả đội trông cao hơn, sạch hơn và lương cũng cao hơn."],
+    voices:{Brandisher:["Leave me a moment with it.","Cho tôi ở riêng với nó một lát."],Skulker:["Mine is waving. I am not waving.","Bóng tôi đang vẫy tay. Tôi thì không."]},
+    options:[o(["Believe it","Tin luôn"],r("You walk on with your chin up. The mirror sighs. It was a good crowd.","Bạn ngẩng cao đầu bước tiếp. Tấm gương thở dài. Hiếm khi có khán giả dễ thương thế.",{charge:25})),
+      d(["Ask it for the truth","Hỏi nó sự thật"],"wits",6,r("It shows you what is standing behind you: an unguarded parcel.","Nó cho bạn thấy thứ ở ngay sau lưng: một gói đồ không ai canh.",{relic:1}),r("It tells you. All of it. In detail.","Nó nói thật. Nói hết. Rất chi tiết.",{hp:-.1,xp:20}))]},
+  {id:"queue",title:["A queue to nowhere","Hàng người không đầu không cuối"],text:["Twelve strangers stand in line. Nobody knows what it is for, but nobody wants to lose their place.","Mười hai người lạ đang xếp hàng. Không ai biết xếp để làm gì, nhưng cũng chẳng ai chịu mất chỗ."],
+    voices:{Galloper:["I could be at the front in one second.","Tôi vọt lên đầu hàng trong một giây được đấy."],Muddler:["A queue is just a slow parade.","Xếp hàng cũng là diễu hành, chỉ chậm hơn thôi."]},
+    options:[o(["Join the end","Đứng vào cuối hàng"],r("You sit down, someone passes soup along, and everybody feels better. You never reach the front.","Bạn ngồi xuống, có người chuyền súp dọc hàng, ai cũng khỏe ra. Chẳng ai lên tới đầu hàng.",{hp:.25})),
+      o(["Tell them it is closed today","Bảo họ hôm nay đóng cửa"],r("They thank you and go home. You learn a lot about leadership.","Họ cảm ơn rồi ra về. Bạn học được nhiều điều về cách dẫn dắt người khác.",{xp:25}))]}
+];

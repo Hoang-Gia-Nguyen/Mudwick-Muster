@@ -2,13 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {load} from "../proto/engine/save.js";
 import {pack,unpack,replaceSave,bringBack,summary,KEPT} from "../proto/engine/transfer.js";
-import {genFloor} from "../proto/delve.js";
+import {enter,genMap} from "../proto/path.js";
+import {readFileSync} from "node:fs";
 
 const store=(o={})=>({o,getItem:k=>o[k]??null,setItem(k,v){o[k]=String(v)},removeItem(k){delete o[k]}});
 const played=()=>{
   const s=load(store()); s.seed=5;
   s.J={seed:71,watch:3,main:"reginald",party:["griselda"],bench:[],cands:[{key:"hilda",at:"ferry"}],deceased:[],relics:["pen"],xp:{reginald:140},hp:{reginald:.4},done:{},loc:"delve",node:"tavern",curve:2,stories:{},
-    delve:{region:"marsh",floor:1,F:genFloor(71,1,{}),pos:[0,0],rev:["1,1"],fallen:[],restored:{},log:["Cửa sắt mở ra. ✦"]}};
+    delve:enter({region:"marsh",floor:1,fallen:[],restored:{},log:["Cửa sắt mở ra. ✦"]},genMap(71,1,{pool:["toad","netter"]})),retreat:JSON.parse(readFileSync(new URL("./fixtures/maze.json",import.meta.url)))};
   s.bonds={"griselda+reginald":{wins:4,habit:"cover"}}; s.saga={at:1,step:2,picks:[0],clips:3};
   return JSON.parse(JSON.stringify(s));
 };
@@ -31,7 +32,7 @@ test("A cut, edited or unrelated text is refused",async()=>{
     await assert.rejects(unpack(bad),/damaged/);
 });
 test("Content this version does not have is refused before anything is replaced",async()=>{
-  for(const change of [s=>s.unlocked.push("nobody"),s=>s.J.main="nobody",s=>s.J.relics.push("nothing"),s=>s.J.delve.region="moon",s=>s.J.delve.F.monsters.push({type:"unheard"}),s=>s.version=9,s=>{delete s.history}])
+  for(const change of [s=>s.unlocked.push("nobody"),s=>s.J.main="nobody",s=>s.J.relics.push("nothing"),s=>s.J.delve.region="moon",s=>s.J.delve.map.nodes[1].foes.push("unheard"),s=>s.J.retreat.F.monsters.push({type:"unheard"}),s=>s.version=9,s=>{delete s.history}])
     await assert.rejects(unpack(await altered(change)),/newer/);
   await assert.rejects(unpack(await altered(s=>s.J.xp.reginald="lots")),/damaged/);
 });

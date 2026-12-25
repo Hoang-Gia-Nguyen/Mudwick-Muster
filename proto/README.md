@@ -10,9 +10,9 @@ When nothing is in range, even a Hold unit spends its turn moving one free tile 
 
 ## Dungeon controls
 
-Use the directional pad, arrows, WASD or a swipe for one step. Tap a distant explored tile to preview the route. Tap the same destination again or choose Walk to follow it. Stop cancels the remaining steps. The game resolves and saves each step separately. Travel pauses for new threats, pickups, watch changes and other encounters. A route preview is temporary and free. Use Full map or Zoom in to switch views. Narrow screens start zoomed in.
+An expedition is a map of stops joined by forking paths, walked from the top down. Tap a stop to see its foes, level and reward; that costs nothing. Tap it again or press Go to walk there. There is no turning back. Arrow keys also work: left and right choose, down goes. Rules live in `path.js` (seeded and free of the page), drawing in `crawl.js`, settling a stop in `arrive()` in `main.js`. A stop is spent only when its choice is made, so a reload always comes back to it.
 
-The day and night art is independent of sight range. Light marks the active party, faded terrain marks explored tiles, and uncharted tiles conceal the layout. The map key lists doors, stairs, the return gate, pickups and encounters.
+Stops: fight, tough fight (one level higher, 50% more XP, heals 20%), strange meeting (sometimes an ambush), rest (heal 50%, train, or bring back a fallen friend; half a day passes), chest (one of two relics; some bite), iron door (one of three relics; Hilda or the permit opens it, others roll), captive, stairs and guardian. Nobody is forced into a tough fight and a rest stop always comes before the guardian. Sight, shorter at night, decides how many rows ahead are named; paths and the last stop always show. Retreat works at the start of a floor and at rest stops, and keeps the exact stop. The leader's ✦ moves to a stop still ahead when the party takes another road. Saves from the old tile maze open on the same floor with a new map (`oldMaze()` in `main.js`).
 
 ## Main story
 
@@ -67,7 +67,7 @@ Find the stairs on the right. Choose a relic or healing after each marsh victory
 - For each game update, deploy the tested build to the existing Cloudflare Worker `mudwick-muster`. Use a clean staging directory named `mudwick-muster` and put the Vite build and media under `public/`. Run `rtk npx -y cf@1.4.0 deploy public --dry-run` from that directory. Confirm the Worker name in `.cloudflare/output/v1/workers/default/worker.config.json`, then deploy without --dry-run. Keep the existing custom domain.
 - Compare live HTML at https://mm.hgnlab.org/ with the bundled JS and CSS filenames. If stale, purge only the site root and /index.html from Cloudflare cache. Run all five public browser checks with GAME_URL set to https://mm.hgnlab.org/ and confirm the new content is playable.
 - Run `rtk env GAME_URL=http://localhost:5180/ node tests/presentation-browser.mjs` for desktop and narrow layouts. Run `rtk env SOURCE_URL=http://localhost:5180/ node tests/ultimate-browser.mjs` on the source server to exercise all caster assets, status badges and camera bounds. The latter test imports source modules directly.
-- `rtk env GAME_URL=http://localhost:5180/ node tests/crawl-browser.mjs` exercises the dungeon in an isolated mobile browser, including route previews, interruptions, swipes, lighting and map scale. `rtk env SOURCE_URL=http://localhost:5180/ node tests/effects-browser.mjs` checks every canvas recipe on the source server.
+- `rtk env GAME_URL=http://localhost:5180/ node tests/crawl-browser.mjs` exercises the expedition map in an isolated mobile browser: previews, walking, every kind of stop, reloads, retreat and saves from the old maze. `rtk env SOURCE_URL=http://localhost:5180/ node tests/effects-browser.mjs` checks every canvas recipe on the source server.
 - Run `rtk env GAME_URL=http://localhost:5180/ node tests/chronicle-browser.mjs` for two leader paths in isolated browser profiles. The test positions clues and cleared exits in those profiles to isolate story transitions.
 - `rtk env GAME_URL=http://localhost:5180/ node tests/saga-browser.mjs` plays the whole main story at three widths. Set WIDTH to 1280, 375 or 800 for one of them.
 - Before a release, run the browser checks on the bundled build as well as the source server. The source server also serves files that the bundle leaves out.
@@ -165,3 +165,7 @@ Settings has **Play on another device**. It turns the whole save into a text cod
 `preloadFoes` in `stage.js` fetches foe pictures and their ultimate art when a floor is shown, so they are ready before a battle on a slow connection. `preloadScenes` fetches the town map on the title screen, and the night, marsh and dungeon art once the player is in town.
 
 The battlefield has two shapes, set in `SHAPES` in `stage.js`: a wide one, and an upright one for screens under 560 px where fighters are larger. The shape is picked each time a stage is drawn, so read `SW` and `SH` instead of assuming 1000 by 520. `PACE` in the same file sets the pauses around each action at 1×.
+
+## Foe skill effects
+
+`content/looks.js` gives each of the 108 foes one line: how the skill flies, its prop, its hit and its colour. `foefx.js` draws them from code, without images.

@@ -1,27 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {genFloor, touching, exploredRoute} from "../proto/delve.js";
 import {buildSetup,simulate} from "../proto/sim.js";
 
-test("Both routes have reachable stairs, keys before locks and a boss guarding the exit",()=>{
-  for(let seed=0;seed<250;seed++) for(const crypt of [true,false]){
-    const f=genFloor(seed,2,{boss:true,crypt});
-    const boss=f.monsters.find(m=>m.id==="boss");
-    assert.equal(boss.type,crypt?"inspector":"troll");
-    assert.deepEqual([boss.x,boss.y],f.exit);
-    const queue=[f.entrance],seen=new Set();
-    for(const [x,y] of queue){
-      if(seen.has([x,y].toString()))continue;
-      seen.add([x,y].toString());
-      for(const n of [[x-1,y],[x+1,y],[x,y+1],[x,y-1]]){
-        if(f.grid[n[1]][n[0]]==="."&&String(n)!==String(f.gate))queue.push(n);
-      }
-    }
-    assert.ok(seen.has(String(f.key||f.exit)));
-    const mimic=f.monsters.find(m=>m.hidden);
-    assert.equal(touching({monsters:[mimic]},[mimic.x-1,mimic.y]),null);
-  }
-});
 test("Relics improve the party, leave enemies alone and replay the same fight",()=>{
   const party=[{key:"hilda",isMain:true},{key:"chester"}], foes=["inspector","clerk"];
   const base=buildSetup(party,foes), boosted=buildSetup(party,foes,{relics:["fang","shell","boots"]});
@@ -62,16 +42,4 @@ test("Control effects and blocked paths still prevent movement",()=>{
   assert.equal(actions("chester",[0,0],[3,0],effect("silence"))[0][0],"move");
   assert.equal(actions("chester",[0,0],[4,0],{},[[1,0],[0,1]])[0][0],"wait");
   assert.equal(actions("wick",[0,0],[1,0],{},[[0,1]])[0][0],"attack");
-});
-
-test("Route previews cannot see through fog, walls or a locked gate",()=>{
-  const d={pos:[0,0],rev:["0,0","1,0","2,0","0,1","1,1","2,1"],F:{grid:["...","..."],gate:[1,0]}};
-  const before=structuredClone(d);
-  assert.deepEqual(exploredRoute(d,2,0,true),[[1,0],[2,0]]);
-  assert.deepEqual(exploredRoute(d,2,0,false),[[0,1],[1,1],[2,1],[2,0]]);
-  assert.deepEqual(d,before);
-  d.rev.pop();
-  assert.deepEqual(exploredRoute(d,2,0,false),[]);
-  d.F.grid[0]=".#.";
-  assert.deepEqual(exploredRoute(d,2,0,true),[]);
 });

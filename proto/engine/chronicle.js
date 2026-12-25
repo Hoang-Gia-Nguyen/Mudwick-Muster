@@ -5,12 +5,13 @@ import academy from "../content/quests/academy.js";
 import wildwood from "../content/quests/wildwood.js";
 import palace from "../content/quests/palace.js";
 import { lastFloor } from "./regions.js";
+import { ahead, nodeOf } from "../path.js";
 
 export const chronicles={...founders,...harbour,...market,...academy,...wildwood,...palace};
 export const places={inn:["Inn","Nhà trọ"],tavern:["Tavern","Quán rượu"],customs:["Customs","Hải quan"],brawl:["Arena","Đấu trường"],ferry:["Ferry","Bến phà"]};
 export const sites={
-  altar:["restoration altar","bàn hồi sinh"],heal:["healing spring","suối hồi máu"],
-  chest:["sealed chest","rương niêm phong"],key:["iron key","chìa khóa"],entrance:["blue portal","cổng xanh"]
+  altar:["rest stop","trạm nghỉ"],heal:["rest stop","trạm nghỉ"],
+  chest:["chest","rương kho báu"],key:["iron door","cánh cửa sắt"],end:["way out","chặng cuối"]
 };
 
 export function beginChronicle(state) {
@@ -20,14 +21,16 @@ export function beginChronicle(state) {
   j.personal=saved && saved.stage<4 ? {...saved} : {stage:0};
 }
 
+// Where the leader's clue waits: the nearest stop of the right kind still ahead. If this road has none, any chest or
+// rest stop will do, and the last stop never fails, so no choice of path can lose the story.
+const KIND={altar:"rest",heal:"rest",chest:"chest",key:"vault"};
 export function trace(j) {
-  if(j.personal?.stage!==1 || !j.delve) return null;
-  const F=j.delve.F, site=chronicles[j.main].site;
-  const chest=F.chests.find(c=>c.kind==="relic");
-  const pos=site==="chest" ? chest && [chest.x,chest.y] : F[site];
-  // Some floors have no locked door or altar. A sealed parcel waits at the portal.
-  if(pos)return {pos,site};
-  return chest ? {pos:[chest.x,chest.y],site:"chest"} : {pos:F.entrance,site:"entrance"};
+  if(j.personal?.stage!==1 || !j.delve?.map) return null;
+  const site=chronicles[j.main].site, list=ahead(j.delve);
+  const own=list.find(n=>n.kind===KIND[site]);
+  if(own) return {id:own.id,site};
+  const other=list.find(n=>n.kind==="chest"||n.kind==="rest") ?? list.at(-1);
+  return {id:other.id,site:other.kind==="chest"?"chest":other.kind==="rest"?"heal":"end"};
 }
 
 export function progress(state,event,value) {
@@ -40,14 +43,13 @@ export function progress(state,event,value) {
     q.stage=1;
   } else if(event==="find" && q.stage===1 && j.loc==="delve") {
     const target=trace(j);
-    if(!target || !target.pos.every((v,i)=>v===j.delve.pos[i]))return false;
+    if(!target || target.id!==j.delve.at)return false;
     q.stage=2;
   } else if(event==="choose" && q.stage===2 && (value===0 || value===1)) {
     q.choice=value;
     q.stage=3;
   } else if(event==="cross" && q.stage===3 && j.delve?.floor===lastFloor(j) &&
-    j.delve.F.exit.every((v,i)=>v===j.delve.pos[i]) &&
-    !j.delve.F.monsters.some(m=>m.id==="boss" && m.alive)) {
+    nodeOf(j.delve).kind==="end" && !j.delve.open) {
     q.stage=4;
     state.readEndings??={};
     state.readEndings[j.main]=(state.readEndings[j.main]??0)|(1<<q.choice);

@@ -45,7 +45,7 @@ export function tracker(j,tr) {
     j.delve ? tr("Return to town · "+person,"Về thị trấn · "+person) : tr(`Meet ${person} · ${tr(...places[story.place])}`,`Gặp ${person} · ${tr(...places[story.place])}`),
     tr(`Any expedition · Find the ${site} ✦`,`Chuyến đi bất kỳ · Tìm ${site} ✦`),
     tr("Examine the clue and decide","Xem manh mối và lựa chọn"),
-    tr("Defeat the guardian and take the stairs","Hạ trùm rồi lên cầu thang"),
+    tr("Defeat the guardian at the end","Hạ trùm ở cuối đường"),
     tr("Read the ending","Đọc kết cục")
   ][q.stage];
   const steps=[tr("Meet","Gặp"),tr("Search","Tìm"),tr("Decide","Chọn"),tr("Boss","Trùm"),tr("Ending","Kết")];
@@ -55,16 +55,16 @@ export function tracker(j,tr) {
     <span class="steps">${steps.map((s,i)=>`<i class="${i<q.stage?"done":i===q.stage?"now":""}">${i<q.stage?"✓ ":""}${s}</i>`).join("")}</span></button>`;
 }
 
-const boon=(i,tr)=>i===0?tr("Leader begins fights with +25 ultimate gauge","Đội trưởng vào trận với sẵn 25 điểm tuyệt chiêu"):tr("See 1 tile farther","Nhìn xa thêm 1 ô");
+const boon=(i,tr)=>i===0?tr("Leader begins fights with +25 ultimate gauge","Đội trưởng vào trận với sẵn 25 điểm tuyệt chiêu"):tr("See 1 stop farther","Nhìn trước thêm 1 chặng");
 export function lines(id,stage,tr,choice){
   const c=chronicles[id], w=c.witness, site=tr(...sites[c.site]);
   const first=[id,tr(...c.motive)], secret=[id,tr(...c.secret)];
   if(stage===0)return [first,[w,tr(...c.question)],secret,
-    [w,tr(`Look for a ✦ on your next expedition. Start at the ${site}.`,`Chuyến tới, hãy tìm dấu ✦. Thử đến chỗ ${site} trước nhé.`)]];
-  if(stage===1)return [first,[w,tr(`Check the ${site} for a ✦. If it’s missing, follow the ✦ to a chest or the blue portal.`,`Tìm dấu ✦ ở ${site}. Nếu không thấy, hãy tìm ở rương hoặc cổng xanh.`)]];
+    [w,tr(`Look for a ✦ on your next expedition, at a ${site}.`,`Chuyến tới, hãy đi về phía dấu ✦. Thường là ở ${site}.`)]];
+  if(stage===1)return [first,[w,tr(`Follow the ✦ on the map, at a ${site}. Take another road and it moves to a stop ahead of you.`,`Đi theo dấu ✦ trên bản đồ, thường ở ${site}. Lỡ rẽ đường khác, dấu ✦ sẽ chuyển sang chặng phía trước.`)]];
   if(stage===2)return [[id,tr(...c.clue)],[w,tr("Now that you know, what will you do?","Biết chuyện rồi, bạn định làm gì?")]];
   const path=c.choices[choice];
-  if(stage===3)return [[id,tr(...path.label)+"."],[w,tr("Defeat the guardian on the last floor, then take the stairs.","Hạ kẻ canh cửa ở tầng cuối rồi đi lên cầu thang nhé.")]];
+  if(stage===3)return [[id,tr(...path.label)+"."],[w,tr("Defeat the guardian on the last floor.","Hạ trùm ở tầng cuối là xong.")]];
   return [first,[id,tr(...c.clue)],[id,tr(...path.ending)]];
 }
 

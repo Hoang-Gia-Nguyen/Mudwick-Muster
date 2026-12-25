@@ -85,7 +85,6 @@ main{padding:10px}
 .portrait{float:left;width:35%;height:162px;margin:0 12px 6px 0;border-radius:6px}
 .mains h3{font-size:19px}.mains p{font-size:15px;margin:4px 0}
 .mains button{width:100%}
-.dpad button{touch-action:manipulation}
 .maplay h2{font-size:21px}
 .statusbar{gap:5px}
 }

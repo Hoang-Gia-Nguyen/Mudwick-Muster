@@ -13,7 +13,7 @@ const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret
 export function worldMap(state,level,tr) {
   const retreat=state.J.retreat, cleared=id=>state.history.some(h=>h.win && (REGIONS[h.route]?h.route:"marsh")===id);
   return `<h2>${tr("Where to?","Đi đâu đây?")}</h2>
-    <p class="warn">${tr("If your leader falls out there, the journey ends. Fallen allies can be restored at an altar. You can only retreat at a floor's blue portal.","Đội trưởng gục ngã thì hành trình kết thúc. Đồng đội gục có thể hồi sinh ở bàn thờ. Chỉ rút lui được ở cổng xanh của mỗi tầng.")}</p>
+    <p class="warn">${tr("If your leader falls out there, the journey ends. Fallen allies can be brought back at a rest stop, which is also where you can retreat.","Đội trưởng gục ngã thì hành trình kết thúc. Đồng đội gục có thể được gọi dậy ở trạm nghỉ. Muốn rút lui cũng phải tới trạm nghỉ.")}</p>
     <div class="world">${Object.entries(REGIONS).map(([id,r])=>{
       if(r.art) return "";
 
@@ -33,6 +33,7 @@ export function worldMap(state,level,tr) {
     <p><button data-act="closedlg">${tr("Not yet","Để sau")}</button></p>`;
 }
 
+export const sceneArt=Object.fromEntries(Object.entries(looks).map(([id,[src]])=>[id,src]));
 const within=progressAt;
 export const canAdvance=(state,k)=>levelAt(state.J.xp[k]??0)>=ADVANCE_LEVEL && state.advances?.[k]===undefined && k!=="journeyman";
 export function rank(state,k,tr) {

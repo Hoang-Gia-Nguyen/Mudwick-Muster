@@ -24,7 +24,7 @@ export const WORDS={
   // relics and items
   "Permit A (damp)":"Giấy phép A (hơi ẩm)","Permit A":"Giấy phép A",
   // rewards
-  "+20% HP":"+20% máu","+10 XP":"+10 XP","+1 sight next floor":"Tầng tới nhìn xa thêm 1 ô","+25 starting charge next battle":"Trận tới được ra tay sớm hơn","+20 XP · −10% HP":"+20 XP · −10% máu",
+  "+20% HP":"+20% máu","+10 XP":"+10 XP","+1 sight next floor":"Tầng tới nhìn trước thêm 1 chặng","+25 starting charge next battle":"Trận tới được ra tay sớm hơn","+20 XP · −10% HP":"+20 XP · −10% máu",
   // Customs House
   "Customs House":"Sở Hải Quan","The clerk hands you a form. “Fill this in for Permit A. Yes, the first box asks for your Permit A number.”":"Viên chức đưa bạn tờ đơn. “Điền vào đây để xin giấy phép A. Vâng, ô đầu tiên hỏi số giấy phép A của bạn.”",
   "The guard nods off. The ledger snores. The stamp you need is right there on the desk.":"Lính gác gật gù. Cuốn sổ ngáy khò khò. Con dấu bạn cần nằm ngay trên bàn.",

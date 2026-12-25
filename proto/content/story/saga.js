@@ -25,7 +25,7 @@ export const SAGA=[
       ["troll",["She’s been dead for centuries. Still sends me overdue notices. What do I do with the book now?","Bà ấy mất mấy trăm năm rồi mà vẫn gửi giấy đòi sách. Giờ tôi làm gì với cuốn sổ này?"]]],
       choices:[
         {label:["Teach the troll to read","Dạy Troll đọc chữ"],end:["The troll sounds out his first word. It’s your name. From now on he only takes coins.","Troll đánh vần được chữ đầu tiên. Đó là tên bạn. Từ nay ai qua cầu cũng phải trả bằng tiền."],boon:["A friend at the bridge: +25 ultimate gauge in the first fight of every expedition","Có bạn giữ cầu: +25 điểm tuyệt chiêu ở trận đầu mỗi chuyến"]},
-        {label:["Burn the book, open the bridge","Đốt sổ, mở cầu miễn phí"],end:["The last page curls into ash. Under the new lanterns the troll sells pancakes to travellers who cross for free.","Trang cuối cháy thành tro. Khách qua cầu được miễn phí. Dưới ánh đèn lồng, Troll bày bán bánh kếp."],boon:["Lanterns on the road: +1 sight on the first floor of every expedition","Đường có đèn: nhìn xa thêm 1 ô ở tầng đầu mỗi chuyến"]}]}
+        {label:["Burn the book, open the bridge","Đốt sổ, mở cầu miễn phí"],end:["The last page curls into ash. Under the new lanterns the troll sells pancakes to travellers who cross for free.","Trang cuối cháy thành tro. Khách qua cầu được miễn phí. Dưới ánh đèn lồng, Troll bày bán bánh kếp."],boon:["Lanterns on the road: +1 sight on the first floor of every expedition","Đường có đèn: nhìn trước thêm 1 chặng ở tầng đầu mỗi chuyến"]}]}
   },
   {
     id:"fines", region:"regret", title:["Fines Since 1204","Tiền phạt từ năm 1204"],

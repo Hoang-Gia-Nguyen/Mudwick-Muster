@@ -1,5 +1,22 @@
 # Agent handoff and project status
 
+## 2026-12-25: expeditions are forking maps, released
+
+The player did not enjoy walking the dungeon tile by tile and asked for branching events, keeping the auto battle as it is. Each floor is now a map of stops with paths that split and join. Battles did not change. Guide: the expedition paragraphs in [the release guide](../proto/README.md).
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- New `path.js` replaces `delve.js`. Stories, quests, relics, falls and saves carry over; a journey saved inside the old maze opens on the same floor.
+- Side trips had no meetings of their own, so six were written for them (`WAYSIDE`).
+- Whole expeditions, simulated 600 times with random parties: marsh at level 1 86%, crypt at levels 3 and 4 84 and 88%, Printing House at levels 5, 6, 7, 9 68, 72, 77, 83%, side trips at their advised level 79 to 91%. Before: 92, 83 and 87, 74, 77, 79, 84, and 77 to 95%.
+- Evidence: 108 Node tests, type check, 21 browser suites on the bundle. @@LIVE@@
+- No image generation.
+- Unverified: real phones, iPhone Safari, balance with real players, how long a floor feels.
+
+## 2026-12-25: every foe's skill has its own picture, released
+
+108 foes each got a skill effect drawn from code, and battle pop-ups are all in Vietnamese. Live then as Worker version `8b6fa313-4e5c-4f27-8d1f-f63885f2f4e3` (commit acaaca4). Evidence: 105 Node tests, 21 browser suites, 434 live files identical, 16 suites on the public site (one timed out at first and passed when run alone).
+
 ## 2026-12-25: difficulty restored, animations switch, released
 
 Two balance releases had made the game easier, so every foe now deals 8% more damage (`BITE` in `sim.js`). The player also reported that Brave on their Mac shows no animations. The cause was the Mac's Reduce Motion setting, which the game follows. The title screen now says so and offers a button, and Settings has an Animations choice. Guide: "Animations" in [the release guide](../proto/README.md).

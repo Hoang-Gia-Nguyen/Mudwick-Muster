@@ -1,6 +1,10 @@
+// The expedition map: choosing, walking, every kind of stop, reloads, keys, and saves from the old tile maze.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { road } from "./road.mjs";
 
+const maze=JSON.parse(readFileSync(new URL("./fixtures/maze.json",import.meta.url)));
 const b=await chromium.launch({executablePath:process.env.CHROMIUM});
 try {
   const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -9,75 +13,68 @@ try {
   p.on("response",r=>{if(r.status()>=400)errors.push(r.url())});
   p.setDefaultTimeout(9000);
   const tap=(a,s="")=>p.locator(`[data-act="${a}"]${s}`).first().tap();
-  const state=()=>p.evaluate(()=>JSON.parse(localStorage.dm2).J.delve);
+  const J=()=>p.evaluate(()=>JSON.parse(localStorage.dm2).J);
+  const edit=async(f,a)=>{ await p.evaluate(f,a); await p.reload(); await p.locator(".pathmap").waitFor(); };
   const capture=async name=>{
     await p.waitForTimeout(360);
-    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name);
     if(process.env.SHOTS) await p.screenshot({path:process.env.SHOTS+"/"+name+".png"});
   };
+  // One stop straight ahead, then wait until it has been settled.
+  const visit=async(kind,foes,extra)=>{ await edit(road,[kind,foes,null,extra]); await p.keyboard.press("ArrowDown"); };
   await p.goto(process.env.GAME_URL||"http://localhost:5183/");
+  await p.locator("select").first().selectOption("vi");
   await tap("newjourney"); await tap("inspect");await tap("main");await tap("hire");await tap("hire");
   await tap("sel",'[data-id=marsh]');await tap("go");await tap("enterdelve");
-  // Isolated saved corridor with one visible chest and a sentry beyond sight.
-  await p.evaluate(()=>{
-    const s=JSON.parse(localStorage.dm2),d=s.J.delve;
-    d.pos=[2,4];d.F.entrance=[1,4];d.F.exit=[11,4];d.rev=[];
-    Object.assign(d.F,{gate:null,key:null,event:null,heal:null,altar:null,captive:null,monsters:[],
-      chests:[{x:7,y:4,kind:"supply",open:false}]});
-    d.F.grid=Array.from({length:9},(_,y)=>Array.from({length:13},(_,x)=>
-      (y===4&&x>0&&x<12)||(x===5&&y>1&&y<7)?".":"#"));
-    for(let x=0;x<10;x++)for(let y=2;y<=6;y++)d.rev.push(x+","+y);
-    localStorage.dm2=JSON.stringify(s);
-  });
-  await p.reload();
-  await capture("crawl-close");
-  const initial=await state();
-  await tap("zoom");
-  await tap("cell",'[data-x="6"][data-y="4"]');
-  assert.equal(await p.locator(".trail").count(),4);
-  assert.deepEqual(await state(),initial);
-  await capture("crawl-preview");
-  await tap("cancelwalk");
-  assert.deepEqual(await state(),initial);
-  await tap("cell",'[data-x="6"][data-y="4"]');await tap("walk");
-  await p.locator(".leader[data-x='6']").waitFor();
-  assert.equal((await state()).turn,4);
-  await tap("cell",'[data-x="9"][data-y="4"]');await tap("walk");
-  await p.waitForTimeout(750);
-  const loot=await state();
-  assert.equal(loot.turn,5);
-  assert(loot.F.chests[0].open);
-  await p.reload();assert.deepEqual(await state(),loot);
-  const grid=p.locator(".grid");
-  await grid.dispatchEvent("pointerdown",{isPrimary:true,pointerId:1,clientX:170,clientY:210});
-  await grid.dispatchEvent("pointerup",{isPrimary:true,pointerId:1,clientX:110,clientY:210});
-  assert.deepEqual((await state()).pos,[6,4]);
-  await p.evaluate(()=>{
-    const s=JSON.parse(localStorage.dm2),d=s.J.delve;
-    d.turn=11; s.J.watch=0; s.J.route="crypt"; d.floor=2;
-    localStorage.dm2=JSON.stringify(s);
-  });
-  await p.reload();await p.keyboard.press("ArrowLeft");await capture("crawl-vault");
-  assert(await p.locator("body.night .grid.vault").count());
-  assert.equal((await state()).turn,12);
-  await tap("zoom");await tap("cell",'[data-x="1"][data-y="4"]');
-  await tap("walk");await tap("cancelwalk");
-  const paused=await state();await p.waitForTimeout(450);
-  assert.deepEqual(await state(),paused);
-  await p.evaluate(()=>{
-    const s=JSON.parse(localStorage.dm2),d=s.J.delve;
-    d.pos=[2,4]; d.turn=0; d.rad=3; s.J.watch=0;
-    d.F.monsters=[{id:"boss",x:6,y:4,behavior:"boss",type:"troll",alive:true}];
-    localStorage.dm2=JSON.stringify(s);
-  });
-  await p.reload();await tap("zoom");
-  assert.equal(await p.locator(".walker[data-walker=boss]").count(),0);
-  await tap("cell",'[data-x="8"][data-y="4"]');await tap("walk");
-  await p.waitForTimeout(800);
-  assert.equal((await state()).turn,1);
-  assert.equal(await p.locator(".walker[data-walker=boss]").count(),1);
-  await capture("crawl-enemy");
-  await p.keyboard.press("ArrowRight");await p.keyboard.press("ArrowRight");await p.locator(".contact").waitFor();await capture("intro-check");
+  await p.locator(".pathmap").waitFor(); await capture("path-start");
+
+  // Looking at a stop costs nothing. Far stops keep their secret, and only linked stops can be reached.
+  const before=await J();
+  assert(await p.locator(".stop.hidden").count()>0); assert(await p.locator(".stop.open").count()>1);
+  await tap("stop",".open"); assert(await p.locator(".stop-info .foechip").count()); assert.deepEqual(await J(),before); await capture("path-pick");
+  await p.locator(".stop.stairs").tap(); assert.equal(await p.locator('[data-act="walk"]').count(),0); await tap("stop",".stairs"); assert.deepEqual(await J(),before);
+  // A mouse or finger on a stop must not push it off its place on the road.
+  const spot=await p.locator(".stop.open").first().evaluate(e=>[e.offsetLeft,getComputedStyle(e).translate]); await p.locator(".stop.open").first().hover();
+  assert.deepEqual(await p.locator(".stop.open").first().evaluate(e=>[e.offsetLeft,getComputedStyle(e).translate]),spot);
+  // Go: one stop, one step, straight into the fight, and a reload keeps it.
+  await tap("stop",".open"); await tap("walk"); await p.locator('[data-act="fight"]').waitFor();
+  let j=await J(); assert.equal(j.steps,1); assert.equal(j.delve.trail.length,2); assert(j.delve.open);
+  await p.reload(); await p.locator('[data-act="fight"]').waitFor(); await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.encounter=null;localStorage.dm2=JSON.stringify(s)});
+
+  // Rest: one choice, half a day passes, and only here can the party leave.
+  await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);for(const k of [s.J.main,...s.J.party])s.J.hp[k]=.3;localStorage.dm2=JSON.stringify(s)});
+  await visit("rest"); await p.locator('[data-act="rest"]').first().waitFor(); await capture("path-rest");
+  const watch=(await J()).watch; await p.reload(); await tap("visit"); await tap("rest",'[data-k="sleep"]');
+  j=await J(); assert.equal(j.watch,watch+1); assert.equal(j.hp[j.main],.8); assert(!j.delve.open); assert.equal(await p.locator('[data-act="retreat"]').count(),1);
+  await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2),k=s.J.party.pop();s.J.delve.fallen.push({key:k});localStorage.dm2=JSON.stringify(s)});
+  await visit("rest"); await tap("restore"); j=await J(); assert.equal(j.party.length,2); assert.equal(j.hp[j.party[1]],.5); assert(j.delve.restored[j.party[1]]);
+  const xp=j.xp[j.main]??0; await visit("rest"); await tap("rest",'[data-k="train"]'); assert((await J()).xp[j.main]>xp);
+
+  // Chest and iron door give relics; a chest with teeth and an ambush give a fight.
+  await visit("chest"); await p.locator('[data-act="prize"]').first().waitFor(); await capture("path-chest"); const relics=(await J()).relics.length;
+  await p.reload(); await tap("prize"); assert.equal((await J()).relics.length,relics+1); assert(!(await J()).delve.open);
+  await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.items.push("permit");localStorage.dm2=JSON.stringify(s)});
+  await visit("vault"); await p.locator('[data-act="vault"]').first().waitFor(); await capture("path-vault"); await tap("vault"); assert.equal(await p.locator('[data-act="prize"]').count(),4); await tap("prize",'[data-k="heal"]');
+  await visit("vault"); await tap("skipstop"); assert(!(await J()).delve.open);
+  await visit("chest",["mimic"]); await p.locator('[data-act="fight"]').waitFor(); assert.equal((await J()).encounter.headStart[1],30);
+  await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.encounter=null;localStorage.dm2=JSON.stringify(s)});
+  await visit("fight",["toad","netter"],{nap:true}); await p.locator('[data-act="fight"]').waitFor(); assert.equal((await J()).encounter.headStart[0],30);
+  await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.encounter=null;localStorage.dm2=JSON.stringify(s)});
+  await visit("event"); await tap("tale"); await tap("closedlg"); assert.equal((await J()).delve.tales,1);
+
+  // The stairs lead to the fork, and from there to the last floor with its guardian.
+  await visit("end"); await tap("route",'[data-k="crypt"]'); await p.locator(".map-window.vaulted .stop.guardian").waitFor(); await capture("path-vaulted"); assert.equal((await J()).delve.floor,2);
+  // Leaving keeps the exact stop.
+  await visit("rest"); await tap("rest",'[data-k="sleep"]'); const kept=(await J()).delve; await tap("retreat"); await tap("doretreat");
+  assert.equal((await J()).loc,"town"); assert.deepEqual((await J()).retreat.map,kept.map); assert.equal((await J()).retreat.at,"1-1");
+
+  // A save from the tile maze opens on the same floor. One that stood before the guardian still does.
+  await p.evaluate(maze=>{const s=JSON.parse(localStorage.dm2);delete s.J.retreat;s.J.loc="delve";s.J.route="regret";s.J.delve=maze;localStorage.dm2=JSON.stringify(s)},maze);
+  await p.reload(); await p.locator(".pathmap").waitFor(); await tap("stop",".open"); await tap("walk"); await p.locator('[data-act="fight"]').waitFor();
+  j=await J(); assert.equal(j.delve.region,"regret"); assert.equal(j.delve.floor,2); assert.equal(j.delve.F,undefined);
+  const last=structuredClone(maze); last.floor=3; last.F.monsters.find(m=>m.id==="boss").alive=false;
+  await p.evaluate(maze=>{const s=JSON.parse(localStorage.dm2);s.J.encounter=null;s.J.delve=maze;localStorage.dm2=JSON.stringify(s)},last);
+  await p.reload(); await tap("visit"); await p.locator("body[data-screen=end]").waitFor(); assert((await J()).over.win);
   assert.deepEqual(errors,[]);
-  console.log("Zoom, preview, walking, loot interruption, reload, swipe, night, vault, stop OK");
+  console.log("Map, preview, every stop, reload, retreat and old saves OK");
 } finally { await b.close(); }

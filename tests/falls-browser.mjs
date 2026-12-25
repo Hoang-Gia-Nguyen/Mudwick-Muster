@@ -1,6 +1,7 @@
 // Dice checks on screen, then a real defeat, the scene it opens and the gift the next journey finds.
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
+import { road } from "./road.mjs";
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 try{ for(const [width,lang] of [[1280,"vi"],[375,"vi"],[800,"en"]].filter(([w])=>!process.env.WIDTH || w===Number(process.env.WIDTH))) {
   const p=await browser.newPage({viewport:{width,height:830}}), errors=[];
@@ -8,7 +9,7 @@ try{ for(const [width,lang] of [[1280,"vi"],[375,"vi"],[800,"en"]].filter(([w])=
   p.on("pageerror",e=>errors.push(e.message)); p.on("response",r=>{if(r.status()>=400)errors.push(r.url())});
   const state=()=>p.evaluate(()=>JSON.parse(localStorage.dm2));
   const click=(a,x="")=>p.locator(`[data-act="${a}"]${x}`).first().click();
-  const edit=async f=>{await p.evaluate(f);await p.reload();};
+  const edit=async (f,a)=>{await p.evaluate(f,a);await p.reload();};
   const shot=async name=>{
     await p.waitForTimeout(900);
     assert(await p.evaluate(()=>{const d=document.querySelector("dialog");return document.documentElement.scrollWidth<=innerWidth && (!d.open || d.scrollWidth<=d.clientWidth)}),name+" overflow");
@@ -34,15 +35,12 @@ try{ for(const [width,lang] of [[1280,"vi"],[375,"vi"],[800,"en"]].filter(([w])=
 
   // Captive check below ground.
   await click("sel",'[data-id="marsh"]'); await click("go"); await click("enterdelve");
-  await edit(()=>{const s=JSON.parse(localStorage.dm2),d=s.J.delve;d.F.grid[3][1]=d.F.grid[3][2]=d.F.grid[3][3]=".";d.pos=[1,3];
-    d.F.monsters=[];d.F.chests=[];d.F.event=d.F.gate=d.F.key=d.F.heal=d.F.altar=null;d.F.captive={key:"wick",pos:[2,3]};d.F.exit=[11,7];d.rev=["1,3","2,3"];localStorage.dm2=JSON.stringify(s);});
-  await p.keyboard.press("ArrowRight");
+  await edit(road,["captive"]); await p.keyboard.press("ArrowDown"); await p.locator('.try[data-act="rescue"]').first().waitFor();
   assert.equal(await p.locator('.try[data-act="rescue"]').count(),3); await shot("rescue");
   // A hopeless fight, played for real. Alone at 1% HP: with a friend standing, the leader's second wind can still win it.
-  await edit(()=>{const s=JSON.parse(localStorage.dm2),d=s.J.delve;delete s.J.encounter;d.F.captive=null;d.pos=[1,3];s.J.route="bridge";
-    d.F.monsters=[{id:"boss",type:"troll",x:2,y:3,behavior:"boss",noticed:true,alive:true}];
-    s.J.party=[];s.J.hp[s.J.main]=.01;localStorage.dm2=JSON.stringify(s);});
-  await p.keyboard.press("ArrowRight"); await click("fight"); await p.waitForTimeout(500); await click("stopb");
+  await edit(()=>{const s=JSON.parse(localStorage.dm2);delete s.J.encounter;s.J.route="bridge";s.J.party=[];s.J.hp[s.J.main]=.01;localStorage.dm2=JSON.stringify(s);});
+  await edit(road,["end",["troll"],2]);
+  await p.keyboard.press("ArrowDown"); await click("fight"); await p.waitForTimeout(500); await click("stopb");
   await p.waitForFunction(()=>document.body.dataset.screen!=="battle"||document.querySelector("[data-act=afterbattle]"));
   if(await p.evaluate(()=>document.body.dataset.screen)==="battle") await click("afterbattle");
   let s=await state(); if(!s.J.over) console.log(await p.evaluate(()=>document.body.dataset.screen+" "+document.querySelector("#app")?.innerText.slice(0,500)),s.J.hp,s.J.main);

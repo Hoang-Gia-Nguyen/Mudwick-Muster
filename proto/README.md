@@ -125,6 +125,10 @@ Talks and habits are in `content/story/bonds.js`: 10 written for pairs of founde
 
 A companion who joins the party (tavern, ferry, a finished recruit line, or a freed prisoner) starts at most two levels below the leader: `catchUp` in `engine/levels.js`, shown on the hire buttons. Nobody loses levels.
 
+## Bosses
+
+`content/bosses.js` gives each of the 14 bosses an ultimate (three keep their older one) and a turn. The turn comes once, right after the action that takes the boss below half HP: it drops harmful effects, applies its rules, and swaps its basic attack until the end. The simulation writes it as a frame of kind `turn`; the stage shows a red cut-in with the boss's line and leaves a glow. The setup screen lists both moves before the fight (`bossCard` in `insight.js`). Bosses do not get the 25% extra HP other foes have. The texts are written by hand, so change them together with the rules. `tests/bosses.test.mjs` and `tests/bosses-browser.mjs` cover this. Bosses without large art use their field cut-out in the cut-in; `media/foes/inspector.webp` is cropped from `cast.webp`.
+
 ## Ultimate scenes
 
 After the cut-in, `Replay.unleash` in `stage.js` darkens the field and `spectacle.js` plays one of nine scenes (breath, meteor, tide, slash, vortex, pillar, stamp, storm, rain). `scenes` in `ultimate.js` gives each caster a scene; no two casters may share both scene and symbol. Everything is drawn in code. The scene runs with the cut-in setting off too. Reduced motion skips the drawing, flash and shake. The preview button on the setup screen plays the same scene and changes nothing.

@@ -1,4 +1,5 @@
 import { BESTIARY, BOSS_MOVES } from "./bestiary.js";
+import { BOSS_ULTS, BOSS_TURNS } from "./bosses.js";
 
 // Foes. behaviour is used on delve maps. boss halves control; immune lists statuses it ignores.
 export const FOES = {
@@ -36,6 +37,7 @@ BESTIARY.forEach(([key,name,,style],i)=>{
     ...(boss && {behavior:"boss",immune:["silence"],home:[4,1]})
   };
 });
+for(const id of Object.keys(BOSS_TURNS)) { FOES[id].ult??=BOSS_ULTS[id]; FOES[id].turn=BOSS_TURNS[id]; }
 
 export const FORMATIONS = {
   brawl: { name: "Dockside Brawl", foes: ["brawler", "slinger"], lvl: 1 },

@@ -1,4 +1,4 @@
-import { flourish, shapes, signatures, signatureOf, splash, lookOf, advancedArt } from "./ultimate.js";
+import { flourish, shapes, signatures, signatureOf, splash, lookOf, advancedArt, cutout } from "./ultimate.js";
 import { icon } from "./icons.js";
 // 2.5D battle stage: projected 6x3 field, chibi sprites, turn camera, banner, ultimate cut-ins, replay of the sim's event log.
 import { CLASSES, STATUS, CHARACTERS, FOES } from "./data.js";
@@ -71,7 +71,7 @@ function unitHtml(u) {
   return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${10 + u.row * 3 + (u.alive === false ? -1 : 0)};--s:${p.s}">
     <div class="mark">▼</div>${u.threat?`<div class="threat ${u.threat.hot?"hot":""}" aria-hidden="true">⚠ ${u.threat.n}</div>`:""}<div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
     <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.name}${u.isMain ? "\u00a0★" : ""}</div>
-    <div class="bar"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge"><i style="width:${u.gauge ?? 0}%"></i></div></div>`;
+    <div class="bar ${u.turn?"halved":""}"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge"><i style="width:${u.gauge ?? 0}%"></i></div></div>`;
 }
 function statusBadge(t, detail=false) {
   const status=STATUS[t.k]??{name:"Tenacity",kind:"buff"};
@@ -115,7 +115,7 @@ export function fitStage(box) { const st = box.querySelector(".stage"), f = () =
 
 // ---- replay ----
 // Pauses at 1x, in milliseconds: before an action and after it. Walking is brisk, blows get room.
-const PACE={move:[190,340],wait:[190,340],skip:[380,420],attack:[430,330],skill:[480,400],ult:[260,620]};
+const PACE={move:[190,340],wait:[190,340],skip:[380,420],attack:[430,330],skill:[480,400],ult:[260,620],turn:[260,760]};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 export class Replay {
   constructor(app) { Object.assign(this, { app, speed: 1, paused: false, cancel: false, skipCut: false, seenCut:new Set() }); }
@@ -150,7 +150,7 @@ export class Replay {
       const fig=e.querySelector(".fig>*");
       const height=figureHeight(unit,p);
       fig.style.height=height+"px";
-      e.classList.toggle("dead", !s.alive); e.querySelector(".bar i").style.width = (s.hp / s.maxHp) * 100 + "%"; e.querySelector(".gauge i").style.width = s.gauge + "%";
+      e.classList.toggle("dead", !s.alive); e.classList.toggle("turned", !!s.turned); e.querySelector(".bar i").style.width = (s.hp / s.maxHp) * 100 + "%"; e.querySelector(".gauge i").style.width = s.gauge + "%";
     });
     const panel=document.getElementById("conditions");
     const legend=document.getElementById("status-list");
@@ -246,8 +246,9 @@ export class Replay {
   }
   async cutIn(ult, mode) {
     const el = document.getElementById("cutin"); if (!el || mode === "off" || this.speed === 0) return;
-    const short = mode==="short" || (mode==="first" && this.seenCut.has(ult.key));
-    this.seenCut.add(ult.key);
+    const seen=ult.key+(ult.quote?":turn":""), vi=this.settings.lang==="vi"; // a boss's turn and its ultimate are two different scenes
+    const short = mode==="short" || (mode==="first" && this.seenCut.has(seen));
+    this.seenCut.add(seen);
     const duration=(short?800:2000)/(this.speed || 1);
     const enemy=ult.side===1;
     sfx("ult");
@@ -256,11 +257,11 @@ export class Replay {
     el.style.setProperty("--length",duration+"ms");
     el.innerHTML=`<div class="echo-art" style="background-image:url('${splash(ult.key,ult.branchIndex)}')"></div><div class="speed" aria-hidden="true"></div>
       <svg class="crest" viewBox="-13 -13 26 26" aria-hidden="true"><path d="${shapes[signatureOf(ult.key,ult.branchIndex)[1]]}"/></svg>
-      <div class="burst-art ${lookOf(ult.key)!==ult.key?"printed":""}"><img src="${splash(ult.key,ult.branchIndex)}" alt="${ult.who}"></div><div class="edge" aria-hidden="true"></div>
+      <div class="burst-art ${lookOf(ult.key)!==ult.key?"printed":""} ${cutout(ult.key)?"cutout":""}"><img src="${splash(ult.key,ult.branchIndex)}" alt="${ult.who}"></div><div class="edge" aria-hidden="true"></div>
       <canvas width="1000" height="520" aria-hidden="true"></canvas>
-      <div class="legend"><span>${ult.who}</span><strong>${ult.name.split(" ").map((w,i)=>`<i style="--i:${i}">${w}</i>`).join(" ")}</strong>${ult.branch?`<em class="rank">♛ ${ult.branch[this.settings.lang==="vi"?1:0]}</em>`:""}<div>${kw(this.settings.lang==="vi" ? ult.vi ?? WORDS[ult.text] ?? ult.text : ult.text)}</div></div>
+      <div class="legend"><span>${ult.quote?(vi?"Trở mặt! ":"The tables turn! "):""}${ult.who}</span><strong>${ult.name.split(" ").map((w,i)=>`<i style="--i:${i}">${w}</i>`).join(" ")}</strong>${ult.branch?`<em class="rank">♛ ${ult.branch[this.settings.lang==="vi"?1:0]}</em>`:""}${ult.quote?`<q>${ult.quote[vi?1:0]}</q>`:""}<div>${kw(this.settings.lang==="vi" ? ult.vi ?? WORDS[ult.text] ?? ult.text : ult.text)}</div></div>
       <span class="dismiss">${this.settings.lang==="vi"?"Chạm để bỏ qua":"Tap to skip"}</span>`;
-    el.className=`cutin on ${enemy?"enemy":"ally"} ${motion} ${this.reduced?"rm":""}`;
+    el.className=`cutin on ${ult.quote?"turning":""} ${enemy?"enemy":"ally"} ${motion} ${this.reduced?"rm":""}`;
     const paint=this.reduced?null:flourish(el.querySelector("canvas"),ult.key,ult.branchIndex);
     this.skipCut=false;
     let elapsed=0,prev=performance.now();
@@ -271,6 +272,7 @@ export class Replay {
         paint?.(Math.min(1,elapsed/duration));
       }
       el.classList.toggle("paused",this.paused);
+      this.refit(); // the blow has not started yet, so the field may still change shape
       prev=now;
     }
     el.className="cutin"; el.replaceChildren();
@@ -293,13 +295,15 @@ export class Replay {
         await sleep(260); this.say((boss??foes[0]).id,"start",turn); if(boss) sfx("alarm");
         await sleep((boss?1500:900)/this.speed);
       }
-      if (!skip && actor && ["attack", "skill", "ult", "move", "skip", "wait"].includes(fr.kind)) {
+      if (!skip && actor && ["attack", "skill", "ult", "turn", "move", "skip", "wait"].includes(fr.kind)) {
         const pos = fr.units.find(u => u.id === fr.actor), p = project(pos.col, pos.row);
-        banner.className = "banner on " + (actor.side ? "red" : "teal"); const action=fr.ult?.name ?? actor[fr.kind]?.name ?? word(({move:"Move",skip:"Stunned",wait:"Wait"})[fr.kind]);
+        banner.className = "banner on " + (actor.side ? "red" : "teal"); const action=fr.ult?.name ?? fr.turn?.name ?? (fr.kind==="attack"?fr.attack:null) ?? actor[fr.kind]?.name ?? word(({move:"Move",skip:"Stunned",wait:"Wait"})[fr.kind]);
         banner.textContent=actor.name+" · "+action;
         document.getElementById("u-" + actor.id)?.classList.add("acting");
         if(fr.kind!=="move") this.setCam(1.2, p.x, p.y - 50); await sleep(normal?PACE[fr.kind][0]:150); await this.waitUnpaused(); }
-      if (fr.ult && this.speed) { await this.cutIn(fr.ult, this.settings.cutin); }
+      if (fr.turn && !skip) sfx("alarm");
+      if ((fr.ult ?? fr.turn) && this.speed) { await this.cutIn(fr.ult ?? fr.turn, this.settings.cutin); }
+      if (fr.turn && this.speed) this.quake(document.getElementById("stage"));
       if(this.speed===0){this.apply(fr,units);ctx.onFrame?.(fr);continue;}
       const hit=()=>{
         this.apply(fr,units);

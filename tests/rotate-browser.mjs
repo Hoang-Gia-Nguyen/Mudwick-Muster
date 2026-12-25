@@ -19,7 +19,9 @@ try {
     if(process.env.SHOTS) await p.screenshot({path:`${process.env.SHOTS}/rotate-${width}.png`}); return look(); };
   await p.waitForFunction(()=>window.n>5); assert.equal((await look()).tall,true);
   const side=await turn(800,390,false); assert.equal(side.w,"1000px"); assert.equal(side.fxc,1000); assert.ok(Math.abs(side.ratio-.52)<.01); assert.ok(side.top>=side.header-1 && side.top+side.height<=side.screen+1,"fits under the header on a phone on its side"); assert.ok(side.inside);
-  await p.evaluate(()=>window.r.paused=true); // also while paused
+  // Also while paused between two actions. Paused in the middle of a blow, the field waits for the blow to end.
+  await p.evaluate(()=>{ const r=window.r, wait=r.waitUnpaused; r.waitUnpaused=function(){ r.waitUnpaused=wait; r.paused=true; return wait.call(r); }; });
+  await p.waitForFunction(()=>window.r.paused);
   const up=await turn(390,800,true); assert.equal(up.w,"640px"); assert.ok(up.inside); assert.ok(Math.abs(up.ratio-690/640)<.01);
   await p.evaluate(()=>{window.r.paused=false; window.r.speed=0;}); await p.waitForFunction(()=>window.over,null,{timeout:30000});
   assert.ok(await p.evaluate(()=>window.n===window.frames && window.last.units.every(u=>document.getElementById("u-"+u.id).classList.contains("dead")===!u.alive)));

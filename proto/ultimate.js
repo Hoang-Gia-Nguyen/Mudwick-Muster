@@ -1,5 +1,6 @@
 import { HERO_BRANCHES } from "./content/advance.js";
 import { FOES } from "./data.js";
+import { BOSS_ULTS } from "./content/bosses.js";
 // Trajectory, signature shape and light colour for each caster.
 export const signatures = {
   reginald:["orbit","shield","83dfff"], griselda:["vortex","rune","83ffbf"],
@@ -12,6 +13,10 @@ export const signatures = {
   viola:["slash","star","ff89ef"], fen:["storm","leaf","d1ff6d"],
   flour:["wave","star","ffe3ac"], skillet:["quake","flame","ff6b22"], rind:["orbit","coin","ffc347"],
   sugar:["vortex","heart","ff95dc"], toll:["wave","coin","ffbd45"],
+  inspector:["orbit","blade","d8b4ff"], crownedSwampHydra:["wave","leaf","8dff7a"], colossalLotusGolem:["quake","flower","ffb0d8"],
+  crownedKraken:["vortex","anchor","6fb7ff"], stormWalrusKing:["storm","wave","9fe4ff"], crownedLichBishop:["flare","rune","b48cff"],
+  toweringBoneGiant:["storm","claw","f3ead2"], crownedArchiveSphinx:["orbit","hourglass","ffd98a"], giantInkDevil:["quake","bubble","8f9bff"],
+  royalClockworkDragon:["flare","gear","ffc45e"], giantFurnaceTitan:["orbit","flame","ff7a3a"],
   forge:["storm","flame","ff6d34"], hem:["slash","needle","ff98d8"], paws:["slash","claw","ff5c75"],
   bloom:["wave","flower","ffe582"], shard:["flare","crystal","6eeaff"],
   quill:["vortex","letter","fbcc70"], page:["orbit","letter","e592ff"], orrin:["vortex","star","81aaff"],
@@ -32,17 +37,19 @@ let double="journeyman";
 export const setDouble=key=>{double=key??"journeyman";};
 export const lookOf=key=>FOES[key]?.look==="leader" ? double : FOES[key]?.look ?? key;
 export const advancedArt=(key,branch)=>`media/advance/${key}-${branch}.webp`;
-export const splash = (key,branch) => branch===0 || branch===1 ? advancedArt(key,branch) : `media/ultimate/${lookOf(key)}.webp`;
+// Bosses without a large picture of their own use their field cut-out.
+export const cutout=key=>key==="inspector" || (!!BOSS_ULTS[key] && !!FOES[key]?.art);
+export const splash = (key,branch) => branch===0 || branch===1 ? advancedArt(key,branch) : cutout(key) ? `media/foes/${key}.webp` : `media/ultimate/${lookOf(key)}.webp`;
 // The scene each ultimate plays on the field (spectacle.js). No two casters share both a scene and a symbol.
-const cast=`breath hilda lumen shard scale roar lance troll
-meteor chester wick red sugar orrin fizz
-tide reginald nell skillet mask briar
+const cast=`breath crownedSwampHydra royalClockworkDragon hilda lumen shard scale roar lance troll
+meteor toweringBoneGiant giantFurnaceTitan chester wick red sugar orrin fizz
+tide crownedKraken reginald nell skillet mask briar
 slash viola marrow paws wing cliff dawn lily rind
-vortex griselda tom cap sand jack grin librarian
-pillar page brine fen rune snow zen brass
+vortex colossalLotusGolem griselda tom cap sand jack grin librarian
+pillar inspector crownedArchiveSphinx page brine fen rune snow zen brass
 stamp journeyman pincers toll forge burrow hop bench editor
-storm quill cog honey fang wisp chord
-rain bardolph finn pouch flour hem bloom`;
+storm stormWalrusKing quill cog honey fang wisp chord
+rain crownedLichBishop giantInkDevil bardolph finn pouch flour hem bloom`;
 export const scenes=Object.fromEntries(cast.split("\n").flatMap(line=>{const [scene,...keys]=line.split(" ");return keys.map(k=>[k,scene]);}));
 export const shapes = {
   shield:"M0 -11L9 -7 8 3 0 11 -8 3 -9 -7Z M0 -5V6 M-5 0H5",

@@ -262,3 +262,15 @@ body .ledger button.strand{display:flex;align-items:center;gap:12px;width:100%;m
 
 /* A phone on its side: the whole field fits the screen */
 @media (orientation:landscape) and (max-height:500px){.stagebox:not(.tall){max-width:calc((100dvh - 66px)*1.92);margin-inline:auto;scroll-margin:58px 0 6px}}
+
+/* ---------- a boss turns the tables ---------- */
+.u .bar.halved:after{content:"";position:absolute;inset:0 auto 0 50%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 2px #000}
+.u.turned .fig{filter:drop-shadow(0 0 12px #ff4a2b) saturate(1.25)}
+.u.turned .shadow{background:radial-gradient(#ff3b2fdd,#ff3b2f55 50%,#0000 72%);animation-duration:.7s}
+.cutin.turning{box-shadow:inset 0 0 0 6px #ff3b2f,inset 0 0 90px #ff1d00a0}
+.cutin.on q{display:block;font:italic 700 clamp(14px,2.7cqw,32px)/1.2 Muster,serif;color:#ffe0c9;margin:.1em 0 .5em;text-shadow:0 2px 6px #000}
+.cutin .burst-art.cutout img{object-fit:contain;padding:4%;box-sizing:border-box;filter:drop-shadow(0 0 18px var(--light))}
+.bossplan{margin:10px 0;padding:10px 14px;border:1px solid #ff9d7d;border-left-width:5px;border-radius:8px;background:#3a0c22c0;color:#ffe9d2;text-align:left}
+.bossplan p{margin:.35em 0 0;font-size:15px;line-height:1.4}
+.cutin .burst-art.cutout{background:radial-gradient(circle at 50% 42%,var(--light),#0a0f1e 118%)}
+@container (max-width:550px){.cutin.on.enemy .legend{left:3%;width:44%}.cutin.on.enemy .legend>span{transform:none;font-size:11px}.cutin.on.enemy strong{font-size:8cqw}.cutin.on q{font-size:14px}}

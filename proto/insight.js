@@ -1,5 +1,6 @@
 // Plain words about a battle: who is in danger before it starts, and why it went the way it did afterwards.
 import { attackRange } from "./sim.js";
+import { WORDS } from "./content/vi/words.js";
 
 const pct=(part,whole)=>Math.round(part/Math.max(1,whole)*100);
 const reach=u=>attackRange(u.attack).max;
@@ -56,3 +57,8 @@ export function recap(setup,result,{foeLevel=1,partyLevel=1,night=false},tr) {
   return [...out,...tips.slice(0,2)];
 }
 export const whyBox=(lines,title)=>lines?.length?`<div class="why"><b>${title}</b><ul>${lines.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"";
+
+// What a boss will do, said before the fight: nothing in it should come as an unfair surprise.
+export const bossCard=(units,tr,kw)=>units.filter(u=>u.side && u.turn).map(u=>`<div class="bossplan"><b>♛ ${u.name}</b>
+  <p><b>${tr("Ultimate","Tuyệt chiêu")} · ${u.ult.name}</b> ${kw(tr(u.ult.text,u.ult.vi ?? WORDS[u.ult.text]))}</p>
+  <p><b>${tr("Below half HP","Khi còn dưới nửa máu")} · ${u.turn.name}</b> ${kw(tr(u.turn.text,u.turn.vi))} ${tr("It also shakes off harmful effects.","Hiệu ứng xấu trên người cũng mất hết.")}</p></div>`).join("");

@@ -30,7 +30,7 @@ export function makeUnit(id, side, def, col, row, style, o = {}) {
     boss: !!def.boss, immune: [...(def.immune ?? []), ...(bonus("earplugs") ? ["silence"] : [])],
     maxHp: hp, hp: Math.max(1, Math.round(hp * (o.hpPct ?? 1))), power: def.power * f * (1 + .18 * bonus("fang")), speed: def.speed + 2 * bonus("boots"),
     col, row, charge: 35 + def.speed * 2, gauge: 0, st: {}, fresh: {}, tenacity: 0,
-    attack: def.attack, skill: def.skill ?? null, ult: def.ult ?? null, scd: 0, ucd: def.ult?.open ?? 0,
+    attack: def.attack, skill: def.skill ?? null, ult: def.ult ?? null, turn: def.turn ?? null, scd: 0, ucd: def.ult?.open ?? 0,
     move: style.move, home: style.home, prio: style.prio, variant: style.variant ?? "a", isMain: !!o.isMain,
     nightSight: !!def.nightSight, alive: true, lastHitBy: null, dealt: 0, taken: 0, hitBy: {},
   };
@@ -216,6 +216,7 @@ function invokeCalling(ctx,u,kind){
 
 // party: [{key,col,row,styleIndex,level,hpPct,isMain}] ; foes: [foeId], opts: {lvl}
 // Foes are this much tougher than their sheet says, to stand up to full-strength ultimates.
+// Bosses keep their sheet: turning the tables at half HP is what makes them last.
 const GRIT = 1.25;
 export function buildSetup(party, foeIds, opts = {}) {
   const units = [];
@@ -232,7 +233,7 @@ export function buildSetup(party, foeIds, opts = {}) {
     const d = FOES[k]; let [c, r] = d.home, guard = 0;
     while (used.has(c + "," + r) && guard++ < 20) { r = (r + 1) % ROWS; if (r === 0) c = c === 5 ? 3 : c + 1; }
     used.add(c + "," + r);
-    units.push(makeUnit("e" + i, 1, { ...d, hp: Math.round(d.hp * GRIT * (opts.foeHp ?? 1)) }, c, r, { move: d.move, home: [c, r], prio: d.prio, variant: "a" }, { key: k, level: opts.lvl ?? 1 }));
+    units.push(makeUnit("e" + i, 1, { ...d, hp: Math.round(d.hp * (d.turn ? 1 : GRIT) * (opts.foeHp ?? 1)) }, c, r, { move: d.move, home: [c, r], prio: d.prio, variant: "a" }, { key: k, level: opts.lvl ?? 1 }));
   });
   return { units, opts };
 }
@@ -370,6 +371,7 @@ function habit(ctx, u, id, run) {
 function shaken(ctx, t) { // the first time someone drops below half HP
   if (t.shaken || t.hp >= t.maxHp / 2) return;
   t.shaken = true;
+  if (t.turn) ctx.turning.push(t);
   habit(ctx, t, "cover", (mate, close) => { ctx.log(`${mate.name} covers ${t.name}.`); applyStatus(ctx, null, t, "ward"); if (close) heal(ctx, t, Math.round(t.maxHp * .05)); });
   habit(ctx, t, "avenge", (mate, close) => { ctx.log(`${mate.name} wants payback for ${t.name}.`); applyStatus(ctx, null, mate, "empower"); if (close) applyStatus(ctx, null, mate, "haste"); });
 }
@@ -392,6 +394,13 @@ function wound(ctx, u, t, d) {
   const fell = t.side === 1 ? "is Flustered" : ctx.lethal ? (t.isMain ? "dies" : "is Fallen") : "is Humiliated";
   ctx.log(`${t.name} ${fell} and leaves the field.`); ctx.died.push(t.id);
   if (t.side === 1 && ctx.opts.relics?.includes("pie")) live(ctx.units, x => x.side === 0).forEach(x => heal(ctx, x, Math.round(x.maxHp * .12)));
+}
+// A boss below half HP changes the fight once (content/bosses.js). It happens between two actions, so nobody loses a blow to it.
+function turnTables(ctx, u) {
+  for (const k of Object.keys(u.st)) if (["control", "debuff"].includes(STATUS[k].kind) && k !== "taunt") delete u.st[k];
+  ctx.log(`${u.name} turns the tables: ${u.turn.name}.`);
+  ctx.unleashed = true; runArt(ctx, u, u.turn.rules, u.turn); ctx.unleashed = false;
+  u.attack = u.turn.attack; u.turned = true;
 }
 function pushBack(ctx, u, t) { const c = t.col + dirOf(u); if (c >= 0 && c < COLS && !unitAt(ctx.units, c, t.row)) { t.col = c; ctx.pop(t, "Pushed"); } }
 
@@ -543,7 +552,7 @@ function chooseMove(ctx,u,hurry) {
     pathTo(v=>md(v,target)<md(u,target));
 }
 
-function snapUnit(u) { return { id: u.id, col: u.col, row: u.row, hp: u.hp, maxHp: u.maxHp, alive: u.alive, gauge: Math.min(100, Math.round(u.gauge)), scd: u.scd, ucd: u.ucd, tenacity: u.tenacity, st: Object.entries(u.st).map(([k, v]) => ({ k, dur: v.dur, n: v.n })) }; }
+function snapUnit(u) { return { id: u.id, col: u.col, row: u.row, hp: u.hp, maxHp: u.maxHp, alive: u.alive, gauge: Math.min(100, Math.round(u.gauge)), scd: u.scd, ucd: u.ucd, tenacity: u.tenacity, st: Object.entries(u.st).map(([k, v]) => ({ k, dur: v.dur, n: v.n })), ...(u.turned && { turned: true }) }; }
 
 export function simulate(setup, o = {}) {
   const units = setup.units.map(u => ({ ...u, st: { ...u.st }, fresh: {} }));
@@ -551,7 +560,7 @@ export function simulate(setup, o = {}) {
   const frames = []; let cur = null, tick = 0, order = 0;
   const reset = () => (cur = { log: [], fx: [], pops: [], hurt: new Set() });
   reset();
-  const ctx = { units, opts, seed: opts.seed ?? 1, rolls: 0, lethal: !!opts.lethal, died: [], get fx() { return cur.fx; }, log: m => cur.log.push(m), pop: (u, text, kind = "") => cur.pops.push({ id: u.id, text, kind }), get hurt() { return cur.hurt; } };
+  const ctx = { units, opts, seed: opts.seed ?? 1, rolls: 0, lethal: !!opts.lethal, died: [], turning: [], get fx() { return cur.fx; }, log: m => cur.log.push(m), pop: (u, text, kind = "") => cur.pops.push({ id: u.id, text, kind }), get hurt() { return cur.hurt; } };
   const flush = (actor, kind, extra = {}) => { frames.push({ tick, actor: actor?.id ?? null, kind, units: units.map(snapUnit), log: cur.log, fx: cur.fx, pops: cur.pops, hurt: [...cur.hurt], ...extra }); reset(); };
   frames.push({ tick: 0, actor: null, kind: "start", units: units.map(snapUnit), log: [], fx: [], pops: [], hurt: [] });
   // start-of-battle: head start, prep, relics, cleanse
@@ -629,9 +638,15 @@ export function simulate(setup, o = {}) {
       if (kind !== "skip") { if (u.scd > 0) u.scd--; if (u.ucd > 0) u.ucd--; }
       invokeCalling(ctx,u,kind);
       tick1(u);
-      flush(u, kind, ctx.ultInfo ? { ult: ctx.ultInfo } : {}); ctx.ultInfo = null;
+      flush(u, kind, { ...(ctx.ultInfo && { ult: ctx.ultInfo }), ...(u.turned && { attack: u.attack.name }) }); ctx.ultInfo = null;
       if (ctx.lethal && mainDead()) { ended = "mainDied"; break; }
       if (!units.some(x => x.side === 0 && x.alive) || !units.some(x => x.side === 1 && x.alive)) break;
+      for (const b of ctx.turning.splice(0)) if (b.alive) {
+        turnTables(ctx, b); const { name, text, vi, quote } = b.turn;
+        flush(b, "turn", { turn: { name, text, vi, quote, key: b.key, side: b.side, who: b.name } });
+      }
+      if (ctx.lethal && mainDead()) { ended = "mainDied"; break; }
+      if (!units.some(x => x.side === 0 && x.alive)) break;
     }
   }
   const text = { victory: "The foes are Flustered. Victory!", defeat: ctx.lethal ? "The party falls." : "The party is Humiliated. Nobody is dead; they are just embarrassed.", standoff: "Time runs out. It is a Standoff.", mainDied: "The Main has fallen. The Journey ends." }[ended];

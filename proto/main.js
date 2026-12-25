@@ -28,7 +28,7 @@ import { fallScene, fallCard, giftResult } from "./falls-ui.js";
 import { shareWin, agree, habitsIn, talkOf } from "./engine/bonds.js";
 import { bondStrip, bondScene, bondNews, habitResult, habitLine } from "./bonds-ui.js";
 import { GIFTS } from "./content/story/falls.js";
-import { threats, threatLine, leaderAdvice, recap, whyBox } from "./insight.js";
+import { threats, threatLine, leaderAdvice, recap, whyBox, bossCard } from "./insight.js";
 import { localize } from "./locale.js";
 import { recordBeasts, errandJourney, errandExpedition, helps } from "./engine/errands.js";
 import { errandLetter, errandScene, errandLines, newPages, beastBook, beastLink } from "./errands-ui.js";
@@ -585,7 +585,7 @@ function setup() {
   ${[start, advice, b.cup>=0 && houseRule(b.cup,tr), isNight() && tr("Night: skills hit 30% less often.","Ban đêm: kỹ năng dễ trượt hơn 30%."), j.daily && edictText(j.daily)].filter(Boolean).map((x,i)=>`<p class="heads ${x===advice?"hot":""}">${x===advice?"⚠ ":""}${x}</p>`).join("")}
   ${stageHtml(s.units, { tiles: tilesSvg(new Set(), drop, rng2) + aimsSvg(s.units, aims) })}
   <p class="howto-line">${sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : tr("Tap a hero to move them. Red lines show who each foe is after.","Chạm nhân vật để dời chỗ. Đường đỏ cho biết địch đang nhắm vào ai.")}</p>
-  ${habits?`<p class="heads habits">${habits}</p>`:""}<div class="cards">${cards}</div>
+  ${bossCard(s.units,tr,kw)}${habits?`<p class="heads habits">${habits}</p>`:""}<div class="cards">${cards}</div>
   <div class="fightbar">${b.kind === "town" ? `<button data-act="cancelsetup">${tr("Back","Quay lại")}</button>` : `<small>${tr("If your leader falls, the journey ends.","Đội trưởng gục là hết hành trình.")}</small>`}<button class="primary" data-act="fight">${tr("Fight!","Khai chiến!")}</button></div></section>`;
   for (const id of ui.peek ?? []) { const d = document.querySelector(`.fighter[data-id="${id}"] details`); if (d) d.open = true; }
   fitStage($("#stagebox"));

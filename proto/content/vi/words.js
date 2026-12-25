@@ -86,6 +86,7 @@ const LOG=[
   [/^(.+) does a very convincing impression of everyone\.$/,a=>`${a} bắt chước tất cả mọi người, giống đến đáng ngờ.`],
   [/^(.+) has a Dragon Moment!$/,a=>`${a} hóa rồng trong giây lát!`],
   [/^(.+) unleashes Pebble Storm\.$/,a=>`${a} trút cơn bão sỏi.`],
+  [/^(.+) turns the tables: (.+)\.$/,(a,b)=>`${a} trở mặt: ${b}.`],
   [/^(.+) unleashes (.+)\.$/,(a,b)=>`${a} tung ${b}.`],
   [/^(.+) uses ([^(]+)\.$/,(a,b)=>`${a} dùng ${b}.`],
   [/^(.+) answers a calling: (.+)\.$/,(a,b)=>`${a} phát huy nhánh ${CALLINGS[b]??b}.`],

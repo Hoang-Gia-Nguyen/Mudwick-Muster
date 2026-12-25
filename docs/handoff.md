@@ -1,5 +1,21 @@
 # Agent handoff and project status
 
+## 2026-12-25: ultimates that land, released
+
+The person found ultimates unimpressive in effects, impact and graphics. Changes (guide: "Ultimate scenes" in [the release guide](../proto/README.md)):
+
+- Impact: stronger ultimates for all guild heroes and most founders, and an ultimate never misses. The party starts with 30 gauge. Foes have 25% more HP to compensate.
+- Field: nine scenes drawn in code (`proto/spectacle.js`), dimmed field, flash, shake, a short freeze on the blow, large numbers and a damage total. New charge and boom sounds.
+- Cut-in: new opening, speed lines, blurred art backdrop, large crest and title animation. Existing art only.
+- Boss ultimates now show their description in Vietnamese.
+
+Live as Worker version `2a61a0d9-7dc2-42bd-83a0-5ce161ca5b4d` (commit c2a23b7).
+
+- Evidence: 87 Node tests, type check, 16 browser suites before release (the last text fix was followed by the Node tests and five of the suites), 433 of 433 live files identical, 13 suites on the public site. `muster` first timed out loading the public page (4.5 s limit), then passed three times in a row.
+- Balance, simulated: mean win rate per hero and style 0.876 before, 0.894 after (0.51 to 1.00). Ultimates per town brawl 0.97 before the starting gauge, 1.70 after. Battles against one small beast still rarely see one.
+- Frame time stayed at 17 ms with the processor slowed six times in desktop Chrome.
+- Unverified: real phones, iPhone Safari, how the new sounds feel, balance with real players.
+
 ## 2026-12-25: signature moves released
 
 Every one of the 50 guild heroes now has its own skill, ultimate and pair of fight styles (`proto/content/arts.js`, guide in [the release guide](../proto/README.md)). Before this, 18 groups covering 37 heroes shared both skill and ultimate. `tests/arts.test.mjs` fails if two heroes share the same rules, ignoring numbers.

@@ -13,7 +13,7 @@ import { CHARACTERS, CLASSES, ROLES, UNLOCK_HINT, FOES, FORMATIONS, TOWN, ITEMS,
 import { buildSetup, simulate, firstTargets, foeAims, rangeTiles, describeShape, attackRange } from "./sim.js";
 import { surroundings, encounterIntro, animateStep, fieldGuide, floorMap, visible, visibleEnemy } from "./crawl.js";
 import { genFloor, exploredRoute, W, H, sightRadius, reveal, monsterTurn, touching } from "./delve.js";
-import { stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
+import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
 import { REGIONS, lastFloor, regionOf } from "./engine/regions.js";
 import { worldMap, triumph, crossroads, ascended, canAdvance, rank, guardianName } from "./screens.js";
@@ -581,7 +581,7 @@ function setup() {
   const start = b.kind === "delve" && b.start && b.start !== "A normal start." ? t(b.start) : "";
   app.innerHTML = `<section class="muster"><h2>${head} <small class="dim">${b.cup>=0 ? tr(`Match ${b.cup+1} of 10`,`Trận ${b.cup+1}/10`) : `${tr("Foes level","Địch cấp")} ${b.lvl}`}</small></h2>
   <div class="foes">${foes}</div>
-  ${[start, advice, b.cup>=0 && houseRule(b.cup,tr), isNight() && tr("Night: skills and ultimates hit 30% less often.","Ban đêm: kỹ năng và tuyệt chiêu dễ trượt hơn 30%."), j.daily && edictText(j.daily)].filter(Boolean).map((x,i)=>`<p class="heads ${x===advice?"hot":""}">${x===advice?"⚠ ":""}${x}</p>`).join("")}
+  ${[start, advice, b.cup>=0 && houseRule(b.cup,tr), isNight() && tr("Night: skills hit 30% less often.","Ban đêm: kỹ năng dễ trượt hơn 30%."), j.daily && edictText(j.daily)].filter(Boolean).map((x,i)=>`<p class="heads ${x===advice?"hot":""}">${x===advice?"⚠ ":""}${x}</p>`).join("")}
   ${stageHtml(s.units, { tiles: tilesSvg(new Set(), drop, rng2) + aimsSvg(s.units, aims) })}
   <p class="howto-line">${sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : tr("Tap a hero to move them. Red lines show who each foe is after.","Chạm nhân vật để dời chỗ. Đường đỏ cho biết địch đang nhắm vào ai.")}</p>
   ${habits?`<p class="heads habits">${habits}</p>`:""}<div class="cards">${cards}</div>
@@ -599,6 +599,8 @@ function setupClick(e) {
   return false;
 }
 
+// Turning the phone on the setup screen redraws the field in its other shape. A battle does this by itself (Replay.refit).
+addEventListener("resize",()=>{ if(ui.screen==="setup" && turned() && !document.querySelector(".cutin.on,.stage.unleashed")) render(); });
 // ---------- Battle ----------
 let replay = null;
 hooks(() => { if (replay && ui.screen === "battle") { replay.paused = true; } }, () => { if (replay) replay.paused = !!replay.userPause; });
@@ -620,7 +622,7 @@ function battleScreen() {
   <div class="statusbar"><span class="tag">${tr("Speed","Tốc độ")}</span><button class="small" data-act="spd" aria-pressed="${set.speed!==2}" data-v="1">1×</button><button class="small" data-act="spd" aria-pressed="${set.speed===2}" data-v="2">2×</button><button class="small" data-act="pause">⏸ ${tr("Pause","Tạm dừng")}</button><button class="small" data-act="stopb">${tr("Skip battle","Xem kết quả luôn")}</button>
   ${presentationSettings(set)}<span class="tip" id="tick"></span></div>
   <div id="status-list"></div><div class="log card" id="log" aria-live="polite"></div><div id="after"></div>`;
-  fitStage($("#stagebox"));
+  fitStage($("#stagebox")); if(innerHeight<500) $("#stagebox").scrollIntoView({block:"nearest"});
   const opts = { seed: hash(J().seed + ":" + (b.node ?? b.pack?.join("")) + ":" + J().watch), night: isNight() || !!b.dark, lethal: b.lethal, headStart: b.headStart, relics: J().relics, stand: standOf(S), habits: habitsIn(S,b.party.map(p=>p.key)) };
   if(edict(J().daily)==="rush") opts.headStart={0:b.headStart?.[0]||0,1:20+(b.headStart?.[1]||0)};
   if (J().charge) opts.headStart={0:(opts.headStart?.[0]||0)+J().charge,1:opts.headStart?.[1]||0};

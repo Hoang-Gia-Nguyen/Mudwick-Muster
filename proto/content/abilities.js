@@ -10,7 +10,7 @@ export const skills = {
 
 export const ultimates = {
   pleasedont: { id: "pleasedont", name: "Please Don't", cd: 8, open: 3, band: "#8a93a6", text: "Hits every foe in his row for 160% power, [[Stun]]s them and pushes them back." },
-  typo: { id: "typo", name: "Grand Typo", cd: 8, open: 4, band: "#4f9f6f", text: "Swaps the two foes farthest apart [[Mark]]s both and hits them for 130% power." },
+  typo: { id: "typo", name: "Grand Typo", cd: 8, open: 4, band: "#4f9f6f", text: "Swaps the two foes farthest apart, [[Mark]]s both and hits them for 130% power." },
   ballad: { id: "ballad", name: "Epic Ballad", cd: 9, open: 4, band: "#d9a52a", text: "[[Global]]: every ally gains [[Empower]] and [[Haste]]. The others also gain 35 action points." },
   personhood: { id: "personhood", name: "Personhood", cd: 9, open: 4, band: "#8a5a2a", text: "Impersonates every foe within 3: 210% power each and [[Weaken]]." },
   dragon: { id: "dragon", name: "Dragon Moment", cd: 8, open: 3, band: "#e0702a", text: "Flame across a row and a column through a foe within 3, for 260% power." },

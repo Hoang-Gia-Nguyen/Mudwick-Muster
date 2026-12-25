@@ -125,6 +125,8 @@ Talks and habits are in `content/story/bonds.js`: 10 written for pairs of founde
 
 After the cut-in, `Replay.unleash` in `stage.js` darkens the field and `spectacle.js` plays one of nine scenes (breath, meteor, tide, slash, vortex, pillar, stamp, storm, rain). `scenes` in `ultimate.js` gives each caster a scene; no two casters may share both scene and symbol. Everything is drawn in code. The scene runs with the cut-in setting off too. Reduced motion skips the drawing, flash and shake. The preview button on the setup screen plays the same scene and changes nothing.
 
+Turning a phone rebuilds the field between two actions (`Replay.refit`), and at once on the setup screen. `tests/rotate-browser.mjs` covers it on the source server.
+
 An ultimate never misses. The party starts each battle with 30 gauge, and every foe has 25% more HP than its sheet (`GRIT` in `sim.js`) to balance the stronger ultimates.
 
 ## Playing on another device

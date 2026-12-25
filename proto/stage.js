@@ -98,6 +98,19 @@ export function stageHtml(units, { tiles = "", id = "stage" } = {}) {
     <div class="cam" id="cam"><canvas class="floor" width="${SW}" height="${SH}" aria-hidden="true"></canvas>${tiles}<div class="units" id="units">${units.map(unitHtml).join("")}</div><div id="conditions"></div><canvas class="fxc" id="fxc" width="${SW}" height="${SH}"></canvas></div>
     <canvas class="air" width="${SW}" height="${SH}" aria-hidden="true"></canvas><div class="night-veil"></div></div><div class="banner" id="banner"></div><div class="cutin" id="cutin"></div></div>`;
 }
+// True when the screen has been turned and the field on show was built for the other shape.
+export const turned = () => !!document.querySelector(".stagebox") && (innerWidth < 560) !== tall();
+// Rebuilds the field in place for the new shape. Fighters, effects and the fight itself are left alone.
+function reshape() {
+  const tiles=document.createElement("template"); tiles.innerHTML=tilesSvg(); // also switches G
+  const box=document.querySelector(".stagebox"), st=box.querySelector(".stage");
+  box.classList.toggle("tall",tall());
+  st.style.width=SW+"px"; st.style.height=SH+"px";
+  box.querySelectorAll("canvas.floor,canvas.fxc,canvas.air").forEach(c=>{c.width=SW;c.height=SH;});
+  box.querySelector(".tiles")?.replaceWith(tiles.content.firstChild);
+  const scale=box.clientWidth/SW; st.style.transform=`scale(${scale})`; box.style.height=SH*scale+"px";
+  paintFloor(box.querySelector(".floor")); box.scrollIntoView({block:"nearest"});
+}
 export function fitStage(box) { const st = box.querySelector(".stage"), f = () => { const k = box.clientWidth / SW; st.style.transform = `scale(${k})`; box.style.height = SH * k + "px"; }; f(); new ResizeObserver(f).observe(box); paintFloor(box.querySelector(".floor")); if(!matchMedia("(prefers-reduced-motion: reduce)").matches) ambience(box.querySelector(".air")); }
 
 // ---- replay ----
@@ -124,8 +137,14 @@ export class Replay {
     document.querySelector(".bg.far").style.transform = `scale(${1 + (s - 1) * 0.25}) translateX(${(SW / 2 - x) * (s - 1) * 0.1}px)`;
     document.querySelector(".bg.near").style.transform = `scale(${1 + (s - 1) * 0.55}) translateX(${(SW / 2 - x) * (s - 1) * 0.25}px)`;
   }
-  async waitUnpaused() { while (this.paused && !this.cancel) await sleep(80); }
+  // Called between actions only, so a turn never happens in the middle of a blow.
+  refit() {
+    if(!turned() || !this.shown) return;
+    reshape(); this.apply(this.shown,this.units); this.setCam(1,SW/2,SH/2);
+  }
+  async waitUnpaused() { this.refit(); while (this.paused && !this.cancel) { await sleep(80); this.refit(); } }
   apply(fr, units) {
+    this.shown=fr;
     fr.units.forEach(s => { const e = document.getElementById("u-" + s.id); if (!e) return; const p = project(s.col, s.row); e.style.left = p.x + "px"; e.style.top = p.y + "px"; e.style.zIndex = 10 + s.row * 3; e.style.setProperty("--s", p.s);
       const unit=units.find(u=>u.id===s.id);
       const fig=e.querySelector(".fig>*");
@@ -312,7 +331,7 @@ export class Replay {
           const s=fr.units.find(x=>x.id===pop.id), pr=project(s.col,s.row);
           const label=document.createElement("div");
           label.className="pop "+pop.kind+(fr.kind==="ult"?" mighty":"");label.textContent=pop.kind==="calling"?byId[pop.id].branch.name[vi?1:0]:word(pop.text);
-          label.style.left=pr.x+"px";label.style.top=pr.y-(pop.kind==="calling"?178:104)*pr.s-(big?nth*(pop.kind==="dmg"?44:27):0)+"px";
+          label.style.left=pr.x+"px";label.style.top=pr.y-(pop.kind==="calling"?178:104)*pr.s-(big?nth*(pop.kind==="dmg"?60:27):0)+"px";
           field.appendChild(label);setTimeout(()=>label.remove(),big?1500:1100);
         }
       };

@@ -7,7 +7,7 @@ export const KEYWORDS = {
   Silence: { g: "Status", en: `Cannot use its Skill or Ultimate, and its attacks lose their extra effects. ${sd("silence")} actions.`, vi: `Không dùng được kỹ năng và tuyệt chiêu, đòn đánh thường cũng mất hiệu ứng kèm theo. Kéo dài ${sd("silence")} lượt.` },
   Root: { g: "Status", en: `Cannot move; can still act where it stands. ${sd("root")} actions.`, vi: `Không di chuyển được nhưng vẫn đánh tại chỗ. Kéo dài ${sd("root")} lượt.` },
   Taunt: { g: "Status", en: `Enemies in reach must target the taunter. ${sd("taunt")} actions.`, vi: `Kẻ địch đứng trong tầm buộc phải đánh người khiêu khích. Kéo dài ${sd("taunt")} lượt.` },
-  Dazzle: { g: "Status", en: `Hit chance down 30 points on every action. ${sd("dazzle")} actions.`, vi: `Đòn nào cũng dễ trượt hơn 30%. Kéo dài ${sd("dazzle")} lượt.` },
+  Dazzle: { g: "Status", en: `Attacks and skills hit 30% less often. ${sd("dazzle")} actions.`, vi: `Đòn đánh và kỹ năng dễ trượt hơn 30%. Kéo dài ${sd("dazzle")} lượt.` },
   Mark: { g: "Status", en: `Takes 25% more damage per stack (up to 2). ${sd("mark")} actions.`, vi: `Bị đánh đau hơn 25%. Cộng dồn tối đa 2 lần. Kéo dài ${sd("mark")} lượt.` },
   Weaken: { g: "Status", en: `Power down 25%. ${sd("weaken")} actions. Cancels [[Empower]].`, vi: `Đánh yếu đi 25%. Kéo dài ${sd("weaken")} lượt. Xóa [[Empower]].` },
   Haste: { g: "Status", en: `Charge gain up 40%. ${sd("haste")} actions. Cancels [[Slow]].`, vi: `Nhanh hơn 40%, sớm tới lượt hơn. Kéo dài ${sd("haste")} lượt. Xóa [[Slow]].` },
@@ -43,7 +43,7 @@ export const KEYWORDS = {
   Wary: { g: "Term", en: "Remembers the paperwork. Cannot be a Main or Candidate until Making Amends.", vi: `Vẫn nhớ lần trước bị bỏ lại. Phải làm hòa thì họ mới chịu đi cùng.` },
   "Retreat Gate": { g: "Term", en: "A floor's entrance. The only place to leave a delve. Costs a watch.", vi: `Cổng xanh ở đầu mỗi tầng, chỗ duy nhất để rút về thị trấn. Tốn một buổi.` },
   Watch: { g: "Term", en: "One tick of the day and night clock.", vi: `Nửa ngày: một ngày có buổi sáng và buổi đêm.` },
-  "Night sight": { g: "Term", en: "Skills and ultimates do not lose hit chance at night.", vi: `Ban đêm kỹ năng và tuyệt chiêu không bị dễ trượt hơn.` },
+  "Night sight": { g: "Term", en: "Skills do not lose hit chance at night.", vi: `Ban đêm kỹ năng không bị dễ trượt hơn.` },
   Prep: { g: "Term", en: "Starts the battle with one unit's charge part filled.", vi: `Một người trong đội vào trận với thanh hành động đã đầy một phần.` },
 };
 

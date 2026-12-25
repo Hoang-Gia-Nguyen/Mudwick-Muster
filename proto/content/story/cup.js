@@ -2,7 +2,7 @@
 // Every line is [English, Vietnamese]. `level` is what the arena suggests. `lvl` is the strength of the visitors, tuned by simulation to a win rate falling from about 92% to 64% at that level.
 export const RULES = {
   early: { headStart: 25, text: ["The visitors start early.", "Đội khách được ra tay trước."] },
-  dark: { dark: true, text: ["The lamps are out: skills and ultimates hit 30% less often.", "Tắt hết đèn: kỹ năng và tuyệt chiêu dễ trượt hơn 30%."] },
+  dark: { dark: true, text: ["The lamps are out: skills hit 30% less often.", "Tắt hết đèn: kỹ năng dễ trượt hơn 30%."] },
   padded: { foeHp: 1.25, text: ["Extra padding: the visitors have 25% more HP.", "Áo độn dày: đội khách có thêm 25% máu."] },
   crowd: { text: ["Five against three. Nobody counted.", "Năm đánh ba. Chẳng ai chịu đếm."] },
 };

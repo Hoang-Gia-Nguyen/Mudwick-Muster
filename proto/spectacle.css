@@ -192,3 +192,13 @@ body .questlog button.todo.need{border-color:#ffd56a;box-shadow:0 0 0 1px #ffd56
 
 }
 .todo.need b{line-height:1.5}
+
+/* The Moat Cup */
+.cup{margin-top:14px;padding:12px 14px;border:1px solid #ffcf7a;border-radius:4px 16px;background:linear-gradient(125deg,#5a2a1c,#3a1c33 60%,#17394a)}
+.cup h3{margin:0 0 6px}.cup h3 small{color:#ffe7ae}
+.cup .opponents{gap:4px;font-size:13px;line-height:1.15;text-align:center;margin:6px 0}
+.cup .opponents span{flex:1 1 0;min-width:0;align-content:start;overflow-wrap:anywhere}
+.cup .house{color:#ffc7a6;margin:6px 0}
+.cup-ladder{display:flex;gap:4px;margin:4px 0 8px}
+.cup-ladder i{flex:1;height:8px;border-radius:9px;background:#ffffff26}
+.cup-ladder .done{background:#ffd56a}.cup-ladder .now{background:#ffd56a66;box-shadow:0 0 0 1px #ffd56a}

@@ -9,7 +9,7 @@ export const progressAt=(xp=0)=>{
 export const battleXp=(foes,level)=>20+foes*10+(level-1)*6;
 // The Arena is safe, so it only teaches the basics.
 export const ARENA_LEVEL=4;
-export const arenaXp=(xp,gain)=>Math.max(0,Math.min(gain,LEVELS[ARENA_LEVEL-1]-(xp??0)));
+export const arenaXp=(xp,gain,cap=ARENA_LEVEL)=>Math.max(0,Math.min(gain,LEVELS[cap-1]-(xp??0)));
 // Journeys saved when every level cost 40 XP keep the level they had reached.
 export function convertXp(old) {
   const n=Math.min(LEVELS.length,1+Math.floor(old/40));

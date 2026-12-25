@@ -52,10 +52,11 @@ export async function unpack(text) {
   catch { throw Error("newer"); }
   const j=state.J, list=x=>Array.isArray(x) ? x : [];
   if(!known(CHARACTERS,[...state.unlocked,...list(state.wary)]) || !known(FOES,Object.keys(state.beasts))) throw Error("newer");
-  if(!numbers(state.beasts)) throw Error("damaged");
+  if(!numbers(state.beasts) || !Number.isFinite(state.cup)) throw Error("damaged");
   if(j) {
     const people=[j.main,...list(j.party),...list(j.bench),...list(j.offers),...list(j.cands).map(c=>c?.key)].filter(Boolean);
     const foes=[...list(j.delve?.F?.monsters),...list(j.retreat?.F?.monsters)].map(m=>m?.type).concat(list(j.encounter?.foes));
+    const e=j.encounter; if(e && ![e.lvl,e.cup??0,e.xp??0,e.foeHp??1].every(Number.isFinite)) throw Error("damaged");
     const regions=[j.delve,j.retreat].filter(Boolean).map(d=>d.region??"marsh");
     if(!known(CHARACTERS,people) || !known(FOES,foes) || !known(RELICS,list(j.relics)) || !known(REGIONS,regions)) throw Error("newer");
     if(!numbers(j.xp) || !numbers(j.hp) || !Number.isFinite(j.seed) || !Number.isFinite(j.watch)) throw Error("damaged");

@@ -26,6 +26,7 @@ export function load(storage=localStorage) {
   state.saga ??= {at:0,step:0,picks:[],clips:0};
   state.falls ??= {at:0,gift:null};
   state.bonds ??= {};
+  state.cup ??= 0;
   if (state.J) {
     state.J.stories ??= {};
     // Levels cost more than they used to. A journey already under way keeps the levels it earned.

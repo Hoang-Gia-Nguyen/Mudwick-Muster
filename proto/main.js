@@ -17,7 +17,9 @@ import { stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, p
 import { kw, hooks, setLang, label } from "./kw.js";
 import { REGIONS, lastFloor, regionOf } from "./engine/regions.js";
 import { worldMap, triumph, crossroads, ascended, canAdvance, rank, guardianName } from "./screens.js";
-import { levelAt, battleXp, arenaXp, ARENA_LEVEL } from "./engine/levels.js";
+import { levelAt, battleXp, arenaXp } from "./engine/levels.js";
+import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
+import { cupCard, cupRecord, cupResult, houseRule, teamName } from "./cup-ui.js";
 import { checkOption, checkRule, checkSum, tumble } from "./checks-ui.js";
 import { testers, attempt, LESSON } from "./engine/checks.js";
 import { falls, recordFall, fallScript, leaveGift, openGift, standOf } from "./engine/falls.js";
@@ -126,7 +128,7 @@ function nav() {
 function render() {
   if(ui.screen!=="delve" && trip) clearPath();
   const changed = document.body.dataset.screen !== ui.screen;
-  nav(); document.body.classList.toggle("night", !!J()?.main && isNight());
+  nav(); document.body.classList.toggle("night", !!J()?.main && (isNight() || !!ui.battle?.dark && ["setup","battle"].includes(ui.screen)));
   ({ title, pick, town: townScreen, delve: delveScreen, setup, battle: battleScreen, end: endScreen, reward, route })[ui.screen]();
   if (ui.notice) { const n = document.createElement("div"); n.className = "card note"; n.setAttribute("role", "status"); n.innerHTML = kw(ui.notice); app.prepend(n); }
   if (changed) { window.scrollTo(0, 0); app.focus({preventScroll:true}); }
@@ -259,11 +261,12 @@ function townPanel(id) {
   if(meeting(S)?.place===id) body+=`<button class="talk story" data-act="saga">★ ${tr("Main story","Cốt truyện chính")}</button>`;
   if(j.personal?.stage===0 && arc.place===id) body+=`<button class="talk" data-act="personal">✦ ${tr("Talk to","Gặp")} ${C(arc.witness).name}</button>`;
   if(S.petition && placeOf(S,S.petition)===id) body+=`<button class="talk" data-act="petition">◆ ${tr("Talk to","Gặp")} ${C(S.petition).name}</button>`;
-  if(n.type==="battle")body+=`<div class="opponents">${FORMATIONS[n.battle].foes.map(f=>`<span>${token(f,"64px")}${t(FOES[f].name)}</span>`).join("")}</div>`;
+  if(n.type==="battle")body+=`<div class="opponents">${practice(S,lvl(j.main)).foes.map(f=>`<span>${token(f,"64px")}${t(FOES[f].name)}</span>`).join("")}</div>`;
   if(id==="marsh")body+=`<p class="warn">${tr("If your leader falls, the journey ends.","Hành trình kết thúc nếu đội trưởng gục ngã.")}</p>`;
   if(done)body+=`<span class="tag">${tr("Done today","Đã xong hôm nay")}</span>`;
-  const act = n.type === "inn" ? tr("Sleep until dawn","Nghỉ đến sáng") : n.type === "gate" ? tr("Choose a destination","Chọn điểm đến") : ["event", "battle", "scene"].includes(n.type) ? tr("Enter · 1 watch","Vào · tốn 1 buổi") : tr("Walk there","Đi tới");
+  const act = n.type === "inn" ? tr("Sleep until dawn","Nghỉ đến sáng") : n.type === "gate" ? tr("Choose a destination","Chọn điểm đến") : n.type === "battle" ? tr("Practise · 1 watch","Đấu tập · tốn 1 buổi") : ["event", "scene"].includes(n.type) ? tr("Enter · 1 watch","Vào · tốn 1 buổi") : tr("Walk there","Đi tới");
   body += `<p>${!here || ["inn", "gate", "event", "battle", "scene"].includes(n.type) ? `<button class="primary" data-act="go" data-id="${id}" ${done && n.type !== "inn" ? "disabled" : ""}>${here && ["rest", "landmark"].includes(n.type) ? "" : act}</button>` : ""}</p>`;
+  if(n.type==="battle") body+=cupCard(S,lvl(j.main),done,t,tr);
   if (here && ["rest", "landmark", "inn"].includes(n.type)) body += musterPanel();
 
   return `<div class="card">${body}</div>`;
@@ -290,7 +293,7 @@ function goTown(id) {
   if (n.type === "gate") { dlgbody.innerHTML = worldMap(S,lvl(j.main),tr); dlg.showModal(); return; }
   j.prev = j.node; j.node = id;
   if (!["event", "battle", "scene"].includes(n.type) || j.done[id]) { save(); return render(); }
-  if (n.type === "battle") return startSetup({ foes: FORMATIONS[n.battle].foes, lvl: 1, kind: "town", node: id });
+  if (n.type === "battle") return startSetup({ ...practice(S,lvl(j.main)), kind: "town", node: id });
   if (n.type === "scene") { save(); render(); return showBoard(taleCard(previewTale(j,sceneOf(j,id)),"townscene",tr,id)+`<p><button data-act="closedlg">${tr("Not now","Để sau")}</button></p>`); }
   openEvent(id);
 }
@@ -549,7 +552,7 @@ function startDelveBattle(m, by, seen = true, forced = false) {
   }
   startSetup({ foes, lvl: d.floor + region().foeLevel, kind: "delve", pack: group.map(x => x.id), headStart: head, start: sneak ? "Sneak attack: your party starts with a head start." : ambush || forced ? "Ambush! The enemy starts with a head start." : "A normal start." });
 }
-function curSetup() { const b = ui.battle; const s = buildSetup(b.party, b.foes, { lvl: b.lvl, relics: J().relics, foeHp: (J().daily ? 1.2 : 1) * (J().route==="crypt" && b.kind==="delve" ? 1.3 : 1) });
+function curSetup() { const b = ui.battle; const s = buildSetup(b.party, b.foes, { lvl: b.lvl, relics: J().relics, foeHp: (J().daily ? 1.2 : 1) * (J().route==="crypt" && b.kind==="delve" ? 1.3 : 1) * (b.foeHp ?? 1) });
   for (const u of s.units) if (u.side) u.name = t(u.name);
   return s; }
 function stageUnitsForSetup(s, sel) { return s.units; }
@@ -558,7 +561,7 @@ function setup() {
   const b = ui.battle, j = J(), s = curSetup(), tg = firstTargets(s), sel = b.sel ? s.units.find(u => u.id === b.sel) : null;
   const rng2 = sel ? rangeTiles(s, sel) : new Set(), drop = new Set();
   if (sel) for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) if (!s.units.some(u => u.col === c && u.row === r)) drop.add(c + "," + r);
-  const night = isNight(), aims = foeAims(s), danger = threats(s, aims), advice = leaderAdvice(s, aims, tr);
+  const night = isNight() || b.dark, aims = foeAims(s), danger = threats(s, aims), advice = leaderAdvice(s, aims, tr);
   for (const u of s.units) if (danger[u.id]) u.threat = { n: danger[u.id].now.length + danger[u.id].soon.length, hot: danger[u.id].now.length > 0 };
   const cards = s.units.filter(u => u.side === 0).map((u, i) => { const p = b.party[i], c = C(p.key), st = c.styles[p.styleIndex], aim = tg[u.id], low = u.hp < u.maxHp / 2;
     return `<div class="card fighter ${b.sel === u.id ? "selc" : ""}" data-act="unit" data-id="${u.id}">
@@ -573,11 +576,11 @@ function setup() {
     <p class="tip"><b>${c.ult.name}</b> (${kw("[[Ultimate]]")}, ${kw("[[Gauge]]")} ${Math.round(u.gauge)}/100): ${kw(tr(c.ult.text,ultVI[c.ult.id]))}</p>
     ${u.branch?`<p class="tip">♛ ${tr(...u.branch.text)}</p>`:""}<button class="small tryult" data-act="tryult" data-k="${p.key}">▷ ${tr("Preview ultimate","Xem tuyệt chiêu")}</button></details></div>`; }).join("");
   const foes = s.units.filter(u => u.side === 1).map(miniFoe).join(""), habits = habitLine(S,b.party,tr);
-  const head = b.kind === "town" ? t(FORMATIONS[TOWN[b.node].battle].name) : b.foes.some(f=>FOES[f].boss) ? tr("Boss fight","Đấu trùm") : tr(...region().name);
+  const head = b.cup >= 0 ? `🏆 ${teamName(b.cup,tr)}` : b.kind === "town" ? t(FORMATIONS[TOWN[b.node].battle].name) : b.foes.some(f=>FOES[f].boss) ? tr("Boss fight","Đấu trùm") : tr(...region().name);
   const start = b.kind === "delve" && b.start && b.start !== "A normal start." ? t(b.start) : "";
-  app.innerHTML = `<section class="muster"><h2>${head} <small class="dim">${tr("Foes level","Địch cấp")} ${b.lvl}</small></h2>
+  app.innerHTML = `<section class="muster"><h2>${head} <small class="dim">${b.cup>=0 ? tr(`Match ${b.cup+1} of 10`,`Trận ${b.cup+1}/10`) : `${tr("Foes level","Địch cấp")} ${b.lvl}`}</small></h2>
   <div class="foes">${foes}</div>
-  ${[start, advice, night && tr("Night: skills and ultimates hit 30% less often.","Ban đêm: kỹ năng và tuyệt chiêu dễ trượt hơn 30%."), j.daily && edictText(j.daily)].filter(Boolean).map((x,i)=>`<p class="heads ${x===advice?"hot":""}">${x===advice?"⚠ ":""}${x}</p>`).join("")}
+  ${[start, advice, b.cup>=0 && houseRule(b.cup,tr), isNight() && tr("Night: skills and ultimates hit 30% less often.","Ban đêm: kỹ năng và tuyệt chiêu dễ trượt hơn 30%."), j.daily && edictText(j.daily)].filter(Boolean).map((x,i)=>`<p class="heads ${x===advice?"hot":""}">${x===advice?"⚠ ":""}${x}</p>`).join("")}
   ${stageHtml(s.units, { tiles: tilesSvg(new Set(), drop, rng2) + aimsSvg(s.units, aims) })}
   <p class="howto-line">${sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : tr("Tap a hero to move them. Red lines show who each foe is after.","Chạm nhân vật để dời chỗ. Đường đỏ cho biết địch đang nhắm vào ai.")}</p>
   ${habits?`<p class="heads habits">${habits}</p>`:""}<div class="cards">${cards}</div>
@@ -617,7 +620,7 @@ function battleScreen() {
   ${presentationSettings(set)}<span class="tip" id="tick"></span></div>
   <div id="status-list"></div><div class="log card" id="log" aria-live="polite"></div><div id="after"></div>`;
   fitStage($("#stagebox"));
-  const opts = { seed: hash(J().seed + ":" + (b.node ?? b.pack?.join("")) + ":" + J().watch), night: isNight(), lethal: b.lethal, headStart: b.headStart, relics: J().relics, stand: standOf(S), habits: habitsIn(S,b.party.map(p=>p.key)) };
+  const opts = { seed: hash(J().seed + ":" + (b.node ?? b.pack?.join("")) + ":" + J().watch), night: isNight() || !!b.dark, lethal: b.lethal, headStart: b.headStart, relics: J().relics, stand: standOf(S), habits: habitsIn(S,b.party.map(p=>p.key)) };
   if(edict(J().daily)==="rush") opts.headStart={0:b.headStart?.[0]||0,1:20+(b.headStart?.[1]||0)};
   if (J().charge) opts.headStart={0:(opts.headStart?.[0]||0)+J().charge,1:opts.headStart?.[1]||0};
   if (helps(S,"winding")) opts.headStart={0:(opts.headStart?.[0]||0)+10,1:opts.headStart?.[1]||0};
@@ -638,12 +641,12 @@ function battleScreen() {
 }
 function finishBattle(res) {
   const b = ui.battle, j = J(), party = res.units.filter(u => u.side === 0); let html = "", mainDied = false;
-  const why = recap(curSetup(), res, { foeLevel: b.lvl, partyLevel: lvl(j.main), night: isNight() }, tr);
+  const why = recap(curSetup(), res, { foeLevel: b.lvl, partyLevel: lvl(j.main), night: isNight() || !!b.dark }, tr);
   delete j.encounter; delete j.charge;
   b.party.forEach((p, i) => { const u = party[i]; j.hp[p.key] = u.alive ? Math.max(0.05, u.hp / u.maxHp) : 0.3; if (!u.alive) { if (b.kind === "delve") { if (u.isMain) mainDied = true; else { const d = j.delve; const noRestore = !!d.restored[p.key]; d.fallen.push({ key: p.key, noRestore }); j.party = j.party.filter(k => k !== p.key); j.bench = j.bench.filter(k => k !== p.key); if (noRestore) { d.fallen[d.fallen.length - 1].gone = true; j.deceased.push(p.key); html += `<p>${C(p.key).name} ${tr("falls again: Deceased on the spot.","gục lần nữa: qua đời tại chỗ.")}</p>`; } else html += `<p>${kw("[[Fallen]]")}: ${C(p.key).name} ${tr("is out of the fight.","rời trận.")}</p>`; } } } });
   if (mainDied) { sfx("lose"); return finishJourney(false, tr(`${C(j.main).name} fell in the ${region().name[0]} fighting `,`${C(j.main).name} gục ngã tại ${region().name[1]} khi đấu với `)+guardianName(b,t)+".",why); }
   if (res.result==="victory" ? !replay?.speed : true) sfx(res.result==="victory"?"win":"lose");
-  if (res.result === "victory") { const xp = battleXp(b.foes.length, b.lvl), gain = Object.fromEntries(live().map(k => [k, b.kind === "town" ? arenaXp(j.xp[k], xp) : xp])); if(live().some(k=>levelAt((j.xp[k]??0)+gain[k])>lvl(k))) setTimeout(()=>sfx("level"),1500);
+  if (res.result === "victory") { const xp = b.xp ?? battleXp(b.foes.length, b.lvl), gain = Object.fromEntries(live().map(k => [k, b.kind === "town" && !(b.cup >= 0) ? arenaXp(j.xp[k], xp, arenaLevel(S)) : xp])); if(live().some(k=>levelAt((j.xp[k]??0)+gain[k])>lvl(k))) setTimeout(()=>sfx("level"),1500);
     live().forEach(k => (j.xp[k] = (j.xp[k] ?? 0) + gain[k]));
     const closer=shareWin(S,live()), fresh=recordBeasts(S,b.foes);
     if (b.kind === "town") j.done[b.node] = true; else { const d = j.delve; b.pack.forEach(id => { const m = d.F.monsters.find(x => x.id === id); if (m) m.alive = false; }); if (b.captors) freeWick(); }
@@ -658,7 +661,8 @@ function finishBattle(res) {
     }
     const quest=deed("brawl"); if(quest) html+=`<p class="goal">${quest}</p>`;
     j.watch++; const most = Math.max(...Object.values(gain));
-    html = triumph(S,live(),gain,tr("Victory!","Chiến thắng!"),most ? `+${most} XP · ${tr(`The Arena teaches up to level ${ARENA_LEVEL}.`,`Đấu trường dạy được tới cấp ${ARENA_LEVEL}.`)}` : tr(`Nothing left to learn here past level ${ARENA_LEVEL}. Real fights are outside town.`,`Từ cấp ${ARENA_LEVEL} ở đây không còn gì để học. Muốn lên cấp nữa phải ra ngoài thị trấn.`),tr)+bondNews(S,closer,tr)+html; }
+    const cup=b.cup>=0 ? cupResult(b.cup,winMatch(S,b.cup,hash(j.seed+":cup:"+b.cup)),t,tr) : "";
+    html = triumph(S,live(),gain,tr("Victory!","Chiến thắng!"),most ? cup ? `+${most} XP` : `+${most} XP · ${tr(`The Arena teaches up to level ${arenaLevel(S)}.`,`Đấu trường dạy được tới cấp ${arenaLevel(S)}.`)}` : tr(`Nothing left to learn here past level ${arenaLevel(S)}. Real fights are outside town.`,`Từ cấp ${arenaLevel(S)} ở đây không còn gì để học. Muốn lên cấp nữa phải ra ngoài thị trấn.`),tr)+cup+newPages(fresh,tr)+bondNews(S,closer,tr)+html; }
   else { if (b.kind === "delve") { const d = j.delve; b.pack?.forEach(id => { const m = d.F.monsters.find(x => x.id === id); if (m && m.id!=="boss") m.alive = false; }); } if (b.kind === "town") j.node = j.prev;
     html = `<div class="card"><h3>${res.result === "defeat" ? tr("Humiliated","Muối mặt") : tr("A Standoff","Bất phân thắng bại")}</h3><p>${res.result === "defeat" ? tr("The party limps back to the last safe place, embarrassed but alive.","Cả đội tập tễnh về chỗ an toàn, xấu hổ nhưng còn sống.") : tr("Time ran out ([[Standoff]]). Both sides wander off.","Hết giờ ([[Standoff]]). Hai bên tản đi.")}</p></div>`.replace(/\[\[(.+?)\]\]/g, (_, w) => kw(`[[${w}]]`)); }
   $(".statusbar").hidden=true; $("#after").innerHTML = `${html}${whyBox(why, res.result==="victory"?tr("How it went","Trận vừa rồi"):tr("Why it was lost","Vì sao chưa thắng"))}<p><button class="primary" data-act="afterbattle">${tr("Continue","Tiếp tục")}</button></p>`; save(); $("#after").scrollIntoView({block:"nearest"});
@@ -827,7 +831,7 @@ document.addEventListener("click", e => {
     }
     case "home": ui.screen="title"; ui.notice=""; render(); break;
     case "guide": guide(); break;
-    case "book": info(beastLink(S,tr)+muster()+`<h3>${tr("Guild honours","Huy hiệu hội")}</h3>${[[tr("Toll breaker","Người mở cầu"),S.history.some(h=>h.win&&h.route==="bridge")],[tr("Vault raider","Người mở hầm bạc"),S.history.some(h=>h.win&&h.route==="crypt")],[tr("Library card holder","Chủ thẻ thư viện"),S.history.some(h=>h.win&&h.route==="regret")],[tr("Editor’s nemesis","Người thắng Tổng Biên Tập"),S.history.some(h=>h.win&&h.route==="press")],[tr("Daily champion","Quán quân thử thách ngày"),S.history.some(h=>h.win&&h.daily)],[tr("Wick’s rescuer","Người cứu Wick"),S.unlocked.includes("wick")]].map(([name,won])=>`<span class="tag">${won?"★":"☆"} ${name}</span>`).join(" ")}`+scrapbook(S,tr)+`<h3>${tr("Journey records","Các hành trình đã qua")}</h3>${S.history.slice(-10).reverse().map(h=>`<p>${h.daily||"#"+h.n} · ${C(h.main).name} · ${h.win?"✓":"✕"} · ★ ${h.score??0}</p>`).join("")}`); break;
+    case "book": info(cupRecord(S,tr)+beastLink(S,tr)+muster()+`<h3>${tr("Guild honours","Huy hiệu hội")}</h3>${[[tr("Toll breaker","Người mở cầu"),S.history.some(h=>h.win&&h.route==="bridge")],[tr("Vault raider","Người mở hầm bạc"),S.history.some(h=>h.win&&h.route==="crypt")],[tr("Library card holder","Chủ thẻ thư viện"),S.history.some(h=>h.win&&h.route==="regret")],[tr("Editor’s nemesis","Người thắng Tổng Biên Tập"),S.history.some(h=>h.win&&h.route==="press")],[tr("Daily champion","Quán quân thử thách ngày"),S.history.some(h=>h.win&&h.daily)],[tr("Wick’s rescuer","Người cứu Wick"),S.unlocked.includes("wick")]].map(([name,won])=>`<span class="tag">${won?"★":"☆"} ${name}</span>`).join(" ")}`+scrapbook(S,tr)+`<h3>${tr("Journey records","Các hành trình đã qua")}</h3>${S.history.slice(-10).reverse().map(h=>`<p>${h.daily||"#"+h.n} · ${C(h.main).name} · ${h.win?"✓":"✕"} · ★ ${h.score??0}</p>`).join("")}`); break;
     case "daily":
     case "newjourney":
       if (S.unlocked.filter(k=>!S.wary.includes(k)).length<3) { info(`<p>${tr("Make amends until three heroes are ready.","Làm hòa để có ba nhân vật sẵn sàng.")}</p>`+muster()); break; }
@@ -915,6 +919,10 @@ document.addEventListener("click", e => {
     case "amends": dlg.close(); S.wary = S.wary.filter(k => k !== el.dataset.k); save(); render(); break;
     case "sel": ui.sel = el.dataset.id; ui.notice = ""; render(); document.querySelector(`.landmark[data-id="${ui.sel}"]`)?.focus({preventScroll:true}); if($("#place").getBoundingClientRect().top>innerHeight-180) $("#place").scrollIntoView({block:"nearest"}); break;
     case "go": goTown(el.dataset.id); break;
+    case "cup": {
+      const match=ui.screen==="town" && !j.done.brawl && cupBattle(S); if(!match) break;
+      j.prev=j.node; j.node="brawl"; startSetup({...match,kind:"town",node:"brawl"}); break;
+    }
     case "enterdelve": sfx("page"); enterDelve(el.dataset.region); break;
     case "advance": if(canAdvance(S,el.dataset.k) && live().includes(el.dataset.k)) showBoard(crossroads(el.dataset.k,tr,S.oldAdvances?.[el.dataset.k]!==undefined)); break;
     case "ascend": {

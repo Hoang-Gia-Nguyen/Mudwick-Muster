@@ -51,7 +51,7 @@ Find the stairs on the right. Choose a relic or healing after each marsh victory
 
 - A leader's death still ends the journey. Close-range leaders get extra health (`LEADER_HP` in `sim.js`), and any leader gets one second wind per battle while a companion is standing.
 - `content/relics.js` holds 24 relics in five families. The reward screen marks relics that work together. A party carries five, then has to swap one.
-- `engine/levels.js` holds the XP curve. Each level costs more than the last and the Arena teaches up to level 4. Journeys saved on the old curve keep their level.
+- `engine/levels.js` holds the XP curve. Each level costs more than the last and Arena practice teaches up to level 4 until the Moat Cup raises it. Journeys saved on the old curve keep their level.
 - The formation screen shows who every foe is after (`foeAims`). After a battle `insight.js` explains the result in one to three lines, computed from the damage tallies.
 
 ## Vietnamese
@@ -98,6 +98,12 @@ The 30 side expeditions form five storylines of six places, each for one person:
 Finishing all six opens an ending and leaves lasting help for ordinary journeys: +1 sight on the first floor, 20% HP at the start of an expedition, one random relic, +40 XP, or +10 action points at the start of each battle. Daily journeys ignore all of it.
 
 The beast book has one page for each of the 100 creatures in `content/bestiary.js` (`content/story/beasts.js`, same order). `state.beasts` counts wins per creature. On load, places cleared before the book existed fill in their boss and its two guards. Run `node tests/errands-browser.mjs` for the whole path at three widths.
+
+## The Moat Cup
+
+The Arena offers ten matches against visiting teams, one win at a time. A win counts once and `state.cup` keeps the number of wins between journeys. Four house rules change a match: visitors start early, lamps out, extra padding, and five against three. Wins pay XP in full, some add a relic, and matches 3, 6 and 10 raise the level practice can teach from 4 to 5, 6 and 7 for good. A defeat costs only HP. Daily journeys have no cup and keep the old practice.
+
+From the second day practice partners change every day and stay one level below the leader. Text and teams are in `content/story/cup.js`, rules in `engine/cup.js`, screens in `cup-ui.js`. With random parties at the suggested level the simulated win rate falls from about 92% in the first match to 69% in the last.
 
 ## Friendships
 

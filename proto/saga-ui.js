@@ -11,7 +11,7 @@ import { icon } from "./icons.js";
 import { checkOption, checkRule, checkSum } from "./checks-ui.js";
 import { fallsLog } from "./falls-ui.js";
 import { bondLog } from "./bonds-ui.js";
-import { ARENA_LEVEL } from "./engine/levels.js";
+import { arenaLevel } from "./engine/cup.js";
 
 const personFor=(state,who)=>who==="me" || who===state.J?.main && !STANDINS[who] ? state.J.main : who===state.J?.main ? STANDINS[who] : who;
 const nameOf=(id,tr)=>CHARACTERS[id]?.name ?? tr(FOES[id].name,WORDS[FOES[id].name]??FOES[id].name);
@@ -37,7 +37,7 @@ export function sagaBanner(state,tr,{focus=false,level=1}={}) {
   return `<button class="storyline saga ${focus?"focus":""}" data-act="saga">
     <span class="seal">★</span><span><small>${tr("Main story","Cốt truyện chính")} · ${c?tr(`Chapter ${roman[s.at]} of III`,`Chương ${roman[s.at]}/III`):tr("Epilogue","Hậu truyện")}</small>
     <b>${c?tr(...c.title):tr("A town with its own front page","Thị trấn tự viết trang nhất")}</b></span>
-    <span>${focus?`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `:""}${sagaGoal(state,tr)} ›${weak?`<small class="hint">${level<ARENA_LEVEL ? tr(`Suggested level ${REGIONS[c.region].advice}. The Arena is safe training up to level ${ARENA_LEVEL}.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Có thể luyện an toàn ở Đấu trường tới cấp ${ARENA_LEVEL}.`)
+    <span>${focus?`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `:""}${sagaGoal(state,tr)} ›${weak?`<small class="hint">${level<arenaLevel(state) ? tr(`Suggested level ${REGIONS[c.region].advice}. The Arena is safe training up to level ${arenaLevel(state)}.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Có thể luyện an toàn ở Đấu trường tới cấp ${arenaLevel(state)}.`)
       : tr(`Suggested level ${REGIONS[c.region].advice}. Easier regions will get you there.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Hãy lên cấp ở vùng dễ hơn trước.`)}</small>`:""}</span>
     ${c?`<span class="steps">${steps.map((x,i)=>`<i class="${i<s.step?"done":i===s.step?"now":""}">${i<s.step?"✓ ":""}${x}</i>`).join("")}</span>`:""}</button>`;
 }

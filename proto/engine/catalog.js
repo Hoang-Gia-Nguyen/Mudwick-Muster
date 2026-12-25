@@ -1,24 +1,19 @@
-import { skills, ultimates } from "../content/abilities.js";
+import { ARTS } from "../content/arts.js";
 import { rewards } from "../content/rewards.js";
 import { CLASSES, weapons, ROLES, STATUS, SHAPES } from "../content/rules.js";
 
 function buildHero(h) {
-  const {id, name, cls, role, hp, power, speed, attack, status, skill, ult, bio, talent} = h;
-  if (![name,attack,bio,talent].every(v=>typeof v==="string" && v.trim()) || !weapons[cls] || !ROLES[role] || !skills[skill] || !ultimates[ult] ||
+  const {id, name, cls, role, hp, power, speed, attack, status, bio, talent} = h, art = ARTS[id];
+  if (![name,attack,bio,talent].every(v=>typeof v==="string" && v.trim()) || !weapons[cls] || !ROLES[role] || !art ||
       !STATUS[status] || STATUS[status].kind === "buff" ||
       ![hp,power,speed].every(n=>Number.isInteger(n) && n>0)) throw Error("Invalid build for "+id);
-  const [shape, mult, effect, move] = weapons[cls];
-  const ranged = move==="kite";
+  const [shape, mult, effect] = weapons[cls];
   return {
     name, cls, role, hp, power, speed, color:CLASSES[cls].color,
     portrait:`media/recruits/${id}.webp`,
     blurb:bio, knack:talent, terms:`${attack} applies ${STATUS[status].name} on damage.`,
     attack:{name:attack, shape, mult, effect, rider:{status}, text:`${SHAPES[shape].name}. Inflicts [[${STATUS[status].name}]].`},
-    skill:skills[skill], ult:ultimates[ult],
-    styles:[
-      {name:ranged?"Keep distance":"Vanguard", move, home:[ranged?0:2,1], prio:["nearest","lowestHp"], variant:"a", note:ranged?"Keep out of reach.":"Engage the closest enemy."},
-      {name:ranged?"Crossfire":"Hunt", move:ranged?"hold":"rush", home:[1,0], prio:["lowestHp","marked"], variant:"b", note:ranged?"Close into range and finish wounded targets.":"Rush wounded enemies first."}
-    ]
+    ...art
   };
 }
 

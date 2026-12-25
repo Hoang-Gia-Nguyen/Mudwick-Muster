@@ -196,7 +196,7 @@ export class Replay {
     el.style.setProperty("--length",duration+"ms");
     el.innerHTML=`<div class="burst-art ${lookOf(ult.key)!==ult.key?"printed":""}"><img src="${splash(ult.key,ult.branchIndex)}" alt="${ult.who}"></div>
       <canvas width="1000" height="520" aria-hidden="true"></canvas>
-      <div class="legend"><span>${ult.who}</span><strong>${ult.name}</strong>${ult.branch?`<em class="rank">♛ ${ult.branch[this.settings.lang==="vi"?1:0]}</em>`:""}<div>${kw(ult.text)}</div></div>
+      <div class="legend"><span>${ult.who}</span><strong>${ult.name}</strong>${ult.branch?`<em class="rank">♛ ${ult.branch[this.settings.lang==="vi"?1:0]}</em>`:""}<div>${kw(this.settings.lang==="vi" && ult.vi || ult.text)}</div></div>
       <span class="dismiss">${this.settings.lang==="vi"?"Chạm để bỏ qua":"Tap to skip"}</span>`;
     el.className=`cutin on ${enemy?"enemy":"ally"} ${motion} ${this.reduced?"rm":""}`;
     const paint=this.reduced?null:flourish(el.querySelector("canvas"),ult.key,ult.branchIndex);

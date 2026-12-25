@@ -4,7 +4,7 @@ const sd = k => STATUS[k].dur;
 export const KEYWORDS = {
   Stun: { g: "Status", en: `Skips its next action. ${sd("stun")} action. Hard control: followed by [[Tenacity]].`, vi: `Mất lượt kế tiếp. Kéo dài ${sd("stun")} lượt. Hết choáng thì được [[Tenacity]] một lúc.` },
   Slow: { g: "Status", en: `Charge gain down 40%. ${sd("slow")} actions. Cancels [[Haste]].`, vi: `Chậm hơn 40%, lâu tới lượt hơn. Kéo dài ${sd("slow")} lượt. Xóa [[Haste]].` },
-  Silence: { g: "Status", en: `Cannot use its Skill or Ultimate; attacks still work. ${sd("silence")} actions.`, vi: `Không dùng được kỹ năng và tuyệt chiêu, chỉ đánh thường. Kéo dài ${sd("silence")} lượt.` },
+  Silence: { g: "Status", en: `Cannot use its Skill or Ultimate, and its attacks lose their extra effects. ${sd("silence")} actions.`, vi: `Không dùng được kỹ năng và tuyệt chiêu, đòn đánh thường cũng mất hiệu ứng kèm theo. Kéo dài ${sd("silence")} lượt.` },
   Root: { g: "Status", en: `Cannot move; can still act where it stands. ${sd("root")} actions.`, vi: `Không di chuyển được nhưng vẫn đánh tại chỗ. Kéo dài ${sd("root")} lượt.` },
   Taunt: { g: "Status", en: `Enemies in reach must target the taunter. ${sd("taunt")} actions.`, vi: `Kẻ địch đứng trong tầm buộc phải đánh người khiêu khích. Kéo dài ${sd("taunt")} lượt.` },
   Dazzle: { g: "Status", en: `Hit chance down 30 points on every action. ${sd("dazzle")} actions.`, vi: `Đòn nào cũng dễ trượt hơn 30%. Kéo dài ${sd("dazzle")} lượt.` },

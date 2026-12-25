@@ -33,7 +33,9 @@ export const WORDS={
   // fight style notes
   "Holds the front when in range.":"Giữ tuyến đầu khi địch trong tầm.","[[Kite]]s from the back column.":"[[Kite]] từ cột sau.","[[Kite]]s from the back.":"[[Kite]] từ phía sau.","Steps up to the middle.":"Tiến lên giữa sân.","Sings from the back, moving closer when out of range.":"Hát từ phía sau, tiến lại gần khi ngoài tầm.","Steps up to be rude at range.":"Tiến lên để khiếm nhã từ xa.","Holds while in range. Moves to use Mimic.":"Đứng yên khi địch trong tầm. Di chuyển để dùng Mimic.","[[Flank]]s to hit from behind.":"[[Flank]] để đánh từ sau lưng.","[[Rush]]es the nearest foe.":"[[Rush]] kẻ địch gần nhất.","[[Kite]]s at max range.":"[[Kite]] ở tầm xa nhất.","Steps up.":"Tiến lên.","Walks forward.":"Đi thẳng tới.","Keep out of reach.":"Tránh xa tầm với của địch.","Engage the closest enemy.":"Giao chiến kẻ gần nhất.","Close into range and finish wounded targets.":"Vào tầm và kết liễu kẻ bị thương.","Rush wounded enemies first.":"Lao vào kẻ bị thương trước.",
   // targeting
-  nearest:"gần nhất",sameRow:"cùng hàng",frontMost:"trước nhất",backMost:"sau nhất",lowestHp:"ít máu nhất",lowestHpPct:"% máu thấp nhất",marked:"bị đánh dấu",unmarked:"chưa bị đánh dấu",highestPower:"mạnh nhất",acting:"sắp ra đòn",lastAttacker:"kẻ vừa đánh mình",isolated:"đứng một mình",
+  nearest:"gần nhất",sameRow:"cùng hàng",frontMost:"trước nhất",backMost:"sau nhất",lowestHp:"ít máu nhất",lowestHpPct:"% máu thấp nhất",marked:"bị đánh dấu",unmarked:"chưa bị đánh dấu",highestPower:"mạnh nhất",acting:"sắp ra đòn",lastAttacker:"kẻ vừa đánh mình",isolated:"đứng một mình",healthiest:"còn nhiều máu nhất",richest:"nhiều điểm tuyệt chiêu nhất",afflicted:"dính nhiều hiệu ứng xấu nhất",clustered:"đứng tụm với đồng bọn",byLeader:"gần đội trưởng nhất",
+  "most HP":"còn nhiều máu nhất","fullest gauge":"nhiều điểm tuyệt chiêu nhất","most harmful effects":"dính nhiều hiệu ứng xấu nhất","in a group":"đứng tụm với đồng bọn","nearest the leader":"gần đội trưởng nhất",
+  "Walks up until a foe is in range, then stands and fights.":"Tiến lên tới khi địch vào tầm rồi đứng lại đánh.","Goes straight for its chosen target.":"Lao thẳng tới mục tiêu đã chọn.","Strikes, then steps back out of reach.":"Đánh xong lùi lại một bước cho khỏi bị đánh trả.","Looks for a tile behind its target.":"Tìm đường vòng ra sau lưng mục tiêu.",
   "same row":"cùng hàng","front-most":"trước nhất","back-most":"sau nhất","lowest Dignity":"ít máu nhất","lowest Dignity %":"% máu thấp nhất","highest Power":"mạnh nhất","acting soonest":"sắp ra đòn","last attacker":"kẻ vừa đánh mình",
   // keyword names and groups
   Aura:"Hào quang",Global:"Toàn sân",Hurry:"Giục giã",Frenzy:"Say máu",Spellcraft:"Giỏi phép",Backstab:"Đâm lén",Flustered:"Bối rối","Retreat Gate":"Cổng xanh",Watch:"Buổi","Night sight":"Nhìn trong đêm",Prep:"Chuẩn bị trước",
@@ -84,6 +86,8 @@ const LOG=[
   [/^(.+) does a very convincing impression of everyone\.$/,a=>`${a} bắt chước tất cả mọi người, giống đến đáng ngờ.`],
   [/^(.+) has a Dragon Moment!$/,a=>`${a} hóa rồng trong giây lát!`],
   [/^(.+) unleashes Pebble Storm\.$/,a=>`${a} trút cơn bão sỏi.`],
+  [/^(.+) unleashes (.+)\.$/,(a,b)=>`${a} tung ${b}.`],
+  [/^(.+) uses ([^(]+)\.$/,(a,b)=>`${a} dùng ${b}.`],
   [/^(.+) answers a calling: (.+)\.$/,(a,b)=>`${a} phát huy nhánh ${CALLINGS[b]??b}.`],
   [/^(.+) panics loudly\.$/,a=>`${a} hoảng loạn rất to.`],
   [/^(.+) raises the toll!$/,a=>`${a} tăng phí qua cầu!`],

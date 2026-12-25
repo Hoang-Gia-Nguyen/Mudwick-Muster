@@ -1,5 +1,5 @@
 import { beginChronicle, chronicles, progress } from "./engine/chronicle.js";
-import { dossier, lines, tracker, visualNovel, skillsVI, ultVI } from "./novel.js";
+import { dossier, lines, tracker, visualNovel } from "./novel.js";
 import { splash, setDouble } from "./ultimate.js";
 import { icon } from "./icons.js";
 import { townMap, placeNames } from "./town-map.js";
@@ -573,8 +573,8 @@ function setup() {
     <details><summary data-act="peek" data-id="${u.id}">${tr("Moves","Xem chiêu thức")}</summary>
     <p class="tip">${kw(t(st.note))} ${tr("Picks targets by","Chọn mục tiêu theo")}: ${st.prio.map(k=>tr(k,WORDS[k]??k)).join(" → ")}.</p>
     <p class="tip"><b>${c.attack.name}</b>: ${tr(describeShape(c.attack),reachVI(c.attack))}.</p>
-    <p class="tip"><b>${c.skill.name}</b> (${kw("[[Cooldown]]")} ${c.skill.cd}): ${kw(tr(c.skill.text[st.variant],skillsVI[c.skill.id][st.variant==="a"?0:1]))}</p>
-    <p class="tip"><b>${c.ult.name}</b> (${kw("[[Ultimate]]")}, ${kw("[[Gauge]]")} ${Math.round(u.gauge)}/100): ${kw(tr(c.ult.text,ultVI[c.ult.id]))}</p>
+    <p class="tip"><b>${c.skill.name}</b> (${kw("[[Cooldown]]")} ${c.skill.cd}): ${kw(tr(c.skill.text[st.variant],c.skill.vi[st.variant==="a"?0:1]))}</p>
+    <p class="tip"><b>${c.ult.name}</b> (${kw("[[Ultimate]]")}, ${kw("[[Gauge]]")} ${Math.round(u.gauge)}/100): ${kw(tr(c.ult.text,c.ult.vi))}</p>
     ${u.branch?`<p class="tip">♛ ${tr(...u.branch.text)}</p>`:""}<button class="small tryult" data-act="tryult" data-k="${p.key}">▷ ${tr("Preview ultimate","Xem tuyệt chiêu")}</button></details></div>`; }).join("");
   const foes = s.units.filter(u => u.side === 1).map(miniFoe).join(""), habits = habitLine(S,b.party,tr);
   const head = b.cup >= 0 ? `🏆 ${teamName(b.cup,tr)}` : b.kind === "town" ? t(FORMATIONS[TOWN[b.node].battle].name) : b.foes.some(f=>FOES[f].boss) ? tr("Boss fight","Đấu trùm") : tr(...region().name);

@@ -104,12 +104,95 @@ function callingEffect(ctx,u,t,action){
     case "relaySmall":t.charge+=50;break;
     case "encore":t.ucd=Math.ceil(t.ucd/2);t.gauge+=50;break;
     case "rewind":t.scd=Math.max(0,t.scd-2);break;
-    case "disrupt":t.scd=Math.min(5,t.scd+2);break;
+    case "disrupt":if(t.skill)t.scd=Math.min(5,t.scd+2);else t.charge=Math.max(0,t.charge-35);break;
     case "heal":heal(ctx,t,Math.round(t.maxHp*.18));break;
     case "burn":case "echo":damage(ctx,u,t,action==="burn"?1:.65);break;
     case "sight":t.nightSight=true;break;
     default:applyStatus(ctx,u,t,action);
   }
+}
+// ---------- signature moves (content/arts.js) ----------
+const harm=u=>Object.keys(u.st).filter(k=>["control","debuff"].includes(STATUS[k].kind) && k!=="taunt").length;
+const HITS=["hit","drain","finish","punish","slam","lucky","burn","echo"];
+function artTargets(ctx,u,rule,aim) {
+  const near=x=>!rule.reach || inRange(u,x,...rule.reach), foes=F(ctx,u);
+  switch(rule.who) {
+    case "aim": return aim?.alive ? [aim] : [];
+    case "around": return aim ? foes.filter(f=>f===aim || md(f,aim)===1) : [];
+    case "cross": return aim ? foes.filter(f=>f.row===aim.row || f.col===aim.col) : [];
+    case "front": return foes.filter(f=>f.col===u.col+dirOf(u));
+    case "beside": return A(ctx,u).filter(a=>md(u,a)===1);
+    case "tough": return foes.filter(near).sort((a,b)=>b.hp-a.hp).slice(0,1);
+  }
+  // A reach narrows the choice before the best target is picked.
+  if(!rule.reach) return callingTargets(ctx,u,rule.who);
+  return callingTargets({...ctx,units:ctx.units.filter(x=>x.side===u.side || near(x))},u,rule.who);
+}
+function artAim(ctx,u,rules) {
+  const rule=rules.find(r=>["aim","around","cross"].includes(r.who));
+  return rule ? pickFoe(ctx,u,...rule.reach) : null;
+}
+// The opening rule decides whether the move is worth an action right now.
+function artReady(ctx,u,rules) {
+  if(!F(ctx,u).length) return false;
+  const [first]=rules;
+  return artTargets(ctx,u,first,artAim(ctx,u,rules)).some(t=>first.actions.some(({name})=>{
+    if(HITS.includes(name)) return true;
+    if(name==="heal" || name==="mend") return t.hp<t.maxHp*.85;
+    if(name==="clean") return harm(t)>0;
+    if(name==="pay") return u.hp>u.maxHp*.3;
+    if(STATUS[name]) return !has(t,name) && !t.immune.includes(name);
+    if(name==="leap") return !has(u,"root");
+    return true;
+  }));
+}
+function sidle(ctx,u,t,tiles) { // moves u to the first free tile around t
+  if(has(u,"root")) return;
+  const tile=tiles.map(([x,y])=>[t.col+x,t.row+y]).find(([c,r])=>c>=0 && c<COLS && r>=0 && r<ROWS && !unitAt(ctx.units,c,r));
+  if(tile) [u.col,u.row]=tile;
+}
+function artEffect(ctx,u,t,{name,n},move) {
+  const d=dirOf(u), m=n/100;
+  switch(name) {
+    case "hit": return damage(ctx,u,t,m);
+    case "drain": heal(ctx,u,Math.round(damage(ctx,u,t,m)/2)); return;
+    case "finish": return damage(ctx,u,t,m*(t.hp<t.maxHp*.4?2:1));
+    case "punish": return damage(ctx,u,t,m*(1+.4*harm(t)));
+    case "slam": return damage(ctx,u,t,m*u.maxHp/u.power);
+    case "lucky": return damage(ctx,u,t,m*(hash(ctx.seed,ctx.rolls++)%2?1.5:.5));
+    case "dash": if(md(u,t)>1) sidle(ctx,u,t,[[-d,0],[0,1],[0,-1],[d,0]]); return;
+    case "behind": if(!behind(u,t) || md(u,t)>1) sidle(ctx,u,t,[[d,0],[0,1],[0,-1]]); return;
+    case "hook": if(md(u,t)>1) sidle(ctx,t,u,[[d,0],[0,1],[0,-1],[-d,0]]); return;
+    case "mend": return heal(ctx,t,Math.round(t.maxHp*.1));
+    case "pay": { const cost=Math.min(t.hp-1,Math.round(t.hp*.1)); if(cost>0) { t.hp-=cost; ctx.pop(t,"-"+cost,"dmg"); } return; }
+    case "prolong": for(const k of Object.keys(t.st)) if(["control","debuff"].includes(STATUS[k].kind) && k!=="taunt" && !STATUS[k].hard) t.st[k].dur=Math.min(6,t.st[k].dur+2); return;
+    case "spread": for(const x of A(ctx,t).filter(x=>x!==t && md(x,t)===1)) for(const k of Object.keys(t.st))
+      if(["control","debuff"].includes(STATUS[k].kind) && k!=="taunt" && k!=="stun") applyStatus(ctx,u,x,k); return;
+    default: callingEffect(ctx,u,t,name);
+  }
+}
+function runArt(ctx,u,rules,move) {
+  const aim=artAim(ctx,u,rules), rolled=new Map(), shown=new Set();
+  const lands=t=>{ // one roll per foe and cast, as with every other skill
+    if(t.side===u.side) return true;
+    if(!rolled.has(t)) {
+      const ch=hitChance(u,true,ctx.opts.night), ok=rollHit(ctx,u,ch); rolled.set(t,ok);
+      if(!ok) { ctx.pop(t,"Miss"); ctx.log(`${u.name}'s ${move.name} misses ${t.name} (${ch}% to hit).`); }
+    }
+    return rolled.get(t);
+  };
+  const from=[u.col,u.row], seen=[];
+  for(const rule of rules) {
+    if(!u.alive) break;
+    const targets=artTargets(ctx,u,rule,aim).filter(lands);
+    for(const t of targets) if(!shown.has(t)) { shown.add(t); seen.push([t.col,t.row]); }
+    for(const action of rule.actions) {
+      if(action.name==="scramble") {
+        const tiles=targets.map(t=>[t.col,t.row]); targets.forEach((t,i)=>{ [t.col,t.row]=tiles[(i+1)%tiles.length]; });
+      } else for(const t of targets) if(t.alive && u.alive) artEffect(ctx,u,t,action,move);
+    }
+  }
+  if(seen.length) ctx.fx.push({recipe:move.fx,from,to:seen});
 }
 function invokeCalling(ctx,u,kind){
   if(!u.branch||!u.alive)return;
@@ -185,7 +268,9 @@ function key(units, u, cand, k) {
     case "lowestHp": return f.hp; case "lowestHpPct": return f.hp / f.maxHp; case "marked": return has(f, "mark") ? 0 : 1;
     case "highestPower": return -f.power; case "acting": return -f.charge; case "lastAttacker": return u.lastHitBy === f.id ? 0 : 1;
     case "isolated": return foesOf(units, u).some(x => x !== f && md(x, f) === 1) ? 1 : 0;
-    case "unmarked": return has(f, "mark") ? 1 : 0; default: return 0;
+    case "unmarked": return has(f, "mark") ? 1 : 0; case "healthiest": return -f.hp; case "richest": return -f.gauge;
+    case "afflicted": return -harm(f); case "clustered": return -foesOf(units, u).filter(x => x !== f && md(x, f) === 1).length;
+    case "byLeader": { const l = units.find(x => x.alive && x.side === u.side && x.isMain) ?? u; return md(l, f); } default: return 0;
   }
 }
 export function pickTarget(units, u, cands) {
@@ -196,7 +281,7 @@ export function pickTarget(units, u, cands) {
     let x, y; if (k === "dist") { x = md(a.primary, u); y = md(b.primary, u); } else if (k === "row") { x = a.primary.row; y = b.primary.row; } else if (k === "id") { x = a.primary.id; y = b.primary.id; } else { x = key(units, u, a, k); y = key(units, u, b, k); }
     if (x !== y) return x < y ? -1 : 1; } return 0; })[0];
 }
-const WHY = { nearest: "nearest", sameRow: "same row", frontMost: "front-most", backMost: "back-most", lowestHp: "lowest Dignity", lowestHpPct: "lowest Dignity %", marked: "marked", highestPower: "highest Power", acting: "acting soonest", lastAttacker: "last attacker", isolated: "isolated" };
+const WHY = { nearest: "nearest", sameRow: "same row", frontMost: "front-most", backMost: "back-most", lowestHp: "lowest Dignity", lowestHpPct: "lowest Dignity %", marked: "marked", highestPower: "highest Power", acting: "acting soonest", lastAttacker: "last attacker", isolated: "isolated", healthiest: "most HP", richest: "fullest gauge", afflicted: "most harmful effects", clustered: "in a group", byLeader: "nearest the leader", unmarked: "unmarked" };
 const why = u => WHY[u.prio[0]] ?? u.prio[0];
 
 // ---------- statuses ----------
@@ -342,6 +427,7 @@ function skillTarget(ctx,u) {
 }
 function aimSkill(ctx,u) {
   if (!u.skill || u.scd>0 || has(u,"silence")) return null;
+  if (u.skill.rules) { const rules=u.skill.rules[u.variant]; return artReady(ctx,u,rules) ? rules : null; }
   const target=skillTarget(ctx,u);
   return Array.isArray(target) && !target.length ? null : target;
 }
@@ -420,7 +506,7 @@ function bfs(ctx, u, goal) { // first step of the shortest path to a tile satisf
   return null;
 }
 function readyUltimate(ctx,u) {
-  return !has(u,"silence") && u.ult && u.ucd<=0 && u.gauge>=100 && ULTS[u.ult.id]?.ok(ctx,u);
+  return !has(u,"silence") && u.ult && u.ucd<=0 && u.gauge>=100 && (u.ult.rules ? artReady(ctx,u,u.ult.rules) : ULTS[u.ult.id]?.ok(ctx,u));
 }
 
 function chooseMove(ctx,u,hurry) {
@@ -428,7 +514,7 @@ function chooseMove(ctx,u,hurry) {
   const foes=F(ctx,u);
   if (!foes.length) return null;
   const target=pickTarget(ctx.units,u,foes.map(primary=>({primary}))).primary;
-  const focus=has(target,"taunt") || (!hurry && ["flank","rush"].includes(u.move));
+  const focus=has(target,"taunt") || (!hurry && ["flank","rush","stalk"].includes(u.move));
   const from=(col,row)=>({...u,col,row});
   const pathTo=canUse=>bfs(ctx,u,(col,row)=>canUse(from(col,row)));
   // A turn spent moving ticks cooldowns. Look ahead without rolling or changing a unit.
@@ -439,6 +525,10 @@ function chooseMove(ctx,u,hurry) {
   }
   if (u.skill && u.scd<=1 && !has(u,"silence")) {
     const step=pathTo(v=>aimSkill(ctx,next(v)));
+    if(step) return step;
+  }
+  if (u.move==="stalk" && !hurry) {
+    const step=pathTo(v=>behind(v,target) && shapeTargets(ctx.units,v,v.attack).some(t=>t.primary===target));
     if(step) return step;
   }
   if (focus) {
@@ -499,15 +589,15 @@ export function simulate(setup, o = {}) {
       const skill=aimSkill(ctx,u);
       const cands = shapeTargets(units, u, u.attack), pick = pickTarget(units, u, cands);
       if (readyUltimate(ctx,u)) {
-        const pending = { name: u.ult.name, text: u.ult.text, band: u.ult.band ?? "#e0304a", key: u.key, side: u.side, face: u.face, who: u.name };
-        u.gauge = 0; u.ucd = u.ult.cd; ULTS[u.ult.id].run(ctx, u); kind = "ult"; ctx.ultInfo = pending;
+        const pending = { name: u.ult.name, text: u.ult.text, vi: u.ult.vi, band: u.ult.band ?? "#e0304a", key: u.key, side: u.side, face: u.face, who: u.name };
+        u.gauge = 0; u.ucd = u.ult.cd; if (u.ult.rules) { ctx.log(`${u.name} unleashes ${u.ult.name}.`); runArt(ctx, u, u.ult.rules, u.ult); } else ULTS[u.ult.id].run(ctx, u); kind = "ult"; ctx.ultInfo = pending;
         habit(ctx, u, "relay", (mate, close) => { mate.gauge += close ? 60 : 35; ctx.pop(mate, "Passed on"); ctx.log(`${u.name} passes the energy on to ${mate.name}.`); });
         if (owns(ctx, u, "ticket")) { u.charge += 60; applyStatus(ctx, null, u, "haste"); }
         if (u.branch) {
           pending.branch = u.branch.name;
           pending.branchIndex = u.branchIndex;
         }
-      } else if (skill) { SKILLS[u.skill.id](ctx,u,skill); u.scd = u.skill.cd; kind = "skill"; }
+      } else if (skill) { if (u.skill.rules) { ctx.log(`${u.name} uses ${u.skill.name}.`); runArt(ctx, u, skill, u.skill); } else SKILLS[u.skill.id](ctx,u,skill); u.scd = u.skill.cd; kind = "skill"; }
       else if (pick && u.move === "kite" && !hurry && md(u, nearestFoe(ctx, u)) === 1 && attackRange(u.attack).max > 1 && stepAway(ctx, u)) kind = "move";
       else if (pick) { // normal attack
         const ch = hitChance(u, false, opts.night), t = pick.primary; fx(ctx, u.attack.effect ?? (u.side ? "foehit" : "slash"), u, pick.hits.map(h => h.u));
@@ -515,8 +605,9 @@ export function simulate(setup, o = {}) {
         for (const h of pick.hits) { if (!h.u.alive) continue;
           if (!rollHit(ctx, u, ch)) { ctx.pop(h.u, "Miss"); cur.log.push(`${u.name} misses ${h.u.name} (${ch}%).`); continue; }
           const d = damage(ctx, u, h.u, u.attack.mult, { w: h.w });
-          if (d > 0 && h.u.alive) { if (u.attack.rider) applyStatus(ctx, u, h.u, u.attack.rider.status); if (u.attack.push) pushBack(ctx, u, h.u); } }
+          if (d > 0 && h.u.alive && !has(u, "silence")) { if (u.attack.rider) applyStatus(ctx, u, h.u, u.attack.rider.status); if (u.attack.push) pushBack(ctx, u, h.u); } }
         kind = "attack";
+        if (u.move === "hitrun" && !hurry && u.alive && F(ctx, u).length && md(u, nearestFoe(ctx, u)) === 1) stepAway(ctx, u);
       } else {
         const step=chooseMove(ctx,u,hurry);
         if (step) {

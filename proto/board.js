@@ -3,7 +3,7 @@ import { scene } from "./engine/stories.js";
 import { line, stage } from "./engine/petition.js";
 import { token } from "./stage.js";
 import { kw, label as word } from "./kw.js";
-import { actors, attackText, skillsVI, ultVI } from "./novel.js";
+import { actors, attackText } from "./novel.js";
 import { SCENES } from "./content/vi/scenes.js";
 import { WORDS } from "./content/vi/words.js";
 import { biography } from "./screens.js";
@@ -77,8 +77,8 @@ export function chapter(state,id,tr,receipt) {
   const info=`<div class="guild-stage ${setting}">${actors(j.main,id,id)}</div>
     <div class="hero-detail"><div><h3>${hero.name} · ${word(hero.cls)}</h3>
     <p class="tip">${biography(id,tr)}</p><details><summary>${word(hero.role)} · ${tr("HP","Máu")} ${hero.hp} · ${tr("Power","Sức mạnh")} ${hero.power} · ${tr("Speed","Tốc độ")} ${hero.speed}</summary>
-    <p>${hero.attack.name} · ${kw(attackText(hero,tr))}</p><p>${hero.skill.name} · ${kw(tr(hero.skill.text.a,skillsVI[hero.skill.id][0]))}</p>
-    <p>${hero.ult.name} · ${kw(tr(hero.ult.text,ultVI[hero.ult.id]))}</p></details></div></div>`;
+    <p>${hero.attack.name} · ${kw(attackText(hero,tr))}</p><p>${hero.skill.name} · ${kw(tr(hero.skill.text.a,hero.skill.vi[0]))}</p>
+    <p>${hero.ult.name} · ${kw(tr(hero.ult.text,hero.ult.vi))}</p></details></div></div>`;
   let body;
   if (view) {
     const {title,text,choices}=events[view.step];

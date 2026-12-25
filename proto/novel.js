@@ -4,23 +4,6 @@ import { token } from "./stage.js";
 import { splash } from "./ultimate.js";
 import { kw, label } from "./kw.js";
 
-export const skillsVI={
-  shieldup:["Che chắn đồng đội cùng hàng trong 2 ô.","Đổi chỗ với người ngay sau lưng và khiêu khích địch."],
-  duck:["Làm choáng một mục tiêu cách 2–4 ô.","Làm chậm một cụm địch cách 2–4 ô."],
-  chorus:["Tăng tốc đồng minh trong phạm vi 3 ô.","Khiêu khích và làm yếu một địch trong 3 ô."],
-  mimic:["Nhận khiên và khiến địch trong 3 ô câm lặng.","Sao chép đòn đánh và hiệu ứng của địch trong 3 ô."],
-  claim:["Gây sát thương lớn trong 3 ô và tăng sức mạnh bản thân.","Quét cột trước mặt và tăng sức mạnh bản thân."],
-  tangle:["Trói mục tiêu cách 2–4 ô.","Làm chậm mục tiêu cách 2–4 ô."],
-  braceup:["Nhận một lớp khiên.","Nhận một lớp khiên."]
-};
-export const ultVI={
-  pleasedont:"Đẩy lùi và làm choáng địch cùng hàng trong 3 ô.",
-  typo:"Đổi chỗ và đánh dấu hai kẻ địch cách xa nhau nhất trong tầm 4 ô.",
-  ballad:"Tăng sức mạnh cho cả đội.",personhood:"Gây sát thương lớn và làm yếu mọi địch trong 3 ô.",
-  dragon:"Phun lửa xuyên hàng và cột của mục tiêu trong 3 ô.",
-  pebbles:"Ném mưa đá vào nhóm địch trong phạm vi 4 ô.",
-  panic:"Làm yếu mọi kẻ địch kề bên."
-};
 const shapes={touch:"Cận chiến",arc:"Bắn vòng cung",line:"Bắn thẳng",pole:"Đâm thẳng",sweep:"Quét cột",burst:"Đánh lan"};
 const statusVI={mark:"đánh dấu",root:"trói",weaken:"làm yếu",dazzle:"chói mắt",silence:"câm lặng",slow:"làm chậm"};
 export function attackText(c,tr) {
@@ -33,8 +16,8 @@ function techniques(c,tr) {
   return `<div class="moves">
     <p><b>${tr("Attack","Đánh thường")} · ${c.attack.name}</b>${kw(attackText(c,tr))}</p>
     <p><b>${tr("Skill","Kỹ năng")} · ${c.skill.name} · ${c.skill.cd} ${tr("turns","lượt")}</b>
-    ${c.styles.map((s,i)=>`<span><em>${s.name}</em> · ${kw(tr(c.skill.text[s.variant],skillsVI[c.skill.id][i]))}</span>`).join("")}</p>
-    <p><b>${tr("Ultimate","Tuyệt chiêu")} · ${c.ult.name}</b>${kw(tr(c.ult.text,ultVI[c.ult.id]))}</p>
+    ${c.styles.map((s,i)=>`<span><em>${s.name}</em> · ${kw(tr(c.skill.text[s.variant],c.skill.vi[i]))}</span>`).join("")}</p>
+    <p><b>${tr("Ultimate","Tuyệt chiêu")} · ${c.ult.name}</b>${kw(tr(c.ult.text,c.ult.vi))}</p>
   </div>`;
 }
 

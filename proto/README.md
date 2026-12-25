@@ -105,6 +105,12 @@ The Arena offers ten matches against visiting teams, one win at a time. A win co
 
 From the second day practice partners change every day and stay one level below the leader. Text and teams are in `content/story/cup.js`, rules in `engine/cup.js`, screens in `cup-ui.js`. With random parties at the suggested level the simulated win rate falls from about 92% in the first match to 69% in the last.
 
+## Signature moves
+
+Every guild hero has their own skill (two versions, one per fight style), ultimate and pair of fight styles, all in `content/arts.js`. A move is a short rule such as `aim@1-3 behind hit80 slow`; the simulation runs the rule and both languages are written from it, so the text cannot drift from the effect. The six founders keep the hand-written moves in `content/abilities.js`, and no recruit shares them. `tests/arts.test.mjs` fails if two heroes end up with the same skill, ultimate or style, ignoring numbers.
+
+Fight styles differ by movement (hold, kite, rush, strike and step back, get behind), home tile and who they aim at. Silence also removes the extra effect of a basic attack, because foes have no skills to lose.
+
 ## The town ledger
 
 **To do** at the top of the town lists seven long-running strands with progress, the next step and a button that goes there. The percentage gives each strand the same weight. Nothing new is saved: `engine/ledger.js` reads the records that already exist, and `suggest` picks one row. The main story comes first. After it, the ★ banner shows the suggested row and opens the ledger. Daily journeys have no ledger.

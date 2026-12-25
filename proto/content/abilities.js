@@ -18,3 +18,23 @@ export const ultimates = {
   panic: { id: "panic", name: "Panic", cd: 9, open: 4, band: "#888", text: "Everyone adjacent is [[Weaken]]ed." },
 };
 
+
+const skillsVI={
+  shieldup:["Che chắn đồng đội cùng hàng trong 2 ô.","Đổi chỗ với người ngay sau lưng và khiêu khích địch."],
+  duck:["Làm choáng một mục tiêu cách 2–4 ô.","Làm chậm một cụm địch cách 2–4 ô."],
+  chorus:["Tăng tốc đồng minh trong phạm vi 3 ô.","Khiêu khích và làm yếu một địch trong 3 ô."],
+  mimic:["Nhận khiên và khiến địch trong 3 ô câm lặng.","Sao chép đòn đánh và hiệu ứng của địch trong 3 ô."],
+  claim:["Gây sát thương lớn trong 3 ô và tăng sức mạnh bản thân.","Quét cột trước mặt và tăng sức mạnh bản thân."],
+  tangle:["Trói mục tiêu cách 2–4 ô.","Làm chậm mục tiêu cách 2–4 ô."],
+  braceup:["Nhận một lớp khiên.","Nhận một lớp khiên."]
+};
+const ultVI={
+  pleasedont:"Đẩy lùi và làm choáng địch cùng hàng trong 3 ô.",
+  typo:"Đổi chỗ và đánh dấu hai kẻ địch cách xa nhau nhất trong tầm 4 ô.",
+  ballad:"Tăng sức mạnh cho cả đội.",personhood:"Gây sát thương lớn và làm yếu mọi địch trong 3 ô.",
+  dragon:"Phun lửa xuyên hàng và cột của mục tiêu trong 3 ô.",
+  pebbles:"Ném mưa đá vào nhóm địch trong phạm vi 4 ô.",
+  panic:"Làm yếu mọi kẻ địch kề bên."
+};
+for(const [id,s] of Object.entries(skills)) s.vi=skillsVI[id];
+for(const [id,u] of Object.entries(ultimates)) u.vi=ultVI[id];

@@ -13,7 +13,7 @@ export const TRIGGERS={
   ult:["After the ultimate","Sau khi tung tuyệt chiêu"]
 };
 // [English, Vietnamese, English is plural]
-const targets={
+export const TARGETS={
   self:["this hero","nhân vật này"],team:["all allies","cả đội",1],others:["the other allies","các đồng đội khác",1],
   weak:["the most hurt ally","đồng minh mất máu nhiều nhất"],leader:["the leader","đội trưởng"],
   slowest:["the ally who acts last","đồng đội đến lượt muộn nhất"],poor:["the ally with the least ultimate gauge","đồng minh có ít điểm tuyệt chiêu nhất"],
@@ -24,7 +24,7 @@ const targets={
   adjacent:["adjacent foes","địch đứng sát bên",1],frail:["the foe with the least HP","địch còn ít máu nhất"]
 };
 // English verbs are written "singular|plural".
-const effects={
+export const EFFECTS={
   swap:["swaps|swap places with this hero","đổi chỗ với nhân vật này"],leap:["jumps|jump next to the farthest foe","nhảy tới cạnh địch xa nhất"],
   retreat:["steps|step back one tile","lùi một ô"],pull:["is|are pulled one tile closer","bị kéo lại gần một ô"],push:["is|are pushed back one tile","bị đẩy lùi một ô"],
   launch:["is|are pushed back two tiles","bị đẩy lùi hai ô"],scramble:["trades|trade places with each other","bị xáo trộn vị trí"],
@@ -37,7 +37,7 @@ const effects={
   copy:["has|have good effects copied by this hero","bị nhân vật này sao chép hiệu ứng tốt"],echoBuff:["gains|gain this hero's good effects","được chép hiệu ứng tốt của nhân vật này"],
   boost:["gains|gain 35 action points","được 35 điểm hành động"],delay:["loses|lose 35 action points","mất 35 điểm hành động"],
   inspire:["gains|gain 45 ultimate gauge","được 45 điểm tuyệt chiêu"],encore:["gains|gain 50 ultimate gauge and waits|wait half as long for the next ultimate","được 50 điểm tuyệt chiêu và chờ tuyệt chiêu kế tiếp ngắn hơn một nửa"],
-  rewind:["waits|wait 2 turns less for the skill","hồi kỹ năng nhanh hơn 2 lượt"],disrupt:["waits|wait 2 turns more for the skill","hồi kỹ năng chậm hơn 2 lượt"],
+  rewind:["waits|wait 2 turns less for the skill","hồi kỹ năng nhanh hơn 2 lượt"],disrupt:["waits|wait 2 turns more for the skill (or loses 35 action points without one)","hồi kỹ năng chậm hơn 2 lượt (không có kỹ năng thì mất 35 điểm hành động)"],
   relay:["gets|get a full action bar","được đầy thanh hành động"],relaySmall:["gains|gain 50 action points","được 50 điểm hành động"],
   heal:["heals|heal 18% of max HP","hồi 18% máu tối đa"],burn:["takes|take a fire hit at 100% power","trúng đòn lửa bằng 100% sức mạnh"],
   echo:["takes|take an extra hit at 65% power","trúng thêm một đòn bằng 65% sức mạnh"],sight:["ignores|ignore the night penalty","không bị bất lợi ban đêm"]
@@ -45,8 +45,8 @@ const effects={
 const listed=(parts,and)=>parts.length<2 ? parts.join("") : parts.slice(0,-1).join(", ")+and+parts.at(-1);
 function describe(trigger,rules,gauge,i){
   const said=rules.map(([who,...actions])=>{
-    const plural=targets[who][2]?1:0;
-    return targets[who][i]+" "+listed(actions.map(a=>effects[a][i].replace(/(\w+)\|(\w+)/g,(_,one,many)=>plural?many:one)),i?" và ":" and ");
+    const plural=TARGETS[who][2]?1:0;
+    return TARGETS[who][i]+" "+listed(actions.map(a=>EFFECTS[a][i].replace(/(\w+)\|(\w+)/g,(_,one,many)=>plural?many:one)),i?" và ":" and ");
   });
   const start=i ? `Vào trận với ${gauge} điểm tuyệt chiêu.` : `Starts battle with ${gauge} ultimate gauge.`;
   return `${start} ${TRIGGERS[trigger][i]}: ${said.join("; ")}.`;

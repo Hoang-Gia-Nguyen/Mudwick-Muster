@@ -1,5 +1,6 @@
 // Expedition maps: rows of stops joined by forking paths. The party walks from the entrance (row 0) to the last stop
 // and never turns back. Everything here is seeded and free of the page, so tests and balance scripts can walk it too.
+import { TRAITS } from "./content/traits.js";
 export const COLS=4;
 // What a stop can be. "end" is the way down, or the guardian on the last floor.
 export const KINDS=["start","fight","elite","event","rest","chest","vault","trader","captive","end"];
@@ -78,6 +79,8 @@ export function genMap(seed,floor,o) {
     const taken=parents(n).flatMap(p=>p.next).map(id=>byId[id].spoils), left=SPOILS.filter(s=>!taken.includes(s));
     n.spoils=pick(left.length ? left : SPOILS);
   }
+  // An even match: every tough fight has a trait of its own, never the same twice on one floor while there are others left.
+  if(o.wild) { const bag=[]; for(const n of free) if(n.kind==="elite") { if(!bag.length) bag.push(...Object.keys(TRAITS)); n.trait=bag.splice(Math.floor(r()*bag.length),1)[0]; } }
   if(o.boss) end.foes=[o.boss,...(o.guards??[])];
   return {rows,nodes};
 }

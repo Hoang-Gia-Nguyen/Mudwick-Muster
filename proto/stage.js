@@ -2,6 +2,7 @@ import { flourish, shapes, signatures, signatureOf, splash, lookOf, advancedArt,
 import { icon } from "./icons.js";
 // 2.5D battle stage: projected 6x3 field, chibi sprites, turn camera, banner, ultimate cut-ins, replay of the sim's event log.
 import { CLASSES, STATUS, CHARACTERS, FOES } from "./data.js";
+import { TRAITS } from "./content/traits.js";
 import { popVi } from "./content/vi/pops.js";
 import { bark } from "./content/barks.js";
 import { sfx } from "./audio.js";
@@ -74,7 +75,7 @@ function unitHtml(u) {
     : token(u.key, h + "px", u.branchIndex);
   return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.legend?"legendary":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${10 + u.row * 3 + (u.alive === false ? -1 : 0)};--s:${p.s}">
     <div class="mark">▼</div>${u.threat?`<div class="threat ${u.threat.hot?"hot":""}" aria-hidden="true">⚠ ${u.threat.n}</div>`:""}<div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
-    <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.name}${u.isMain ? "\u00a0★" : ""}</div>
+    <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.trait?`<i class="trait-tag">${TRAITS[u.trait].mark}</i>`:""}${u.name}${u.isMain ? "\u00a0★" : ""}</div>
     <div class="bar ${u.turn?"halved":""}"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge ${u.side && u.skill?"trick":""}"><i style="width:${gaugeOf(u,u)}%"></i></div></div>`;
 }
 // Foes without an ultimate show how close their skill is instead.

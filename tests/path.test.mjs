@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {genMap,poolOf,enter,step,nexts,nodeOf,ahead,look,known,sightRadius,COLS,SPOILS} from "../proto/path.js";
-import {REGIONS} from "../proto/engine/regions.js";
+import {REGIONS,mixed} from "../proto/engine/regions.js";
+import {TRAITS} from "../proto/content/traits.js";
 import {FOES} from "../proto/data.js";
 import {trace,progress,chronicles} from "../proto/engine/chronicle.js";
 import {WAYSIDE} from "../proto/content/story/encounters.js";
@@ -65,4 +66,15 @@ test("Relics are rare: about one stop in five or fewer can hold one",()=>{
   let stops=0,relics=0;
   for(const {map} of maps()) for(const n of map.nodes) if(n.row&&n.kind!=="end") { stops++; relics+=["elite","chest","vault","trader"].includes(n.kind); }
   assert.ok(relics/stops<.24,`${relics} of ${stops}`); assert.ok(relics/stops>.08);
+});
+test("An even match mixes in creatures from elsewhere and gives each tough foe a trait; ordinary maps have neither",()=>{
+  const marsh=poolOf(REGIONS.marsh,1), roll=i=>i*31+7, pool=mixed(marsh,roll);
+  assert.equal(new Set(pool).size,pool.length); assert.ok(pool.every(k=>FOES[k] && !FOES[k].boss));
+  assert.ok(pool.filter(k=>!marsh.includes(k)).length>=3 && pool.some(k=>marsh.includes(k)));
+  assert.deepEqual(mixed(marsh,roll),pool);
+  for(let seed=1;seed<40;seed++) {
+    const wild=genMap(seed*7919,2,{pool,rows:6,wild:true}), tough=wild.nodes.filter(n=>n.kind==="elite");
+    assert.ok(tough.length && tough.every(n=>TRAITS[n.trait])); assert.equal(new Set(tough.map(n=>n.trait)).size,Math.min(6,tough.length));
+    assert.ok(genMap(seed*7919,2,{pool,rows:6}).nodes.every(n=>!n.trait));
+  }
 });

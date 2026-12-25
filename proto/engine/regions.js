@@ -28,5 +28,12 @@ export const REGIONS={
   },
   ...EXPEDITIONS
 };
+// On an even match half the crowd comes from somewhere else, so a place walked before still has surprises. pick(n) is a seeded roll.
+const EVERYONE=[...new Set(Object.values(REGIONS).flatMap(r=>Object.values(r.monsters??{}).flat()))].filter(k=>k!=="mimic");
+export function mixed(pool,roll) {
+  const own=pool.filter(k=>k!=="mimic"), away=EVERYONE.filter(k=>!pool.includes(k)), out=[];
+  for(let i=0;i<3;i++) out.push(own.splice(roll(i)%own.length,1)[0],away.splice(roll(i+9)%away.length,1)[0]);
+  return [...out.filter(Boolean),...(pool.includes("mimic")?["mimic"]:[])];
+}
 export const regionOf=j=>REGIONS[j?.delve?.region] ? j.delve.region : "marsh";
 export const lastFloor=j=>REGIONS[regionOf(j)].floors;

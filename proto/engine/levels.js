@@ -7,8 +7,8 @@ export const VETERAN=15, LEGEND=20, VETERAN_GAUGE=25, LEGEND_GAUGE=40;
 // The even match: foes grow with the leader, so no place is ever outgrown. Offered from level 4; the usual choice past level 10.
 export const EVEN_FROM=4;
 export const evenMatch=(state,level)=>!state.J?.daily && level>=EVEN_FROM && (state.even ?? level>10);
-// How many levels that adds to the foes of a place.
-export const evenLevels=(state,level,region)=>evenMatch(state,level) ? Math.max(0,level-region.advice) : 0;
+// How many levels that adds to the foes of a place. Side trips leave no floor to grow stronger on, so they add one fewer.
+export const evenLevels=(state,level,region)=>evenMatch(state,level) ? Math.max(0,level-region.advice-(region.floors===1?1:0)) : 0;
 export const levelAt=(xp=0)=>LEVELS.findLastIndex(need=>xp>=need)+1;
 // How far into the current level, 0 to 100.
 export const progressAt=(xp=0)=>{

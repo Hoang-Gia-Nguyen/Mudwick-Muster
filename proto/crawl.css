@@ -108,3 +108,10 @@ body.night.marsh:before{background-image:linear-gradient(#132e4d80,#082237cc),ur
 .spoil.spark{color:#9fd8ff!important}
 .spoil.feast{color:#ff8fa3!important}
 .spoil.lesson{color:#7cf0d8!important}
+
+/* Traits of tough foes on an even match */
+.stop .trait-mark{position:absolute;left:50%;top:-11px;translate:-50% 0;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;line-height:1;width:26px;height:26px;border-radius:8px;background:#5a1730;border:2px solid #ff9db0;color:#fff;pointer-events:none;z-index:5}
+b.trait-name,.stop-info b.trait-name{display:inline;font-size:inherit;color:#ffb3c1}
+.heads.trait{border-color:#ff9db0}
+.trait-tag{font-style:normal;font-weight:800;color:#ffb3c1;margin-right:3px}
+.pop.trait{color:#ffb3c1;font-size:18px;white-space:nowrap}

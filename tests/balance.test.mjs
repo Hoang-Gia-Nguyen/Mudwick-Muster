@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {CHARACTERS,FOES} from "../proto/data.js";
 import {RELICS,FAMILIES,matches} from "../proto/content/relics.js";
 import {buildSetup,simulate,foeAims,LEADER_HP} from "../proto/sim.js";
+import {TRAITS} from "../proto/content/traits.js";
 import {LEVELS,levelAt,progressAt,arenaXp,ARENA_LEVEL,convertXp,evenLevels} from "../proto/engine/levels.js";
 import {load} from "../proto/engine/save.js";
 import {recap,threats} from "../proto/insight.js";
@@ -136,4 +137,17 @@ test("An even match lifts foes to the leader, never lowers them, and stays out o
   assert.equal(evenLevels(s,3,place),0); assert.equal(evenLevels(s,9,place),0); assert.equal(evenLevels(s,12,place),8);
   assert.equal(evenLevels({J:{},even:true},9,place),5); assert.equal(evenLevels({J:{},even:true},4,{advice:7}),0);
   assert.equal(evenLevels({J:{},even:false},20,place),0); assert.equal(evenLevels({J:{daily:"x"},even:true},20,place),0);
+});
+test("Every foe trait does what its text says",()=>{
+  const party=["reginald","nell","red"].map((key,i)=>({key,isMain:!i,level:12,branch:0})), foes=["brute","netter","toad"];
+  const run=(trait,seed)=>simulate(buildSetup(party,foes,{lvl:12,trait}),{seed,lethal:true}), all=t=>[1,2,3,4,5,6].map(s=>run(t,s));
+  const seen=(t,text)=>all(t).some(r=>r.frames.some(f=>f.pops.some(p=>p.text===text&&p.id[0]==="e")));
+  for(const t of Object.keys(TRAITS)) assert.ok(run(t,1).frames.some(f=>f.pops.some(p=>p.text===TRAITS[t].name[0])),t);
+  assert.ok(run("bulwark",1).frames[1].units.filter(u=>u.id[0]==="e").every(u=>u.st.some(s=>s.k==="ward")));
+  assert.ok(seen("vengeful","Payback")); assert.ok(seen("thorny","Prickly"));
+  const speed=t=>buildSetup(party,foes,{lvl:12,trait:t}).units.filter(u=>u.side).map(u=>u.speed), plain=speed(null);
+  assert.ok(speed("swift").every((s,i)=>s>plain[i]));
+  assert.ok(buildSetup(party,foes,{trait:"drilled"}).units.filter(u=>u.side&&u.skill).every(u=>u.scd===0));
+  assert.ok(all("regrow").some(r=>r.frames.some(f=>f.pops.some(p=>p.kind==="heal"&&p.id[0]==="e"))));
+  assert.ok(!run(undefined,1).frames.some(f=>f.pops.some(p=>p.kind==="trait")));
 });

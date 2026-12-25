@@ -3,6 +3,7 @@
 import { VETERAN, LEGEND, VETERAN_GAUGE, LEGEND_GAUGE } from "./engine/levels.js";
 import { CHARACTERS, FOES, STATUS, OPPOSITE, SHAPES } from "./data.js";
 import { branchOf } from "./content/advance.js";
+import { TRAITS } from "./content/traits.js";
 import { RELICS } from "./content/relics.js";
 
 const ATTACK_FX = { "Shield Bash": "bash", "Hex Bolt": "hex", Strum: "sparkle", Snap: "slash", "Eviction Notice": "ember", Slingshot: "cards", Pebble: "cards" };
@@ -240,6 +241,12 @@ export function buildSetup(party, foeIds, opts = {}) {
     used.add(c + "," + r);
     units.push(makeUnit("e" + i, 1, { ...d, power: d.power * BITE, hp: Math.round(d.hp * (d.turn ? 1 : GRIT) * (opts.foeHp ?? 1)) }, c, r, { move: d.move, home: [c, r], prio: d.prio, variant: "a" }, { key: k, level: opts.lvl ?? 1 }));
   });
+  const trait = TRAITS[opts.trait] ? opts.trait : null;
+  if (trait) for (const u of units) if (u.side) {
+    u.trait = trait;
+    if (trait === "swift") u.speed = Math.round(u.speed * 1.25);
+    if (trait === "drilled" && u.skill) { u.skill = { ...u.skill, cd: Math.max(1, u.skill.cd - 1) }; u.scd = 0; }
+  }
   return { units, opts };
 }
 
@@ -372,6 +379,7 @@ function damage(ctx, u, t, mult, o = {}) {
   if (owns(ctx, u, "bandage")) for (const x of new Set([u, alliesOf(ctx.units, u).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]])) if (x.hp < x.maxHp) { heal(ctx, x, Math.max(1, Math.round(d * .2))); spark(ctx, "bandage", x); }
   t.gauge += d * 0.9; u.gauge += d * 0.7; t.lastHitBy = u.id;
   wound(ctx, u, t, d);
+  if (t.trait === "thorny" && u.alive && u.hp > 1 && md(u, t) <= 1) { ctx.pop(t, "Prickly", "trait"); wound(ctx, t, u, Math.min(u.hp - 1, Math.max(1, Math.round(d * .25)))); }
   if (t.alive && owns(ctx, u, "pen") && !t.inked) { t.inked = true; spark(ctx, "pen", t); for (const x of alliesOf(ctx.units, t).filter(x => md(x, t) <= 1)) applyStatus(ctx, u, x, "mark"); }
   if (owns(ctx, u, "kettle") && has(u, "haste")) { const rest = foesOf(ctx.units, u).filter(x => x !== t); if (rest.length) spark(ctx, "kettle", u); for (const x of rest) wound(ctx, u, x, Math.max(1, Math.round(d * .4))); }
   return d;
@@ -388,6 +396,7 @@ function shaken(ctx, t) { // the first time someone drops below half HP
   if (t.shaken || t.hp >= t.maxHp / 2) return;
   t.shaken = true;
   if (t.turn) ctx.turning.push(t);
+  if (t.trait === "bulwark") applyStatus(ctx, null, t, "ward");
   if (owns(ctx, t, "shell")) { spark(ctx, "shell", t); heal(ctx, t, Math.round(t.maxHp * .25)); applyStatus(ctx, null, t, "ward"); }
   habit(ctx, t, "cover", (mate, close) => { ctx.log(`${mate.name} covers ${t.name}.`); applyStatus(ctx, null, t, "ward"); if (close) heal(ctx, t, Math.round(t.maxHp * .05)); });
   habit(ctx, t, "avenge", (mate, close) => { ctx.log(`${mate.name} wants payback for ${t.name}.`); applyStatus(ctx, null, mate, "empower"); if (close) applyStatus(ctx, null, mate, "haste"); });
@@ -411,6 +420,7 @@ function wound(ctx, u, t, d) {
   const fell = t.side === 1 ? "is Flustered" : ctx.lethal ? (t.isMain ? "dies" : "is Fallen") : "is Humiliated";
   ctx.log(`${t.name} ${fell} and leaves the field.`); ctx.died.push(t.id);
   if (t.side !== 1) return;
+  if (t.trait === "vengeful") for (const x of live(ctx.units, x => x.side === 1)) { ctx.pop(x, "Payback", "trait"); applyStatus(ctx, null, x, "empower"); applyStatus(ctx, null, x, "haste"); }
   if (owns(ctx, u, "boots") && u.alive) { u.charge = Math.max(100, u.charge); applyStatus(ctx, null, u, "empower"); spark(ctx, "boots", u); }
   if (ctx.opts.relics?.includes("pie")) live(ctx.units, x => x.side === 0).forEach(x => { heal(ctx, x, Math.round(x.maxHp * .15)); x.gauge += 20; spark(ctx, "pie", x); });
 }
@@ -596,6 +606,9 @@ export function simulate(setup, o = {}) {
     if (u.isMain && !u.st.ward && (owns(ctx, u, "needles") || owns(ctx, u, "receipt"))) applyStatus(ctx, null, u, "ward");
     if (owns(ctx, u, "drum")) { applyStatus(ctx, null, u, "haste"); spark(ctx, "drum", u); }
   }
+  const marked = units.filter(u => u.trait);
+  if (marked.length) ctx.log(`Trait · ${TRAITS[marked[0].trait].name[0]}.`);
+  for (const u of marked) { ctx.pop(u, TRAITS[u.trait].name[0], "trait"); if (u.trait === "bulwark") applyStatus(ctx, null, u, "ward"); }
   for(const u of units)invokeCalling(ctx,u,"open");
   for (const h of opts.habits ?? []) if (h.habit === "side") {
     const [x, y] = h.between.map(k => units.find(u => u.side === 0 && u.key === k));
@@ -619,6 +632,7 @@ export function simulate(setup, o = {}) {
       u.charge -= 100;
       // --- an action ---
       if (has(u, "soothe")) { const h = Math.round(u.maxHp * 0.05); u.hp = Math.min(u.maxHp, u.hp + h); ctx.pop(u, "+" + h, "heal"); }
+      if (u.trait === "regrow") heal(ctx, u, Math.round(u.maxHp * .06));
       if (u.tenacity > 0) u.tenacity--;
       if (has(u, "stun")) { cur.log.push(`${u.name} is Stunned and loses the action.`); ctx.pop(u, "Stunned"); tick1(u); flush(u, "skip"); continue; }
       let kind = "wait", acted = true;

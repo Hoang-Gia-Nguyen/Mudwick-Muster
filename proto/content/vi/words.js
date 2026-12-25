@@ -41,7 +41,7 @@ export const WORDS={
   Aura:"Hào quang",Global:"Toàn sân",Hurry:"Giục giã",Guard:"Đỡ đòn",Pierce:"Đâm xuyên",Lob:"Bắn cầu vồng",Charge:"Phi thẳng",Frenzy:"Say máu",Spellcraft:"Giỏi phép",Backstab:"Đâm lén",Flustered:"Bối rối","Retreat Gate":"Cổng xanh",Watch:"Buổi","Night sight":"Nhìn trong đêm",Prep:"Chuẩn bị trước",
   Status:"Trạng thái",Range:"Tầm đánh",Battle:"Trong trận",Class:"Riêng từng nghề",Term:"Luật chơi",
   // pops
-  "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Sent back":"Hất trả","Not heard":"Không ai nghe","Legend":"Huyền thoại","Side by side":"Kề vai","Passed on":"Tiếp sức",
+  "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Sent back":"Hất trả","Not heard":"Không ai nghe","Legend":"Huyền thoại","Shield wall":"Tường khiên","Quick feet":"Nhanh chân",Payback:"Báo thù","Quick healers":"Mau lành",Prickly:"Gai góc","Well drilled":"Thuộc bài","Side by side":"Kề vai","Passed on":"Tiếp sức",
   Miss:"Trượt",Immune:"Miễn nhiễm","Warded!":"Khiên đỡ!",Pushed:"Bị đẩy",Stunned:"Choáng",Stun:"Choáng",Slow:"Chậm",Silence:"Câm lặng",Root:"Trói",Taunt:"Khiêu khích",Dazzle:"Chói mắt",Mark:"Đánh dấu",Weaken:"Suy yếu",Haste:"Tăng tốc",Ward:"Khiên",Empower:"Cường hóa",Soothe:"Xoa dịu",Tenacity:"Kiên cường",
   Touch:"Kề bên",Pole:"Đâm thẳng",Line:"Bắn thẳng",Arc:"Vòng cung",Burst:"Nổ",Sweep:"Quét",Kite:"Giữ khoảng cách",Rush:"Lao vào",Flank:"Đánh úp",Cooldown:"Hồi chiêu",Gauge:"Thanh hành động",Ultimate:"Tuyệt chiêu",Scuffle:"Xô xát",Exposed:"Hở sườn",Standoff:"Hòa",Humiliated:"Muối mặt",Fallen:"Gục",Deceased:"Qua đời",Wary:"Dè chừng",
   Move:"Di chuyển",Wait:"Chờ"
@@ -97,6 +97,7 @@ const LOG=[
   [/^(.+) stamps everyone OVERDUE\.$/,a=>`${a} đóng dấu QUÁ HẠN lên mọi người.`],
   [/^The foes are Flustered\. Victory!$/,()=>"Địch bối rối bỏ chạy. Thắng rồi!"],
   [/^Nobody hears (.+)'s (.+)\.$/,(a,b)=>`Không ai nghe thấy ${b} của ${a}.`],
+  [/^Trait · (.+)\.$/,a=>`Đặc tính của địch · ${WORDS[a]??a}.`],
   [/^Relic · (.+)\.$/,a=>`Cổ vật · ${WORDS[a]??a}.`],
   [/^The party falls\.$/,()=>"Cả đội gục ngã."],[/^The party is Humiliated.*$/,()=>"Cả đội muối mặt. Không ai chết, chỉ xấu hổ thôi."],
   [/^Time runs out.*$/,()=>"Hết giờ. Hai bên bất phân thắng bại."],[/^The Main has fallen.*$/,()=>"Đội trưởng gục ngã. Hành trình kết thúc."]

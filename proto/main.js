@@ -16,7 +16,8 @@ import { relicArt } from "./relic-art.js";
 import { genMap, poolOf, enter, step, look, nexts, nodeOf, sightRadius } from "./path.js";
 import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
-import { REGIONS, lastFloor, regionOf } from "./engine/regions.js";
+import { TRAITS } from "./content/traits.js";
+import { REGIONS, lastFloor, regionOf, mixed } from "./engine/regions.js";
 import { worldMap, sceneArt, triumph, crossroads, ascended, canAdvance, rank, ahead, guardianName } from "./screens.js";
 import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
 import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
@@ -337,8 +338,9 @@ function chooseOption(id,index,who) {
 // ---------- Delve ----------
 function layMap(d,j) {
   const r=REGIONS[d.region]??REGIONS.marsh, n=d.floor, crypt=j.route==="crypt"&&!r.art&&!r.monsters, last=n>=r.floors;
-  enter(d,genMap(r.art ? hash(j.seed+":"+d.region) : j.seed,n,{
-    pool:poolOf(r,n,j.route), rows:r.floors===1?5:6, long:r.floors>2, gentle:!r.monsters&&n===1,
+  // Carrying on after a win draws new roads. The first trip keeps the seed older saves were drawn from.
+  enter(d,genMap(r.art||j.wins ? hash(j.seed+":"+d.region+(j.wins?":"+j.wins:"")) : j.seed,n,{
+    pool:d.up ? mixed(poolOf(r,n,j.route),i=>hash([j.seed,j.journeys,d.region,d.up,n,i].join(":"))) : poolOf(r,n,j.route), wild:!!d.up, rows:r.floors===1?5:6, long:r.floors>2, gentle:!r.monsters&&n===1,
     captive:n===1 && !r.monsters && !S.unlocked.includes("wick"),
     boss:last ? r.guardian ?? (crypt?"inspector":"troll") : null,
     guards:r.guards ?? (crypt?["clerk","slinger"]:["netter"])
@@ -515,10 +517,10 @@ function startSetup(b) {
 }
 function startStopBattle(n) {
   const elite=n.kind==="elite", ambush=n.kind==="event"||n.kind==="chest";
-  startSetup({ foes:[...n.foes], lvl:foeLevel()+(elite?1:0), kind:"delve", elite, ...(n.kind==="fight"?{spoils:spoilKey(n)}:{}), ...(elite?{foeHp:1.15}:{}), headStart:n.nap?{0:30,1:0}:ambush?{0:0,1:30}:{0:0,1:0},
+  startSetup({ foes:[...n.foes], lvl:foeLevel()+(elite?1:0), kind:"delve", elite, ...(elite&&n.trait?{trait:n.trait}:{}), ...(n.kind==="fight"?{spoils:spoilKey(n)}:{}), ...(elite?{foeHp:n.trait?1.05:1.15}:{}), headStart:n.nap?{0:30,1:0}:ambush?{0:0,1:30}:{0:0,1:0},
     start:n.nap ? "Sneak attack: your party starts with a head start." : ambush ? "Ambush! The enemy starts with a head start." : "A normal start." });
 }
-function curSetup() { const b = ui.battle; const s = buildSetup(b.party, b.foes, { lvl: b.lvl, relics: J().relics, foeHp: (J().daily ? 1.2 : 1) * (J().route==="crypt" && b.kind==="delve" ? 1.3 : 1) * (b.foeHp ?? 1) });
+function curSetup() { const b = ui.battle; const s = buildSetup(b.party, b.foes, { lvl: b.lvl, relics: J().relics, trait: b.trait, foeHp: (J().daily ? 1.2 : 1) * (J().route==="crypt" && b.kind==="delve" ? 1.3 : 1) * (b.foeHp ?? 1) });
   for (const u of s.units) if (u.side) u.name = t(u.name);
   return s; }
 function stageUnitsForSetup(s, sel) { return s.units; }
@@ -546,6 +548,7 @@ function setup() {
   const start = b.kind === "delve" && b.start && b.start !== "A normal start." ? t(b.start) : "";
   app.innerHTML = `<section class="muster"><h2>${head} <small class="dim">${b.cup>=0 ? tr(`Match ${b.cup+1} of 10`,`Trận ${b.cup+1}/10`) : `${tr("Foes level","Địch cấp")} ${b.lvl}`}</small></h2>
   <div class="foes">${foes}</div>
+  ${TRAITS[b.trait]?`<p class="heads trait"><b class="trait-name">${TRAITS[b.trait].mark} ${tr(...TRAITS[b.trait].name)}</b> ${kw(tr(...TRAITS[b.trait].text))}</p>`:""}
   ${[start, advice, b.cup>=0 && houseRule(b.cup,tr), isNight() && tr("Night: skills hit 30% less often.","Ban đêm: kỹ năng dễ trượt hơn 30%."), j.daily && edictText(j.daily)].filter(Boolean).map((x,i)=>`<p class="heads ${x===advice?"hot":""}">${x===advice?"⚠ ":""}${x}</p>`).join("")}
   ${stageHtml(s.units, { tiles: tilesSvg(new Set(), drop, rng2) + aimsSvg(s.units, aims) })}
   <p class="howto-line">${sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : tr("Tap a hero to move them. Red lines show who each foe is after.","Chạm nhân vật để dời chỗ. Đường đỏ cho biết địch đang nhắm vào ai.")}</p>

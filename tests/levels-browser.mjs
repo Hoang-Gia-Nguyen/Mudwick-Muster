@@ -26,6 +26,11 @@ try {
     await click("even",'[data-v="1"]'); await click("enterdelve",'[data-region="marsh"]'); await p.locator(".pathmap").waitFor();
     const up=(await state()).J.delve.up; assert(up>=12);
 
+    // The gate drew new neighbours: tough foes carry a trait that shows before, during setup and in battle.
+    await p.evaluate(road,["elite",["brute","netter","toad"],null,{trait:"thorny"}]); await p.reload(); await p.locator(".pathmap").waitFor(); await p.locator(".trait-mark").waitFor();
+    await p.keyboard.press("ArrowDown"); await p.locator(".heads.trait").getByText("Gai góc").waitFor(); await fits(); await shot("trait-setup");
+    await click("fight"); await p.locator(".pop.trait").first().waitFor({state:"attached"}); await shot("trait"); assert.equal(await p.locator(".trait-tag").count(),3);
+    await click("stopb"); await p.locator("[data-act=prize]").first().waitFor(); await click("prize",`[data-k="heal"]`); await give(2909);
     // One win crosses level 15: the podium says what it brings, and the next fight starts with it.
     await p.evaluate(road,["fight",["toad","netter"],null,{}]); await p.reload(); await p.locator(".pathmap").waitFor(); await p.keyboard.press("ArrowDown");
     await click("fight"); const xpBefore=(await state()).J; await click("stopb"); await p.locator(".milestone").first().waitFor(); await fits(); await shot("podium");

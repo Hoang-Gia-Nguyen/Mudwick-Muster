@@ -1,5 +1,18 @@
 # Agent handoff and project status
 
+## 2026-12-26: new roads and tough foes with traits, released
+
+Found while studying levels 10 to 20: carrying on after a win drew exactly the same map, with the same creatures.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- Every trip after a win now has new roads. A journey's first trip keeps its old map, and so do saves already inside one.
+- Even match: three of the six kinds of creature on a floor come from other places, out of 100.
+- Even match: each tough fight has one of six traits (shield wall, quick feet, payback, quick healers, prickly, well drilled), shown on the map before the choice. They have 5% extra HP instead of 15%, to pay for it.
+- Side trips on an even match stay one level lower. Simulated wins from level 8 to 20: 71 to 87%.
+- Evidence: 115 Node tests, 23 browser suites on the bundle. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: level 20 is the top, released
 
 Asked for by the owner: level 20 should be the maximum, and heroes should keep levelling after the Advance.

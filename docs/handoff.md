@@ -4,11 +4,11 @@
 
 Found by playing from the title to the first win at phone size. At the library, where the guide sends every new player, the gold button opened the day's side event and spent a watch. The main story was a small purple button above it.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `7c89d6e9-8f3e-4102-b116-e0af40d3ff8a` (commit 8c77c06).
 
 - Whoever is waiting for the player at a place (main story, leader's story, guild quest) now has a wide button with their picture, their name, which story it is and what it costs: nothing, or one watch for a guild quest. The first one is gold.
 - The day's own event stays below in plain colours as "Look around instead · 1 watch".
-- Evidence: 118 Node tests, 24 browser suites on the bundle. @@LIVE@@
+- Evidence: 118 Node tests, 24 browser suites on the bundle. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real new players and a real phone.
 
 ## 2026-12-26: The Villains' Reunion, released

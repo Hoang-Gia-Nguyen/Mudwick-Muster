@@ -66,15 +66,15 @@ export const HERO_BRANCHES={
     calling(["The Madness","Cơn Điên"], "third", "vortex", "rune", [["enemies","scramble","dazzle"],["self","focus"]], ["I stopped correcting the typos. They have started correcting me.","Ta thôi sửa lỗi chính tả. Giờ chúng quay sang sửa ta."]),
   ],
   bardolph:[
-    calling(["Honest Troubadour","Người Hát Rong Thật Thà"], "second", "wave", "note", [["weak","heal"],["slowest","boost"]], ["This one is true. That is why it is short.","Bài này có thật. Nên nó mới ngắn."]),
-    calling(["Legend in His Own Mind","Huyền Thoại Tự Phong"], "ult", "flare", "star", [["others","inspire"],["self","encore"]], ["In verse four I defeat death. Death has not objected.","Khổ thơ thứ tư ta đánh bại thần chết. Thần chết chưa phản đối."]),
+    calling(["Honest Troubadour","Người Hát Rong Thật Thà"], "third", "wave", "note", [["weak","heal"],["slowest","boost"]], ["This one is true. That is why it is short.","Bài này có thật. Nên nó mới ngắn."]),
+    calling(["Legend in His Own Mind","Huyền Thoại Tự Phong"], "ult", "flare", "star", [["others","inspire","haste","empower"],["self","encore"]], ["In verse four I defeat death. Death has not objected.","Khổ thơ thứ tư ta đánh bại thần chết. Thần chết chưa phản đối."]),
   ],
   chester:[
     calling(["A Person at Last","Cuối Cùng Cũng Là Người"], "skill", "orbit", "heart", [["weak","swap","heal"],["self","ward"]], ["I would like a coat, a name day, and an opinion about soup.","Tôi muốn một cái áo khoác, một ngày sinh nhật và một ý kiến về món súp."]),
     calling(["Pure Treasure","Kho Báu Thuần Khiết"], "second", "storm", "coin", [["self","taunt"],["near","steal","mark"]], ["Everyone wants what is inside. Fine. Come and see.","Ai cũng muốn thứ bên trong. Được thôi. Lại đây mà xem."]),
   ],
   hilda:[
-    calling(["Mortgage","Thế Chấp"], "attack", "wave", "coin", [["rich","steal"],["weak","focus"]], ["The cardigan stays on. So does the interest.","Áo len vẫn mặc. Lãi suất vẫn tính."]),
+    calling(["Mortgage","Thế Chấp"], "attack", "wave", "coin", [["rich","steal"],["weak","focus","soothe"]], ["The cardigan stays on. So does the interest.","Áo len vẫn mặc. Lãi suất vẫn tính."]),
     calling(["Full Dragon","Rồng Toàn Phần"], "third", "flare", "flame", [["line","burn","push"],["self","leap"]], ["The cardigan was a kindness. To you.","Cái áo len là lòng tốt. Dành cho các người."]),
   ],
   wick:[
@@ -118,11 +118,11 @@ export const HERO_BRANCHES={
     calling(["Two Smoking Receipts","Biên Lai Hai Nòng"], "third", "slash", "star", [["fast","echo"],["slowfoe","echo"]]),
   ],
   fen:[
-    calling(["Reed Whisper","Tiếng Sậy"], "second", "wave", "leaf", [["far","silence","mark"],["self","retreat"]]),
+    calling(["Reed Whisper","Tiếng Sậy"], "second", "wave", "leaf", [["far","silence","mark"],["self","retreat","boost"]]),
     calling(["Heron Strider","Cà Kheo Diệc"], "skill", "storm", "feather", [["line","root"],["self","retreat","boost"]]),
   ],
   flour:[
-    calling(["Mother Dough","Men Cái"], "third", "flare", "heart", [["team","soothe"],["weak","heal"]]),
+    calling(["Mother Dough","Men Cái"], "third", "flare", "heart", [["team","soothe"],["weak","clean"]]),
     calling(["Baguette Express","Chổi Bánh Mì"], "move", "slash", "letter", [["far","echo"],["others","focus"]]),
   ],
   skillet:[
@@ -139,7 +139,7 @@ export const HERO_BRANCHES={
   ],
   toll:[
     calling(["Keeper of the Turnstile","Gác Cổng Xoay"], "second", "quake", "gear", [["fast","push","slow"],["weak","boost"]]),
-    calling(["The Fair Exchange","Cân Công Bằng"], "skill", "orbit", "coin", [["rich","steal"],["slowest","rewind"]]),
+    calling(["The Fair Exchange","Cân Công Bằng"], "skill", "orbit", "coin", [["rich","steal"],["slowest","rewind","boost"]]),
   ],
   forge:[
     calling(["Edge Temperer","Thợ Tôi Lưỡi Kiếm"], "second", "storm", "blade", [["striker","empower","focus"],["self","soothe"]]),
@@ -186,7 +186,7 @@ export const HERO_BRANCHES={
     calling(["Shard Puppeteer","Rối Thủy Tinh"], "third", "slash", "crystal", [["enemies","scramble"],["fast","delay","mark"]]),
   ],
   scale:[
-    calling(["Exact Measure","Đong Đếm Chuẩn Xác"], "second", "orbit", "bubble", [["rich","steal"],["poor","focus"]]),
+    calling(["Exact Measure","Đong Đếm Chuẩn Xác"], "second", "orbit", "bubble", [["rich","steal"],["poor","focus","haste"]]),
     calling(["Unlicensed Experiment","Thí Nghiệm Chui"], "skill", "quake", "claw", [["self","copy","haste"],["near","launch"]]),
   ],
   mask:[
@@ -194,11 +194,11 @@ export const HERO_BRANCHES={
     calling(["Raven Host","Bầy Quạ Đen"], "skill", "storm", "claw", [["far","silence"],["marked","echo"],["self","leap"]]),
   ],
   cog:[
-    calling(["Clockwinder","Thợ Lên Dây Cót"], "third", "vortex", "gear", [["team","rewind"],["self","focus"]]),
+    calling(["Clockwinder","Thợ Lên Dây Cót"], "third", "vortex", "gear", [["team","rewind","boost"],["self","focus"]]),
     calling(["Pocket Factory","Nhà Máy Bỏ Túi"], "attack", "storm", "gear", [["far","echo"],["poor","focus"]]),
   ],
   sand:[
-    calling(["Hour Reclaimer","Người Tua Ngược"], "second", "vortex", "hourglass", [["others","rewind"],["self","rewind"]]),
+    calling(["Hour Reclaimer","Người Tua Ngược"], "second", "vortex", "hourglass", [["others","rewind","boost"],["self","rewind"]]),
     calling(["Relay of Dunes","Tiếp Sức Cồn Cát"], "skill", "wave", "hourglass", [["slowest","relay"],["self","focus"]]),
   ],
   briar:[
@@ -210,7 +210,7 @@ export const HERO_BRANCHES={
     calling(["Powder Keg","Thùng Thuốc Nổ"], "third", "quake", "stone", [["adjacent","burn","launch"]]),
   ],
   cap:[
-    calling(["Spore Piper","Sáo Bào Tử"], "attack", "wave", "heart", [["fast","slow"],["weak","soothe"]]),
+    calling(["Spore Piper","Sáo Bào Tử"], "third", "wave", "heart", [["fast","slow"],["weak","soothe"]]),
     calling(["Fairy Ring","Vòng Nấm Tiên"], "skill", "orbit", "leaf", [["others","echoBuff"],["self","ward"]]),
   ],
   honey:[
@@ -247,7 +247,7 @@ export const HERO_BRANCHES={
   ],
   dawn:[
     calling(["Sunrise Rite","Lễ Bình Minh"], "open", "flare", "shield", [["team","sight","ward"],["leader","focus"]]),
-    calling(["Twin Eclipse","Nhật Thực Kép"], "third", "orbit", "blade", [["rich","silence","steal"],["poor","focus"]]),
+    calling(["Twin Eclipse","Nhật Thực Kép"], "third", "orbit", "blade", [["rich","silence","steal"],["poor","focus","empower"]]),
   ],
   grin:[
     calling(["Three Faces","Ba Gương Mặt"], "third", "vortex", "suit", [["strong","copy"],["others","echoBuff"],["fast","strip"]]),

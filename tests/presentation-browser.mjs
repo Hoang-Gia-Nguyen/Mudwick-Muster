@@ -56,7 +56,7 @@ try {
     assert.equal(field.tall,width===375);
     assert(field.inside,"fighter outside the field");
     if(width===375) assert(field.ratio>1 && field.figure>=64,JSON.stringify(field));
-    await click("peek"); await click("tryult");
+    await click("peek",`[data-id^="p"]`); await click("tryult");
     await p.waitForFunction(()=>document.querySelector(".burst-art img")?.naturalWidth);
     await p.waitForTimeout(600);await capture("cut");
     await p.keyboard.press("Escape");

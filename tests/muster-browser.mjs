@@ -18,7 +18,8 @@ function step(d){
   }
   throw Error("No path to "+target);
 }
-async function play(seed,route,width){
+// A doomed party walks into every fight nearly spent, so the losing road is always played too.
+async function play(seed,route,width,doomed=false){
   const p=await browser.newPage({viewport:{width,height:820}, reducedMotion:"reduce"});
   p.setDefaultTimeout(4500);
   p.on("pageerror",e=>errors.push(e.message));
@@ -49,6 +50,10 @@ async function play(seed,route,width){
     }
     if(s==="setup"){
       if(!battles++){await p.reload();assert.equal(await screen(),"setup")}
+      if(doomed){
+        await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);for(const x of s.J.encounter.party)x.hpPct=.05;localStorage.dm2=JSON.stringify(s)});
+        await p.reload();
+      }
       await click("fight"); await click("stopb");
       await p.waitForFunction(()=>document.body.dataset.screen!=="battle"||document.querySelector('[data-act=afterbattle]')!==null);
       if(await screen()==="battle") await click("afterbattle");
@@ -76,10 +81,11 @@ try{
   for(const route of ["bridge","crypt"]){
     let wins=0;
     for(const seed of [5,71,123]){
-      const win=await play(seed,route,route==="bridge"?390:1280); if(win) wins++; if(seed===5) assert.equal(win,false);
+      if(await play(seed,route,route==="bridge"?390:1280)) wins++;
     }
-    assert(wins>0);
+    assert(wins>1,route+" won "+wins);
   }
+  assert.equal(await play(5,"bridge",390,true),false);
   assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 

@@ -71,8 +71,10 @@ function unitHtml(u) {
   return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${10 + u.row * 3 + (u.alive === false ? -1 : 0)};--s:${p.s}">
     <div class="mark">▼</div>${u.threat?`<div class="threat ${u.threat.hot?"hot":""}" aria-hidden="true">⚠ ${u.threat.n}</div>`:""}<div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
     <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.name}${u.isMain ? "\u00a0★" : ""}</div>
-    <div class="bar ${u.turn?"halved":""}"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge"><i style="width:${u.gauge ?? 0}%"></i></div></div>`;
+    <div class="bar ${u.turn?"halved":""}"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge ${u.side && u.skill?"trick":""}"><i style="width:${gaugeOf(u,u)}%"></i></div></div>`;
 }
+// Foes without an ultimate show how close their skill is instead.
+const gaugeOf=(unit,now)=>unit.side && unit.skill ? Math.round((1-Math.min(1,now.scd/unit.skill.cd))*100) : now.gauge ?? 0;
 function statusBadge(t, detail=false) {
   const status=STATUS[t.k]??{name:"Tenacity",kind:"buff"};
   const stacks=t.n>1?` ×${t.n}`:"";
@@ -150,7 +152,7 @@ export class Replay {
       const fig=e.querySelector(".fig>*");
       const height=figureHeight(unit,p);
       fig.style.height=height+"px";
-      e.classList.toggle("dead", !s.alive); e.classList.toggle("turned", !!s.turned); e.querySelector(".bar i").style.width = (s.hp / s.maxHp) * 100 + "%"; e.querySelector(".gauge i").style.width = s.gauge + "%";
+      e.classList.toggle("dead", !s.alive); e.classList.toggle("turned", !!s.turned); e.querySelector(".bar i").style.width = (s.hp / s.maxHp) * 100 + "%"; e.querySelector(".gauge i").style.width = gaugeOf(unit,s) + "%"; if(unit.side && unit.skill) e.classList.toggle("primed", s.alive && !s.scd && !s.st.some(x=>x.k==="silence"));
     });
     const panel=document.getElementById("conditions");
     const legend=document.getElementById("status-list");

@@ -35,14 +35,28 @@ export function parse(rules) {
     })};
   });
 }
+// The same words told about a creature: the reader leads the heroes, and creatures are the foes.
+const creature={
+  aim:["a hero","một nhân vật"],around:["a hero","một nhân vật"],cross:["a hero","một nhân vật"],
+  front:["heroes in the column ahead","nhân vật ở cột ngay trước mặt nó",1],beside:["foes next to it","quái đứng sát bên nó",1],
+  tough:["the hero with the most HP","nhân vật còn nhiều máu nhất"],frail:["the hero with the least HP","nhân vật còn ít máu nhất"],
+  self:["it","nó"],team:["every foe","cả bầy quái"],others:["the other foes","các quái khác",1],
+  weak:["the most hurt foe","quái mất máu nhiều nhất"],slowest:["the foe who acts last","quái đến lượt muộn nhất"],striker:["the strongest foe","quái mạnh nhất"],
+  near:["the nearest hero","nhân vật gần nhất"],far:["the farthest hero","nhân vật xa nhất"],fast:["the hero who acts next","nhân vật sắp đến lượt nhất"],
+  rich:["the hero with the most ultimate gauge","nhân vật có nhiều điểm tuyệt chiêu nhất"],strong:["the strongest hero","nhân vật mạnh nhất"],
+  enemies:["your whole party","cả đội bạn"],line:["heroes in its row","nhân vật cùng hàng với nó",1],marked:["Marked heroes","nhân vật đang bị Đánh dấu",1],
+  adjacent:["heroes next to it","nhân vật đứng sát nó",1]
+};
+const asCreature=(text,i)=>i ? text.replace("hồi kỹ năng chậm hơn 2 lượt (không có kỹ năng thì mất 35 điểm hành động)","hồi kỹ năng chậm hơn 2 lượt").replace("nhảy tới cạnh địch xa nhất","nhảy tới cạnh nhân vật xa nhất").replace("trở thành mục tiêu của cả đội","trở thành mục tiêu của cả bầy").replace("những kẻ đứng cạnh","những người đứng cạnh").replace("mọi kẻ chung hàng, chung cột với nó","những người chung hàng, chung cột").replace("hút đòn của địch","hút đòn của đội bạn").replaceAll("nhân vật này","nó")
+  : text.replace("(half of it heals this hero)","(it heals half of that)").replace("everyone in its row and column","everyone in that hero's row and column").replace("trades places with each other","is shuffled around").replace(" (or loses 35 action points without one)","").replace("the farthest foe","the farthest hero").replace("the whole party's attacks","every foe's attacks").replace("draw enemy attacks","draw your attacks").replace("draws enemy attacks","draws your attacks").replaceAll("this hero's","its").replaceAll("this hero","it");
 function where(reach,i) {
   if(!reach) return "";
   const [lo,hi]=reach;
   if(hi===1) return i?" ở ô sát bên":" next to this hero";
   return lo===1 ? (i?` trong ${hi} ô`:` within ${hi}`) : (i?` cách ${lo}–${hi} ô`:` ${lo} to ${hi} tiles away`);
 }
-function subject(r,i) {
-  const base=who[r.who][i]+where(r.reach,i);
+function subject(r,i,words) {
+  const base=words[r.who][i]+where(r.reach,i);
   if(r.who==="around") return base+(i?" và những kẻ đứng cạnh":" and those beside it");
   if(r.who==="cross") return base+(i?" cùng mọi kẻ chung hàng, chung cột với nó":" and everyone in its row and column");
   return base;
@@ -57,11 +71,12 @@ function tidy(parts,i) {
     return n && verb && once[n-1].startsWith(verb) && !/ nhân vật này/.test(p) && !/ (and|và) /.test(once[n-1]) ? p.slice(verb.length) : p;
   });
 }
-export function describeRules(rules,i) {
+export function describeRules(rules,i,beast=false) {
+  const words=beast?creature:who;
   return rules.map(r=>{
-    const plural=who[r.who][2] || r.who==="around" || r.who==="cross";
+    const plural=words[r.who][2] || r.who==="around" || r.who==="cross";
     const said=tidy(r.actions.map(a=>(moves[a.name]??EFFECTS[a.name])[i].replace("#",a.n).replace(/(\w+)\|(\w+)/g,(_,one,many)=>plural?many:one)),i);
-    const text=subject(r,i)+" "+listed(said,i?" và ":" and ");
+    const plain=subject(r,i,words)+" "+listed(said,i?" và ":" and "), text=beast?asCreature(plain,i):plain;
     return text[0].toUpperCase()+text.slice(1)+".";
   }).join(" ");
 }

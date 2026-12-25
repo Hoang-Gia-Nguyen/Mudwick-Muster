@@ -30,7 +30,7 @@ export function makeUnit(id, side, def, col, row, style, o = {}) {
     boss: !!def.boss, immune: [...(def.immune ?? []), ...(bonus("earplugs") ? ["silence"] : [])],
     maxHp: hp, hp: Math.max(1, Math.round(hp * (o.hpPct ?? 1))), power: def.power * f * (1 + .18 * bonus("fang")), speed: def.speed + 2 * bonus("boots"),
     col, row, charge: 35 + def.speed * 2, gauge: 0, st: {}, fresh: {}, tenacity: 0,
-    attack: def.attack, skill: def.skill ?? null, ult: def.ult ?? null, turn: def.turn ?? null, scd: 0, ucd: def.ult?.open ?? 0,
+    attack: def.attack, skill: def.skill ?? null, ult: def.ult ?? null, turn: def.turn ?? null, scd: def.skill?.open ?? 0, ucd: def.ult?.open ?? 0,
     move: style.move, home: style.home, prio: style.prio, variant: style.variant ?? "a", isMain: !!o.isMain,
     nightSight: !!def.nightSight, alive: true, lastHitBy: null, dealt: 0, taken: 0, hitBy: {},
   };
@@ -217,7 +217,7 @@ function invokeCalling(ctx,u,kind){
 // party: [{key,col,row,styleIndex,level,hpPct,isMain}] ; foes: [foeId], opts: {lvl}
 // Foes are this much tougher than their sheet says, to stand up to full-strength ultimates.
 // Bosses keep their sheet: turning the tables at half HP is what makes them last.
-const GRIT = 1.25;
+const GRIT = 1.15;
 export function buildSetup(party, foeIds, opts = {}) {
   const units = [];
   party.forEach((p, i) => {

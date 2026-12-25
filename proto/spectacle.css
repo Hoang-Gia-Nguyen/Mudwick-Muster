@@ -274,3 +274,15 @@ body .ledger button.strand{display:flex;align-items:center;gap:12px;width:100%;m
 .bossplan p{margin:.35em 0 0;font-size:15px;line-height:1.4}
 .cutin .burst-art.cutout{background:radial-gradient(circle at 50% 42%,var(--light),#0a0f1e 118%)}
 @container (max-width:550px){.cutin.on.enemy .legend{left:3%;width:44%}.cutin.on.enemy .legend>span{transform:none;font-size:11px}.cutin.on.enemy strong{font-size:8cqw}.cutin.on q{font-size:14px}}
+
+/* ---------- ordinary foes and their one skill ---------- */
+.u .gauge.trick i{background:#c79bff}
+.u.primed .gauge.trick{box-shadow:0 0 0 1px #fff,0 0 9px 3px #a765ff}
+.u.primed .gauge.trick:after{content:"!";position:absolute;right:-7px;top:50%;width:16px;height:16px;border-radius:50%;translate:0 -50%;background:#7a35d6;color:#fff;box-shadow:0 0 0 1px #fff;font:800 13px/16px Muster,serif;text-align:center}
+.foeplan{margin:10px 0;padding:8px 14px;border:1px solid #a24a45;border-left-width:5px;border-radius:8px;background:#2c161cc0;color:#ffe9d2;text-align:left}
+.foeplan summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700}
+.foeplan summary:before{content:"▸"}.foeplan[open] summary:before{content:"▾"}
+.foeplan summary::-webkit-details-marker{display:none}
+.foeplan p{display:flex;gap:10px;align-items:center;margin:.3em 0 .6em;font-size:15px;line-height:1.4}
+.foeplan p .token{flex:none;float:none!important;margin:0!important;object-fit:contain}
+.beast-page .knack{margin:6px 0;padding:6px 10px;border-left:4px solid #a63a2b;background:#fff6}

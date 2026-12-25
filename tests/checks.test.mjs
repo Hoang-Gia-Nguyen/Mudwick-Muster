@@ -72,8 +72,8 @@ test("A gift helps exactly one ordinary journey",()=>{
   const old=load({getItem:()=>JSON.stringify({unlocked:["reginald"],history:[],J:null})}); assert.deepEqual(old.falls,{at:0,gift:null});
 });
 test("The visitor's watch makes the second wind stronger",()=>{
-  const run=stand=>simulate(buildSetup([{key:"hilda",isMain:true},{key:"nell"},{key:"red"}],["troll","brute","slinger"],{lvl:6}),{seed:1,lethal:true,stand});
+  const run=(stand,lvl)=>simulate(buildSetup([{key:"hilda",isMain:true,hpPct:.4},{key:"nell"},{key:"red"}],["troll","brute","slinger"],{lvl}),{seed:1,lethal:true,stand});
   const rise=r=>{for(const f of r.frames) if(f.pops.some(p=>p.text==="Second wind!")) return f.units[0];};
-  const plain=rise(run()), timed=rise(run(.4));
+  const lvl=[4,5,6,7,8,9,10].find(n=>rise(run(undefined,n)) && rise(run(.4,n))), plain=rise(run(undefined,lvl)), timed=rise(run(.4,lvl));
   assert.equal(plain.hp,Math.round(plain.maxHp*.25)); assert.equal(timed.hp,Math.round(timed.maxHp*.4));
 });

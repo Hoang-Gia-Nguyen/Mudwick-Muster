@@ -1,5 +1,5 @@
 // Side expeditions on the region map, the letter after each one, the five endings and the beast book.
-import { CHARACTERS } from "./data.js";
+import { CHARACTERS, FOES } from "./data.js";
 import { BESTIARY } from "./content/bestiary.js";
 import { EXPEDITIONS } from "./content/expeditions.js";
 import { ERRANDS } from "./content/story/errands.js";
@@ -64,13 +64,15 @@ export const errandLines=id=>ERRANDS.find(e=>e.id===id)?.end ?? [];
 const nameOf=(key,tr)=>{const [,en,vi]=BESTIARY.find(b=>b[0]===key); return tr(en,vi);};
 // After a win: pages that were just filled in.
 export const newPages=(keys,tr)=>keys?.length ? `<div class="new-pages"><b>${tr("New in the beast book","Trang mới trong Sổ quái vật")}</b>${keys.map(k=>`<p>${token(k,"58px")}<span><b>${nameOf(k,tr)}</b> ${tr(...NOTES[k])}</span></p>`).join("")}</div>` : "";
+const skillNote=(key,tr)=>{ const {skill,ult}=FOES[key], move=skill ?? ult, bare=text=>text.replace(/\[\[|\]\]/g,"");
+  return `<p class="knack"><b>${skill?tr("Skill","Kỹ năng"):tr("Ultimate","Tuyệt chiêu")} · ${move.name}</b><br>${bare(tr(move.text.a ?? move.text,skill?move.vi[0]:move.vi))}</p>`; };
 export function beastBook(state,set,pick,tr) {
   const seen=beasts(state), list=BESTIARY.slice(set*PAGE,set*PAGE+PAGE).map(b=>b[0]);
   const key=list.includes(pick) && seen[pick] ? pick : list.find(k=>seen[k]);
   const known=i=>BESTIARY.slice(i*PAGE,i*PAGE+PAGE).filter(b=>seen[b[0]]).length;
   return `<section class="beastbook"><h2>${tr("Beast book","Sổ quái vật")} <small>${met(state)}/${BESTIARY.length}</small></h2>
     <div class="shelves">${ERRANDS.map((e,i)=>`<button class="${i===set?"on":""}" aria-pressed="${i===set}" data-act="beasts" data-i="${i}">${token(e.patron,"44px")}<small>${known(i)}/${PAGE}</small></button>`).join("")}</div>
-    <div class="beast-page" aria-live="polite">${key?`${token(key,"128px")}<div><h3>${nameOf(key,tr)}</h3><p>${tr(...NOTES[key])}</p><small>${tr(`Beaten ${seen[key]} time${seen[key]>1?"s":""} · notes by ${CHARACTERS[ERRANDS[set].patron].name}`,`Đã hạ ${seen[key]} lần · ${CHARACTERS[ERRANDS[set].patron].name} ghi chép`)}</small></div>`
+    <div class="beast-page" aria-live="polite">${key?`${token(key,"128px")}<div><h3>${nameOf(key,tr)}</h3><p>${tr(...NOTES[key])}</p>${skillNote(key,tr)}<small>${tr(`Beaten ${seen[key]} time${seen[key]>1?"s":""} · notes by ${CHARACTERS[ERRANDS[set].patron].name}`,`Đã hạ ${seen[key]} lần · ${CHARACTERS[ERRANDS[set].patron].name} ghi chép`)}</small></div>`
       :`<p>${tr(`Nothing here yet. These creatures live in the places ${CHARACTERS[ERRANDS[set].patron].name} wants you to visit. Open the gate and look under Side expeditions.`,`Chưa có trang nào. Đám quái này sống ở những nơi ${CHARACTERS[ERRANDS[set].patron].name} nhờ bạn tới. Ra cổng và mở mục Thám hiểm phụ nhé.`)}</p>`}</div>
     <div class="beasts">${list.map(k=>seen[k]?`<button class="${k===key?"on":""}" data-act="beasts" data-i="${set}" data-k="${k}" aria-label="${nameOf(k,tr)}">${token(k,"64px")}</button>`
       :`<span class="unmet" role="img" aria-label="${tr("Not met yet","Chưa gặp")}">${token(k,"64px")}</span>`).join("")}</div>

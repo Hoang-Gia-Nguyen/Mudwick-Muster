@@ -15,6 +15,6 @@ for(const [id,c] of Object.entries(CHARACTERS)) {
   for(const style of new Set(c.styles)) swap(style,"name",style.viName ?? STYLES[style.name]);
 }
 for(const move of new Set(Object.values(CHARACTERS).flatMap(c=>[c.skill,c.ult]))) swap(move,"name",move.viName ?? TITLES[move.name]);
-for(const f of Object.values(FOES)) for(const part of [f,f.attack,f.ult,f.turn,f.turn?.attack]) if(part) swap(part,"name",part.viName ?? WORDS[part.name]);
+for(const f of Object.values(FOES)) for(const part of [f,f.attack,f.skill,f.ult,f.turn,f.turn?.attack]) if(part) swap(part,"name",part.viName ?? WORDS[part.name]);
 for(const id of Object.keys(UNLOCK_HINT)) swap(UNLOCK_HINT,id,STORIES[id]?`${TITLES[STORIES[id].guild]} · ${SCENES[id][0].title}`:"Nghe đồn trong đầm lầy: có một yêu tinh mắc trong lưới ếch.");
 export function localize(lang) { for(const [object,field,en,vi] of swaps) object[field]=lang==="vi"?vi:en; }

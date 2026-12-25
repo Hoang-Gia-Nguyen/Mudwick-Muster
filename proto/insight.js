@@ -62,3 +62,6 @@ export const whyBox=(lines,title)=>lines?.length?`<div class="why"><b>${title}</
 export const bossCard=(units,tr,kw)=>units.filter(u=>u.side && u.turn).map(u=>`<div class="bossplan"><b>♛ ${u.name}</b>
   <p><b>${tr("Ultimate","Tuyệt chiêu")} · ${u.ult.name}</b> ${kw(tr(u.ult.text,u.ult.vi ?? WORDS[u.ult.text]))}</p>
   <p><b>${tr("Below half HP","Khi còn dưới nửa máu")} · ${u.turn.name}</b> ${kw(tr(u.turn.text,u.turn.vi))} ${tr("It also shakes off harmful effects.","Hiệu ứng xấu trên người cũng mất hết.")}</p></div>`).join("");
+// The same for ordinary foes, one line per kind.
+export const foeSkills=(units,tr,kw,token)=>units.filter((u,i)=>u.side && u.skill && units.findIndex(x=>x.key===u.key)===i).map(u=>
+  `<p>${token(u.key,"38px")}<span><b>${u.name} · ${u.skill.name}</b> ${kw(tr(u.skill.text.a,u.skill.vi[0]))} <small>${tr(`Every ${u.skill.cd} turns.`,`Cứ ${u.skill.cd} lượt một lần.`)}</small></span></p>`).join("");

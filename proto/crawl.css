@@ -115,3 +115,17 @@ b.trait-name,.stop-info b.trait-name{display:inline;font-size:inherit;color:#ffb
 .heads.trait{border-color:#ff9db0}
 .trait-tag{font-style:normal;font-weight:800;color:#ffb3c1;margin-right:3px}
 .pop.trait{color:#ffb3c1;font-size:18px;white-space:nowrap}
+
+/* The party at a glance, above the map on narrow screens */
+.party-strip{display:none}
+@media(max-width:820px){
+  .party-strip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .party-strip>div{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:7px;background:#102636f0;border:1px solid var(--rim);border-radius:6px 13px;padding:5px 8px}
+  .party-strip .mini{width:36px;height:36px;flex:none;display:grid;place-items:center}
+  .party-strip span:not(.mini,.relic-art){flex:1;min-width:0;line-height:1.1}
+  .party-strip b{font-size:16px;margin-right:5px;white-space:nowrap}
+  .party-strip .hpbar{display:block;height:6px;margin-top:4px}
+  .party-strip .low{border-color:#ff8b7c}.party-strip .low b{color:#ffb1a6}.party-strip .low .hpbar i{background:#f2705c}
+  .party-strip .strip-relics{flex:1 1 100%;gap:6px;padding:4px 8px}
+}
+@media(max-width:350px){.party-strip>div{gap:4px;padding:5px}.party-strip .mini{width:30px;height:30px}.party-strip b{font-size:14px;margin:0}}

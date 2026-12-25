@@ -388,10 +388,12 @@ function delveScreen() {
     : resumeHere ? `<div class="stop-info"><b>${stopName(d,here,tr)}</b>${d.open?stopText(d,here,tr,foeLevel()):`<small>${tr("The way is clear.","Đường đã thông.")}</small>`}</div><button class="primary" data-act="visit">${d.open?tr("Continue","Tiếp tục"):tr("Move on","Đi tiếp")}</button>`
     : `<div class="stop-info"><b>${tr("Choose the next stop","Chọn chặng tiếp theo")}</b><small id="echo">${kw(d.log.at(-1)??"")}</small></div>`;
   const from=ui.walkedFrom; ui.walkedFrom=null;
+  // Out here only the stories that move forward out here are shown. Errands for town can wait for town.
+  const stories=(saga(S).step>=2 && sagaChapter(S)?.region===regionOf(j) ? sagaBanner(S,tr) : "")+([1,2,3].includes(j.personal?.stage) ? tracker(j,tr) : "");
   app.innerHTML=`<section class="expedition">
     <div class="exp-head"><h2>${destination} <small>${tr("floor","tầng")} ${d.floor}/${lastFloor(j)}</small></h2>
       <span>${icon(isNight()?"moon":"sun")} ${isNight()?tr("Night","Ban đêm"):tr("Day","Ban ngày")} · ${tr(`sight ${d.rad}`,`nhìn trước ${d.rad} chặng`)}</span></div>
-    <div class="twolines">${sagaBanner(S,tr)}${tracker(j,tr)}</div><div class="maplay"><section>
+    ${partyStrip()}${stories?`<div class="twolines">${stories}</div>`:""}<div class="maplay"><section>
       <div class="bearing"><b>${last||nodeOf(d,"end").foes?tr("Beat the guardian at the end of the road","Hạ trùm ở cuối đường"):tr("Find a way to the stairs","Tìm đường tới cầu thang")}</b><span>★ ${score(j)}</span></div>
       <div class="map-window ${j.route==="crypt"&&d.floor===2?"vaulted":""}" style="--scene:url(${new URL(region().art??sceneArt[regionOf(j)],document.baseURI).href})">${pathMap(j,tr,face,pickd?.id)}</div>
       <div class="stop-bar" role="status">${bar}</div>
@@ -406,6 +408,11 @@ function delveScreen() {
     </aside></div></section>`;
   if(from && !reduced) animateWalk(from,$(".pathmap"));
   if(ui.shownStop!==d.floor+d.at) { ui.shownStop=d.floor+d.at; $(".stop.here")?.scrollIntoView({block:"center"}); }
+}
+// Who is hurt decides the next step, so it stays in sight above the map on a phone. Wider screens have the full panel beside it.
+function partyStrip() {
+  const j=J();
+  return `<div class="party-strip">${live().map(k=>{ const hp=Math.round(hpOf(k)*100); return `<div class="${hp<40?"low":""}">${face(k)}<span><b>${k===j.main?"★ ":""}${hp}%</b><i class="hpbar"><i style="width:${hp}%"></i></i></span></div>`; }).join("")}${j.relics.length?`<div class="strip-relics" aria-label="${tr("Relics","Cổ vật")}">${j.relics.map(r=>relicArt(r,"24px")).join("")}</div>`:""}</div>`;
 }
 function dlogPush(m) { J().delve.log.push(m); }
 function chooseStop(id) {

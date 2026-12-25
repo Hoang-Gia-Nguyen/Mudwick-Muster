@@ -29,6 +29,8 @@ try {
   await tap("newjourney"); await tap("inspect");await tap("main");await tap("hire");await tap("hire");
   await tap("sel",'[data-id=marsh]');await tap("go");await tap("enterdelve");
   await p.locator(".pathmap").waitFor(); await capture("path-start");
+  // Party health sits above the map, and town errands stay out of the way out here.
+  assert.equal(await p.locator(".party-strip .hpbar").count(),3); assert.equal(await p.locator(".party-strip").isVisible(),await p.evaluate(()=>innerWidth<=820)); assert.equal(await p.locator(".storyline").count(),0);
 
   // Looking at a stop costs nothing. Far stops keep their secret, and only linked stops can be reached.
   const before=await J();

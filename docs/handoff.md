@@ -1,5 +1,16 @@
 # Agent handoff and project status
 
+## 2026-12-26: party health above the map, released
+
+Found by playing one marsh expedition at phone size: the map screen opened with two banners about things to do back in town, and the party's health was far below the map, though it decides whether to fight or rest.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- Screens up to 820 px wide show each fighter's face, health in percent and a bar above the map, red below 40%, and the relics carried in one row. Wider screens keep the full panel beside the map.
+- During an expedition the main story and the leader's story appear only when they can move forward there.
+- Evidence: 118 Node tests, 24 browser suites on the bundle. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: the person you came for is the bright button, released
 
 Found by playing from the title to the first win at phone size. At the library, where the guide sends every new player, the gold button opened the day's side event and spent a watch. The main story was a small purple button above it.

@@ -241,6 +241,9 @@ export function buildSetup(party, foeIds, opts = {}) {
     used.add(c + "," + r);
     units.push(makeUnit("e" + i, 1, { ...d, power: d.power * BITE, hp: Math.round(d.hp * (d.turn ? 1 : GRIT) * (opts.foeHp ?? 1)) }, c, r, { move: d.move, home: [c, r], prio: d.prio, variant: "a" }, { key: k, level: opts.lvl ?? 1 }));
   });
+  // Two guardians at one table sit at opposite ends, so neither hides the other.
+  const heads = units.filter(u => u.side && u.boss);
+  if (heads.length === 2 && foeIds.length === 2) heads.forEach((u, i) => { u.row = i ? ROWS - 1 : 0; u.home = [u.col, u.row]; });
   const trait = TRAITS[opts.trait] ? opts.trait : null;
   if (trait) for (const u of units) if (u.side) {
     u.trait = trait;

@@ -1,6 +1,7 @@
 import {trace} from "./engine/chronicle.js";
 import { known, nexts, nodeOf } from "./path.js";
 import { token } from "./stage.js";
+import { REGIONS } from "./engine/regions.js";
 import { FOES } from "./data.js";
 import { TRAITS } from "./content/traits.js";
 import { WORDS } from "./content/vi/words.js";
@@ -27,7 +28,7 @@ export function stopText(d,n,tr,level) {
   const face=faceOf(d,n);
   if(shows(d,n)) {
     const lead=face==="guardian" ? "" : n.nap ? tr("They are dozing: your party starts first. ","Chúng đang ngủ gật: phe mình được ra tay trước. ") : "";
-    return `${n.foes.map(k=>`<span class="foechip">${token(k,"34px")}${foeName(k,tr)}</span>`).join("")}<small>${tr("Level","Cấp")} ${level+(face==="elite"?1:0)} · ${lead}${face==="elite"&&TRAITS[n.trait]?`<b class="trait-name">${TRAITS[n.trait].mark} ${tr(...TRAITS[n.trait].name)}</b>: ${tr(...TRAITS[n.trait].text)} `:""}${face==="elite"?tr("Harder to beat. A win gives a relic, 50% more XP and heals 20%.","Khó hơn. Thắng được một cổ vật, thêm 50% XP và hồi 20% máu."):face==="guardian"?tr("Beat it to finish.","Hạ xong là về đích."):`${spoilOf(n)[0]} ${tr(...spoilOf(n).slice(1))}.`}</small>`;
+    return `${n.foes.map(k=>`<span class="foechip">${token(k,"34px")}${foeName(k,tr)}</span>`).join("")}<small>${tr("Level","Cấp")} ${level+(face==="elite"?1:0)} · ${lead}${face==="elite"&&TRAITS[n.trait]?`<b class="trait-name">${TRAITS[n.trait].mark} ${tr(...TRAITS[n.trait].name)}</b>: ${tr(...TRAITS[n.trait].text)} `:""}${face==="elite"?tr("Harder to beat. A win gives a relic, 50% more XP and heals 20%.","Khó hơn. Thắng được một cổ vật, thêm 50% XP và hồi 20% máu."):face==="guardian"?(d.floor<(REGIONS[d.region]?.floors??1)?tr("Beat it to reach the next room.","Hạ xong thì sang phòng tiếp theo."):tr("Beat it to finish.","Hạ xong là về đích.")):`${spoilOf(n)[0]} ${tr(...spoilOf(n).slice(1))}.`}</small>`;
   }
   return `<small>${{
     stairs:tr("Down to the next floor. Everyone heals 15%.","Xuống tầng tiếp theo. Cả đội hồi 15% máu."),

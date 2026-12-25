@@ -1,5 +1,18 @@
 # Agent handoff and project status
 
+## 2026-12-26: The Villains' Reunion, released
+
+Levels 12 to 20 had no place of their own.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- A new region at the gate for leaders of level 12 or more: three floors, a guardian at the end of each, two together at the last table. The guests are drawn from all 14 guardians and change with every trip. A win gives 3,000 stars and a place among the guild honours. The background is the existing tavern picture.
+- Even matches were not even: simulated parties carrying three to five relics won 94 to 100%. Foes now also rise one level for each relic carried in, which gives 89 to 98% on the older regions with five.
+- The reunion: simulated wins 78 to 89% from level 12 to 20 with five relics. With none, 68 to 82%, measured before the last two guardians were seated apart.
+- Both fight styles of every hero were measured again: mean gap 4.4 points. Three heroes are over 10 and none reached the 17-point test limit, so no kit changed.
+- Evidence: 118 Node tests, 24 browser suites on the bundle, the new `reunion` suite among them. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: new roads and tough foes with traits, released
 
 Found while studying levels 10 to 20: carrying on after a win drew exactly the same map, with the same creatures.

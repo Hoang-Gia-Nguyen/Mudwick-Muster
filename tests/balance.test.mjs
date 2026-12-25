@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {CHARACTERS,FOES} from "../proto/data.js";
 import {RELICS,FAMILIES,matches} from "../proto/content/relics.js";
 import {buildSetup,simulate,foeAims,LEADER_HP} from "../proto/sim.js";
+import {REGIONS} from "../proto/engine/regions.js";
 import {TRAITS} from "../proto/content/traits.js";
 import {LEVELS,levelAt,progressAt,arenaXp,ARENA_LEVEL,convertXp,evenLevels} from "../proto/engine/levels.js";
 import {load} from "../proto/engine/save.js";
@@ -136,6 +137,8 @@ test("An even match lifts foes to the leader, never lowers them, and stays out o
   const place={advice:4}, s={J:{}};
   assert.equal(evenLevels(s,3,place),0); assert.equal(evenLevels(s,9,place),0); assert.equal(evenLevels(s,12,place),8);
   assert.equal(evenLevels({J:{},even:true},9,place),5); assert.equal(evenLevels({J:{},even:true},4,{advice:7}),0);
+  assert.equal(evenLevels({J:{relics:["fang","pie"]},even:true},9,place),7); assert.equal(evenLevels({J:{relics:["fang"]},even:false},9,place),0);
+  assert.equal(evenLevels({J:{relics:["fang"]},even:false},15,REGIONS.reunion),1);
   assert.equal(evenLevels({J:{},even:false},20,place),0); assert.equal(evenLevels({J:{daily:"x"},even:true},20,place),0);
 });
 test("Every foe trait does what its text says",()=>{

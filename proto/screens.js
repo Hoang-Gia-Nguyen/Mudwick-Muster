@@ -18,10 +18,10 @@ function pace(state,level,tr) {
   if(state.J.daily || level<EVEN_FROM) return "";
   const on=evenMatch(state,level), pick=(v,name,text)=>`<button class="${on===v?"on":""}" aria-pressed="${on===v}" data-act="even" data-v="${v?1:0}"><b>${name}</b><small>${text}</small></button>`;
   return `<div class="pace" role="group" aria-label="${tr("Foe strength","Sức của quái")}">${pick(false,tr("As written","Quái giữ nguyên cấp"),tr("Easier for you now, less XP.","Dễ hơn, nhưng ít XP."))}
-    ${pick(true,tr("Even match","Quái ngang sức"),tr("Foes match your leader: far more XP and stars.","Quái mạnh theo cấp đội trưởng, được nhiều XP và ★ hơn."))}</div>`;
+    ${pick(true,tr("Even match","Quái ngang sức"),tr("Foes match your leader and your relics: far more XP and stars.","Quái mạnh theo cấp đội trưởng và số cổ vật, được nhiều XP và ★ hơn."))}</div>`;
 }
 
-const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"]};
+const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"],reunion:["media/novel/tavern.webp","crownedLichBishop"]};
 export function worldMap(state,level,tr) {
   const retreat=state.J.retreat, cleared=id=>state.history.some(h=>h.win && (REGIONS[h.route]?h.route:"marsh")===id);
   return `<h2>${tr("Where to?","Đi đâu đây?")}</h2>

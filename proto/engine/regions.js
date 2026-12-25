@@ -26,6 +26,16 @@ export const REGIONS={
     monsters:{1:["extra","typo","columnist","mimic","redpen"],2:["knight","columnist","typo","mimic","redpen"],3:["knight","extra","redpen","mimic","typo"]},
     guardian:"editor", guards:["columnist","knight"]
   },
+  // The far end of the ladder. Every floor ends at a table with other old guardians, drawn anew for each trip.
+  reunion:{
+    name:["The Villains’ Reunion","Tiệc Họp Mặt Trùm Cũ"], floors:3, foeLevel:14, advice:15, bonus:3000, invited:12, scene:"media/novel/tavern.webp",
+    text:["Once a year the guardians of every region have dinner together. You are on the menu, under Starters.","Mỗi năm một lần, trùm khắp các vùng lại ăn tối cùng nhau. Tên bạn nằm trong thực đơn, mục Khai vị."],
+    boss:["Different guests each time, two at the last table","Mỗi lần một nhóm khác, bàn cuối có hai trùm"],
+    won:["The guests put down their forks. Somebody proposes a toast to you, through gritted teeth. The bill is enormous and it is not yours.","Cả bàn tiệc buông nĩa. Có kẻ nghiến răng nâng ly chúc mừng bạn. Hóa đơn dài dằng dặc, và không phải bạn trả."], title:["DINNER IS OVER","TIỆC TÀN"],
+    locked:["The invitation goes to leaders of level 12 or more.","Thư mời chỉ gửi cho đội trưởng từ cấp 12."],
+    monsters:{1:["pistonBoxer","vampireCat","brineLobster","knight","redpen","mimic"],2:["marbleLion","ironRam","bookWyrm","columnist","stampRhino","mimic"],3:["clockKnight","origamiDragon","tombSpider","shroudOwl","knight","mimic"]},
+    guardian:"crownedLichBishop", guards:["knight","columnist"]
+  },
   ...EXPEDITIONS
 };
 // On an even match half the crowd comes from somewhere else, so a place walked before still has surprises. pick(n) is a seeded roll.
@@ -34,6 +44,12 @@ export function mixed(pool,roll) {
   const own=pool.filter(k=>k!=="mimic"), away=EVERYONE.filter(k=>!pool.includes(k)), out=[];
   for(let i=0;i<3;i++) out.push(own.splice(roll(i)%own.length,1)[0],away.splice(roll(i+9)%away.length,1)[0]);
   return [...out.filter(Boolean),...(pool.includes("mimic")?["mimic"]:[])];
+}
+// Who sits at the end of a floor of the reunion. One seeded shuffle per trip, so nobody turns up twice.
+const GUESTS=["troll","inspector",...new Set(Object.values(REGIONS).map(r=>r.guardian).filter(Boolean))];
+export function hosts(floor,roll) {
+  const left=[...GUESTS], order=[0,1,2,3].map(i=>left.splice(roll(i)%left.length,1)[0]);
+  return floor<3 ? [order[floor-1]] : order.slice(2);
 }
 export const regionOf=j=>REGIONS[j?.delve?.region] ? j.delve.region : "marsh";
 export const lastFloor=j=>REGIONS[regionOf(j)].floors;

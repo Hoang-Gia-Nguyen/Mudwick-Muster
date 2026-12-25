@@ -17,7 +17,7 @@ import { genMap, poolOf, enter, step, look, nexts, nodeOf, sightRadius } from ".
 import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
 import { TRAITS } from "./content/traits.js";
-import { REGIONS, lastFloor, regionOf, mixed } from "./engine/regions.js";
+import { REGIONS, lastFloor, regionOf, mixed, hosts } from "./engine/regions.js";
 import { worldMap, sceneArt, triumph, crossroads, ascended, canAdvance, rank, ahead, guardianName } from "./screens.js";
 import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
 import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
@@ -124,7 +124,7 @@ function nav() {
   document.body.classList.toggle("marsh", Boolean(j?.delve && !home));
   document.body.classList.toggle("regret", Boolean(j?.delve && !home && regionOf(j)==="regret"));
   document.body.classList.toggle("press", Boolean(j?.delve && !home && regionOf(j)==="press"));
-  const background=j?.delve && !home && region().art;
+  const background=j?.delve && !home && (region().art ?? region().scene);
   document.body.classList.toggle("side-trip",!!background);
   document.body.style.setProperty("--expedition",background ? `url(${new URL(background,document.baseURI).href})` : "");
   setDouble(j?.main);
@@ -338,12 +338,13 @@ function chooseOption(id,index,who) {
 // ---------- Delve ----------
 function layMap(d,j) {
   const r=REGIONS[d.region]??REGIONS.marsh, n=d.floor, crypt=j.route==="crypt"&&!r.art&&!r.monsters, last=n>=r.floors;
+  const roll=i=>hash([j.seed,j.journeys,j.wins||0,d.region,d.up,n,i].join(":")), table=r.invited ? hosts(n,i=>hash([j.seed,j.wins||0,"table",i].join(":"))) : null;
   // Carrying on after a win draws new roads. The first trip keeps the seed older saves were drawn from.
   enter(d,genMap(r.art||j.wins ? hash(j.seed+":"+d.region+(j.wins?":"+j.wins:"")) : j.seed,n,{
-    pool:d.up ? mixed(poolOf(r,n,j.route),i=>hash([j.seed,j.journeys,d.region,d.up,n,i].join(":"))) : poolOf(r,n,j.route), wild:!!d.up, rows:r.floors===1?5:6, long:r.floors>2, gentle:!r.monsters&&n===1,
+    pool:d.up ? mixed(poolOf(r,n,j.route),roll) : poolOf(r,n,j.route), wild:!!(d.up||r.invited), rows:r.floors===1?5:6, long:r.floors>2, gentle:!r.monsters&&n===1,
     captive:n===1 && !r.monsters && !S.unlocked.includes("wick"),
-    boss:last ? r.guardian ?? (crypt?"inspector":"troll") : null,
-    guards:r.guards ?? (crypt?["clerk","slinger"]:["netter"])
+    boss:table ? table[0] : last ? r.guardian ?? (crypt?"inspector":"troll") : null,
+    guards:table ? [...table.slice(1),...(last?[]:poolOf(r,n).slice(0,n))] : r.guards ?? (crypt?["clerk","slinger"]:["netter"])
   }));
   delete d.F;
 }
@@ -388,7 +389,7 @@ function delveScreen() {
     <div class="exp-head"><h2>${destination} <small>${tr("floor","tầng")} ${d.floor}/${lastFloor(j)}</small></h2>
       <span>${icon(isNight()?"moon":"sun")} ${isNight()?tr("Night","Ban đêm"):tr("Day","Ban ngày")} · ${tr(`sight ${d.rad}`,`nhìn trước ${d.rad} chặng`)}</span></div>
     <div class="twolines">${sagaBanner(S,tr)}${tracker(j,tr)}</div><div class="maplay"><section>
-      <div class="bearing"><b>${last?tr("Beat the guardian at the end of the road","Hạ trùm ở cuối đường"):tr("Find a way to the stairs","Tìm đường tới cầu thang")}</b><span>★ ${score(j)}</span></div>
+      <div class="bearing"><b>${last||nodeOf(d,"end").foes?tr("Beat the guardian at the end of the road","Hạ trùm ở cuối đường"):tr("Find a way to the stairs","Tìm đường tới cầu thang")}</b><span>★ ${score(j)}</span></div>
       <div class="map-window ${j.route==="crypt"&&d.floor===2?"vaulted":""}" style="--scene:url(${new URL(region().art??sceneArt[regionOf(j)],document.baseURI).href})">${pathMap(j,tr,face,pickd?.id)}</div>
       <div class="stop-bar" role="status">${bar}</div>
     </section>
@@ -445,6 +446,10 @@ function atEnd(n) {
     if(regionOf(j)==="marsh") { j.fork=true; save(); return resume(); }
     heal(.15); newFloor(d.floor+1); sfx("page"); dlogPush(tr(`Floor ${d.floor}. Deeper, and better organised. +15% HP.`,`Tầng ${d.floor}. Sâu hơn, và ngăn nắp hơn. +15% máu.`));
     save(); return render();
+  }
+  if(d.floor<lastFloor(j)) {
+    heal(.3); newFloor(d.floor+1); sfx("page"); dlogPush(tr("The next room, the next course. +30% HP.","Phòng tiếp theo, món tiếp theo. +30% máu."));
+    save(); ui.screen="delve"; return render();
   }
   if(j.personal?.stage===2) { save(); render(); return openNovel(); }
   progress(S,"cross");
@@ -811,7 +816,7 @@ document.addEventListener("click", e => {
     }
     case "home": ui.screen="title"; ui.notice=""; render(); break;
     case "guide": guide(); break;
-    case "book": info(cupRecord(S,tr)+beastLink(S,tr)+muster()+`<h3>${tr("Guild honours","Huy hiệu hội")}</h3>${[[tr("Toll breaker","Người mở cầu"),S.history.some(h=>h.win&&h.route==="bridge")],[tr("Vault raider","Người mở hầm bạc"),S.history.some(h=>h.win&&h.route==="crypt")],[tr("Library card holder","Chủ thẻ thư viện"),S.history.some(h=>h.win&&h.route==="regret")],[tr("Editor’s nemesis","Người thắng Tổng Biên Tập"),S.history.some(h=>h.win&&h.route==="press")],[tr("Daily champion","Quán quân thử thách ngày"),S.history.some(h=>h.win&&h.daily)],[tr("Wick’s rescuer","Người cứu Wick"),S.unlocked.includes("wick")]].map(([name,won])=>`<span class="tag">${won?"★":"☆"} ${name}</span>`).join(" ")}`+scrapbook(S,tr)+`<h3>${tr("Journey records","Các hành trình đã qua")}</h3>${S.history.slice(-10).reverse().map(h=>`<p>${h.daily||"#"+h.n} · ${C(h.main).name} · ${h.win?"✓":"✕"} · ★ ${h.score??0}</p>`).join("")}`); break;
+    case "book": info(cupRecord(S,tr)+beastLink(S,tr)+muster()+`<h3>${tr("Guild honours","Huy hiệu hội")}</h3>${[[tr("Toll breaker","Người mở cầu"),S.history.some(h=>h.win&&h.route==="bridge")],[tr("Vault raider","Người mở hầm bạc"),S.history.some(h=>h.win&&h.route==="crypt")],[tr("Library card holder","Chủ thẻ thư viện"),S.history.some(h=>h.win&&h.route==="regret")],[tr("Editor’s nemesis","Người thắng Tổng Biên Tập"),S.history.some(h=>h.win&&h.route==="press")],[tr("Guest of honour","Khách danh dự tiệc trùm"),S.history.some(h=>h.win&&h.route==="reunion")],[tr("Daily champion","Quán quân thử thách ngày"),S.history.some(h=>h.win&&h.daily)],[tr("Wick’s rescuer","Người cứu Wick"),S.unlocked.includes("wick")]].map(([name,won])=>`<span class="tag">${won?"★":"☆"} ${name}</span>`).join(" ")}`+scrapbook(S,tr)+`<h3>${tr("Journey records","Các hành trình đã qua")}</h3>${S.history.slice(-10).reverse().map(h=>`<p>${h.daily||"#"+h.n} · ${C(h.main).name} · ${h.win?"✓":"✕"} · ★ ${h.score??0}</p>`).join("")}`); break;
     case "daily":
     case "newjourney":
       if (S.unlocked.filter(k=>!S.wary.includes(k)).length<3) { info(`<p>${tr("Make amends until three heroes are ready.","Làm hòa để có ba nhân vật sẵn sàng.")}</p>`+muster()); break; }

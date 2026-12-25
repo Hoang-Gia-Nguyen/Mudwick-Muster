@@ -1,5 +1,15 @@
 # Agent handoff and project status
 
+## 2026-12-25: turning a phone mid-battle, released
+
+The field kept its old shape when a phone was turned. It now rebuilds between two actions, also while paused, and at once on the setup screen. On a phone on its side the whole field fits under the header. Night, Dazzle and dark-arena texts no longer say ultimates can miss. Stacked notes over a fighter no longer cover the damage number.
+
+Live as Worker version `895d67c5-b9b9-4fec-b2c3-91ee60d902ab` (commit 621883d).
+
+- Evidence: 87 Node tests, type check, 17 browser suites before release, 433 of 433 live files identical, 13 suites on the public site. The turn itself is tested by resizing desktop Chrome on the source server (`tests/rotate-browser.mjs`).
+- Unverified: turning a real phone, iPhone Safari.
+- Next ideas: levelling speed on a second journey with the cup's practice cap; ultimates in battles against one small beast; iPhone Safari.
+
 ## 2026-12-25: ultimates that land, released
 
 The person found ultimates unimpressive in effects, impact and graphics. Changes (guide: "Ultimate scenes" in [the release guide](../proto/README.md)):

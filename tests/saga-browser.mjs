@@ -19,7 +19,9 @@ try{ for(const [width,lang] of [[1280,"vi"],[375,"vi"],[800,"en"]].filter(([w])=
   const talk=async()=>{ await click("saga"); while(await p.locator('[data-act="nextline"]').count()) await click("nextline"); };
   await p.goto(process.env.GAME_URL||"http://localhost:5183"); await p.selectOption("#lang",lang);
   await click("newjourney"); await shot("front"); await click("inspect"); await click("main"); await click("hire"); await click("hire"); await shot("town");
-  await click("sel",'[data-id="library"]'); await click("go"); await shot("scene"); await click("townscene"); await shot("scene-result"); await click("closedlg");
+  // The person with the main story is the one bright button; the day's own event steps back.
+  await click("sel",'[data-id="library"]'); assert.equal(await p.locator("#place .primary").count(),1); assert.equal(await p.locator("#place .primary").getAttribute("data-act"),"saga");
+  await click("go"); await shot("scene"); await click("townscene"); await shot("scene-result"); await click("closedlg");
   assert((await state()).J.done.library);
   for(const [at,region] of ["marsh","regret","press"].entries()) {
     assert.equal((await state()).saga.at,at);

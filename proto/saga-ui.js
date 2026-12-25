@@ -14,7 +14,7 @@ import { fallsLog } from "./falls-ui.js";
 import { bondLog } from "./bonds-ui.js";
 import { arenaLevel } from "./engine/cup.js";
 
-const personFor=(state,who)=>who==="me" || who===state.J?.main && !STANDINS[who] ? state.J.main : who===state.J?.main ? STANDINS[who] : who;
+export const personFor=(state,who)=>who==="me" || who===state.J?.main && !STANDINS[who] ? state.J.main : who===state.J?.main ? STANDINS[who] : who;
 const nameOf=(id,tr)=>CHARACTERS[id]?.name ?? tr(FOES[id].name,WORDS[FOES[id].name]??FOES[id].name);
 const fill=(state,text)=>text.replaceAll("{name}",state.J?.main ? CHARACTERS[state.J.main].name : "?");
 const roman=["I","II","III"];

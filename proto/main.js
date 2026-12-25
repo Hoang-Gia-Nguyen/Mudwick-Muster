@@ -36,7 +36,7 @@ import { recordBeasts, errandJourney, errandExpedition, helps } from "./engine/e
 import { errandLetter, errandScene, errandLines, newPages, beastBook, beastLink } from "./errands-ui.js";
 import { saga, advance, chapter as sagaChapter, meeting, regionOpen, startJourney, startExpedition } from "./engine/saga.js";
 import { sceneOf, taleOf, previewTale, settleTale } from "./engine/tales.js";
-import { sagaBanner, frontPage, sagaScript, sagaScene, sagaResult, taleCard, taleResult, scrapbook, gainText } from "./saga-ui.js";
+import { sagaBanner, sagaGoal, personFor, frontPage, sagaScript, sagaScene, sagaResult, taleCard, taleResult, scrapbook, gainText } from "./saga-ui.js";
 import { WORDS, translateLog } from "./content/vi/words.js";
 import { music, sfx, configure, nowPlaying } from "./audio.js";
 
@@ -271,14 +271,17 @@ function townPanel(id) {
   };
   let body=`<h2>${icon(id)} ${tr(n.name,placeNames[id][1])}</h2><p>${descriptions[id]}</p>`;
   const arc=chronicles[j.main];
-  if(meeting(S)?.place===id) body+=`<button class="talk story" data-act="saga">★ ${tr("Main story","Cốt truyện chính")}</button>`;
-  if(j.personal?.stage===0 && arc.place===id) body+=`<button class="talk" data-act="personal">✦ ${tr("Talk to","Gặp")} ${C(arc.witness).name}</button>`;
-  if(S.petition && placeOf(S,S.petition)===id) body+=`<button class="talk" data-act="petition">◆ ${tr("Talk to","Gặp")} ${C(S.petition).name}</button>`;
+  // Whoever is waiting here for the player comes first and looks like the thing to do. The day's own event steps back.
+  const free=tr("takes no time","không tốn buổi"), calls=[];
+  if(meeting(S)?.place===id) calls.push(["saga",token(personFor(S,meeting(S).who),"52px"),`★ ${sagaGoal(S,tr).split(" · ")[0]}`,tr("Main story","Cốt truyện chính")]);
+  if(j.personal?.stage===0 && arc.place===id) calls.push(["personal",token(arc.witness,"52px"),`✦ ${tr("Talk to","Gặp")} ${C(arc.witness).name}`,tr("Your leader’s story","Chuyện của đội trưởng")]);
+  if(S.petition && placeOf(S,S.petition)===id) calls.push(["petition",token(S.petition,"52px"),`◆ ${tr("Talk to","Gặp")} ${C(S.petition).name}`,tr("Guild quest","Nhiệm vụ hội"),tr("1 watch","tốn 1 buổi")]);
+  body+=calls.map(([act,who,name,kind,cost=free],i)=>`<button class="talk caller ${i?"":"primary"}" data-act="${act}">${who}<span><b>${name}</b><small>${kind} · ${cost}</small></span></button>`).join("");
   if(n.type==="battle")body+=`<div class="opponents">${practice(S,lvl(j.main)).foes.map(f=>`<span>${token(f,"64px")}${t(FOES[f].name)}</span>`).join("")}</div>`;
   if(id==="marsh")body+=`<p class="warn">${tr("If your leader falls, the journey ends.","Hành trình kết thúc nếu đội trưởng gục ngã.")}</p>`;
   if(done)body+=`<span class="tag">${tr("Done today","Đã xong hôm nay")}</span>`;
-  const act = n.type === "inn" ? tr("Sleep until dawn","Nghỉ đến sáng") : n.type === "gate" ? tr("Choose a destination","Chọn điểm đến") : n.type === "battle" ? tr("Practise · 1 watch","Đấu tập · tốn 1 buổi") : ["event", "scene"].includes(n.type) ? tr("Enter · 1 watch","Vào · tốn 1 buổi") : tr("Walk there","Đi tới");
-  body += `<p>${!here || ["inn", "gate", "event", "battle", "scene"].includes(n.type) ? `<button class="primary" data-act="go" data-id="${id}" ${done && n.type !== "inn" ? "disabled" : ""}>${here && ["rest", "landmark"].includes(n.type) ? "" : act}</button>` : ""}</p>`;
+  const act = n.type === "inn" ? tr("Sleep until dawn","Nghỉ đến sáng") : n.type === "gate" ? tr("Choose a destination","Chọn điểm đến") : n.type === "battle" ? tr("Practise · 1 watch","Đấu tập · tốn 1 buổi") : ["event", "scene"].includes(n.type) ? calls.length ? tr("Look around instead · 1 watch","Dạo quanh xem có gì · tốn 1 buổi") : tr("Enter · 1 watch","Vào · tốn 1 buổi") : tr("Walk there","Đi tới");
+  body += `<p>${!here || ["inn", "gate", "event", "battle", "scene"].includes(n.type) ? `<button class="${calls.length?"":"primary"}" data-act="go" data-id="${id}" ${done && n.type !== "inn" ? "disabled" : ""}>${here && ["rest", "landmark"].includes(n.type) ? "" : act}</button>` : ""}</p>`;
   if(n.type==="battle") body+=cupCard(S,lvl(j.main),done,t,tr);
   if (here && ["rest", "landmark", "inn"].includes(n.type)) body += musterPanel();
 

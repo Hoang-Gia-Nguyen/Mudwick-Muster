@@ -89,3 +89,10 @@ dialog#dlg:has(.guild-stage){max-width:760px}
 .guild-stage+.hero-detail{margin:0 0 12px;border-radius:0 0 8px 8px;border:1px solid var(--line);padding:8px 14px}
 .guild-stage+.hero-detail h3{font-size:19px;color:var(--gold)}
 @media(max-width:600px){.guild-stage{height:145px}}
+
+/* People waiting for the player at a place */
+#place button.caller{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px;min-height:68px}
+#place button.caller .token{flex:none;float:none!important;margin:0!important;max-width:56px;object-fit:contain}
+#place button.caller b{display:block;font-size:19px;line-height:1.15}
+#place button.caller small{font-size:15px;opacity:.9}
+#place button.caller.primary,#place button.caller.primary b{color:#402312}

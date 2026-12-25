@@ -129,6 +129,10 @@ A companion who joins the party (tavern, ferry, a finished recruit line, or a fr
 
 `content/bosses.js` gives each of the 14 bosses an ultimate (three keep their older one) and a turn. The turn comes once, right after the action that takes the boss below half HP: it drops harmful effects, applies its rules, and swaps its basic attack until the end. The simulation writes it as a frame of kind `turn`; the stage shows a red cut-in with the boss's line and leaves a glow. The setup screen lists both moves before the fight (`bossCard` in `insight.js`). Bosses do not get the 15% extra HP other foes have. The texts are written by hand, so change them together with the rules. `tests/bosses.test.mjs` and `tests/bosses-browser.mjs` cover this. Bosses without large art use their field cut-out in the cut-in; `media/foes/inspector.webp` is cropped from `cast.webp`.
 
+## Animations
+
+Animations follow the device's Reduce Motion setting until the player picks "Always on" or "Fewer" in Settings (`settings.motion`, absent means follow the device). `applyMotion` in `main.js` puts the class `still` on the root element; style sheets use `:root.still`, not the media query. When the device asks for less motion, the title screen says so and offers a button. Check: `tests/motion-browser.mjs`.
+
 ## Hero strength
 
 Heroes are meant to stay within about 20 points of the average win rate as leaders, so that the three leaders on offer are all worth taking. `tests/heroes.test.mjs` plays five fights with random companions for each hero and fails when one drifts further. Each class has one trait (`TRAITS` in `content/keywords.js`), shown on the hero page. Brandishers take 20% less damage (`GUARD` in `sim.js`, party side only).
@@ -147,7 +151,7 @@ After the cut-in, `Replay.unleash` in `stage.js` darkens the field and `spectacl
 
 Turning a phone rebuilds the field between two actions (`Replay.refit`), and at once on the setup screen. `tests/rotate-browser.mjs` covers it on the source server.
 
-An ultimate never misses. The party starts each battle with 30 gauge, and ordinary foes have 15% more HP than their sheet (`GRIT` in `sim.js`) to balance the stronger ultimates.
+An ultimate never misses. The party starts each battle with 30 gauge, and ordinary foes have 15% more HP than their sheet (`GRIT` in `sim.js`) to balance the stronger ultimates. Every foe, bosses included, deals 8% more damage than its sheet (`BITE`); hits measured in max HP are not affected.
 
 ## Playing on another device
 

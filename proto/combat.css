@@ -142,7 +142,7 @@ body button.talk.bond{display:block;width:100%;margin:8px 0 0;color:#ffd9d2;bord
 .duo{display:flex;align-items:center;justify-content:center;gap:12px}.duo .hearts{font-size:40px}
 .bond-news{color:#ffc4bc}
 .habits{display:flex;flex-wrap:wrap;gap:4px 16px;color:#ffd9d2}.habits .off{color:var(--dim)}
-@media(prefers-reduced-motion:reduce){.fireside:after{animation:none}}
+:root.still{.fireside:after{animation:none}}
 
 /* Carrying a save to another device */
 .move{border-top:1px solid #ffffff22;padding:4px 0 8px}

@@ -123,7 +123,7 @@ art("lumen",["Warning Flash","Chớp Cảnh Báo",4,"sparkle","fast@1-4 hit50 da
 art("pouch",["Priority Mail","Thư Hỏa Tốc",4,"cards","slowest relaySmall","aim@1-3 dash hit80; poor focus"],
   ["Signed For","Ký Nhận Giùm","cards","others relay focus; self haste"],
   ["Morning Round","Tuyến Buổi Sáng","hitrun 1,2 nearest acting"],["Express Route","Đường Tắt","rush 1,1 backMost lowestHp"]);
-art("pincers",["Sidestep","Đi Ngang",4,"bash","near@1-1 hit110 root; self taunt ward","front slam10; self taunt"],
+art("pincers",["Sidestep","Đi Ngang",4,"bash","near@1-1 hit110 root; self taunt ward soothe","front slam10; self taunt"],
   ["Legal Pinch","Kẹp Đúng Luật","bash","adjacent slam32 root"],
   ["Shell Wall","Tường Mai Cua","hold 2,2 sameRow nearest"],["Crabwise","Bò Ngang","stalk 2,0 nearest acting"]);
 art("viola",["Creative Paperwork","Giấy Tờ Sáng Tạo",4,"ledger","rich@1-4 hit110 steal","frail@1-4 finish110"],

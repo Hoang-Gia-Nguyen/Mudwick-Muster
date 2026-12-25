@@ -219,6 +219,8 @@ function invokeCalling(ctx,u,kind){
 // Foes are this much tougher than their sheet says, to stand up to full-strength ultimates.
 // Bosses keep their sheet: turning the tables at half HP is what makes them last.
 const GRIT = 1.15;
+// Every foe, bosses too, hits this much harder than its sheet: it pays for the heroes' stronger kits without longer battles.
+export const BITE = 1.08;
 export function buildSetup(party, foeIds, opts = {}) {
   const units = [];
   party.forEach((p, i) => {
@@ -234,7 +236,7 @@ export function buildSetup(party, foeIds, opts = {}) {
     const d = FOES[k]; let [c, r] = d.home, guard = 0;
     while (used.has(c + "," + r) && guard++ < 20) { r = (r + 1) % ROWS; if (r === 0) c = c === 5 ? 3 : c + 1; }
     used.add(c + "," + r);
-    units.push(makeUnit("e" + i, 1, { ...d, hp: Math.round(d.hp * (d.turn ? 1 : GRIT) * (opts.foeHp ?? 1)) }, c, r, { move: d.move, home: [c, r], prio: d.prio, variant: "a" }, { key: k, level: opts.lvl ?? 1 }));
+    units.push(makeUnit("e" + i, 1, { ...d, power: d.power * BITE, hp: Math.round(d.hp * (d.turn ? 1 : GRIT) * (opts.foeHp ?? 1)) }, c, r, { move: d.move, home: [c, r], prio: d.prio, variant: "a" }, { key: k, level: opts.lvl ?? 1 }));
   });
   return { units, opts };
 }

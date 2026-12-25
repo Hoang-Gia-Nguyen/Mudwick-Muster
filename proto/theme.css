@@ -149,3 +149,7 @@ nav button{font-size:14px}
   .landmark-tip{font-size:14px}
   .landmark[aria-current] .pin:before{top:-14px;border-top-width:9px}
 }
+
+/* Said on the title when the device asks for less motion and the player has not chosen yet */
+.menu .still-note{margin:16px auto 0;max-width:340px;font-size:15px;font-style:normal;line-height:1.35}
+body .menu .still-note button{min-width:0;min-height:44px;margin:6px auto 0;padding:4px 16px;font-size:16px}

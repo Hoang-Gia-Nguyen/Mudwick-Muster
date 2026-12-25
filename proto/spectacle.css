@@ -83,7 +83,7 @@ body button.advance-call{display:block;width:100%;margin-top:7px;color:#3d2615!i
 .ascension .token{height:200px!important;position:relative;animation:slam .8s both}
 .sound-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .sound-row input[type=range]{width:min(220px,50vw);accent-color:#eab85d}
-@media(prefers-reduced-motion:reduce){.triumph .rays{display:none}}
+:root.still{.triumph .rays{display:none}}
 @media(max-width:520px){.shout{font-size:40px;max-width:480px;border-width:4px;border-radius:26px;padding:12px 22px}.podium small{display:block;line-height:1.2}}
 
 /* The Printing House */
@@ -257,7 +257,7 @@ body .ledger button.strand{display:flex;align-items:center;gap:12px;width:100%;m
 .tally{position:absolute;z-index:80;left:50%;bottom:3%;translate:-50% 0;display:flex;align-items:baseline;gap:.35em;white-space:nowrap;pointer-events:none;font:900 26px Muster,serif;color:#fff;text-shadow:0 3px 0 #000,0 0 14px var(--ult);animation:ult-tally 1.5s both}
 .tally b{font-size:76px;line-height:1;font-style:italic;color:#fff}.tally b.good{color:#a9ffc9}
 @keyframes ult-tally{0%{opacity:0;transform:scale(2.6) rotate(-5deg)}13%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
-@media (prefers-reduced-motion:reduce){.speed,.ultflash{display:none}.tally,.cutin.on strong i{animation:none}}
+:root.still{.speed,.ultflash{display:none}.tally,.cutin.on strong i{animation:none}}
 @container (max-width:550px){.cutin.on .legend{left:50%;width:48%}.cutin.on .legend>span{font-size:12px}}
 
 /* A phone on its side: the whole field fits the screen */

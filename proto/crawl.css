@@ -91,7 +91,7 @@ body.night.marsh:before{background-image:linear-gradient(#132e4d80,#082237cc),ur
   .expedition .party .pc{flex:1 1 80px}
   .expedition .party .mini{float:none}
 }
-@media(prefers-reduced-motion:reduce){.night .atlas:after,.walker .mini,.cell.step i,.walker>.token{animation:none}}
+:root.still{.night .atlas:after,.walker .mini,.cell.step i,.walker>.token{animation:none}}
 
 .map-window{overflow:hidden;position:relative;background:#132846}
 .map-window.close-view{aspect-ratio:7/5}
@@ -103,5 +103,5 @@ body.night.marsh:before{background-image:linear-gradient(#132e4d80,#082237cc),ur
 .dpad button[aria-disabled=true]{opacity:.5;filter:grayscale(.6)}
 .contact{position:absolute;inset:28% 0;z-index:85;display:flex;align-items:center;justify-content:center;gap:3%;pointer-events:none;background:linear-gradient(100deg,transparent,#351b25f5 26%,#171f35f7 74%,transparent);border-block:2px solid var(--gold);font-size:clamp(21px,5cqw,52px);line-height:1.1}
 .contact small{display:block;font-size:.6em;color:var(--gold)}
-@media(prefers-reduced-motion:no-preference){.map-window:has(.grid:not(.vault)) .cell.lit.treasure:not(.leader) .tile-art{animation:glisten 2s ease-in-out infinite alternate}}
+:root:not(.still){.map-window:has(.grid:not(.vault)) .cell.lit.treasure:not(.leader) .tile-art{animation:glisten 2s ease-in-out infinite alternate}}
 @keyframes glisten{to{filter:brightness(1.23);box-shadow:0 0 8px #91fcff}}

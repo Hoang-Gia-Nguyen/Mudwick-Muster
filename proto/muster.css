@@ -90,7 +90,7 @@ main{padding:10px}
 .statusbar{gap:5px}
 }
 @media(max-width:520px){header h1{display:none}header{justify-content:center}.party .pc{flex-basis:90px}.party .pc .chip,.party .pc .tip{display:none}.party .pc b{font-size:14px;display:block}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+:root.still{*,*:before,*:after{animation:none!important;transition:none!important}}
 .marsh:before{background-image:linear-gradient(#03182485,#041622d9),url(marsh.webp)}
 .marsh .stage{background:url(marsh.webp) center/cover}
 .marsh .tile:not(.drop,.range){fill:#22526880}.marsh .tile.et:not(.range){fill:#81362388}

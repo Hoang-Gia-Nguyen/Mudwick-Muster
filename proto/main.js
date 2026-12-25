@@ -42,7 +42,16 @@ import { load, save as persist } from "./engine/save.js";
 import { pack, unpack, replaceSave, bringBack, TRIAL } from "./engine/transfer.js";
 import { transferScreen, compareScreen } from "./transfer-ui.js";
 const $ = s => document.querySelector(s), app = $("#app"), dlg = $("#dlg"), dlgbody = $("#dlgbody");
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Motion follows the device until the player picks for this game. Style sheets read the "still" class.
+const deviceStill = matchMedia("(prefers-reduced-motion: reduce)");
+let reduced = deviceStill.matches;
+function applyMotion() {
+  const pick=S.settings.motion;
+  reduced = pick==="full" ? false : pick==="less" ? true : deviceStill.matches;
+  document.documentElement.classList.toggle("still",reduced);
+  if(replay) replay.reduced=reduced;
+}
+deviceStill.addEventListener("change",()=>{ applyMotion(); if(ui.screen==="title") render(); });
 
 const hash = str => { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 let S;
@@ -155,7 +164,8 @@ function title() {
     ${active?`<button data-act="newjourney">${tr("New journey","Hành trình mới")}</button>`:""}
     <button data-act="daily">${tr("Daily challenge","Thử thách ngày")} <small>${best || today().slice(5)}</small></button>
     <button data-act="book">${tr("Heroes & records","Nhân vật và kỷ lục")}</button>
-    ${!J() && !S.journeys?`<button data-act="transfer">⇄ ${tr("Continue from another device","Chơi tiếp từ máy khác")}</button>`:""}</div></section>`;
+    ${!J() && !S.journeys?`<button data-act="transfer">⇄ ${tr("Continue from another device","Chơi tiếp từ máy khác")}</button>`:""}
+    ${deviceStill.matches && !S.settings.motion?`<p class="still-note">${tr("This device asks for less motion, so animations are off.","Máy bạn đang bật Giảm chuyển động nên hoạt họa đang tắt.")} <button data-act="motionon">${tr("Turn on in the game","Bật trong game")}</button></p>`:""}</div></section>`;
 }
 function info(html) {
   dlgbody.innerHTML = html + `<p><button class="primary" data-act="closedlg">${tr("Close","Đóng")}</button></p>`;
@@ -604,11 +614,16 @@ function setupClick(e) {
 addEventListener("resize",()=>{ if(ui.screen==="setup" && turned() && !document.querySelector(".cutin.on,.stage.unleashed")) render(); });
 // ---------- Battle ----------
 let replay = null;
+applyMotion();
 hooks(() => { if (replay && ui.screen === "battle") { replay.paused = true; } }, () => { if (replay) replay.paused = !!replay.userPause; });
 function presentationSettings(set,suffix="") {
   const labels={full:tr("Full","Đầy đủ"),short:tr("Short","Ngắn"),first:tr("First time","Lần đầu"),off:tr("Off","Tắt")};
   return `<label class="tip">${tr("Turn camera","Máy quay theo người đang đánh")} <input type="checkbox" id="camopt${suffix}" ${set.camera?"checked":""}></label>
     <label class="tip">${tr("Cut-ins","Tranh khi tung tuyệt chiêu")} <select id="cutopt${suffix}">${Object.entries(labels).map(([v,label])=>`<option value="${v}" ${set.cutin===v?"selected":""}>${label}</option>`).join("")}</select></label>`;
+}
+function motionSetting() {
+  const pick=S.settings.motion??"auto", own=deviceStill.matches?tr("off on this device","máy này đang tắt"):tr("on on this device","máy này đang bật");
+  return `<label class="tip">${tr("Animations","Hoạt họa")} <select id="motionopt">${[["auto",tr(`Same as device (${own})`,`Theo máy (${own})`)],["full",tr("Always on","Luôn bật")],["less",tr("Fewer","Bớt chuyển động")]].map(([v,n])=>`<option value="${v}" ${v===pick?"selected":""}>${n}</option>`).join("")}</select></label>`;
 }
 function soundSettings() {
   const set=S.settings;
@@ -957,7 +972,7 @@ document.addEventListener("click", e => {
     case "readcode": readCode($("#theircode").value); break;
     case "usecode": if(ui.incoming) swapSave(()=>{ replaceSave({...ui.incoming,settings:{...S.settings}}); return true; }); break;
     case "oldsave": swapSave(bringBack); break;
-    case "settings": dlgbody.innerHTML = `<h2>${tr("Settings","Cài đặt")}</h2><p class="tip">${tr("Sound and battle display. They never change a result.","Chỉnh âm thanh và cách xem trận đấu. Không làm thay đổi thắng thua.")}</p>${soundSettings()}${presentationSettings(S.settings,"2")}<p><button data-act="transfer">⇄ ${tr("Play on another device","Chơi tiếp trên máy khác")}</button></p><p><button class="primary" data-act="closedlg">${tr("Done","Xong")}</button></p>`; dlg.showModal(); break;
+    case "settings": dlgbody.innerHTML = `<h2>${tr("Settings","Cài đặt")}</h2><p class="tip">${tr("Sound and battle display. They never change a result.","Chỉnh âm thanh và cách xem trận đấu. Không làm thay đổi thắng thua.")}</p>${soundSettings()}${motionSetting()}${presentationSettings(S.settings,"2")}<p><button data-act="transfer">⇄ ${tr("Play on another device","Chơi tiếp trên máy khác")}</button></p><p><button class="primary" data-act="closedlg">${tr("Done","Xong")}</button></p>`; dlg.showModal(); break;
     case "mv": moveParty(Number(el.dataset.dx), Number(el.dataset.dy)); break;
     case "cell": if(swiped && e.detail) break; tapTile(Number(el.dataset.x),Number(el.dataset.y)); break;
     case "walk": walk(); break;
@@ -983,6 +998,7 @@ document.addEventListener("click", e => {
     }
     case "fight": sfx("alarm"); save(); ui.screen = "battle"; render(); break;
     case "cancelsetup": delete j.encounter; ui.screen = "town"; j.node = j.prev; save(); render(); break;
+    case "motionon": S.settings.motion="full"; applyMotion(); save(); render(); break;
     case "spd": document.querySelectorAll('[data-act="spd"]').forEach(btn=>btn.setAttribute("aria-pressed",btn===el)); S.settings.speed = Number(el.dataset.v); if (replay) replay.speed = S.settings.speed; save(); break;
     case "pause": if (replay) { replay.userPause = !replay.userPause; replay.paused = replay.userPause; el.textContent = replay.userPause ? tr("▶ Resume","▶ Tiếp tục") : tr("⏸ Pause","⏸ Tạm dừng"); } break;
     case "stopb": if (replay) { replay.userPause=false; replay.speed = 0; replay.skipCut = true; replay.paused = false; } break;
@@ -997,6 +1013,7 @@ document.addEventListener("change", e => {
   if (e.target.id === "musicopt") { S.settings.music = e.target.checked; configure(S.settings); save(); }
   if (e.target.id === "sfxopt") { S.settings.sfx = e.target.checked; configure(S.settings); save(); sfx("chest"); }
   if (e.target.id === "volume") { S.settings.volume = Number(e.target.value); configure(S.settings); save(); sfx("chest"); }
+  if (e.target.id === "motionopt") { if(e.target.value==="auto") delete S.settings.motion; else S.settings.motion=e.target.value; applyMotion(); save(); if(ui.screen==="title") render(); }
   if (e.target.id === "camopt") { S.settings.camera = e.target.checked; save(); }
   if (e.target.id === "cutopt") { S.settings.cutin = e.target.value; save(); }
   if (e.target.id === "cutopt2") { S.settings.cutin = e.target.value; save(); }

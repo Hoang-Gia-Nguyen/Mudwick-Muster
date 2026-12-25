@@ -36,6 +36,7 @@ try {
   // A mouse or finger on a stop must not push it off its place on the road.
   const spot=await p.locator(".stop.open").first().evaluate(e=>[e.offsetLeft,getComputedStyle(e).translate]); await p.locator(".stop.open").first().hover();
   assert.deepEqual(await p.locator(".stop.open").first().evaluate(e=>[e.offsetLeft,getComputedStyle(e).translate]),spot);
+  await p.mouse.down(); await p.waitForTimeout(250); assert.deepEqual(await p.locator(".stop.open").first().evaluate(e=>[e.offsetLeft,getComputedStyle(e).translate]),spot); await p.mouse.move(5,5); await p.mouse.up();
   // Go: one stop, one step, straight into the fight, and a reload keeps it.
   await tap("stop",".open"); await tap("walk"); await p.locator('[data-act="fight"]').waitFor();
   let j=await J(); assert.equal(j.steps,1); assert.equal(j.delve.trail.length,2); assert(j.delve.open);

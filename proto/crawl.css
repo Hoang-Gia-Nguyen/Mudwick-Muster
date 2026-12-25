@@ -61,7 +61,8 @@ body.night.marsh:before{background-image:linear-gradient(#132e4d80,#082237cc),ur
 .pathmap path.walked{stroke:#7cf0d8;stroke-width:4;stroke-dasharray:none}
 .pathmap path.lost{opacity:.22}
 .pathmap .stop{position:absolute;translate:-50% -50%;width:64px;height:64px;padding:0;margin:0;min-height:0;border:0;background:none;box-shadow:none;display:grid;place-items:center;z-index:2;touch-action:manipulation}
-.pathmap .stop:is(:hover,:active,:focus){translate:-50% -50%;transform:none;filter:none;background:none}
+/* Stops are centred with translate, so the shared button nudge on hover and press must not reach them. */
+.pathmap .stop,.pathmap .stop:is(:hover,:active,:focus){translate:-50% -50%!important;transform:none;filter:none;background:none;transition:none}
 .stop .disc{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#1c3247;border:3px solid #a98f5f;box-shadow:0 3px 6px #000a;pointer-events:none}
 .stop .disc .token{width:100%;height:100%;margin:0}
 .stop .disc b{font-size:28px;line-height:1;color:#ffe9b0}

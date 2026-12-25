@@ -4,11 +4,12 @@
 
 The game was played in WebKit, Safari's engine, at iPhone size: a whole marsh expedition with a win, no script errors, nothing wider than the screen. This Mac has no Xcode, so no iPhone simulator was used.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `580500ee-5634-4185-9162-5c04c3042189` (commit 5360e78).
 
 - Opening the list of destinations fetched about 100 foe pictures (over 3 MB) for side trips still folded away, and the marsh foes queued behind them. They now load when the list is opened, and the common foe sheet loads first.
 - Safari drew the language box 27 pixels tall; it is 36 to 40 now. Boxes for save codes use 16 px text, because iPhones zoom the page in on anything smaller.
-- Evidence: 108 Node tests, 21 browser suites on the bundle. @@LIVE@@
+- Evidence: 108 Node tests, 21 browser suites on the bundle. 434 live files identical; 7 suites and a WebKit expedition pass on the public site.
+- Map stops slid a little when pressed, because the shared button nudge replaced their centring. Fixed and tested.
 - No image generation. Unverified: a real iPhone, including sound and touch.
 - Next ideas: heroes near the style-gap limit (Dame Hilda, Wick).
 

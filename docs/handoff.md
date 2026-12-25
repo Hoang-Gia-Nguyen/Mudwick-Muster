@@ -4,12 +4,12 @@
 
 The end of a journey was a page of text, and a winning player read that levels and relics start over just above the button that keeps them.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `bdcdaa4d-c5a8-430b-823b-93fe69e7694a` (commit dc30d42).
 
 - The last page opens with a picture: the place, the party, and on a win the guardian knocked over. On a loss the fallen lie down and the first foe of the last fight stands. It reuses existing art. `lastPicture` in `screens.js`; `J.over` now also keeps `at` and `foe`, and older finished saves still open.
 - Score, foes, stops and relics are four figures in a row.
 - "Carry on with this party" and "Start a new Journey" each say what they keep and what they reset.
-- Evidence: 118 Node tests, 24 browser suites on the bundle. @@LIVE@@
+- Evidence: 118 Node tests, 24 browser suites on the bundle. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: party health above the map, released

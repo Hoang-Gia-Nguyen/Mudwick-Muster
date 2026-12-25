@@ -12,8 +12,9 @@ try {
   p.on("pageerror",e=>errors.push(e.message));
   p.on("response",r=>{if(r.status()>=400)errors.push(r.url())});
   p.setDefaultTimeout(9000);
-  // The browser sends the click a moment after the touch ends, so give it that moment before reading the save.
-  const tap=async(a,s="")=>{ await p.locator(`[data-act="${a}"]${s}`).first().tap(); await p.waitForTimeout(80); };
+  const tap=(a,s="")=>p.locator(`[data-act="${a}"]${s}`).first().tap();
+  // A relic's text can hold a keyword that opens its own explanation, so aim for the relic's name in the corner.
+  const take=()=>p.locator('[data-act="prize"]').first().tap({position:{x:60,y:18}});
   const J=()=>p.evaluate(()=>JSON.parse(localStorage.dm2).J);
   const edit=async(f,a)=>{ await p.evaluate(f,a); await p.reload(); await p.locator(".pathmap").waitFor(); };
   const capture=async name=>{
@@ -54,7 +55,7 @@ try {
 
   // Chest and iron door give relics; a chest with teeth and an ambush give a fight.
   await visit("chest"); await p.locator('[data-act="prize"]').first().waitFor(); await capture("path-chest"); const relics=(await J()).relics.length;
-  await p.reload(); await tap("prize"); assert.equal((await J()).relics.length,relics+1); assert(!(await J()).delve.open);
+  await p.reload(); await take(); assert.equal((await J()).relics.length,relics+1); assert(!(await J()).delve.open);
   await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.items.push("permit");localStorage.dm2=JSON.stringify(s)});
   await visit("vault"); await p.locator('[data-act="vault"]').first().waitFor(); await capture("path-vault"); await tap("vault"); assert.equal(await p.locator('[data-act="prize"]').count(),4); await tap("prize",'[data-k="heal"]');
   await visit("vault"); await tap("skipstop"); assert(!(await J()).delve.open);

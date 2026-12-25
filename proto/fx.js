@@ -1,5 +1,6 @@
 // Code-driven effects: recipes are data (primitive + flavor + particles); one canvas layer plays them.
 import { drawUltimate, STRIKE } from "./spectacle.js";
+import { drawTrick, lookTiles } from "./foefx.js";
 export const FLAVORS = {
   steel: ["#cfd8e3", "#6f8aa6"], hex: ["#c9a7ff", "#6a3fb5"], ink: ["#9aa0c8", "#2b2d55"], fire: ["#ffcf6b", "#e8532b"],
   duck: ["#fff07a", "#e6b800"], coin: ["#ffe27a", "#b8860b"], crumb: ["#fff1d0", "#c9a36b"], paper: ["#f4efe0", "#8c8266"],
@@ -132,7 +133,8 @@ function impact(c,item,t,spell) {
 
 export function createFx(canvas, centre, reduced = false) {
   const c=canvas.getContext("2d");
-  async function play(frame,replay,release,hit,motion) {
+  // look: a foe skill's own picture (foefx.js). Heroes and basic attacks use the recipes above.
+  async function play(frame,replay,release,hit,motion,look=null) {
     const spell=frame.kind!=="attack";
     const items=frame.fx.flatMap(effect=>{
       const recipe=effect.recipe,rec=RECIPES[recipe]??RECIPES.foehit;
@@ -143,17 +145,19 @@ export function createFx(canvas, centre, reduced = false) {
         return {x,y,from,rec,recipe,color,melee};
       });
     });
+    const drawn=look?lookTiles(frame.fx,look).map(t=>{ const [x,y]=centre(t.to); return {x,y,from:centre(t.from)}; }):[];
     let age=0,last=performance.now(),released=false,landed=false;
     while(replay.speed && !replay.cancel && age<1){
       const now=await new Promise(requestAnimationFrame);
       const dt=Math.max(0,now-last);last=now;
       if(replay.paused)continue;
-      age=clamp(age+dt*replay.speed/(spell?875:685));
+      age=clamp(age+dt*replay.speed/(look?1050:spell?875:685));
       if(motion)motion.currentTime=age*1000;
       if(!released && age>=.24){release(); released=true;}
       if(!landed && age>=.56){hit();landed=true;}
       c.clearRect(0,0,canvas.width,canvas.height);
       if(reduced)continue;
+      if(look) { for(const item of drawn) drawTrick(c,item,age,look); continue; }
       for(const item of items){
         const {x,y,from,color,melee}=item;
         if(spell && age<.55) sigil(c,from[0],from[1]+42,age/.55,color,7);

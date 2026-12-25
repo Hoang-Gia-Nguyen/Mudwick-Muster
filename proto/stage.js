@@ -2,11 +2,12 @@ import { flourish, shapes, signatures, signatureOf, splash, lookOf, advancedArt,
 import { icon } from "./icons.js";
 // 2.5D battle stage: projected 6x3 field, chibi sprites, turn camera, banner, ultimate cut-ins, replay of the sim's event log.
 import { CLASSES, STATUS, CHARACTERS, FOES } from "./data.js";
-import { WORDS } from "./content/vi/words.js";
+import { popVi } from "./content/vi/pops.js";
 import { bark } from "./content/barks.js";
 import { sfx } from "./audio.js";
 import { paintFloor, ambience, confetti } from "./scene.js";
 import { createFx } from "./fx.js";
+import { readLook } from "./foefx.js";
 import { kw, label } from "./kw.js";
 
 // Two shapes of the same field: wide, and tall for a phone held upright, where fighters are drawn about twice as large.
@@ -282,7 +283,7 @@ export class Replay {
   async play(frames, units, ctx) {
     const field = document.getElementById("units"), banner = document.getElementById("banner");
     const fx = createFx(document.getElementById("fxc"), ([c, r]) => { const p = project(c, r); return [p.x, p.y - 60 * p.s]; }, this.reduced);
-    const vi=this.settings.lang==="vi", word=text=>vi?WORDS[text]??text:text;
+    const vi=this.settings.lang==="vi", word=text=>vi?popVi(text):text;
     this.units=units;
     let turn=frames.length, down=new Set(units.filter(u=>!u.hp).map(u=>u.id));
     this.seenCut = new Set(); const byId = Object.fromEntries(units.map(u => [u.id, u]));
@@ -359,7 +360,7 @@ export class Replay {
           {translate:"0",rotate:"0deg"}
         ],{duration:1000,easing:"linear"});
         motion?.pause();
-        await fx.play(fr,this,()=>{this.pose(actor.id,actor.key,"strike");sfx("swing");},hit,motion);
+        await fx.play(fr,this,()=>{this.pose(actor.id,actor.key,"strike");sfx("swing");},hit,motion,actor.side && fr.kind==="skill"?readLook(actor.key):null);
         motion?.cancel();
         this.pose(actor.id,actor.key,"idle");
       } else hit();

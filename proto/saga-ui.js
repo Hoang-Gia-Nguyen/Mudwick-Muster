@@ -30,14 +30,14 @@ export function sagaGoal(state,tr) {
   if(s.step===1) return `${tr(...c.errand.goal)} · ${Math.min(witnesses(state).length,c.errand.witnesses)}/${c.errand.witnesses}`;
   return `${tr(...c.goal)} · ${tr(...REGIONS[c.region].name)}`;
 }
-export function sagaBanner(state,tr,{focus=false,level=1}={}) {
+export function sagaBanner(state,tr,{focus=false,level=1,after=""}={}) {
   const s=saga(state), c=chapter(state);
   const steps=[tr("Talk","Hỏi chuyện"),tr("Prepare","Chuẩn bị"),tr("Expedition","Lên đường"),tr("Decide","Quyết định")];
   const weak=c && s.step===2 && !state.J.delve && level<REGIONS[c.region].advice;
   return `<button class="storyline saga ${focus?"focus":""}" data-act="saga">
     <span class="seal">★</span><span><small>${tr("Main story","Cốt truyện chính")} · ${c?tr(`Chapter ${roman[s.at]} of III`,`Chương ${roman[s.at]}/III`):tr("Epilogue","Hậu truyện")}</small>
     <b>${c?tr(...c.title):tr("A town with its own front page","Thị trấn tự viết trang nhất")}</b></span>
-    <span>${focus?`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `:""}${sagaGoal(state,tr)} ›${weak?`<small class="hint">${level<arenaLevel(state) ? tr(`Suggested level ${REGIONS[c.region].advice}. The Arena is safe training up to level ${arenaLevel(state)}.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Có thể luyện an toàn ở Đấu trường tới cấp ${arenaLevel(state)}.`)
+    <span>${focus?`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `:""}${!c && after || sagaGoal(state,tr)} ›${weak?`<small class="hint">${level<arenaLevel(state) ? tr(`Suggested level ${REGIONS[c.region].advice}. The Arena is safe training up to level ${arenaLevel(state)}.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Có thể luyện an toàn ở Đấu trường tới cấp ${arenaLevel(state)}.`)
       : tr(`Suggested level ${REGIONS[c.region].advice}. Easier regions will get you there.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Hãy lên cấp ở vùng dễ hơn trước.`)}</small>`:""}</span>
     ${c?`<span class="steps">${steps.map((x,i)=>`<i class="${i<s.step?"done":i===s.step?"now":""}">${i<s.step?"✓ ":""}${x}</i>`).join("")}</span>`:""}</button>`;
 }

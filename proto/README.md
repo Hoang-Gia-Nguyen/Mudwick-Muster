@@ -105,6 +105,10 @@ The Arena offers ten matches against visiting teams, one win at a time. A win co
 
 From the second day practice partners change every day and stay one level below the leader. Text and teams are in `content/story/cup.js`, rules in `engine/cup.js`, screens in `cup-ui.js`. With random parties at the suggested level the simulated win rate falls from about 92% in the first match to 69% in the last.
 
+## The town ledger
+
+**To do** at the top of the town lists seven long-running strands with progress, the next step and a button that goes there. The percentage gives each strand the same weight. Nothing new is saved: `engine/ledger.js` reads the records that already exist, and `suggest` picks one row. The main story comes first. After it, the ★ banner shows the suggested row and opens the ledger. Daily journeys have no ledger.
+
 ## Friendships
 
 Two heroes who are both standing at the end of a won battle gain a shared win (`engine/bonds.js`, saved in `state.bonds` as `"a+b": {wins, habit}`). At 2 wins they have a talk and the player picks one of two habits for the pair. At 6 wins the habit gets stronger. Friendships carry over between journeys and never go down. Talking again changes the habit. Habits have no effect in daily journeys.

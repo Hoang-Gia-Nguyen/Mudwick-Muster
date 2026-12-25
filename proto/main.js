@@ -9,7 +9,7 @@ import { confetti } from "./scene.js";
 import { accept, notify, placeOf } from "./engine/petition.js";
 import { decide } from "./engine/stories.js";
 import { draw, recruit } from "./engine/party.js";
-import { CHARACTERS, STORIES, CLASSES, ROLES, UNLOCK_HINT, FOES, FORMATIONS, TOWN, ITEMS, RELICS, MAX_RELICS, matches, STATUS } from "./data.js";
+import { CHARACTERS, CLASSES, ROLES, UNLOCK_HINT, FOES, FORMATIONS, TOWN, ITEMS, RELICS, MAX_RELICS, matches, STATUS } from "./data.js";
 import { buildSetup, simulate, firstTargets, foeAims, rangeTiles, describeShape, attackRange } from "./sim.js";
 import { surroundings, encounterIntro, animateStep, fieldGuide, floorMap, visible, visibleEnemy } from "./crawl.js";
 import { genFloor, exploredRoute, W, H, sightRadius, reveal, monsterTurn, touching } from "./delve.js";
@@ -19,6 +19,7 @@ import { REGIONS, lastFloor, regionOf } from "./engine/regions.js";
 import { worldMap, triumph, crossroads, ascended, canAdvance, rank, guardianName } from "./screens.js";
 import { levelAt, battleXp, arenaXp } from "./engine/levels.js";
 import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
+import { ledgerButton, ledgerPage, nextUp } from "./ledger-ui.js";
 import { cupCard, cupRecord, cupResult, houseRule, teamName } from "./cup-ui.js";
 import { checkOption, checkRule, checkSum, tumble } from "./checks-ui.js";
 import { testers, attempt, LESSON } from "./engine/checks.js";
@@ -229,8 +230,8 @@ function townScreen() {
   const j=J(), sel=ui.sel??j.node;
   const hiring=j.party.length<2;
   app.innerHTML=`<div class="town-title"><h2>Mudwick</h2><span>${hiring?tr("Recruit companions","Tuyển đồng đội"):tr("Party ready","Đội đã đủ")} · ${live().length}/3</span>
-    <span>${icon("guild")} ${tr("Unlocked","Đã mở khóa")} ${Object.keys(STORIES).filter(k=>S.unlocked.includes(k)).length}/${Object.keys(STORIES).length}</span></div>
-    <div class="goals">${sagaBanner(S,tr,{focus:!hiring,level:lvl(j.main)})}${tracker(j,tr)}${sideLog(S,tr)}</div><div class="borough">${townMap(j,sel,tr,S.petition && placeOf(S,S.petition),meeting(S)?.place ?? (saga(S).step===2?"marsh":null))}
+    ${j.daily?"":ledgerButton(S,tr)}</div>
+    <div class="goals">${sagaBanner(S,tr,{focus:!hiring,level:lvl(j.main),after:j.daily?"":nextUp(S,tr)})}${tracker(j,tr)}${sideLog(S,tr)}</div><div class="borough">${townMap(j,sel,tr,S.petition && placeOf(S,S.petition),meeting(S)?.place ?? (saga(S).step===2?"marsh":null))}
       <aside id="place" aria-live="polite">${townPanel(sel)}</aside>
       <div class="company">${partyPanel()}
       ${j.charge || j.sight ? `<p class="tip">${[j.sight && tr("+1 sight next floor","Tầng tới nhìn xa thêm 1 ô"),j.charge && tr("+25 starting charge next battle","Trận tới được ra tay sớm hơn")].filter(Boolean).join(" · ")}</p>`:""}
@@ -719,6 +720,8 @@ function followSaga() {
   if(j.over || ui.screen!=="town") return;
   if(m) { if(j.node!==m.place) { j.prev=j.node; j.node=m.place; } ui.sel=m.place; save(); render(); return openSaga(); }
   if(sagaChapter(S) && s.step===2) { ui.sel="marsh"; render(); return goTown("marsh"); }
+  // Chapter III asks for witnesses, who come from the guild. After the story the ledger takes over.
+  if(!sagaChapter(S) && !j.daily) return showBoard(ledgerPage(S,tr));
   ui.group??=0; showBoard(board(S,ui.group,tr));
 }
 function onward() {
@@ -803,6 +806,7 @@ function swapSave(change) {
 // ---------- Events (clicks) ----------
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, j = J();
+  if(el.closest(".ledger")) dlg.close();
   if(!["mv","cell","walk","enterdelve","ascend","fight","go"].includes(a)) sfx(["nextline","prevline","board","story","sidequest","inspect","book","personal","beasts","errandend"].includes(a)?"page":"tap");
   if (ui.screen === "setup" && ["unit", "tile", "peek"].includes(a)) { setupClick(e); return; }
   if(trip && a!=="cell" && a!=="walk") clearPath();
@@ -919,6 +923,7 @@ document.addEventListener("click", e => {
     case "amends": dlg.close(); S.wary = S.wary.filter(k => k !== el.dataset.k); save(); render(); break;
     case "sel": ui.sel = el.dataset.id; ui.notice = ""; render(); document.querySelector(`.landmark[data-id="${ui.sel}"]`)?.focus({preventScroll:true}); if($("#place").getBoundingClientRect().top>innerHeight-180) $("#place").scrollIntoView({block:"nearest"}); break;
     case "go": goTown(el.dataset.id); break;
+    case "ledger": if(ui.screen==="town" && !j.daily) showBoard(ledgerPage(S,tr)); break;
     case "cup": {
       const match=ui.screen==="town" && !j.done.brawl && cupBattle(S); if(!match) break;
       j.prev=j.node; j.node="brawl"; startSetup({...match,kind:"town",node:"brawl"}); break;

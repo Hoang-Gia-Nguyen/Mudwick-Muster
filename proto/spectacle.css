@@ -202,3 +202,15 @@ body .questlog button.todo.need{border-color:#ffd56a;box-shadow:0 0 0 1px #ffd56
 .cup-ladder{display:flex;gap:4px;margin:4px 0 8px}
 .cup-ladder i{flex:1;height:8px;border-radius:9px;background:#ffffff26}
 .cup-ladder .done{background:#ffd56a}.cup-ladder .now{background:#ffd56a66;box-shadow:0 0 0 1px #ffd56a}
+
+/* The town ledger */
+body .town-title button.ledger-link{margin:-5px 0 -5px auto;padding:5px 12px;white-space:nowrap}
+.fill{display:block;height:7px;border-radius:9px;background:#ffffff22;overflow:hidden}.fill i{display:block;height:100%;background:#ffd56a}
+.ledger h2 small{color:#ffe7ae}.ledger>.fill{margin:0 0 12px}
+body .ledger button.strand{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:8px 12px;text-align:left;line-height:1.25}
+.strand .token{flex:none;width:46px;object-fit:contain}
+.strand>span:nth-child(2){flex:1;min-width:0}
+.strand b{display:block;font-size:17px}.strand b small{color:#ffe7ae}
+.strand .next{font-size:15px;color:#cfe0e4}.strand .fill{margin-top:5px}
+.strand.pick{border-color:#ffd56a!important;box-shadow:0 0 0 1px #ffd56a}
+.strand.full{opacity:.75}

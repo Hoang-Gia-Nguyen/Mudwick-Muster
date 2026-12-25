@@ -1,5 +1,16 @@
 # Agent handoff and project status
 
+## 2026-12-26: fighting styles right under the field, released
+
+On a phone the setup screen showed the field and the Fight button, while the choice of fighting style sat in cards below the fold, so it was easy to start every fight without knowing it existed.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- Up to 820 px wide, three buttons sit under the field: face, current style, and who that fighter hits first. A tap switches the style, moves the fighter to that style's place and says in one line what the style does. The full cards stay below. Wider screens are unchanged.
+- At 320 px wide the buttons still need a short scroll.
+- Evidence: 118 Node tests, 24 browser suites on the bundle. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: a picture on the last page, released
 
 The end of a journey was a page of text, and a winning player read that levels and relics start over just above the button that keeps them.

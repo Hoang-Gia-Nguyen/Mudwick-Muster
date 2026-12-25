@@ -558,6 +558,10 @@ function setup() {
     <p class="tip"><b>${c.skill.name}</b> (${kw("[[Cooldown]]")} ${c.skill.cd}): ${kw(tr(c.skill.text[st.variant],c.skill.vi[st.variant==="a"?0:1]))}</p>
     <p class="tip"><b>${c.ult.name}</b> (${kw("[[Ultimate]]")}, ${kw("[[Gauge]]")} ${Math.round(u.gauge)}/100): ${kw(tr(c.ult.text,c.ult.vi))}</p>
     ${u.branch?`<p class="tip">♛ ${tr(...u.branch.text)}</p>`:""}<button class="small tryult" data-act="tryult" data-k="${p.key}">▷ ${tr("Preview ultimate","Xem tuyệt chiêu")}</button></details></div>`; }).join("");
+  // On a phone the full cards start below the fold, so the one choice that matters for each fighter also sits right under the field.
+  const quick = s.units.filter(u => u.side === 0).map((u, i) => { const p = b.party[i], st = C(p.key).styles[p.styleIndex], aim = tg[u.id];
+    return `<button class="${b.sel===u.id?"selc":""}" data-act="swapstyle" data-k="${p.key}" aria-label="${C(p.key).name}: ${st.name}. ${tr("Change style","Đổi lối đánh")}">${token(p.key,"34px",p.branch)}<b>⇄ ${st.name}</b><small>${aim ? `🎯 ${aim.name}` : tr("walks up first","tiến lên trước")}</small></button>`; }).join("");
+  const told = !sel && b.party.find(p => p.key === ui.told), hint = told && C(told.key).styles[told.styleIndex];
   const foes = s.units.filter(u => u.side === 1).map(miniFoe).join(""), habits = habitLine(S,b.party,tr), tricks = foeSkills(s.units,tr,kw,token);
   const head = b.cup >= 0 ? `🏆 ${teamName(b.cup,tr)}` : b.kind === "town" ? t(FORMATIONS[TOWN[b.node].battle].name) : b.foes.some(f=>FOES[f].boss) ? tr("Boss fight","Đấu trùm") : tr(...region().name);
   const start = b.kind === "delve" && b.start && b.start !== "A normal start." ? t(b.start) : "";
@@ -566,7 +570,8 @@ function setup() {
   ${TRAITS[b.trait]?`<p class="heads trait"><b class="trait-name">${TRAITS[b.trait].mark} ${tr(...TRAITS[b.trait].name)}</b> ${kw(tr(...TRAITS[b.trait].text))}</p>`:""}
   ${[start, advice, b.cup>=0 && houseRule(b.cup,tr), isNight() && tr("Night: skills hit 30% less often.","Ban đêm: kỹ năng dễ trượt hơn 30%."), j.daily && edictText(j.daily)].filter(Boolean).map((x,i)=>`<p class="heads ${x===advice?"hot":""}">${x===advice?"⚠ ":""}${x}</p>`).join("")}
   ${stageHtml(s.units, { tiles: tilesSvg(new Set(), drop, rng2) + aimsSvg(s.units, aims) })}
-  <p class="howto-line">${sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : tr("Tap a hero to move them. Red lines show who each foe is after.","Chạm nhân vật để dời chỗ. Đường đỏ cho biết địch đang nhắm vào ai.")}</p>
+  <p class="howto-line">${sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : hint ? `<b>${C(told.key).name} · ${hint.name}:</b> ${kw(t(hint.note))}` : tr("Tap a hero to move them. Red lines show who each foe is after.","Chạm nhân vật để dời chỗ. Đường đỏ cho biết địch đang nhắm vào ai.")+` <span class="quick-tip">${tr("⇄ changes how they fight.","Nút ⇄ đổi lối đánh.")}</span>`}</p>
+  <div class="quick-styles" role="group" aria-label="${tr("Fighting styles","Lối đánh")}">${quick}</div>
   ${bossCard(s.units,tr,kw)}${tricks?`<details class="foeplan" ${ui.peek?.has("foes")?"open":""}><summary data-act="peek" data-id="foes">${tr("What the foes can do","Địch có chiêu gì?")}</summary>${tricks}<p class="tip">${tr("The violet bar under a foe fills up as its skill gets ready, then shows a “!”. A Silenced foe cannot use it.","Vạch tím dưới chân địch đầy và hiện dấu “!” là sắp tung chiêu. Địch bị Câm lặng thì không tung được.")}</p></details>`:""}${habits?`<p class="heads habits">${habits}</p>`:""}<div class="cards">${cards}</div>
   <div class="fightbar">${b.kind === "town" ? `<button data-act="cancelsetup">${tr("Back","Quay lại")}</button>` : `<small>${tr("If your leader falls, the journey ends.","Đội trưởng gục là hết hành trình.")}</small>`}<button class="primary" data-act="fight">${tr("Fight!","Khai chiến!")}</button></div></section>`;
   for (const id of ui.peek ?? []) { const d = document.querySelector(`.fighter[data-id="${id}"] details`); if (d) d.open = true; }
@@ -575,6 +580,7 @@ function setup() {
 function setupClick(e) {
   const b = ui.battle, el = e.target.closest("[data-act]"); if (!el) return false; const a = el.dataset.act;
   if (a === "peek") { const open = ui.peek ??= new Set(), id = el.dataset.id; open.has(id) ? open.delete(id) : open.add(id); return true; }
+  if (a === "unit") ui.told = null;
   if (a === "unit" && el.dataset.id.startsWith("p")) { const i = Number(el.dataset.id.slice(1));
     if (!b.sel) b.sel = el.dataset.id; else if (b.sel === el.dataset.id) b.sel = null; else { const x = b.party[Number(b.sel.slice(1))], y = b.party[i]; [x.col, y.col] = [y.col, x.col]; [x.row, y.row] = [y.row, x.row]; b.sel = null; }
     render(); return true; }
@@ -985,7 +991,12 @@ document.addEventListener("click", e => {
     case "rescue": { dlg.close(); const d = j.delve, how = el.dataset.how ?? "quiet"; const c = attempt(j, "nimble", 6, (hash(j.seed + ":rescue") % 6) + 1, el.dataset.who), r = `${C(c.who).name}: 🎲 ${c.die}${c.mod ? ` + ${c.mod} = ${c.total}` : ""}`;
       if (how === "quiet" && c.ok) { dlogPush(`${r}. `+tr("The net comes loose without a sound.","Tấm lưới tuột ra không một tiếng động.")); d.open = false; freeWick(); save(); render(); }
       else { if (how === "quiet") dlogPush(`${r}. `+tr("The captors wake!","Bọn canh giữ tỉnh dậy!")); startSetup({ foes: ["netter", "netter"], lvl: 1, kind: "delve", captors: true, headStart: how === "quiet" ? { 0: 0, 1: 30 } : { 0: 0, 1: 0 }, start: "Frog Captors." }); } break; }
-    case "style": { const k = el.dataset.k; j.styles[k] = Number(el.dataset.i); const p = ui.battle.party.find(x => x.key === k); p.styleIndex = Number(el.dataset.i); const h = C(k).styles[p.styleIndex].home; if (!ui.battle.party.some(q => q !== p && q.col === h[0] && q.row === h[1])) { p.col = h[0]; p.row = h[1]; } render(); break; }
+    case "style": case "swapstyle": {
+      const k=el.dataset.k, p=ui.battle.party.find(x=>x.key===k), i=a==="style" ? Number(el.dataset.i) : 1-p.styleIndex;
+      j.styles[k]=p.styleIndex=i; ui.told=k; ui.battle.sel=null;
+      const h=C(k).styles[i].home; if(!ui.battle.party.some(q=>q!==p && q.col===h[0] && q.row===h[1])) { p.col=h[0]; p.row=h[1]; }
+      render(); if(a==="swapstyle") $(`[data-act="swapstyle"][data-k="${k}"]`)?.focus({preventScroll:true}); break;
+    }
     case "tryult": {
       const key=el.dataset.k, hero=C(key);
       if(ui.screen!=="setup" || $("#cutin").classList.contains("on")) break;

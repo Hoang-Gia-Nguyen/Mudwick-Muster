@@ -23,6 +23,9 @@ try{
     const text=await plan.innerText();
     for(const f of foes) assert(text.includes(f.trim()+" · "),f); assert.doesNotMatch(text,/undefined|\[\[|\bhero|\bpower/);
     // Changing something on the screen keeps the list open.
+    // On a phone the style switch sits right under the field and says what the new style does.
+    const quick=p.locator(".quick-styles"); assert.equal(await quick.isVisible(),await p.evaluate(()=>innerWidth<=820));
+    if(await quick.isVisible()) { const name=quick.locator("b").first(), was=await name.innerText(); await click("swapstyle"); assert.notEqual(await name.innerText(),was); assert(await p.locator(".howto-line b").count()); await click("swapstyle"); assert.equal(await name.innerText(),was); }
     await click("style",'[data-i="1"]'); assert(await p.locator(".foeplan").evaluate(d=>d.open));
     await p.locator(".foeplan").scrollIntoViewIfNeeded(); await look("setup");
     const names=(await plan.locator("p b").allInnerTexts()).map(x=>x.split(" · ")[1].trim());

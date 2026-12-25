@@ -1,5 +1,11 @@
 # Agent handoff and project status
 
+## Mudwick Muster v2 · Calling balance
+
+- Rules only. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `b067e412-61d2-4cde-94f6-89a6365cd176`, built from `71739d0`.
+- All 112 callings were simulated over 900 fights each, as leader and as ally. The eight weakest now add 3 to 14 points to the win rate. Honest Troubadour, Spore Piper and Mother Dough were reduced and now add 25 to 31. See `content/advance.js`. Saves are unchanged.
+- 70 Node checks and TypeScript passed. All 433 live assets and media files matched the build. The expeditions, transfer, bonds, falls, guilds, presentation, crawl, chronicle, muster and main story (375 px) browser suites passed on the public URL. The strongest calling left is Spice Physician at about 30 to 35 points. Physical phones and pacing with people remain untested.
+
 ## Mudwick Muster v2 · Two callings per hero, side expeditions and saves on another device
 
 - Rules, art, story and UI. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `0863b33b-be56-4542-8f40-f9faaf9f580a`, built from `8bc453f`.

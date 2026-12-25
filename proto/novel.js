@@ -1,4 +1,4 @@
-import { CHARACTERS, STATUS } from "./data.js";
+import { CHARACTERS, KEYWORDS, STATUS, TRAITS } from "./data.js";
 import { chronicles, places, sites, trace } from "./engine/chronicle.js";
 import { token } from "./stage.js";
 import { splash } from "./ultimate.js";
@@ -13,7 +13,9 @@ export function attackText(c,tr) {
   return tr(c.attack.text,attack);
 }
 function techniques(c,tr) {
+  const trait=TRAITS[c.cls];
   return `<div class="moves">
+    <p><b>${tr("Class","Nghề")} · ${label(c.cls)} · ${label(trait)}</b>${tr(KEYWORDS[trait].en,KEYWORDS[trait].vi)}</p>
     <p><b>${tr("Attack","Đánh thường")} · ${c.attack.name}</b>${kw(attackText(c,tr))}</p>
     <p><b>${tr("Skill","Kỹ năng")} · ${c.skill.name} · ${c.skill.cd} ${tr("turns","lượt")}</b>
     ${c.styles.map((s,i)=>`<span><em>${s.name}</em> · ${kw(tr(c.skill.text[s.variant],c.skill.vi[i]))}</span>`).join("")}</p>

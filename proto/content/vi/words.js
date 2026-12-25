@@ -38,7 +38,7 @@ export const WORDS={
   "Walks up until a foe is in range, then stands and fights.":"Tiến lên tới khi địch vào tầm rồi đứng lại đánh.","Goes straight for its chosen target.":"Lao thẳng tới mục tiêu đã chọn.","Strikes, then steps back out of reach.":"Đánh xong lùi lại một bước cho khỏi bị đánh trả.","Looks for a tile behind its target.":"Tìm đường vòng ra sau lưng mục tiêu.",
   "same row":"cùng hàng","front-most":"trước nhất","back-most":"sau nhất","lowest Dignity":"ít máu nhất","lowest Dignity %":"% máu thấp nhất","highest Power":"mạnh nhất","acting soonest":"sắp ra đòn","last attacker":"kẻ vừa đánh mình",
   // keyword names and groups
-  Aura:"Hào quang",Global:"Toàn sân",Hurry:"Giục giã",Frenzy:"Say máu",Spellcraft:"Giỏi phép",Backstab:"Đâm lén",Flustered:"Bối rối","Retreat Gate":"Cổng xanh",Watch:"Buổi","Night sight":"Nhìn trong đêm",Prep:"Chuẩn bị trước",
+  Aura:"Hào quang",Global:"Toàn sân",Hurry:"Giục giã",Guard:"Đỡ đòn",Pierce:"Đâm xuyên",Lob:"Bắn cầu vồng",Charge:"Phi thẳng",Frenzy:"Say máu",Spellcraft:"Giỏi phép",Backstab:"Đâm lén",Flustered:"Bối rối","Retreat Gate":"Cổng xanh",Watch:"Buổi","Night sight":"Nhìn trong đêm",Prep:"Chuẩn bị trước",
   Status:"Trạng thái",Range:"Tầm đánh",Battle:"Trong trận",Class:"Riêng từng nghề",Term:"Luật chơi",
   // pops
   "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Shrugged off":"Bỏ qua","Side by side":"Kề vai","Passed on":"Tiếp sức",
@@ -50,6 +50,7 @@ const S={Stunned:"[[Stun]]",Slowed:"[[Slow]]",Silenced:"[[Silence]]",Rooted:"[[R
 const st=x=>S[x]??x, w=x=>WORDS[x]??x;
 const LOG=[
   [/^(.+) gets a second wind\.$/,a=>`${a} gượng dậy nhờ có đồng đội bên cạnh.`],
+  [/^(.+) covers (.+) and draws the attacks\.$/,(a,b)=>`${a} che cho ${b} và hút đòn về mình.`],
   [/^(.+) covers (.+)\.$/,(a,b)=>`${a} che cho ${b}.`],
   [/^(.+) wants payback for (.+)\.$/,(a,b)=>`${a} quyết trả đũa cho ${b}.`],
   [/^(.+) and (.+) start side by side\.$/,(a,b)=>`${a} và ${b} kề vai vào trận.`],
@@ -67,8 +68,7 @@ const LOG=[
   [/^(.+) is Stunned and loses the action\.$/,a=>`${a} bị choáng, mất lượt.`],
   [/^(.+) backs off to keep range\.$/,a=>`${a} lùi lại giữ khoảng cách.`],
   [/^Hurry! Everyone steps up and gains Haste\.$/,()=>"Nhanh lên! Mọi người tiến lên và được [[Haste]]."],
-  [/^(.+) raises Shield Up over his row\.$/,a=>`${a} giơ khiên che cả hàng.`],
-  [/^(.+) swaps with (.+) and leaves a Taunt\.$/,(a,b)=>`${a} đổi chỗ với ${b} và khiêu khích địch.`],
+  [/^(.+) raises Shield Up over everyone near him\.$/,a=>`${a} giơ khiên che cả nhóm.`],
   [/^(.+) casts Duck Charm on (.+) \(Arc, (\d) away\)\.$/,(a,b)=>`${a} niệm Bùa Hóa Vịt lên ${b}.`],
   [/^The spell misses \(night\)\.$/,()=>"Câu thần chú trượt trong đêm."],
   [/^(.+) bursts Duck Charm around (.+)\.$/,(a,b)=>`${a} tung Bùa Hóa Vịt quanh ${b}.`],

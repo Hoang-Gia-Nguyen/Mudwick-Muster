@@ -29,7 +29,8 @@ try{
     await p.reload();
     const before=await state();
     await click("inspect");await shot("intro");
-    assert.equal(await p.locator(".moves p").count(),3);
+    assert.equal(await p.locator(".moves p").count(),4); // class trait, attack, skill, ultimate
+    assert.match(await p.locator(".moves p").first().innerText(),id==="reginald"?/Đỡ đòn[\s\S]*20%/:/Giỏi phép/);
     await click("closedlg");
     assert.deepEqual(await state(),before);
     await click("inspect");await click("main");

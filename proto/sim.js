@@ -21,6 +21,7 @@ const NAMES = { stun: "Stunned", slow: "Slowed", silence: "Silenced", root: "Roo
 // Leading from the front is the risky job, so close-range leaders get a sturdier coat. The journey still ends if they fall.
 export const LEADER_HP = { Brandisher: .3, Flailer: .3, Poker: .3, Skulker: .3, Galloper: .25 };
 export const STAND_HP = .25;
+export const GUARD = .8; // the Brandisher trait: heroes who stand in front take less damage
 export function makeUnit(id, side, def, col, row, style, o = {}) {
   const f = 1 + ((o.level ?? 1) - 1) * 0.08;
   const bonus = k => o.relics?.includes(k) ? 1 : 0;
@@ -337,6 +338,7 @@ function damage(ctx, u, t, mult, o = {}) {
   if (has(u, "empower")) m *= 1.25; if (has(u, "weaken")) m *= 0.75;
   if (u.cls === "Flailer") m *= 1 + (1 - u.hp / u.maxHp) * 0.6;
   if (u.cls === "Skulker" && (behind(u, t) || has(t, "silence") || has(t, "root"))) m *= 1.3;
+  if (t.side === 0 && t.cls === "Brandisher") m *= GUARD;
   if (has(t, "mark")) m *= 1 + 0.25 * t.st.mark.n;
   if (exposed(t) && !owns(ctx, t, "cushion")) m *= 1.25;
   if (u.side === 0 && ctx.opts.relics?.length) {
@@ -428,8 +430,8 @@ function skillTarget(ctx,u) {
   const first=u.variant==="a";
   switch(u.skill?.id) {
     case "shieldup":
-      if (!first) return A(ctx,u).find(a=>a.id!==u.id && a.row===u.row && a.col===u.col-dirOf(u));
-      return A(ctx,u).filter(a=>a.row===u.row && Math.abs(a.col-u.col)<=2 && !has(a,"ward"));
+      if (!first) return A(ctx,u).filter(a=>a!==u && md(u,a)<=3 && !has(a,"ward")).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+      return A(ctx,u).filter(a=>md(u,a)<=2 && !has(a,"ward"));
     case "duck": return first ? pickFoe(ctx,u,2,4,f=>Number(has(f,"stun"))) : bestBurstCenter(ctx,u,2,4);
     case "chorus": return first ? A(ctx,u).filter(a=>md(u,a)<=3 && !has(a,"haste")) : pickFoe(ctx,u,1,3,f=>Number(has(f,"weaken")));
     case "mimic": return pickFoe(ctx,u,1,3);
@@ -447,9 +449,9 @@ function aimSkill(ctx,u) {
 const SKILLS = {
   shieldup(ctx, u, target) {
     if (u.variant === "a") { const g=target;
-      g.forEach(a => applyStatus(ctx, u, a, "ward")); fx(ctx, "shield", u, g); ctx.log(`${u.name} raises Shield Up over his row.`); return true; }
+      g.forEach(a => applyStatus(ctx, u, a, "ward")); fx(ctx, "shield", u, g); ctx.log(`${u.name} raises Shield Up over everyone near him.`); return true; }
     const b=target;
-    [u.col, b.col] = [b.col, u.col]; applyStatus(ctx, u, u, "taunt"); fx(ctx, "shield", u, [u]); ctx.log(`${u.name} swaps with ${b.name} and leaves a Taunt.`); return true;
+    applyStatus(ctx, u, b, "ward"); applyStatus(ctx, u, u, "ward"); applyStatus(ctx, u, u, "taunt"); fx(ctx, "shield", u, [u, b]); ctx.log(`${u.name} covers ${b.name} and draws the attacks.`); return true;
   },
   duck(ctx, u, target) {
     if (u.variant === "a") { const t=target;
@@ -463,8 +465,8 @@ const SKILLS = {
     if (u.variant === "a") { const g=target;
       g.forEach(a => applyStatus(ctx, u, a, "haste")); fx(ctx, "sparkle", u, g); ctx.log(`${u.name} sings Rousing Chorus. Allies gain Haste.`); return true; }
     const t=target;
-    fx(ctx, "scream", u, [t]); ctx.log(`${u.name} heckles ${t.name}.`); applyStatus(ctx, u, u, "taunt");
-    if (rollHit(ctx, u, hitChance(u, true, ctx.opts.night))) applyStatus(ctx, u, t, "weaken"); else ctx.pop(t, "Miss"); return true;
+    fx(ctx, "scream", u, [t]); ctx.log(`${u.name} heckles ${t.name}.`);
+    if (rollHit(ctx, u, hitChance(u, true, ctx.opts.night))) { applyStatus(ctx, u, t, "weaken"); applyStatus(ctx, u, t, "slow"); } else ctx.pop(t, "Miss"); return true;
   },
   mimic(ctx, u, t) {
     if (u.variant === "a") { applyStatus(ctx, u, u, "ward"); fx(ctx, "crumbs", u, [u, t]); ctx.log(`${u.name} plays dead (Ward) and snaps at ${t.name}.`);
@@ -486,7 +488,7 @@ const SKILLS = {
 const ULTS = {
   pleasedont: { ok: (c, u) => F(c, u).some(f => f.row === u.row), run(ctx, u) {
     const t = F(ctx, u).filter(f => f.row === u.row); fx(ctx, "scream", u, t); ctx.log(`${u.name}: "PLEASE DON'T."`);
-    t.forEach(f => { if (strike(ctx, u, f, 1.6, "Please Don't", true) < 0 || !f.alive) return; applyStatus(ctx, u, f, "stun"); pushBack(ctx, u, f); }); } },
+    t.forEach(f => { if (strike(ctx, u, f, 2, "Please Don't", true) < 0 || !f.alive) return; applyStatus(ctx, u, f, "stun"); pushBack(ctx, u, f); }); } },
   typo: { ok: (c, u) => F(c, u).filter(f => md(u, f) <= 4).length >= 2, run(ctx, u) {
     const f = F(ctx, u).filter(x => md(u, x) <= 4); let best = [f[0], f[1]];
     for (const a of f) for (const b of f) if (a.id < b.id && md(a, b) > md(best[0], best[1])) best = [a, b];

@@ -33,6 +33,10 @@ export const KEYWORDS = {
   Tenacity: { g: "Battle", en: "After hard control ends: 2 actions where new hard control lasts half as long, and Stun cannot be applied.", vi: `Vừa thoát khống chế: trong 2 lượt không thể bị choáng lại, các kiểu khống chế khác chỉ kéo dài một nửa.` },
   Hurry: { g: "Battle", en: "After a long battle everyone steps up and gains Haste, so waiting cannot win.", vi: `Đánh quá lâu thì cả hai bên cùng tiến lên và nhanh hơn, nên không thể đứng chờ để thắng.` },
   Standoff: { g: "Battle", en: "Time ran out: a partial result.", vi: `Hết giờ mà chưa bên nào thắng.` },
+  Guard: { g: "Class", en: "Brandisher heroes take 20% less damage from every hit.", vi: `Đấu Sĩ phe mình chịu ít sát thương hơn 20% ở mọi đòn.` },
+  Pierce: { g: "Class", en: "Poker: the attack runs through the first target and hits the one behind it for half.", vi: `Lính Giáo: đòn đánh xuyên qua mục tiêu đầu, trúng cả kẻ đứng sau với nửa sát thương.` },
+  Lob: { g: "Class", en: "Plinker: shoots over everyone at a target 2 to 4 tiles away, but not at someone adjacent.", vi: `Xạ Thủ: bắn qua đầu mọi người vào mục tiêu cách 2–4 ô, nhưng không bắn được kẻ sát bên.` },
+  Charge: { g: "Class", en: "Galloper: strikes the first foe in the row, up to 3 tiles away.", vi: `Kỵ Sĩ: đánh kẻ đầu tiên trong hàng, xa tới 3 ô.` },
   Frenzy: { g: "Class", en: "Flailer: Power rises as Dignity falls. Takes control one action longer.", vi: `Cuồng Chiến: càng ít máu đánh càng đau. Đổi lại, bị khống chế lâu hơn một lượt.` },
   Spellcraft: { g: "Class", en: "Muddler: statuses it applies last one action longer.", vi: `Pháp Sư: hiệu ứng do mình gây ra kéo dài thêm một lượt.` },
   Backstab: { g: "Class", en: "Skulker: extra damage from behind, or to a Silenced or Rooted unit.", vi: `Đạo Tặc: đánh đau hơn khi đánh từ sau lưng, hoặc khi mục tiêu đang bị câm lặng hay bị trói.` },
@@ -46,4 +50,5 @@ export const KEYWORDS = {
   "Night sight": { g: "Term", en: "Skills do not lose hit chance at night.", vi: `Ban đêm kỹ năng không bị dễ trượt hơn.` },
   Prep: { g: "Term", en: "Starts the battle with one unit's charge part filled.", vi: `Một người trong đội vào trận với thanh hành động đã đầy một phần.` },
 };
-
+// What each class is good at, by keyword.
+export const TRAITS = { Brandisher: "Guard", Poker: "Pierce", Plinker: "Lob", Galloper: "Charge", Flailer: "Frenzy", Muddler: "Spellcraft", Skulker: "Backstab" };

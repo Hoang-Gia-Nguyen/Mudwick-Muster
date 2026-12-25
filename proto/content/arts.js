@@ -158,8 +158,8 @@ art("hem",["Quick Stitch","Khâu Vội",4,"slash","weak ward mend","aim@1-2 hit6
 art("paws",["Light Fingers","Nhón Tay",4,"shuffle","fast@1-3 behind hit100 siphon","frail@1-3 behind finish100"],
   ["Everything Must Go","Dọn Sạch Túi","shuffle","enemies siphon; frail hit320"],
   ["Soft Landing","Tiếp Đất Êm","stalk 1,2 acting isolated"],["Nine Lives","Chín Mạng","hitrun 2,1 lowestHp nearest"]);
-art("bloom",["Get Well Soon","Chóng Khỏe Nhé",4,"sparkle","team soothe","aim@2-4 hit70; weak heal"],
-  ["Bouquet Toss","Tung Hoa Cưới","sparkle","team cure35 haste"],
+art("bloom",["Get Well Soon","Chóng Khỏe Nhé",5,"sparkle","team soothe","aim@2-4 hit70; weak heal"],
+  ["Bouquet Toss","Tung Hoa Cưới","sparkle","team cure25 haste"],
   ["Flower Bed","Luống Hoa","kite 0,1 byLeader nearest"],["Thorny Reply","Lời Đáp Có Gai","hold 1,0 highestPower nearest"]);
 art("shard",["Refraction","Khúc Xạ",4,"hex","self ward; near@1-2 dazzle","line hit90 dazzle"],
   ["Window Display","Tủ Kính Trưng Bày","sparkle","near@1-3 slam30; self ward ward; others echoBuff"],
@@ -190,7 +190,7 @@ art("scale",["Precise Measure","Đo Cho Chuẩn",4,"jab","tough@1-3 hit130 mark"
 art("mask",["House Call","Khám Tại Nhà",4,"slash","weak mend clean rewind","aim@1-2 punish80; weak mend"],
   ["Strict Quarantine","Cách Ly Nghiêm Ngặt","scream","team cure30 clean; near hit150 launch"],
   ["Bedside Manner","Ân Cần Bên Giường","hitrun 1,0 byLeader lowestHp"],["Second Opinion","Khám Lại Lần Hai","stalk 1,1 afflicted nearest"]);
-art("cog",["Wind Up","Lên Dây Cót",4,"bash","self ward boost","aim@1-1 hit100; others rewind"],
+art("cog",["Wind Up","Lên Dây Cót",4,"bash","self ward boost; front hit70 slow","aim@1-1 hit110; others rewind"],
   ["All Gears","Chạy Hết Công Suất","bash","team rewind relaySmall; self ward ward taunt"],
   ["Idle Mode","Chế Độ Chờ","hold 2,0 sameRow nearest"],["Overclock","Quá Tải","rush 2,1 acting nearest"]);
 art("sand",["Borrowed Time","Giờ Đi Vay",4,"hex","slowest boost rewind","fast@1-4 siphon slow"],
@@ -213,11 +213,11 @@ art("honey",["Royal Jelly","Sữa Ong Chúa",4,"sparkle","weak heal empower","ai
 art("hop",["Royal Splash","Cú Tõm Hoàng Gia",4,"duck","aim@1-4 dash push slow","near@1-2 launch root"],
   ["Long Live the Pond","Cái Ao Muôn Năm","duck","self leap taunt ward; adjacent hit150 stun"],
   ["Lily Pad","Lá Súng","hitrun 1,0 backMost nearest"],["Royal Decree","Chiếu Chỉ","rush 2,0 nearest highestPower"]);
-art("wing",["Stoop","Bổ Nhào",4,"slash","far@2-5 hit130","aim@2-4 hit100 mark"],
-  ["The Hawk Has Questions","Chim Ưng Có Câu Hỏi","slash","far hit260 mark; strong hit220"],
+art("wing",["Stoop","Bổ Nhào",4,"slash","far@2-5 hit115","aim@2-4 hit85 mark"],
+  ["The Hawk Has Questions","Chim Ưng Có Câu Hỏi","slash","far hit230 mark; strong hit190"],
   ["High Perch","Đậu Trên Cao","kite 0,1 backMost lowestHp"],["Low Pass","Lượn Thấp","hold 1,2 isolated lowestHp"]);
-art("snow",["Cold Snap","Rét Đột Ngột",4,"hex","aim@1-4 slow siphon","line hit50 slow"],
-  ["Frozen Invoice","Hóa Đơn Đóng Băng","hex","enemies hit90 slow delay; fast stun"],
+art("snow",["Cold Snap","Rét Đột Ngột",5,"hex","aim@1-4 slow siphon","line hit50 slow"],
+  ["Frozen Invoice","Hóa Đơn Đóng Băng","hex","enemies hit90; fast stun slow"],
   ["First Frost","Sương Đầu Mùa","kite 0,2 acting frontMost"],["Black Ice","Băng Trơn","hold 1,1 sameRow acting"]);
 art("jack",["Scare Tactics","Hù Một Cái",4,"scream","self taunt; front dazzle weaken","front lucky110"],
   ["Harvest Home","Mùa Gặt","ember","adjacent drain230 dazzle"],
@@ -230,7 +230,7 @@ art("cliff",["Rope Swing","Đu Dây",4,"slash","aim@1-4 dash hit140","frail@1-4 
   ["Base Camp","Trại Dưới Chân Núi","hitrun 1,1 healthiest nearest"],["Free Climb","Leo Không Dây","rush 2,1 lowestHpPct backMost"]);
 
 // ---------- Palace Guard ----------
-art("roar",["Licensed Roar","Gầm Có Giấy Phép",4,"scream","self taunt; adjacent hit60 weaken","line push weaken"],
+art("roar",["Licensed Roar","Gầm Có Giấy Phép",4,"scream","self taunt; adjacent hit90 weaken","line hit60 weaken"],
   ["Emergency Roar","Gầm Khẩn Cấp","scream","enemies hit80 weaken push; team empower"],
   ["State Portrait","Chân Dung Hoàng Gia","hold 2,1 highestPower byLeader"],["Loose Lion","Sư Tử Sổng Chuồng","rush 2,1 highestPower lowestHp"]);
 art("dawn",["First Cut","Nhát Kiếm Đầu Tiên",4,"slash","strong@1-2 hit140; self ward","aim@1-2 finish120"],

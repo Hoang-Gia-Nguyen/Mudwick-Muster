@@ -1,4 +1,4 @@
-import { flourish, signatures, signatureOf, splash, lookOf, advancedArt } from "./ultimate.js";
+import { flourish, shapes, signatures, signatureOf, splash, lookOf, advancedArt } from "./ultimate.js";
 import { icon } from "./icons.js";
 // 2.5D battle stage: projected 6x3 field, chibi sprites, turn camera, banner, ultimate cut-ins, replay of the sim's event log.
 import { CLASSES, STATUS, CHARACTERS, FOES } from "./data.js";
@@ -102,7 +102,7 @@ export function fitStage(box) { const st = box.querySelector(".stage"), f = () =
 
 // ---- replay ----
 // Pauses at 1x, in milliseconds: before an action and after it. Walking is brisk, blows get room.
-const PACE={move:[190,340],wait:[190,340],skip:[380,420],attack:[430,330],skill:[480,400],ult:[480,420]};
+const PACE={move:[190,340],wait:[190,340],skip:[380,420],attack:[430,330],skill:[480,400],ult:[260,620]};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 export class Replay {
   constructor(app) { Object.assign(this, { app, speed: 1, paused: false, cancel: false, skipCut: false, seenCut:new Set() }); }
@@ -184,19 +184,62 @@ export class Replay {
       [{translate:"0 0"},{translate:"0 -46px",rotate:"-7deg"},{translate:"0 0",scale:"1.08 .9"},{translate:"0 -30px",rotate:"7deg"},{translate:"0 0"}],{duration:820,delay:i*110,iterations:2,easing:"ease-in-out"});
     await sleep(1900/this.speed);
   }
+  // The field scene of an ultimate: lights down, power up, one great blow, and a tally of what it did.
+  async unleash(fx, fr, actor, hit) {
+    const effect=fr.fx[0], stage=document.getElementById("stage"), [tint]=signatureOf(actor.key,actor.branchIndex).slice(2);
+    const at=([c,r])=>project(c,r), from=at(effect.from), dir=actor.side?-1:1, foes=[], allies=[];
+    effect.to.forEach((tile,i)=>(effect.sides[i]===actor.side?allies:foes).push(at(tile)));
+    const el=document.getElementById("u-"+actor.id), figure=el?.querySelector(".fig");
+    stage?.style.setProperty("--ult","#"+tint); stage?.classList.add("unleashed"); el?.classList.add("caster");
+    this.setCam(1,SW/2,SH/2); this.pose(actor.id,actor.key,"wind"); sfx("charge");
+    const motion=this.reduced||!figure?null:figure.animate([
+      {translate:"0",scale:"1"},{offset:.3,translate:"0 6px",scale:"1.12 .9"},{offset:.5,translate:`${dir*10}px -34px`,scale:"1.2"},
+      {offset:.58,translate:`${dir*30}px -8px`,scale:"1.26 1.12",rotate:`${dir*8}deg`},{translate:"0",scale:"1",rotate:"0deg"}],{duration:1000,easing:"linear"});
+    motion?.pause();
+    await fx.ultimate({key:actor.key,branch:actor.branchIndex,from,foes,allies,dir},this,
+      ()=>{this.pose(actor.id,actor.key,"strike");sfx("swing");},()=>{hit(); this.quake(stage); if(fr.pops) this.tally(stage,fr);},motion);
+    motion?.cancel(); this.pose(actor.id,actor.key,"idle");
+    stage?.classList.remove("unleashed"); el?.classList.remove("caster");
+  }
+  quake(stage) {
+    if(!stage || this.reduced || !this.speed) return;
+    const flash=document.createElement("div"); flash.className="ultflash"; stage.append(flash); setTimeout(()=>flash.remove(),420/this.speed);
+    if(!this.settings.camera) return;
+    const jolt=[[0,0],[-15,9],[13,-11],[-10,-7],[9,8],[-5,4],[3,-2],[0,0]].map(([x,y])=>({translate:`${x}px ${y}px`}));
+    document.getElementById("cam")?.animate(jolt,{duration:520/this.speed,easing:"ease-out"});
+  }
+  // The sum of the damage and healing, so the weight of the move is plain at a glance.
+  tally(stage, fr) {
+    if(!stage || !this.speed) return;
+    const sum=kind=>fr.pops.filter(p=>p.kind===kind).reduce((n,p)=>n+Math.abs(parseInt(p.text))||n,0), dealt=sum("dmg"), healed=sum("heal");
+    if(!dealt && !healed) return;
+    const vi=this.settings.lang==="vi", box=document.createElement("div"); box.className="tally"; box.setAttribute("aria-hidden","true");
+    box.innerHTML=(dealt?`<b>${dealt}</b><span>${vi?"sát thương":"damage"}</span>`:"")+(healed?`<b class="good">+${healed}</b><span>${vi?"máu":"HP"}</span>`:"");
+    stage.append(box); setTimeout(()=>box.remove(),1500/this.speed);
+  }
+  // The preview on the setup screen: the same scene against whoever stands there, with nobody hurt.
+  async showcase(ult, units, caster) {
+    await this.cutIn(ult,"full");
+    const canvas=document.getElementById("fxc"); if(!canvas || this.cancel) return;
+    const others=units.filter(u=>u!==caster), foes=others.filter(u=>u.side!==caster.side), helps=!ult.rules || ult.rules.some(r=>["team","others"].includes(r.who));
+    const helpOnly=ult.id==="ballad" || ult.rules?.every(r=>["team","others","self"].includes(r.who)), to=[...(helpOnly?[]:foes),...(helps && ult.id!=="pebbles"?others.filter(u=>u.side===caster.side):[])];
+    await this.unleash(createFx(canvas,()=>[0,0],this.reduced),{fx:[{from:[caster.col,caster.row],to:to.map(u=>[u.col,u.row]),sides:to.map(u=>u.side)}]},caster,()=>{});
+  }
   async cutIn(ult, mode) {
     const el = document.getElementById("cutin"); if (!el || mode === "off" || this.speed === 0) return;
     const short = mode==="short" || (mode==="first" && this.seenCut.has(ult.key));
     this.seenCut.add(ult.key);
-    const duration=(short?850:2150)/(this.speed || 1);
+    const duration=(short?800:2000)/(this.speed || 1);
     const enemy=ult.side===1;
     sfx("ult");
     const [motion,,color]=signatureOf(ult.key,ult.branchIndex);
     el.style.setProperty("--light","#"+color);
     el.style.setProperty("--length",duration+"ms");
-    el.innerHTML=`<div class="burst-art ${lookOf(ult.key)!==ult.key?"printed":""}"><img src="${splash(ult.key,ult.branchIndex)}" alt="${ult.who}"></div>
+    el.innerHTML=`<div class="echo-art" style="background-image:url('${splash(ult.key,ult.branchIndex)}')"></div><div class="speed" aria-hidden="true"></div>
+      <svg class="crest" viewBox="-13 -13 26 26" aria-hidden="true"><path d="${shapes[signatureOf(ult.key,ult.branchIndex)[1]]}"/></svg>
+      <div class="burst-art ${lookOf(ult.key)!==ult.key?"printed":""}"><img src="${splash(ult.key,ult.branchIndex)}" alt="${ult.who}"></div><div class="edge" aria-hidden="true"></div>
       <canvas width="1000" height="520" aria-hidden="true"></canvas>
-      <div class="legend"><span>${ult.who}</span><strong>${ult.name}</strong>${ult.branch?`<em class="rank">♛ ${ult.branch[this.settings.lang==="vi"?1:0]}</em>`:""}<div>${kw(this.settings.lang==="vi" && ult.vi || ult.text)}</div></div>
+      <div class="legend"><span>${ult.who}</span><strong>${ult.name.split(" ").map((w,i)=>`<i style="--i:${i}">${w}</i>`).join(" ")}</strong>${ult.branch?`<em class="rank">♛ ${ult.branch[this.settings.lang==="vi"?1:0]}</em>`:""}<div>${kw(this.settings.lang==="vi" ? ult.vi ?? WORDS[ult.text] ?? ult.text : ult.text)}</div></div>
       <span class="dismiss">${this.settings.lang==="vi"?"Chạm để bỏ qua":"Tap to skip"}</span>`;
     el.className=`cutin on ${enemy?"enemy":"ally"} ${motion} ${this.reduced?"rm":""}`;
     const paint=this.reduced?null:flourish(el.querySelector("canvas"),ult.key,ult.branchIndex);
@@ -244,7 +287,7 @@ export class Replay {
         ctx.onFrame?.(fr);
         if(!this.speed) return;
         const wards=fr.pops.some(p=>p.text==="Ward"||p.text==="Warded!"), good=fr.pops.some(p=>["Haste","Empower","Soothe"].includes(p.text));
-        if(fr.hurt.length) sfx(fr.kind==="ult"?"heavy":"hit");
+        if(fr.kind==="ult") sfx("boom"); else if(fr.hurt.length) sfx("hit");
         if(wards) sfx("ward"); else if(good) sfx("magic"); else if(!fr.hurt.length && fr.pops.length) sfx("curse");
         if(fr.pops.some(p=>p.kind==="heal")) sfx("heal");
         const fallen=fr.units.filter(u=>!u.alive && !down.has(u.id));
@@ -263,15 +306,18 @@ export class Replay {
             ],{duration:350/this.speed,easing:"ease-out"});
           }
         }
+        const stacked={}; // several notes over one head sit above each other
         for(const pop of fr.pops){
+          const nth=stacked[pop.id]=(stacked[pop.id]??-1)+1, big=fr.kind==="ult";
           const s=fr.units.find(x=>x.id===pop.id), pr=project(s.col,s.row);
           const label=document.createElement("div");
-          label.className="pop "+pop.kind;label.textContent=pop.kind==="calling"?byId[pop.id].branch.name[vi?1:0]:word(pop.text);
-          label.style.left=pr.x+"px";label.style.top=pr.y-(pop.kind==="calling"?178:104)*pr.s+"px";
-          field.appendChild(label);setTimeout(()=>label.remove(),1100);
+          label.className="pop "+pop.kind+(fr.kind==="ult"?" mighty":"");label.textContent=pop.kind==="calling"?byId[pop.id].branch.name[vi?1:0]:word(pop.text);
+          label.style.left=pr.x+"px";label.style.top=pr.y-(pop.kind==="calling"?178:104)*pr.s-(big?nth*(pop.kind==="dmg"?44:27):0)+"px";
+          field.appendChild(label);setTimeout(()=>label.remove(),big?1500:1100);
         }
       };
-      if(actor && fr.fx.length){
+      if(actor && fr.kind==="ult" && fr.fx.length) await this.unleash(fx,fr,actor,hit);
+      else if(actor && fr.fx.length){
         const effect=fr.fx[0], tgt=effect.to[0];
         const origin=project(...effect.from), dest=tgt?project(...tgt):origin;
         const dx=dest.x-origin.x, dy=dest.y-origin.y;

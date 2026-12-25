@@ -45,3 +45,20 @@ test("Both skills and the ultimate come up in real battles and keep the numbers 
     assert.ok(skill>4 && ult>1,`${id}/${styleIndex}: ${skill} skills, ${ult} ultimates`);
   }
 });
+
+test("every ultimate has its own scene and symbol on the field", async () => {
+  const {scenes,shapes,signatures}=await import("../proto/ultimate.js"), {drawUltimate}=await import("../proto/spectacle.js"), seen=new Map();
+  globalThis.Path2D??=class {};
+  const c=new Proxy({},{get:(o,k)=>k in o?o[k]:()=>({addColorStop(){}}),set:(o,k,v)=>{o[k]=v; return true;}}), at=(x,y)=>({x,y,s:1});
+  for(const [key,[,symbol]] of Object.entries(signatures)) {
+    assert.ok(scenes[key],key+" has no scene"); assert.ok(shapes[symbol],key+" has no symbol");
+    const look=scenes[key]+" "+symbol; assert.ok(!seen.has(look),`${key} and ${seen.get(look)} look the same`); seen.set(look,key);
+    for(let t=0;t<=1;t+=.05) drawUltimate(c,1000,520,{key,from:at(200,300),foes:[at(700,300),at(800,400)],allies:[at(200,400)],dir:1},t);
+  }
+});
+test("an ultimate never misses, even at night", () => {
+  let n=0;
+  for(let seed=1;seed<60;seed++) for(const f of simulate(buildSetup([{key:"hilda",isMain:true,level:5},{key:"nell",level:5,col:0,row:0},{key:"reginald",level:5,col:2,row:0}],["troll","netter"],{lvl:6}),{seed,night:true}).frames)
+    if(f.kind==="ult") { n++; assert.ok(!f.pops.some(p=>p.text==="Miss")); }
+  assert.ok(n>20);
+});

@@ -121,6 +121,12 @@ Two heroes who are both standing at the end of a won battle gain a shared win (`
 
 Talks and habits are in `content/story/bonds.js`: 10 written for pairs of founders and 28 by trade, so any two heroes have one. Add a talk for an exact pair to `PAIRS` with the hero ids as its key. The battle reads `opts.habits` in `sim.js`. Run `node tests/bonds-browser.mjs` for the whole path at three widths.
 
+## Ultimate scenes
+
+After the cut-in, `Replay.unleash` in `stage.js` darkens the field and `spectacle.js` plays one of nine scenes (breath, meteor, tide, slash, vortex, pillar, stamp, storm, rain). `scenes` in `ultimate.js` gives each caster a scene; no two casters may share both scene and symbol. Everything is drawn in code. The scene runs with the cut-in setting off too. Reduced motion skips the drawing, flash and shake. The preview button on the setup screen plays the same scene and changes nothing.
+
+An ultimate never misses. The party starts each battle with 30 gauge, and every foe has 25% more HP than its sheet (`GRIT` in `sim.js`) to balance the stronger ultimates.
+
 ## Playing on another device
 
 Settings has **Play on another device**. It turns the whole save into a text code (`engine/transfer.js`: JSON, gzip, base64url and a checksum, usually a few thousand characters) that can be copied or saved as a file. Nothing is uploaded. On the other device the player pastes the code or opens the file, compares both saves, then confirms. A new player also finds this on the title screen.

@@ -138,7 +138,7 @@ function artReady(ctx,u,rules) {
   const [first]=rules;
   return artTargets(ctx,u,first,artAim(ctx,u,rules)).some(t=>first.actions.some(({name})=>{
     if(HITS.includes(name)) return true;
-    if(name==="heal" || name==="mend") return t.hp<t.maxHp*.85;
+    if(name==="heal" || name==="mend" || name==="cure") return t.hp<t.maxHp*.85;
     if(name==="clean") return harm(t)>0;
     if(name==="pay") return u.hp>u.maxHp*.3;
     if(STATUS[name]) return !has(t,name) && !t.immune.includes(name);
@@ -164,6 +164,7 @@ function artEffect(ctx,u,t,{name,n},move) {
     case "behind": if(!behind(u,t) || md(u,t)>1) sidle(ctx,u,t,[[d,0],[0,1],[0,-1]]); return;
     case "hook": if(md(u,t)>1) sidle(ctx,t,u,[[d,0],[0,1],[0,-1],[-d,0]]); return;
     case "mend": return heal(ctx,t,Math.round(t.maxHp*.1));
+    case "cure": return heal(ctx,t,Math.round(t.maxHp*m));
     case "pay": { const cost=Math.min(t.hp-1,Math.round(t.hp*.1)); if(cost>0) { t.hp-=cost; ctx.pop(t,"-"+cost,"dmg"); } return; }
     case "prolong": for(const k of Object.keys(t.st)) if(["control","debuff"].includes(STATUS[k].kind) && k!=="taunt" && !STATUS[k].hard) t.st[k].dur=Math.min(6,t.st[k].dur+2); return;
     case "spread": for(const x of A(ctx,t).filter(x=>x!==t && md(x,t)===1)) for(const k of Object.keys(t.st))
@@ -181,18 +182,18 @@ function runArt(ctx,u,rules,move) {
     }
     return rolled.get(t);
   };
-  const from=[u.col,u.row], seen=[];
+  const from=[u.col,u.row], seen=[], sides=[];
   for(const rule of rules) {
     if(!u.alive) break;
     const targets=artTargets(ctx,u,rule,aim).filter(lands);
-    for(const t of targets) if(!shown.has(t)) { shown.add(t); seen.push([t.col,t.row]); }
+    for(const t of targets) if(!shown.has(t)) { shown.add(t); seen.push([t.col,t.row]); sides.push(t.side); }
     for(const action of rule.actions) {
       if(action.name==="scramble") {
         const tiles=targets.map(t=>[t.col,t.row]); targets.forEach((t,i)=>{ [t.col,t.row]=tiles[(i+1)%tiles.length]; });
       } else for(const t of targets) if(t.alive && u.alive) artEffect(ctx,u,t,action,move);
     }
   }
-  if(seen.length) ctx.fx.push({recipe:move.fx,from,to:seen});
+  if(seen.length) ctx.fx.push({recipe:move.fx,from,to:seen,sides});
 }
 function invokeCalling(ctx,u,kind){
   if(!u.branch||!u.alive)return;
@@ -214,13 +215,16 @@ function invokeCalling(ctx,u,kind){
 
 
 // party: [{key,col,row,styleIndex,level,hpPct,isMain}] ; foes: [foeId], opts: {lvl}
+// Foes are this much tougher than their sheet says, to stand up to full-strength ultimates.
+const GRIT = 1.25;
 export function buildSetup(party, foeIds, opts = {}) {
   const units = [];
   party.forEach((p, i) => {
     const d = CHARACTERS[p.key], s = d.styles[p.styleIndex ?? 0];
     const unit = makeUnit("p" + i, 0, d, p.col ?? s.home[0], p.row ?? s.home[1], s, { key: p.key, level: p.level, hpPct: p.hpPct, isMain: p.isMain, relics: opts.relics});
+    unit.gauge=30; // so that most fights see at least one ultimate
     const branch=branchOf(p.key,d.cls,p.branch);
-    if(branch) Object.assign(unit,{branch,branchIndex:p.branch,gauge:branch.gauge});
+    if(branch) Object.assign(unit,{branch,branchIndex:p.branch,gauge:unit.gauge+branch.gauge});
     units.push(unit);
   });
   const used = new Set();
@@ -228,7 +232,7 @@ export function buildSetup(party, foeIds, opts = {}) {
     const d = FOES[k]; let [c, r] = d.home, guard = 0;
     while (used.has(c + "," + r) && guard++ < 20) { r = (r + 1) % ROWS; if (r === 0) c = c === 5 ? 3 : c + 1; }
     used.add(c + "," + r);
-    units.push(makeUnit("e" + i, 1, { ...d, hp: Math.round(d.hp * (opts.foeHp ?? 1)) }, c, r, { move: d.move, home: [c, r], prio: d.prio, variant: "a" }, { key: k, level: opts.lvl ?? 1 }));
+    units.push(makeUnit("e" + i, 1, { ...d, hp: Math.round(d.hp * GRIT * (opts.foeHp ?? 1)) }, c, r, { move: d.move, home: [c, r], prio: d.prio, variant: "a" }, { key: k, level: opts.lvl ?? 1 }));
   });
   return { units, opts };
 }
@@ -324,7 +328,7 @@ function tick(t) {
 function hitChance(u, isSkill, night) {
   let c = 100; if (night && isSkill && !u.nightSight && !u.lantern) c -= 30; if (has(u, "dazzle")) c -= 30; return Math.max(30, c);
 }
-function rollHit(ctx, u, chance) { if (chance >= 100) return true; return (hash(ctx.seed, ctx.rolls++) % 100) < chance; }
+function rollHit(ctx, u, chance) { if (chance >= 100 || ctx.unleashed) return true; return (hash(ctx.seed, ctx.rolls++) % 100) < chance; }
 function behind(a, t) { return t.side === 1 ? a.col > t.col : a.col < t.col; }
 function damage(ctx, u, t, mult, o = {}) {
   if (!t.alive) return 0;
@@ -404,7 +408,7 @@ function bestBurstCenter(ctx, u, lo, hi) {
   for (const f of foes) { if (!inRange(u, f, lo, hi)) continue; const hits = foes.filter(x => md(x, f) <= 1); if (!best || hits.length > best.hits.length || (hits.length === best.hits.length && f.hp < best.c.hp)) best = { c: f, hits }; }
   return best;
 }
-const fx = (ctx, recipe, u, targets) => ctx.fx.push({ recipe, from: [u.col, u.row], to: targets.map(t => [t.col, t.row]) });
+const fx = (ctx, recipe, u, targets) => ctx.fx.push({ recipe, from: [u.col, u.row], to: targets.map(t => [t.col, t.row]), sides: targets.map(t => t.side) });
 function strike(ctx, u, t, mult, label, isSkill, o = {}) { // one hit with a hit roll; returns damage or -1 on miss
   const ch = hitChance(u, isSkill, ctx.opts.night);
   if (!rollHit(ctx, u, ch)) { ctx.pop(t, "Miss"); ctx.log(`${u.name}'s ${label} misses ${t.name} (${ch}% to hit).`); return -1; }
@@ -471,22 +475,22 @@ const SKILLS = {
   braceup(ctx, u) { applyStatus(ctx, u, u, "ward"); fx(ctx, "shield", u, [u]); ctx.log(`${u.name} braces.`); return true; },
 };
 const ULTS = {
-  pleasedont: { ok: (c, u) => F(c, u).some(f => f.row === u.row && md(u, f) <= 3), run(ctx, u) {
-    const t = F(ctx, u).filter(f => f.row === u.row && md(u, f) <= 3); fx(ctx, "scream", u, t); ctx.log(`${u.name}: "PLEASE DON'T."`);
-    t.forEach(f => { applyStatus(ctx, u, f, "stun"); pushBack(ctx, u, f); }); } },
+  pleasedont: { ok: (c, u) => F(c, u).some(f => f.row === u.row), run(ctx, u) {
+    const t = F(ctx, u).filter(f => f.row === u.row); fx(ctx, "scream", u, t); ctx.log(`${u.name}: "PLEASE DON'T."`);
+    t.forEach(f => { if (strike(ctx, u, f, 1.6, "Please Don't", true) < 0 || !f.alive) return; applyStatus(ctx, u, f, "stun"); pushBack(ctx, u, f); }); } },
   typo: { ok: (c, u) => F(c, u).filter(f => md(u, f) <= 4).length >= 2, run(ctx, u) {
     const f = F(ctx, u).filter(x => md(u, x) <= 4); let best = [f[0], f[1]];
     for (const a of f) for (const b of f) if (a.id < b.id && md(a, b) > md(best[0], best[1])) best = [a, b];
     const [a, b] = best; fx(ctx, "typo", u, [a, b]); ctx.log(`${u.name} casts Grand Typo: ${a.name} and ${b.name} trade places.`);
-    [a.col, b.col] = [b.col, a.col]; [a.row, b.row] = [b.row, a.row]; applyStatus(ctx, u, a, "mark"); applyStatus(ctx, u, b, "mark"); } },
-  ballad: { ok: (c, u) => F(c, u).length > 0, run(ctx, u) { const a = A(ctx, u); a.forEach(x => applyStatus(ctx, u, x, "empower")); fx(ctx, "sparkle", u, a); ctx.log(`${u.name} performs Epic Ballad for the whole party.`); } },
+    [a.col, b.col] = [b.col, a.col]; [a.row, b.row] = [b.row, a.row]; for (const f of [a, b]) { applyStatus(ctx, u, f, "mark"); strike(ctx, u, f, 1.3, "Grand Typo", true); } } },
+  ballad: { ok: (c, u) => F(c, u).length > 0, run(ctx, u) { const a = A(ctx, u); a.forEach(x => { applyStatus(ctx, u, x, "empower"); applyStatus(ctx, u, x, "haste"); if (x !== u) x.charge += 35; }); fx(ctx, "sparkle", u, a); ctx.log(`${u.name} performs Epic Ballad for the whole party.`); } },
   personhood: { ok: (c, u) => F(c, u).some(f => md(u, f) <= 3), run(ctx, u) {
     const t = F(ctx, u).filter(f => md(u, f) <= 3); fx(ctx, "typo", u, t); ctx.log(`${u.name} does a very convincing impression of everyone.`);
-    t.forEach(f => { if (strike(ctx, u, f, 1.5, "Personhood", true) > 0) applyStatus(ctx, u, f, "weaken"); }); } },
+    t.forEach(f => { if (strike(ctx, u, f, 2.1, "Personhood", true) > 0) applyStatus(ctx, u, f, "weaken"); }); } },
   dragon: { ok: (c, u) => F(c, u).some(f => md(u, f) <= 3), run(ctx, u) {
     const c = pickFoe(ctx, u, 1, 3), hits = F(ctx, u).filter(f => f.row === c.row || f.col === c.col);
-    fx(ctx, "dragon", u, hits); ctx.log(`${u.name} has a Dragon Moment!`); hits.forEach(f => strike(ctx, u, f, 1.8, "Dragon Moment", true)); } },
-  pebbles: { ok: (c, u) => !!bestBurstCenter(c, u, 1, 4), run(ctx, u) { const b = bestBurstCenter(ctx, u, 1, 4); fx(ctx, "coins", u, b.hits); ctx.log(`${u.name} unleashes Pebble Storm.`); b.hits.forEach(f => strike(ctx, u, f, 1.3, "Pebble Storm", true)); } },
+    fx(ctx, "dragon", u, hits); ctx.log(`${u.name} has a Dragon Moment!`); hits.forEach(f => strike(ctx, u, f, 2.6, "Dragon Moment", true)); } },
+  pebbles: { ok: (c, u) => !!bestBurstCenter(c, u, 1, 4), run(ctx, u) { const b = bestBurstCenter(ctx, u, 1, 4); fx(ctx, "coins", u, b.hits); ctx.log(`${u.name} unleashes Pebble Storm.`); b.hits.forEach(f => strike(ctx, u, f, 2.0, "Pebble Storm", true)); } },
   panic: { ok: (c, u) => F(c, u).some(f => md(u, f) === 1), run(ctx, u) { const t = F(ctx, u).filter(f => md(u, f) === 1); fx(ctx, "scream", u, t); ctx.log(`${u.name} panics loudly.`); t.forEach(f => applyStatus(ctx, u, f, "weaken")); } },
   overdue: { ok: (c, u) => F(c, u).some(f => md(u, f) <= 4), run(ctx, u) {
     const t = F(ctx, u).filter(f => md(u, f) <= 4); fx(ctx, "typo", u, t); ctx.log(`${u.name} stamps everyone OVERDUE.`); t.forEach(f => { if (strike(ctx, u, f, 1.1, "Long Overdue", true) > 0) applyStatus(ctx, u, f, "silence"); }); } },
@@ -590,7 +594,7 @@ export function simulate(setup, o = {}) {
       const cands = shapeTargets(units, u, u.attack), pick = pickTarget(units, u, cands);
       if (readyUltimate(ctx,u)) {
         const pending = { name: u.ult.name, text: u.ult.text, vi: u.ult.vi, band: u.ult.band ?? "#e0304a", key: u.key, side: u.side, face: u.face, who: u.name };
-        u.gauge = 0; u.ucd = u.ult.cd; if (u.ult.rules) { ctx.log(`${u.name} unleashes ${u.ult.name}.`); runArt(ctx, u, u.ult.rules, u.ult); } else ULTS[u.ult.id].run(ctx, u); kind = "ult"; ctx.ultInfo = pending;
+        u.gauge = 0; u.ucd = u.ult.cd; ctx.unleashed = true; /* an ultimate never misses */ if (u.ult.rules) { ctx.log(`${u.name} unleashes ${u.ult.name}.`); runArt(ctx, u, u.ult.rules, u.ult); } else ULTS[u.ult.id].run(ctx, u); ctx.unleashed = false; kind = "ult"; ctx.ultInfo = pending;
         habit(ctx, u, "relay", (mate, close) => { mate.gauge += close ? 60 : 35; ctx.pop(mate, "Passed on"); ctx.log(`${u.name} passes the energy on to ${mate.name}.`); });
         if (owns(ctx, u, "ticket")) { u.charge += 60; applyStatus(ctx, null, u, "haste"); }
         if (u.branch) {

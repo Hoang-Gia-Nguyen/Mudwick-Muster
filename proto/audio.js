@@ -148,6 +148,8 @@ const SOUNDS={
   ko:t=>{tone(fxBus,t,520,.55,{type:"square",gain:.08,to:75,cut:1600});},
   ult:t=>{hiss(fxBus,t,.85,{gain:.24,from:260,to:6500,q:.8,attack:.6});tone(fxBus,t,110,.8,{type:"sawtooth",gain:.12,to:660,cut:2500,attack:.3});
     tone(fxBus,t+.78,65,1,{type:"sine",gain:.6,to:30});},
+  charge:t=>{hiss(fxBus,t,.7,{gain:.16,from:180,to:3800,q:1.2,attack:.55});tone(fxBus,t,82,.72,{type:"sawtooth",gain:.1,to:392,cut:1800,attack:.4});},
+  boom:t=>{tone(fxBus,t,150,1.1,{type:"sine",gain:.75,to:26});tone(fxBus,t,74,.7,{type:"square",gain:.16,to:28,cut:420});hiss(fxBus,t,.9,{gain:.42,from:3200,to:90,q:.4});hiss(fxBus,t+.12,1.1,{gain:.12,from:900,to:120,q:.5});},
   chest:()=>run([67,71,74,79,83],.07,.55,{gain:.13}),
   key:()=>run([91,98],.08,.3,{type:"sine",gain:.11}),
   alarm:t=>{for(const d of [0,.16])tone(fxBus,t+d,330,.14,{type:"sawtooth",gain:.13,cut:2200});tone(fxBus,t+.32,494,.4,{type:"sawtooth",gain:.14,cut:2600});},

@@ -975,7 +975,7 @@ document.addEventListener("click", e => {
       replay=new Replay(app);
       replay.settings=S.settings; replay.reduced=reduced;
       const caster=curSetup().units.find(u=>u.key===key);
-      replay.cutIn({...hero.ult,key,who:hero.name,branchIndex:caster.branchIndex,branch:caster.branch?.name},"full");
+      replay.showcase({...hero.ult,key,who:hero.name,branchIndex:caster.branchIndex,branch:caster.branch?.name},curSetup().units.map(u=>u.id===caster.id?caster:u),caster);
       break;
     }
     case "fight": sfx("alarm"); save(); ui.screen = "battle"; render(); break;

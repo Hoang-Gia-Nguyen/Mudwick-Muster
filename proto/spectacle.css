@@ -214,3 +214,48 @@ body .ledger button.strand{display:flex;align-items:center;gap:12px;width:100%;m
 .strand .next{font-size:15px;color:#cfe0e4}.strand .fill{margin-top:5px}
 .strand.pick{border-color:#ffd56a!important;box-shadow:0 0 0 1px #ffd56a}
 .strand.full{opacity:.75}
+
+/* Ultimates: the cut-in */
+.cutin.on{animation:ult-open var(--length) both;background:#060a16}
+.echo-art{position:absolute;inset:-12%;background-size:cover;background-position:50% 30%;filter:blur(14px) saturate(1.5) brightness(.5);animation:ult-drift var(--length) linear both}
+.cutin.enemy .echo-art{scale:-1 1}
+.speed{position:absolute;inset:-60%;opacity:.5;background:repeating-conic-gradient(from 0deg at 42% 50%,transparent 0 2.2deg,color-mix(in srgb,var(--light) 85%,white) 2.6deg 3deg,transparent 3.4deg 7deg);
+  mask:radial-gradient(ellipse at 42% 50%,transparent 17%,#000 46%);-webkit-mask:radial-gradient(ellipse at 42% 50%,transparent 17%,#000 46%);animation:ult-spin .5s steps(5) infinite}
+.cutin.enemy .speed{scale:-1 1}
+.crest{position:absolute;right:-4%;top:50%;height:150%;translate:0 -50%;fill:color-mix(in srgb,var(--light) 22%,transparent);stroke:var(--light);stroke-width:.35;opacity:.55;animation:ult-crest var(--length) both}
+.cutin.enemy .crest{right:auto;left:-4%}
+.cutin.on .burst-art{animation:ult-art var(--length) cubic-bezier(.15,.9,.25,1) both}
+.cutin.on .edge{position:absolute;inset:0 43% 0 0;clip-path:polygon(100% 0,102% 0,79.4% 100%,77% 100%);background:linear-gradient(#fff,var(--light));animation:ult-art var(--length) cubic-bezier(.15,.9,.25,1) both}
+.cutin.enemy .edge{inset:0 0 0 43%;scale:-1 1}
+.cutin.on .legend{animation:ult-out var(--length) both}
+.cutin.on .legend>span{display:inline-block;padding:.1em .7em;background:var(--light);color:#0a0f1e;text-shadow:none;font-weight:900;transform:skewX(-12deg)}
+.cutin.on strong{font-size:clamp(25px,7.4cqw,84px);text-shadow:0 .05em 0 #000,0 0 .5em var(--light)}
+.cutin.on strong i{display:inline-block;animation:ult-word calc(var(--length)*.17) cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--length)*(.13 + var(--i)*.045))}
+.cutin.on .legend>div{background:#060a16b8;padding:.35em .6em;border-left:3px solid var(--light)}
+@keyframes ult-open{0%{clip-path:polygon(0 50%,100% 50%,100% 50%,0 50%);filter:brightness(3)}7%{clip-path:polygon(0 40%,100% 34%,100% 60%,0 66%)}13%{clip-path:polygon(0 39%,100% 33%,100% 61%,0 67%);filter:brightness(1)}19%,93%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);filter:brightness(1)}20%{filter:brightness(2.4)}26%{filter:brightness(1)}100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);filter:brightness(5)}}
+@keyframes ult-art{0%{transform:translateX(-30%) scale(1.5)}13%{transform:translateX(0) scale(1.42)}22%{transform:translateX(0) scale(1)}90%{transform:translateX(1.5%) scale(1.05)}100%{transform:translateX(6%) scale(1.5)}}
+@keyframes ult-drift{from{transform:translateX(5%) scale(1.1)}to{transform:translateX(-5%) scale(1.25)}}
+@keyframes ult-spin{to{transform:rotate(7deg)}}
+@keyframes ult-crest{0%,12%{opacity:0;transform:scale(2.4) rotate(-50deg)}26%{opacity:.6;transform:none}100%{opacity:.4;transform:scale(1.1) rotate(9deg)}}
+@keyframes ult-word{from{opacity:0;transform:scale(3.2) rotate(-7deg)}to{opacity:1;transform:none}}
+@keyframes ult-out{0%,93%{opacity:1}100%{opacity:0}}
+/* …and the field */
+.stage .bg,.stage .floor,.stage .tiles,.stage .u .fig,.stage .u .nm{transition:filter .22s,opacity .22s}
+.stage.unleashed .floor,.stage.unleashed .tiles,.stage.unleashed .bg{filter:brightness(.34) saturate(.7)}
+.stage.unleashed:not(#x){background-blend-mode:multiply;background-color:#4b5170}
+.stage.unleashed .u:not(.caster) .fig{filter:brightness(.72)}
+.stage.unleashed .u.caster .fig{filter:brightness(1.18) drop-shadow(0 0 9px var(--ult)) drop-shadow(0 0 22px var(--ult))}
+.stage.unleashed .u.caster{z-index:45!important}
+.stage.unleashed .nm,.stage.unleashed .sts{opacity:.25}
+.stage.unleashed .shout{visibility:hidden}
+.ultflash{position:absolute;inset:0;z-index:70;pointer-events:none;background:radial-gradient(circle,#fff,var(--ult));mix-blend-mode:screen;animation:ult-flash .42s ease-out both}
+@keyframes ult-flash{from{opacity:.85}to{opacity:0}}
+.stage .pop.dmg.mighty{font-size:54px;color:#fff3d6;-webkit-text-stroke:9px #4a060c;paint-order:stroke fill;text-shadow:0 4px 0 #4a060c;}
+.stage .pop.mighty{animation:pop-mighty 1.5s both}
+@keyframes pop-mighty{0%{opacity:0;scale:2.2}12%{opacity:1;scale:1}72%{opacity:1;margin-top:-12px}100%{opacity:0;margin-top:-44px}}
+.stage .pop.mighty:not(.dmg){-webkit-text-stroke:5px #10182b;paint-order:stroke fill}.pop.heal.mighty{font-size:36px}
+.tally{position:absolute;z-index:80;left:50%;bottom:3%;translate:-50% 0;display:flex;align-items:baseline;gap:.35em;white-space:nowrap;pointer-events:none;font:900 26px Muster,serif;color:#fff;text-shadow:0 3px 0 #000,0 0 14px var(--ult);animation:ult-tally 1.5s both}
+.tally b{font-size:76px;line-height:1;font-style:italic;color:#fff}.tally b.good{color:#a9ffc9}
+@keyframes ult-tally{0%{opacity:0;transform:scale(2.6) rotate(-5deg)}13%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+@media (prefers-reduced-motion:reduce){.speed,.ultflash{display:none}.tally,.cutin.on strong i{animation:none}}
+@container (max-width:550px){.cutin.on .legend{left:50%;width:48%}.cutin.on .legend>span{font-size:12px}}

@@ -27,7 +27,7 @@ export const KEYWORDS = {
   Flank: { g: "Battle", en: "Moves beside or behind the target, then attacks. Hits from behind do extra damage.", vi: `Vòng sang bên hoặc ra sau lưng mục tiêu rồi đánh. Đánh từ sau lưng thì đau hơn.` },
   Cooldown: { g: "Battle", en: "A number of the unit's own actions before it can be used again. Normal attacks have none.", vi: `Số lượt phải chờ trước khi dùng lại chiêu. Đánh thường thì không phải chờ.` },
   Gauge: { g: "Battle", en: "Fills from time, damage taken and damage dealt. An ultimate needs a full gauge and Cooldown 0.", vi: `Đầy dần theo thời gian, khi đánh trúng và khi bị đánh. Đầy thanh thì tung được tuyệt chiêu.` },
-  Ultimate: { g: "Battle", en: "Needs a full [[Gauge]] and no [[Cooldown]]. Starts on an opening cooldown.", vi: `Đòn mạnh nhất. Cần đầy [[Gauge]] và đã hết [[Cooldown]]. Đầu trận phải chờ vài lượt.` },
+  Ultimate: { g: "Battle", en: "Needs a full [[Gauge]] and no [[Cooldown]]. Never misses. Starts on an opening cooldown.", vi: `Đòn mạnh nhất, không bao giờ trượt. Cần đầy [[Gauge]] và đã hết [[Cooldown]]. Đầu trận phải chờ vài lượt.` },
   Scuffle: { g: "Battle", en: "Half damage against an adjacent enemy when no move into range is possible.", vi: `Không có chỗ để ra đòn đúng tầm thì đánh tạm kẻ sát bên, chỉ gây nửa sát thương.` },
   Exposed: { g: "Battle", en: "Standing on the other side of the field: takes 25% more damage.", vi: `Đang đứng bên nửa sân của đối phương: bị đánh đau hơn 25%.` },
   Tenacity: { g: "Battle", en: "After hard control ends: 2 actions where new hard control lasts half as long, and Stun cannot be applied.", vi: `Vừa thoát khống chế: trong 2 lượt không thể bị choáng lại, các kiểu khống chế khác chỉ kéo dài một nửa.` },

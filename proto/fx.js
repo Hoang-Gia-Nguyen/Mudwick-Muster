@@ -1,4 +1,5 @@
 // Code-driven effects: recipes are data (primitive + flavor + particles); one canvas layer plays them.
+import { drawUltimate, STRIKE } from "./spectacle.js";
 export const FLAVORS = {
   steel: ["#cfd8e3", "#6f8aa6"], hex: ["#c9a7ff", "#6a3fb5"], ink: ["#9aa0c8", "#2b2d55"], fire: ["#ffcf6b", "#e8532b"],
   duck: ["#fff07a", "#e6b800"], coin: ["#ffe27a", "#b8860b"], crumb: ["#fff1d0", "#c9a36b"], paper: ["#f4efe0", "#8c8266"],
@@ -169,5 +170,23 @@ export function createFx(canvas, centre, reduced = false) {
     if(!landed&&!replay.cancel) hit();
     c.clearRect(0,0,canvas.width,canvas.height);
   }
-  return {play};
+  // An ultimate gets the whole field and about twice the time. The blow freezes the picture for a moment.
+  async function ultimate(scene,replay,release,hit,motion) {
+    let age=0,last=performance.now(),released=false,hold=0;
+    while(replay.speed && !replay.cancel && age<1) {
+      const now=await new Promise(requestAnimationFrame), dt=Math.max(0,now-last); last=now;
+      if(replay.paused) continue;
+      if(hold>0) { hold-=dt*replay.speed; continue; }
+      const before=age;
+      age=clamp(age+dt*replay.speed/1900);
+      if(motion) motion.currentTime=Math.min(999,age<STRIKE?age/STRIKE*560:560+(age-STRIKE)/(1-STRIKE)*440);
+      if(!released && age>=.24) { release(); released=true; }
+      if(before<STRIKE && age>=STRIKE) { age=STRIKE+.001; hit(); hold=reduced?0:110; }
+      c.clearRect(0,0,canvas.width,canvas.height);
+      if(!reduced) drawUltimate(c,canvas.width,canvas.height,scene,age);
+    }
+    if(age<=STRIKE && !replay.cancel) hit();
+    c.clearRect(0,0,canvas.width,canvas.height);
+  }
+  return {play,ultimate};
 }

@@ -22,6 +22,7 @@ const moves={
   spread:["passes|pass its harmful effects to adjacent foes (except Stun)","lây hiệu ứng xấu cho địch đứng cạnh (trừ Choáng)"],
   prolong:["keeps|keep harmful effects for 2 more turns","mang hiệu ứng xấu lâu thêm 2 lượt"],
   mend:["heals|heal 10% of max HP","hồi 10% máu tối đa"],
+  cure:["heals|heal #% of max HP","hồi #% máu tối đa"],
   pay:["loses|lose 10% of current HP","mất 10% số máu đang có"]
 };
 const effectOf=action=>{ const [,name,n]=action.match(/^([a-zA-Z]+?)(\d*)$/); return {name,n:Number(n)}; };
@@ -87,160 +88,160 @@ export const NOTES={
 
 // ---------- Harbour Crew ----------
 art("nell",["All Aboard","Lên Phà Nào",4,"shield","beside ward; self taunt","aim@1-2 hit110 push; beside boost"],
-  ["Wrong Harbour","Cập Nhầm Bến","coins","near@1-3 slam25 launch; team boost"],
+  ["Wrong Harbour","Cập Nhầm Bến","coins","near@1-3 slam35 launch; team boost"],
   ["Harbour Wall","Đê Chắn Sóng","hold 2,1 byLeader nearest"],["Ramming Speed","Hết Tốc Lực","rush 2,0 frontMost lowestHp"]);
 art("red",["Drop Anchor","Quăng Neo",4,"bash","front hit90 slow","aim@1-3 hook hit120"],
-  ["Anchors Aweigh","Nhổ Neo","inferno","around@1-2 hit170 root"],
+  ["Anchors Aweigh","Nhổ Neo","inferno","around@1-2 hit250 root"],
   ["Union Break","Nghỉ Giữa Ca","hold 2,2 nearest healthiest"],["Heave-Ho","Hò Dô Ta","rush 2,1 healthiest nearest"]);
 art("tom",["Cast a Line","Quăng Câu",4,"jab","far@2-4 hook root","aim@1-3 hit70 lure weaken"],
-  ["The One That Got Away","Con Cá Sổng To Lắm","shuffle","enemies pull; adjacent hit150 root"],
+  ["The One That Got Away","Con Cá Sổng To Lắm","shuffle","enemies pull; adjacent hit230 root"],
   ["Patient Line","Kiên Nhẫn Chờ Cá","hold 1,0 backMost nearest"],["Hard Pull","Giật Cần","hitrun 2,0 acting nearest"]);
 art("finn",["Shell Song","Khúc Hát Vỏ Ốc",4,"sparkle","weak heal clean","others mend focus"],
-  ["High Tide","Triều Cường","shuffle","team heal; enemies push"],
+  ["High Tide","Triều Cường","shuffle","team cure30; enemies hit80 push"],
   ["Quiet Cove","Vịnh Lặng","kite 0,0 nearest unmarked"],["Spring Tide","Con Nước Lớn","hold 1,2 clustered nearest"]);
 art("brine",["Plot a Course","Vẽ Hải Trình",4,"ledger","aim@1-4 mark prolong","strong@1-4 hit90 mark"],
-  ["Here Be Sandbanks","Coi Chừng Bãi Cạn","typo","enemies mark slow"],
+  ["Here Be Sandbanks","Coi Chừng Bãi Cạn","typo","enemies hit90 mark mark slow"],
   ["Crow's Nest","Chòi Quan Sát","kite 0,2 unmarked backMost"],["Shore Party","Đổ Bộ","hold 1,1 marked nearest"]);
 art("lumen",["Warning Flash","Chớp Cảnh Báo",4,"sparkle","fast@1-4 hit50 dazzle delay","line dazzle delay"],
-  ["All Hands, Look Away","Nhắm Mắt Lại","sparkle","enemies dazzle; fast stun"],
+  ["All Hands, Look Away","Nhắm Mắt Lại","sparkle","enemies hit80 dazzle; fast stun"],
   ["Steady Lamp","Đèn Canh Đêm","kite 0,1 acting highestPower"],["Wrecker's Light","Đèn Dụ Tàu","hold 1,1 sameRow nearest"]);
 art("pouch",["Priority Mail","Thư Hỏa Tốc",4,"cards","slowest relaySmall","aim@1-3 dash hit80; poor focus"],
-  ["Signed For","Ký Nhận Giùm","cards","others relay; self haste"],
+  ["Signed For","Ký Nhận Giùm","cards","others relay focus; self haste"],
   ["Morning Round","Tuyến Buổi Sáng","hitrun 1,2 nearest acting"],["Express Route","Đường Tắt","rush 1,1 backMost lowestHp"]);
 art("pincers",["Sidestep","Đi Ngang",4,"bash","near@1-1 hit80 root weaken","front slam10; self taunt"],
-  ["Legal Pinch","Kẹp Đúng Luật","bash","adjacent slam22 root"],
+  ["Legal Pinch","Kẹp Đúng Luật","bash","adjacent slam32 root"],
   ["Shell Wall","Tường Mai Cua","hold 2,2 sameRow nearest"],["Crabwise","Bò Ngang","stalk 2,0 nearest acting"]);
 art("viola",["Creative Paperwork","Giấy Tờ Sáng Tạo",4,"ledger","rich@1-4 hit110 steal","frail@1-4 finish110"],
-  ["Nothing to Declare","Không Có Gì Để Khai","cards","strong@1-5 hit240 delay"],
+  ["Nothing to Declare","Không Có Gì Để Khai","cards","strong@1-5 hit350 delay"],
   ["Paper Trail","Lần Theo Giấy Tờ","kite 0,0 richest lowestHp"],["Broadside","Nã Thẳng","hold 1,2 lowestHpPct nearest"]);
 art("fen",["Reed Snare","Bẫy Sậy",4,"slash","aim@1-3 behind hit80 slow","near@1-2 silence; self retreat ward"],
-  ["The Marsh Was Here First","Đầm Lầy Có Trước","hex","enemies hit65 root"],
+  ["The Marsh Was Here First","Đầm Lầy Có Trước","hex","enemies hit110 root"],
   ["Unseen","Chẳng Ai Thấy","stalk 1,0 isolated backMost"],["Sudden Reeds","Sậy Bất Ngờ","hitrun 2,2 nearest lowestHpPct"]);
 
 // ---------- Market Guild ----------
 art("flour",["Fresh Loaf","Bánh Mới Ra Lò",4,"crumbs","weak heal soothe","near@1-2 dazzle; beside empower"],
-  ["Baker's Dozen","Một Tá Mười Ba Ổ","crumbs","team soothe empower"],
+  ["Baker's Dozen","Một Tá Mười Ba Ổ","crumbs","team cure20 soothe empower"],
   ["Warm Oven","Lò Ấm","hold 1,1 byLeader acting"],["Rolling Start","Lăn Bột Xông Lên","hold 2,0 nearest highestPower"]);
 art("skillet",["Hot Pan","Chảo Nóng",4,"ember","front hit100 weaken","near@1-1 hit150 launch"],
-  ["Full Breakfast","Bữa Sáng Thịnh Soạn","inferno","cross@1-2 hit150; weak heal"],
+  ["Full Breakfast","Bữa Sáng Thịnh Soạn","inferno","cross@1-2 hit220; team cure15"],
   ["Low Heat","Lửa Nhỏ","hold 2,1 clustered lowestHp"],["High Heat","Lửa Lớn","rush 2,2 highestPower nearest"]);
 art("rind",["Fine Print","Điều Khoản Chữ Nhỏ",3,"ledger","strong@1-3 drain80 weaken","aim@1-2 drain110"],
-  ["Claim Denied","Từ Chối Bồi Thường","typo","enemies drain70 steal"],
+  ["Claim Denied","Từ Chối Bồi Thường","typo","enemies drain110 steal"],
   ["Risk Assessment","Đánh Giá Rủi Ro","stalk 1,1 highestPower backMost"],["Small Bites","Gặm Từng Miếng","hitrun 2,0 lowestHp isolated"]);
 art("sugar",["Toffee Trap","Bẫy Kẹo Dẻo",4,"crumbs","aim@1-4 hit60 root delay","around@1-3 hit50 root"],
-  ["Sugar Crash","Tụt Đường","coins","enemies delay weaken"],
+  ["Sugar Crash","Tụt Đường","coins","enemies hit80 delay weaken"],
   ["Slow Boil","Nấu Lửa Riu Riu","kite 0,2 frontMost nearest"],["Sweet Talk","Lời Đường Mật","hold 1,0 clustered acting"]);
 art("toll",["Compound Interest","Lãi Mẹ Đẻ Lãi Con",4,"coins","near@1-2 steal; self ward","aim@1-2 slam12 delay"],
-  ["Foreclosure","Siết Nợ","coins","enemies steal; self taunt ward"],
+  ["Foreclosure","Siết Nợ","coins","enemies slam13 steal; self taunt ward ward"],
   ["Closed Books","Khóa Sổ","hold 2,1 richest nearest"],["Debt Collector","Đi Đòi Nợ","rush 2,2 richest frontMost"]);
 art("forge",["Temper","Tôi Thép",4,"ember","self taunt soothe; striker empower","self pay; front hit130"],
-  ["Strike While It's Hot","Rèn Lúc Sắt Nóng","ember","near@1-2 slam30; team ward"],
+  ["Strike While It's Hot","Rèn Lúc Sắt Nóng","ember","near@1-2 slam42; team ward"],
   ["Anvil","Cái Đe","hold 2,0 nearest frontMost"],["Hammer","Cái Búa","rush 2,1 frontMost healthiest"]);
 art("hem",["Quick Stitch","Khâu Vội",4,"slash","weak ward mend","aim@1-2 hit60 silence; leader ward"],
-  ["Made to Measure","May Đo Theo Người","sparkle","team ward clean"],
+  ["Made to Measure","May Đo Theo Người","sparkle","team ward ward clean"],
   ["Invisible Seam","Đường Chỉ Ẩn","hitrun 1,1 byLeader nearest"],["Sharp Scissors","Kéo Bén","hold 2,2 acting lowestHp"]);
 art("paws",["Light Fingers","Nhón Tay",4,"shuffle","fast@1-3 behind hit100 siphon","frail@1-3 behind finish100"],
-  ["Everything Must Go","Dọn Sạch Túi","shuffle","enemies siphon; frail hit220"],
+  ["Everything Must Go","Dọn Sạch Túi","shuffle","enemies siphon; frail hit320"],
   ["Soft Landing","Tiếp Đất Êm","stalk 1,2 acting isolated"],["Nine Lives","Chín Mạng","hitrun 2,1 lowestHp nearest"]);
 art("bloom",["Get Well Soon","Chóng Khỏe Nhé",4,"sparkle","team soothe","aim@2-4 hit70; weak heal"],
-  ["Bouquet Toss","Tung Hoa Cưới","sparkle","team heal haste"],
+  ["Bouquet Toss","Tung Hoa Cưới","sparkle","team cure35 haste"],
   ["Flower Bed","Luống Hoa","kite 0,1 byLeader nearest"],["Thorny Reply","Lời Đáp Có Gai","hold 1,0 highestPower nearest"]);
 art("shard",["Refraction","Khúc Xạ",4,"hex","self ward; near@1-2 dazzle","line hit90 dazzle"],
-  ["Window Display","Tủ Kính Trưng Bày","sparkle","near@1-3 slam20; self ward; others echoBuff"],
+  ["Window Display","Tủ Kính Trưng Bày","sparkle","near@1-3 slam30; self ward ward; others echoBuff"],
   ["Shop Window","Ô Kính Mặt Tiền","hold 2,1 highestPower nearest"],["Loose Edge","Cạnh Sắc","rush 2,0 sameRow lowestHp"]);
 
 // ---------- Royal Academy ----------
 art("quill",["Objection!","Phản Đối!",4,"ledger","rich@1-4 hit60 silence delay","around@1-3 hit40 weaken"],
-  ["See Footnote 40","Xem Chú Thích Số 40","typo","enemies weaken prolong"],
+  ["See Footnote 40","Xem Chú Thích Số 40","typo","enemies hit90 weaken prolong"],
   ["Tenured","Ngồi Vững Ghế","kite 0,0 richest highestPower"],["Oral Exam","Thi Vấn Đáp","hold 1,1 clustered highestPower"]);
 art("page",["Overdue Notice","Giấy Báo Quá Hạn",4,"ledger","fast@1-4 delay mark","aim@1-2 hit90 silence"],
-  ["Closed Stacks","Đóng Kho Sách","typo","enemies scramble silence"],
+  ["Closed Stacks","Đóng Kho Sách","typo","enemies scramble hit90 silence"],
   ["Reading Room","Phòng Đọc","hold 1,2 acting nearest"],["Late Fee","Phí Trễ Hạn","rush 1,0 acting highestPower"]);
 art("orrin",["Falling Debt","Nợ Rơi Từ Trời",4,"hex","aim@2-4 hit140 slow","around@1-3 hit80"],
-  ["Meteor Due","Thiên Thạch Đến Hạn","inferno","enemies hit110"],
+  ["Meteor Due","Thiên Thạch Đến Hạn","inferno","enemies hit160"],
   ["Observatory","Đài Thiên Văn","kite 0,1 healthiest backMost"],["Close Pass","Bay Sát Mặt Đất","hold 1,2 clustered lowestHp"]);
 art("marrow",["Last Will","Di Chúc",4,"ledger","strong@1-3 weaken mark","aim@1-2 behind punish80"],
-  ["Contested Estate","Tranh Chấp Gia Tài","typo","aim@1-3 hit120 weaken mark spread"],
+  ["Contested Estate","Tranh Chấp Gia Tài","typo","aim@1-3 hit200 weaken mark spread"],
   ["Night Notary","Công Chứng Đêm","hitrun 1,1 highestPower nearest"],["Grave Matter","Chuyện Dưới Mồ","stalk 1,0 afflicted lowestHp"]);
 art("fizz",["Shake Well","Lắc Đều Trước Khi Dùng",4,"coins","aim@2-4 lucky140","striker empower haste"],
-  ["Bottled Luck","Vận May Đóng Chai","coins","enemies lucky120; team focus"],
+  ["Bottled Luck","Vận May Đóng Chai","coins","enemies lucky170; team focus"],
   ["Long Fuse","Ngòi Dài","kite 0,2 clustered nearest"],["Free Samples","Hàng Dùng Thử","hold 1,1 nearest clustered"]);
 art("rune",["Cracked Omen","Điềm Nứt",4,"hex","strong@1-4 weaken slow","around@1-3 hit45 mark"],
-  ["Bad Fortune","Quẻ Xấu","hex","fast stun; strong stun"],
+  ["Bad Fortune","Quẻ Xấu","hex","fast hit150 stun; strong hit150 stun"],
   ["Tea Leaves","Bã Trà","kite 0,0 highestPower acting"],["Broken Cup","Tách Vỡ","hold 1,2 unmarked nearest"]);
 art("scale",["Precise Measure","Đo Cho Chuẩn",4,"jab","tough@1-3 hit130 mark","aim@1-2 drain90; self haste"],
-  ["Peer Review","Hội Đồng Phản Biện","ledger","aim@1-3 mark mark hit200"],
+  ["Peer Review","Hội Đồng Phản Biện","ledger","aim@1-3 mark mark hit290"],
   ["Field Notes","Ghi Chép Thực Địa","hold 1,1 healthiest marked"],["Live Subject","Mẫu Vật Sống","rush 2,2 healthiest lowestHpPct"]);
 art("mask",["House Call","Khám Tại Nhà",4,"slash","weak mend clean rewind","aim@1-2 punish80; weak mend"],
-  ["Strict Quarantine","Cách Ly Nghiêm Ngặt","scream","team heal clean; near launch"],
+  ["Strict Quarantine","Cách Ly Nghiêm Ngặt","scream","team cure30 clean; near hit150 launch"],
   ["Bedside Manner","Ân Cần Bên Giường","hitrun 1,0 byLeader lowestHp"],["Second Opinion","Khám Lại Lần Hai","stalk 1,1 afflicted nearest"]);
 art("cog",["Wind Up","Lên Dây Cót",4,"bash","self ward boost","aim@1-1 hit100; others rewind"],
-  ["All Gears","Chạy Hết Công Suất","bash","team rewind boost; self ward taunt"],
+  ["All Gears","Chạy Hết Công Suất","bash","team rewind relaySmall; self ward ward taunt"],
   ["Idle Mode","Chế Độ Chờ","hold 2,0 sameRow nearest"],["Overclock","Quá Tải","rush 2,1 acting nearest"]);
 art("sand",["Borrowed Time","Giờ Đi Vay",4,"hex","slowest boost rewind","fast@1-4 siphon slow"],
-  ["Long Afternoon","Buổi Chiều Dài Lê Thê","hex","enemies slow; team haste"],
+  ["Long Afternoon","Buổi Chiều Dài Lê Thê","hex","enemies slow delay; team haste focus"],
   ["Slow Hourglass","Đồng Hồ Cát Chậm","kite 0,1 acting nearest"],["Running Out","Sắp Hết Giờ","hold 1,0 lowestHpPct acting"]);
 
 // ---------- Wildwood Circle ----------
 art("briar",["Boundary Hedge","Hàng Rào Ranh Giới",4,"slash","line hit60 root","aim@1-3 hit70 pull root"],
-  ["The Trees Object","Cây Cối Phản Đối","slash","line hit130 root; team soothe"],
+  ["The Trees Object","Cây Cối Phản Đối","slash","line hit190 root; team soothe"],
   ["Deep Roots","Rễ Sâu","hold 2,1 sameRow highestPower"],["Creeping Vine","Dây Leo Lan Tới","hold 1,2 isolated nearest"]);
 art("burrow",["Dig In","Đào Lối Tắt",4,"bash","aim@1-4 behind hit110 mark","front hit110 push"],
-  ["Cave-In","Sập Hầm","inferno","cross@1-3 hit160 slow"],
+  ["Cave-In","Sập Hầm","inferno","cross@1-3 hit230 slow"],
   ["Back Tunnel","Hầm Phía Sau","stalk 1,1 backMost nearest"],["Front Door","Cửa Chính","hold 2,1 frontMost nearest"]);
 art("cap",["Spore Print","Bản In Bào Tử",4,"duck","aim@1-4 hit50 dazzle spread","around@1-3 dazzle weaken"],
-  ["Evening Edition","Số Báo Chiều","duck","enemies prolong punish80"],
+  ["Evening Edition","Số Báo Chiều","duck","enemies prolong punish120"],
   ["Underground Press","Tòa Báo Ngầm","kite 0,2 afflicted nearest"],["Door to Door","Giao Báo Tận Cửa","hold 1,0 clustered nearest"]);
 art("honey",["Royal Jelly","Sữa Ong Chúa",4,"sparkle","weak heal empower","aim@2-4 hit60 slow; slowest boost"],
-  ["Swarm Choir","Dàn Đồng Ca Ong","sparkle","team soothe focus; enemies hit50"],
+  ["Swarm Choir","Dàn Đồng Ca Ong","sparkle","enemies hit80; team soothe inspire"],
   ["Beekeeper","Người Nuôi Ong","kite 0,0 nearest highestPower"],["Angry Hive","Tổ Ong Vỡ","hold 1,1 acting nearest"]);
 art("hop",["Royal Splash","Cú Tõm Hoàng Gia",4,"duck","aim@1-4 dash push slow","near@1-2 launch root"],
-  ["Long Live the Pond","Cái Ao Muôn Năm","duck","self leap taunt ward; adjacent stun"],
+  ["Long Live the Pond","Cái Ao Muôn Năm","duck","self leap taunt ward; adjacent hit150 stun"],
   ["Lily Pad","Lá Súng","hitrun 1,0 backMost nearest"],["Royal Decree","Chiếu Chỉ","rush 2,0 nearest highestPower"]);
 art("wing",["Stoop","Bổ Nhào",4,"slash","far@2-5 hit130","aim@2-4 hit100 mark"],
-  ["The Hawk Has Questions","Chim Ưng Có Câu Hỏi","slash","far hit180 mark; strong hit150"],
+  ["The Hawk Has Questions","Chim Ưng Có Câu Hỏi","slash","far hit260 mark; strong hit220"],
   ["High Perch","Đậu Trên Cao","kite 0,1 backMost lowestHp"],["Low Pass","Lượn Thấp","hold 1,2 isolated lowestHp"]);
 art("snow",["Cold Snap","Rét Đột Ngột",4,"hex","aim@1-4 slow siphon","line hit50 slow"],
-  ["Frozen Invoice","Hóa Đơn Đóng Băng","hex","enemies slow delay; fast root"],
+  ["Frozen Invoice","Hóa Đơn Đóng Băng","hex","enemies hit90 slow delay; fast stun"],
   ["First Frost","Sương Đầu Mùa","kite 0,2 acting frontMost"],["Black Ice","Băng Trơn","hold 1,1 sameRow acting"]);
 art("jack",["Scare Tactics","Hù Một Cái",4,"scream","self taunt; front dazzle weaken","front lucky110"],
-  ["Harvest Home","Mùa Gặt","ember","adjacent drain160 dazzle"],
+  ["Harvest Home","Mùa Gặt","ember","adjacent drain230 dazzle"],
   ["Scarecrow","Bù Nhìn","hold 2,2 frontMost nearest"],["Card Night","Đêm Đánh Bài","rush 2,0 lowestHpPct clustered"]);
 art("zen",["One Breath","Một Hơi Thở",4,"sparkle","team mend; self focus","aim@1-2 hit70 delay; weak soothe"],
-  ["The Echo Returns","Tiếng Vọng Trở Về","sparkle","team heal rewind clean"],
+  ["The Echo Returns","Tiếng Vọng Trở Về","sparkle","team cure30 rewind clean"],
   ["Still Water","Mặt Nước Lặng","hold 1,0 nearest acting"],["Walking Meditation","Thiền Hành","hitrun 1,2 highestPower acting"]);
 art("cliff",["Rope Swing","Đu Dây",4,"slash","aim@1-4 dash hit140","frail@1-4 dash finish90"],
-  ["Summit Push","Chinh Phục Đỉnh","bash","self leap empower; adjacent hit200"],
+  ["Summit Push","Chinh Phục Đỉnh","bash","self leap empower; adjacent hit290"],
   ["Base Camp","Trại Dưới Chân Núi","hitrun 1,1 healthiest nearest"],["Free Climb","Leo Không Dây","rush 2,1 lowestHpPct backMost"]);
 
 // ---------- Palace Guard ----------
 art("roar",["Licensed Roar","Gầm Có Giấy Phép",4,"scream","self taunt; adjacent hit60 weaken","line push weaken"],
-  ["Emergency Roar","Gầm Khẩn Cấp","scream","enemies weaken push; team empower"],
+  ["Emergency Roar","Gầm Khẩn Cấp","scream","enemies hit80 weaken push; team empower"],
   ["State Portrait","Chân Dung Hoàng Gia","hold 2,1 highestPower byLeader"],["Loose Lion","Sư Tử Sổng Chuồng","rush 2,1 highestPower lowestHp"]);
 art("dawn",["First Cut","Nhát Kiếm Đầu Tiên",4,"slash","strong@1-2 hit140; self ward","aim@1-2 finish120"],
-  ["Sunrise Duel","Đấu Tay Đôi Lúc Rạng Đông","slash","strong@1-4 dash hit300"],
+  ["Sunrise Duel","Đấu Tay Đôi Lúc Rạng Đông","slash","strong@1-4 dash hit420"],
   ["Formal Duel","Đấu Đúng Nghi Thức","hold 2,0 highestPower healthiest"],["Before Breakfast","Xong Trước Bữa Sáng","rush 2,2 lowestHpPct nearest"]);
 art("grin",["Whose Voice?","Giọng Ai Đấy?",4,"shuffle","strong@1-3 hit70 lure silence","aim@1-3 behind dazzle delay"],
-  ["The Last Word","Câu Chốt","scream","enemies scramble; strong lure dazzle; fast silence"],
+  ["The Last Word","Câu Chốt","scream","enemies scramble hit90; strong lure dazzle; fast silence"],
   ["Straight Face","Mặt Tỉnh Bơ","hitrun 1,2 highestPower backMost"],["Pratfall","Giả Vờ Ngã","stalk 1,2 acting backMost"]);
 art("fang",["Pick Up the Scent","Đánh Hơi",4,"slash","frail@1-4 dash mark; self ward","fast@1-4 dash hit90 slow"],
-  ["Case Closed","Phá Án","slash","enemies mark; frail dash hit150; self taunt"],
+  ["Case Closed","Phá Án","slash","enemies mark; frail dash hit230; self taunt"],
   ["Stakeout","Nằm Vùng","hold 2,2 marked byLeader"],["Hot Pursuit","Truy Đuổi","rush 1,2 marked lowestHp"]);
 art("bench",["Overruled","Bác Bỏ",4,"bash","strong@1-3 silence weaken","front hit80 delay"],
-  ["Community Service","Lao Động Công Ích","bash","front hit130 stun"],
+  ["Community Service","Lao Động Công Ích","bash","front hit190 stun"],
   ["Court in Session","Phiên Tòa Bắt Đầu","hold 2,0 richest acting"],["Recess","Nghỉ Giải Lao","rush 2,0 acting sameRow"]);
 art("brass",["Reveille","Kèn Báo Thức",4,"sparkle","others boost","striker haste rewind"],
-  ["Royal Fanfare","Kèn Đón Vua","sparkle","others inspire; team haste"],
+  ["Royal Fanfare","Kèn Đón Vua","sparkle","others inspire boost; team haste"],
   ["Rear Guard Band","Ban Nhạc Hậu Quân","kite 0,0 frontMost nearest"],["Front Row","Hàng Ghế Đầu","hold 1,0 frontMost acting"]);
 art("lily",["Moment of Silence","Phút Mặc Niệm",4,"slash","frail@1-3 finish100 silence","aim@1-2 hit70 weaken prolong"],
-  ["One Empty Seat","Một Ghế Để Trống","scream","frail@1-4 finish200; weak heal"],
+  ["One Empty Seat","Một Ghế Để Trống","scream","frail@1-4 finish280; team cure15"],
   ["Vigil","Thức Canh","hold 1,2 lowestHpPct afflicted"],["Procession","Đoàn Đưa Tiễn","hitrun 2,1 afflicted highestPower"]);
 art("wisp",["Polite Chill","Rùng Mình Lịch Sự",3,"hex","aim@1-3 swap slow; self ward","around@1-2 drain60"],
-  ["Through the Wall","Xuyên Tường","hex","strong swap stun; adjacent hit150"],
+  ["Through the Wall","Xuyên Tường","hex","strong swap stun; adjacent hit220"],
   ["Knock First","Gõ Cửa Trước Đã","stalk 1,1 isolated lowestHp"],["Cold Draught","Gió Lùa","hitrun 1,0 clustered nearest"]);
 art("lance",["Full Tilt","Phi Hết Cỡ",4,"slash","line hit110 push","far@2-5 dash hit150; self pay"],
-  ["Unhorsed","Ngã Ngựa","slash","line hit220 launch"],
+  ["Unhorsed","Ngã Ngựa","slash","line hit310 launch"],
   ["Tilt Yard","Sân Đấu Thương","hold 1,1 sameRow healthiest"],["No Horse Needed","Không Cần Ngựa","rush 1,0 backMost highestPower"]);
 art("chord",["Encore Clause","Điều Khoản Diễn Lại",4,"sparkle","poor inspire empower","aim@1-3 hit60 dazzle; others focus"],
-  ["Contractual Encore","Diễn Lại Theo Hợp Đồng","scream","others encore empower"],
+  ["Contractual Encore","Diễn Lại Theo Hợp Đồng","scream","others encore empower haste"],
   ["Quiet Room","Phòng Yên Tĩnh","kite 0,2 highestPower nearest"],["Loud Room","Phòng Ồn Ào","hold 1,2 clustered highestPower"]);

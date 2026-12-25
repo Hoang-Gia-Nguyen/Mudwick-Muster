@@ -9,12 +9,12 @@ export const skills = {
 };
 
 export const ultimates = {
-  pleasedont: { id: "pleasedont", name: "Please Don't", cd: 8, open: 3, band: "#8a93a6", text: "[[Stun]] every foe in his row within 3. Pushes them back." },
-  typo: { id: "typo", name: "Grand Typo", cd: 8, open: 4, band: "#4f9f6f", text: "Swaps the two foes farthest apart and [[Mark]]s both." },
-  ballad: { id: "ballad", name: "Epic Ballad", cd: 9, open: 4, band: "#d9a52a", text: "[[Global]]: every ally gains [[Empower]]." },
-  personhood: { id: "personhood", name: "Personhood", cd: 9, open: 4, band: "#8a5a2a", text: "Impersonates every foe within 3: big damage and [[Weaken]]." },
-  dragon: { id: "dragon", name: "Dragon Moment", cd: 8, open: 3, band: "#e0702a", text: "Flame across a row and a column through a foe within 3." },
-  pebbles: { id: "pebbles", name: "Pebble Storm", cd: 8, open: 3, band: "#7fa86f", text: "[[Burst]] of pebbles centred on a foe within 4." },
+  pleasedont: { id: "pleasedont", name: "Please Don't", cd: 8, open: 3, band: "#8a93a6", text: "Hits every foe in his row for 160% power, [[Stun]]s them and pushes them back." },
+  typo: { id: "typo", name: "Grand Typo", cd: 8, open: 4, band: "#4f9f6f", text: "Swaps the two foes farthest apart [[Mark]]s both and hits them for 130% power." },
+  ballad: { id: "ballad", name: "Epic Ballad", cd: 9, open: 4, band: "#d9a52a", text: "[[Global]]: every ally gains [[Empower]] and [[Haste]]. The others also gain 35 action points." },
+  personhood: { id: "personhood", name: "Personhood", cd: 9, open: 4, band: "#8a5a2a", text: "Impersonates every foe within 3: 210% power each and [[Weaken]]." },
+  dragon: { id: "dragon", name: "Dragon Moment", cd: 8, open: 3, band: "#e0702a", text: "Flame across a row and a column through a foe within 3, for 260% power." },
+  pebbles: { id: "pebbles", name: "Pebble Storm", cd: 8, open: 3, band: "#7fa86f", text: "[[Burst]] of pebbles centred on a foe within 4, for 200% power." },
   panic: { id: "panic", name: "Panic", cd: 9, open: 4, band: "#888", text: "Everyone adjacent is [[Weaken]]ed." },
 };
 
@@ -29,11 +29,11 @@ const skillsVI={
   braceup:["Nhận một lớp khiên.","Nhận một lớp khiên."]
 };
 const ultVI={
-  pleasedont:"Đẩy lùi và làm choáng địch cùng hàng trong 3 ô.",
-  typo:"Đổi chỗ và đánh dấu hai kẻ địch cách xa nhau nhất trong tầm 4 ô.",
-  ballad:"Tăng sức mạnh cho cả đội.",personhood:"Gây sát thương lớn và làm yếu mọi địch trong 3 ô.",
-  dragon:"Phun lửa xuyên hàng và cột của mục tiêu trong 3 ô.",
-  pebbles:"Ném mưa đá vào nhóm địch trong phạm vi 4 ô.",
+  pleasedont:"Địch cùng hàng trúng đòn bằng 160% sức mạnh, bị choáng và đẩy lùi một ô.",
+  typo:"Đổi chỗ hai kẻ địch cách xa nhau nhất trong 4 ô, đánh dấu rồi giáng cả hai một đòn bằng 130% sức mạnh.",
+  ballad:"Cả đội mạnh hơn và nhanh hơn. Các đồng đội khác được thêm 35 điểm hành động.",personhood:"Mọi địch trong 3 ô trúng đòn bằng 210% sức mạnh và bị làm yếu.",
+  dragon:"Phun lửa xuyên cả hàng và cột của một địch trong 3 ô, mỗi kẻ trúng đòn bằng 260% sức mạnh.",
+  pebbles:"Trút mưa đá xuống một nhóm địch trong 4 ô, mỗi kẻ trúng đòn bằng 200% sức mạnh.",
   panic:"Làm yếu mọi kẻ địch kề bên."
 };
 for(const [id,s] of Object.entries(skills)) s.vi=skillsVI[id];

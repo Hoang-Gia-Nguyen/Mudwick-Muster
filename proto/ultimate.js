@@ -14,7 +14,7 @@ export const signatures = {
   sugar:["vortex","heart","ff95dc"], toll:["wave","coin","ffbd45"],
   forge:["storm","flame","ff6d34"], hem:["slash","needle","ff98d8"], paws:["slash","claw","ff5c75"],
   bloom:["wave","flower","ffe582"], shard:["flare","crystal","6eeaff"],
-  quill:["vortex","letter","fbcc70"], page:["orbit","rune","e592ff"], orrin:["vortex","star","81aaff"],
+  quill:["vortex","letter","fbcc70"], page:["orbit","letter","e592ff"], orrin:["vortex","star","81aaff"],
   marrow:["slash","letter","ffd974"], fizz:["flare","bubble","b3ff59"],
   rune:["orbit","crystal","dbaaff"], scale:["vortex","bubble","96f575"], mask:["wave","feather","ff637f"],
   cog:["orbit","gear","ffbf59"], sand:["storm","hourglass","d5bdff"],
@@ -33,7 +33,18 @@ export const setDouble=key=>{double=key??"journeyman";};
 export const lookOf=key=>FOES[key]?.look==="leader" ? double : FOES[key]?.look ?? key;
 export const advancedArt=(key,branch)=>`media/advance/${key}-${branch}.webp`;
 export const splash = (key,branch) => branch===0 || branch===1 ? advancedArt(key,branch) : `media/ultimate/${lookOf(key)}.webp`;
-const shapes = {
+// The scene each ultimate plays on the field (spectacle.js). No two casters share both a scene and a symbol.
+const cast=`breath hilda lumen shard scale roar lance troll
+meteor chester wick red sugar orrin fizz
+tide reginald nell skillet mask briar
+slash viola marrow paws wing cliff dawn lily rind
+vortex griselda tom cap sand jack grin librarian
+pillar page brine fen rune snow zen brass
+stamp journeyman pincers toll forge burrow hop bench editor
+storm quill cog honey fang wisp chord
+rain bardolph finn pouch flour hem bloom`;
+export const scenes=Object.fromEntries(cast.split("\n").flatMap(line=>{const [scene,...keys]=line.split(" ");return keys.map(k=>[k,scene]);}));
+export const shapes = {
   shield:"M0 -11L9 -7 8 3 0 11 -8 3 -9 -7Z M0 -5V6 M-5 0H5",
   rune:"M0 -11L8 2 -5 8 -8 -2 0 3 6 -9 M-10 3H9",
   note:"M-6 6V-7L7 -10V3M-6 6a4 3 0 1 1-1 -2M7 3a4 3 0 1 1-1 -2",

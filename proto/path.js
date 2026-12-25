@@ -2,13 +2,15 @@
 // and never turns back. Everything here is seeded and free of the page, so tests and balance scripts can walk it too.
 export const COLS=4;
 // What a stop can be. "end" is the way down, or the guardian on the last floor.
-export const KINDS=["start","fight","elite","event","rest","chest","vault","captive","end"];
+export const KINDS=["start","fight","elite","event","rest","chest","vault","trader","captive","end"];
+// What a won fight leaves behind, shown on the map beforehand: a wide pick of relics, food or a lesson.
+export const SPOILS=["relic","feast","lesson"];
 
 const MARSH={1:["netter","toad","piglet","mimic","slinger"],2:["brute","netter","mimic","toad","piglet"]}, OFFICE=["clerk","slinger","mimic","brawler","netter"];
 export const poolOf=(region,floor,route)=>region.monsters?.[floor] ?? (route==="crypt" && floor>1 ? OFFICE : MARSH[Math.min(2,floor)]);
 
 function rng(seed) { let a=seed>>>0; return ()=>{ a=(a+0x6d2b79f5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
-const WEIGHTS={fight:34,event:24,chest:12,rest:11,elite:13,vault:8};
+const WEIGHTS={fight:34,event:24,chest:12,rest:11,elite:13,vault:8,trader:10};
 
 // o: pool (foes), rows, long (one of several deep floors), boss (guardian key, last floor only), guards, captive (is somebody waiting here?), gentle (first steps of a new party)
 export function genMap(seed,floor,o) {
@@ -32,7 +34,12 @@ export function genMap(seed,floor,o) {
     if(more.length&&r()<.6) join(n,at(n.row+1,pick(more)));
   }
   const end={id:"end",row:rows+1,col:1.5,kind:"end",next:[]};
-  for(const n of nodes.filter(n=>n.row===rows)) n.next.push("end");
+  if(o.boss) {
+    // Every road meets at one camp before the guardian.
+    const camp={id:rows+"-camp",row:rows,col:1.5,kind:"rest",next:["end"]};
+    for(const n of nodes) if(n.row===rows-1) n.next=[camp.id];
+    nodes.splice(0,nodes.length,...nodes.filter(n=>n.row<rows),camp);
+  } else for(const n of nodes.filter(n=>n.row===rows)) n.next.push("end");
   nodes.push(end); nodes.sort((a,b)=>a.row-b.row||a.col-b.col);
 
   const byId=Object.fromEntries(nodes.map(n=>[n.id,n])), parents=n=>nodes.filter(p=>p.next.includes(n.id));
@@ -41,12 +48,13 @@ export function genMap(seed,floor,o) {
   const fits=(n,kind)=>{
     const up=parents(n), beside=up.flatMap(p=>p.next).filter(id=>id!==n.id).map(id=>byId[id]);
     if(kind==="elite" && (n.row<3 || up.some(p=>p.next.length<2) || beside.some(b=>b.kind==="elite"))) return false;
+    if(kind==="trader" && n.row<3) return false;
     return !special(kind) || ![...up,...beside,...n.next.map(id=>byId[id])].some(m=>m.kind===kind);
   };
   const free=nodes.filter(n=>n.row>0&&n.row<=rows);
   for(const n of free) {
     if(n.row===1) { n.kind="fight"; continue; }
-    if(n.row===rows && o.boss) { n.kind="rest"; continue; }
+    if(n.kind) continue;
     const open=Object.keys(WEIGHTS).filter(k=>fits(n,k)); let roll=r()*open.reduce((s,k)=>s+WEIGHTS[k],0);
     n.kind=open.find(k=>(roll-=WEIGHTS[k])<0)??"fight";
   }
@@ -63,6 +71,11 @@ export function genMap(seed,floor,o) {
     else if(n.kind==="elite") n.foes=squad(3);
     else if(n.kind==="event" && n.row>2 && r()<.18) n.foes=squad(2);
     else if(n.kind==="chest" && o.pool.includes("mimic") && r()<.25) n.foes=["mimic"];
+  }
+  // Roads that part offer different spoils, so two fights side by side are still a choice.
+  for(const n of free) if(n.kind==="fight") {
+    const taken=parents(n).flatMap(p=>p.next).map(id=>byId[id].spoils), left=SPOILS.filter(s=>!taken.includes(s));
+    n.spoils=pick(left.length ? left : SPOILS);
   }
   if(o.boss) end.foes=[o.boss,...(o.guards??[])];
   return {rows,nodes};

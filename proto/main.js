@@ -190,7 +190,7 @@ function reward() {
     ${j.relics.map(k => `<button class="opt" data-act="prize" data-k="${ui.swap}" data-out="${k}">✕　${t(RELICS[k].name)}<small>${kw(t(RELICS[k].text))}</small></button>`).join("")}
     <button class="opt" data-act="unswap">‹　${tr("Pick something else","Chọn món khác")}</button></section>`; return; }
   app.innerHTML = `<section class="choice">${j.reward.loot ? `<h2>${j.reward.loot==="vault"?tr("The iron door swings open","Cánh cửa sắt mở ra"):tr("The chest opens","Chiếc rương mở ra")}</h2>` : triumph(S,live(),j.reward.xp,tr("Victory!","Chiến thắng!"),`+${j.reward.xp} XP`,tr)}
-  ${j.reward.fallen?.length?`<p class="warn">${tr("Fallen","Đã gục ngã")} · ${j.reward.fallen.map(k=>C(k).name).join(", ")}</p>`:""}${j.reward.loot?"":bondNews(S,j.reward.closer,tr)+newPages(j.reward.fresh,tr)}${why}
+  ${j.reward.fallen?.length?`<p class="warn">${tr("Fallen","Đã gục ngã")} · ${j.reward.fallen.map(k=>C(k).name).join(", ")}</p>`:""}${j.reward.loot?"":bondNews(S,j.reward.closer,tr)+newPages(j.reward.fresh,tr)}${j.reward.spoils==="feast"?`<p class="good">♥ ${tr("There was food. Everyone healed 25%.","Có đồ ăn. Cả đội hồi 25% máu.")}</p>`:j.reward.spoils==="lesson"?`<p class="good">▲ ${tr("A good lesson: 50% more XP included.","Bài học hay: đã tính thêm 50% XP.")}</p>`:""}${why}
   <h3>${tr("Choose one prize for the whole party","Chọn một phần thưởng cho cả đội")}${full?` <small>${tr("(relic shelf full: swap one)","(túi đầy: phải đổi một món)")}</small>`:""}</h3>
   ${j.reward.options.map(k=>{ const with_=matches(k,j.relics); return relic(k,"",with_.length?`<small class="fits">⇄ ${tr("Works well with","Hợp với")} ${with_.map(x=>t(RELICS[x].name)).join(", ")}</small>`:""); }).join("")}
   <button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${tr("+35% HP for everyone","Cả đội hồi 35% máu")}</small></button></section>`;
@@ -428,6 +428,7 @@ function arrive() {
   if(n.kind==="rest") return openRest();
   if(n.kind==="chest") return openLoot("chest",2);
   if(n.kind==="vault") return openVault();
+  if(n.kind==="trader") return openTrader();
   if(n.kind==="captive") return S.unlocked.includes("wick") ? closeStop() : openCaptive();
 }
 function closeStop() { J().delve.open=false; save(); render(); }
@@ -459,6 +460,20 @@ function openVault() {
     ${who?`<button class="opt" data-act="vault">${who} ${tr("opens it","mở được cửa")}<small>${tr("Sure thing.","Chắc chắn thành công.")}</small></button>`
       :checkOption(tr("Force the door","Phá cửa"),{skill:"force",need:6,allowed:true,testers:testers(J(),"force",6)},"vault",0,tr,tr(" · if it fails, the one who tried gets hurt"," · thất bại thì người thử bị thương"))}
     <button class="opt" data-act="skipstop">${tr("Leave it","Bỏ qua")}<small>${tr("Walk on. Nothing lost.","Đi tiếp. Không mất gì.")}</small></button>`);
+}
+// A stall without money: it takes a relic of yours, or a fifth of everyone's health.
+const TOLL=.2;
+function stock() {
+  const j=J(), d=j.delve, pool=Object.keys(RELICS).filter(k=>!j.relics.includes(k)), out=[];
+  while(pool.length && out.length<2) out.push(pool.splice(hash(`${j.seed}:trader:${d.floor}:${d.at}:${out.length}`)%pool.length,1)[0]);
+  return out;
+}
+function openTrader() {
+  const j=J(), [a,b]=stock(), full=j.relics.length>=MAX_RELICS, about=k=>`<b>${t(RELICS[k].name)}</b><br><small>${kw(t(RELICS[k].text))}</small>`;
+  showBoard(`<h2>${tr("The swap stall","Sạp đổi đồ")}</h2><p>${tr("“No coins, please. Coins have feelings.” The badger behind the stall takes relics, or a little of your health.","“Miễn trả tiền xu nhé. Tiền xu cũng biết buồn.” Con lửng sau sạp chỉ nhận cổ vật, hoặc một ít sức khỏe của bạn.")}</p>
+    ${a?`<div class="card">${about(a)}<p class="tip">${j.relics.length?tr("Give one of yours for it:","Đưa một món của bạn để đổi:"):tr("You have no relic to give.","Bạn chưa có cổ vật để đổi.")}</p>${j.relics.map(k=>`<button class="opt" data-act="swapstall" data-k="${k}">${t(RELICS[k].name)}<small>${kw(t(RELICS[k].text))}</small></button>`).join("")}</div>`:""}
+    ${b?`<div class="card">${about(b)}<button class="opt" data-act="paystall" ${full?"disabled":""}>♥ ${tr("Pay with 20% of everyone’s HP","Trả bằng 20% máu của cả đội")}<small>${full?tr("Your relic shelf is full.","Túi cổ vật đã đầy."):tr("Nobody drops below 15%.","Không ai tụt xuống dưới 15%.")}</small></button></div>`:""}
+    <button class="opt" data-act="skipstop">${tr("Just looking","Chỉ xem thôi")}<small>${tr("Walk on. Nothing lost.","Đi tiếp. Không mất gì.")}</small></button>`);
 }
 const REST=.5, WAKE=.2;
 const drill=()=>battleXp(2,foeLevel());
@@ -497,7 +512,7 @@ function startSetup(b) {
 }
 function startStopBattle(n) {
   const elite=n.kind==="elite", ambush=n.kind==="event"||n.kind==="chest";
-  startSetup({ foes:[...n.foes], lvl:foeLevel()+(elite?1:0), kind:"delve", elite, ...(elite?{foeHp:1.15}:{}), headStart:n.nap?{0:30,1:0}:ambush?{0:0,1:30}:{0:0,1:0},
+  startSetup({ foes:[...n.foes], lvl:foeLevel()+(elite?1:0), kind:"delve", elite, ...(n.kind==="fight"?{spoils:n.spoils??"relic"}:{}), ...(elite?{foeHp:1.15}:{}), headStart:n.nap?{0:30,1:0}:ambush?{0:0,1:30}:{0:0,1:0},
     start:n.nap ? "Sneak attack: your party starts with a head start." : ambush ? "Ambush! The enemy starts with a head start." : "A normal start." });
 }
 function curSetup() { const b = ui.battle; const s = buildSetup(b.party, b.foes, { lvl: b.lvl, relics: J().relics, foeHp: (J().daily ? 1.2 : 1) * (J().route==="crypt" && b.kind==="delve" ? 1.3 : 1) * (b.foeHp ?? 1) });
@@ -601,17 +616,17 @@ function finishBattle(res) {
   b.party.forEach((p, i) => { const u = party[i]; j.hp[p.key] = u.alive ? Math.max(0.05, u.hp / u.maxHp) : 0.3; if (!u.alive) { if (b.kind === "delve") { if (u.isMain) mainDied = true; else { const d = j.delve; const noRestore = !!d.restored[p.key]; d.fallen.push({ key: p.key, noRestore }); j.party = j.party.filter(k => k !== p.key); j.bench = j.bench.filter(k => k !== p.key); if (noRestore) { d.fallen[d.fallen.length - 1].gone = true; j.deceased.push(p.key); html += `<p>${C(p.key).name} ${tr("falls again: Deceased on the spot.","gục lần nữa: qua đời tại chỗ.")}</p>`; } else html += `<p>${kw("[[Fallen]]")}: ${C(p.key).name} ${tr("is out of the fight.","rời trận.")}</p>`; } } } });
   if (mainDied) { sfx("lose"); return finishJourney(false, tr(`${C(j.main).name} fell in the ${region().name[0]} fighting `,`${C(j.main).name} gục ngã tại ${region().name[1]} khi đấu với `)+guardianName(b,t)+".",why); }
   if (res.result==="victory" ? !replay?.speed : true) sfx(res.result==="victory"?"win":"lose");
-  if (res.result === "victory") { const xp = b.xp ?? Math.round(battleXp(b.foes.length, b.lvl) * (b.elite ? 1.5 : 1)), gain = Object.fromEntries(live().map(k => [k, b.kind === "town" && !(b.cup >= 0) ? arenaXp(j.xp[k], xp, arenaLevel(S)) : xp])); if(live().some(k=>levelAt((j.xp[k]??0)+gain[k])>lvl(k))) setTimeout(()=>sfx("level"),1500);
+  if (res.result === "victory") { const xp = b.xp ?? Math.round(battleXp(b.foes.length, b.lvl) * (b.elite || b.spoils==="lesson" ? 1.5 : 1)), gain = Object.fromEntries(live().map(k => [k, b.kind === "town" && !(b.cup >= 0) ? arenaXp(j.xp[k], xp, arenaLevel(S)) : xp])); if(live().some(k=>levelAt((j.xp[k]??0)+gain[k])>lvl(k))) setTimeout(()=>sfx("level"),1500);
     live().forEach(k => (j.xp[k] = (j.xp[k] ?? 0) + gain[k]));
     const closer=shareWin(S,live()), fresh=recordBeasts(S,b.foes);
-    if (b.kind === "town") j.done[b.node] = true; else { j.delve.open = false; if (b.captors) freeWick(); if (b.elite) heal(.2); }
+    if (b.kind === "town") j.done[b.node] = true; else { j.delve.open = false; if (b.captors) freeWick(); if (b.elite) heal(.2); if (b.spoils==="feast") heal(.25); }
     if (b.kind === "delve") {
       j.kills=(j.kills||0)+b.foes.length;
       const quest=deed("kill"); if(quest) dlogPush(quest);
       const pool=Object.keys(RELICS).filter(k=>!j.relics.includes(k));
       const options=[];
-      while (pool.length && options.length<3) options.push(pool.splice(hash(j.seed+":"+j.kills+":"+options.length)%pool.length,1)[0]);
-      j.reward={xp,options,why,closer,fresh,fallen:b.party.filter(p=>!live().includes(p.key)).map(p=>p.key)};
+      while (pool.length && options.length<(["feast","lesson"].includes(b.spoils)?1:3)) options.push(pool.splice(hash(j.seed+":"+j.kills+":"+options.length)%pool.length,1)[0]);
+      j.reward={xp,options,spoils:b.spoils,why,closer,fresh,fallen:b.party.filter(p=>!live().includes(p.key)).map(p=>p.key)};
       fillGuest(); j.watch++; updateSight(); save(); return resume();
     }
     const quest=deed("brawl"); if(quest) html+=`<p class="goal">${quest}</p>`;
@@ -920,6 +935,13 @@ document.addEventListener("click", e => {
       if(c.ok) { sfx("key"); openLoot("vault",3); break; }
       knock(j,c.who,-.12); j.xp[c.who]=(j.xp[c.who]??0)+LESSON; j.delve.open=false; sfx("bump");
       dlogPush(tr(`${line}. The door wins. ${C(c.who).name} is hurt but learns something (+${LESSON} XP).`,`${line}. Cánh cửa thắng. ${C(c.who).name} bị thương nhưng rút ra bài học (+${LESSON} XP).`)); save(); render(); break;
+    }
+    case "swapstall": case "paystall": {
+      if(!j.delve?.open || nodeOf(j.delve).kind!=="trader") break;
+      const [give,sell]=stock(), swap=a==="swapstall", at=j.relics.indexOf(el.dataset.k), got=swap?give:sell;
+      if(!got || (swap ? at<0 : j.relics.length>=MAX_RELICS)) break;
+      if(swap) j.relics.splice(at,1,got); else { for(const k of live()) { const hp=hpOf(k); j.hp[k]=Math.max(Math.min(hp,.15),hp-TOLL); } j.relics.push(got); }
+      sfx("chest"); dlogPush(tr(`Traded for ${RELICS[got].name}.`,`Đã đổi được ${t(RELICS[got].name)}.`)); dlg.close(); closeStop(); break;
     }
     case "rest": {
       if(!j.delve?.open || nodeOf(j.delve).kind!=="rest") break;

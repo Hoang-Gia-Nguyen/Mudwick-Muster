@@ -7,7 +7,7 @@ import { testers, attempt, knock, LESSON } from "./checks.js";
 
 export const sceneOf=(j,id)=>TOWN_SCENES[id]?.[((j.seed>>>0)%997+Math.floor(j.watch/2)+id.length)%TOWN_SCENES[id].length];
 export function taleOf(j) {
-  const d=j.delve, list=TALES[d.region??"marsh"]??WAYSIDE;
+  const d=j.delve, list=[...TALES[d.region??"marsh"]??[],...WAYSIDE];
   return list[((j.seed>>>0)%991+d.floor+(d.region??"").length+(d.tales??0))%list.length];
 }
 export function previewTale(j,tale) {

@@ -1,5 +1,16 @@
 # Agent handoff and project status
 
+## 2026-12-25: choices on the expedition map, released
+
+Measured on the first forking maps: 40 to 60% of forks offered two stops of the same kind. Fights now show different spoils, all roads before a guardian meet at one camp, a swap stall joins the stops, and every region draws from its own meetings plus ten shared ones (four new). Forks between equal stops are down to 2%.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- Simulated wins, 600 expeditions each: marsh at level 1 88%, crypt at 3 and 4 88 and 90%, Printing House at 5, 6, 7, 9 72, 77, 81, 85%, side trips at their advised level 80 to 93%.
+- Evidence: 108 Node tests, type check, 21 browser suites on the bundle. @@LIVE@@
+- No image generation. Unverified: real phones, iPhone Safari, balance with real players.
+- Next ideas: iPhone Safari; heroes near the style-gap limit (Dame Hilda, Wick).
+
 ## 2026-12-25: expeditions are forking maps, released
 
 The player did not enjoy walking the dungeon tile by tile and asked for branching events, keeping the auto battle as it is. Each floor is now a map of stops with paths that split and join. Battles did not change. Guide: the expedition paragraphs in [the release guide](../proto/README.md).

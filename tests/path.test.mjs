@@ -1,7 +1,7 @@
 // Expedition maps: every road leads to the end, choices are real, and stories cannot be missed.
 import test from "node:test";
 import assert from "node:assert/strict";
-import {genMap,poolOf,enter,step,nexts,nodeOf,ahead,look,known,sightRadius,COLS} from "../proto/path.js";
+import {genMap,poolOf,enter,step,nexts,nodeOf,ahead,look,known,sightRadius,COLS,SPOILS} from "../proto/path.js";
 import {REGIONS} from "../proto/engine/regions.js";
 import {FOES} from "../proto/data.js";
 import {trace,progress,chronicles} from "../proto/engine/chronicle.js";
@@ -16,15 +16,15 @@ test("Every stop can be reached, leads to the end, and paths never cross",()=>{
     const d=enter({},map), all=ahead(d);
     assert.equal(all.length,map.nodes.length); assert.equal(new Set(map.nodes.map(n=>n.id)).size,map.nodes.length);
     for(const n of map.nodes) {
-      assert.ok(n.kind); if(n.id!=="end") assert.ok(n.next.length); if(n.row>0&&n.id!=="end") assert.ok(n.col>=0&&n.col<COLS);
-      for(const id of n.next) { const to=nodeOf(d,id); assert.equal(to.row,n.row+1); if(n.row&&to.id!=="end") { assert.ok(Math.abs(to.col-n.col)<=1); const twin=nodeOf(d,n.row+"-"+to.col); assert.ok(to.col===n.col||!twin?.next.includes(to.row+"-"+n.col),"crossing"); } }
+      assert.ok(n.kind); if(n.id!=="end") assert.ok(n.next.length); if(n.row>0&&n.id!=="end"&&!n.id.endsWith("camp")) assert.ok(n.col>=0&&n.col<COLS);
+      for(const id of n.next) { const to=nodeOf(d,id); assert.equal(to.row,n.row+1); if(n.row&&to.id!=="end"&&!to.id.endsWith("camp")) { assert.ok(Math.abs(to.col-n.col)<=1); const twin=nodeOf(d,n.row+"-"+to.col); assert.ok(to.col===n.col||!twin?.next.includes(to.row+"-"+n.col),"crossing"); } }
       for(const k of n.foes??[]) assert.ok(FOES[k],k);
     }
     assert.equal(!!nodeOf(d,"end").foes,last); if(last) assert.equal(nodeOf(d,"end").foes[0],r.guardian??"troll");
   }
 });
 test("There is always a choice, elites are optional and there is a rest before the guardian",()=>{
-  let forks=0,count=0;
+  let forks=0,count=0,pairs=0,dull=0;
   for(const {map,last} of maps()) {
     count++; assert.ok(map.nodes[0].next.length>=2);
     forks+=map.nodes.filter(n=>n.row>0&&n.next.length>1).length;
@@ -33,9 +33,12 @@ test("There is always a choice, elites are optional and there is a rest before t
       if(n.kind==="elite") { assert.ok(n.row>2); for(const p of parents(map,n)) assert.ok(p.next.some(id=>map.nodes.find(m=>m.id===id).kind!=="elite")); }
       if(last&&n.row===map.rows) assert.equal(n.kind,"rest");
       if(n.row===1) assert.equal(n.kind,"fight");
+      const fights=n.next.map(id=>map.nodes.find(m=>m.id===id)).filter(m=>m.kind==="fight"); for(const f of fights) assert.ok(SPOILS.includes(f.spoils));
+      if(fights.length>1) { pairs++; if(new Set(fights.map(f=>f.spoils)).size===1) dull++; }
     }
   }
-  assert.ok(forks/count>4,`${forks/count} forks a floor`);
+  assert.ok(dull/pairs<.03,`${dull} of ${pairs} fights side by side pay the same`);
+  assert.ok(forks/count>3,`${forks/count} forks a floor`);
 });
 test("Walking goes forward only, one resolved stop at a time, and sight shows what is ahead",()=>{
   const d=enter({},genMap(5,1,{pool:["bat","memo","skeleton"],rows:6}));
@@ -54,6 +57,6 @@ test("Whatever roads the party takes, the leader finds the clue before the end",
 });
 test("Wayside stories are whole in both languages",()=>{
   assert.equal(new Set(WAYSIDE.map(t=>t.id)).size,WAYSIDE.length);
-  for(const t of WAYSIDE) { for(const x of [t.title,t.text,...Object.values(t.voices)]) assert.ok(x.length===2&&x.every(Boolean)); assert.equal(t.options.length,2);
+  for(const t of WAYSIDE) { for(const x of [t.title,t.text,...Object.values(t.voices)]) assert.ok(x.length===2&&x.every(Boolean)); assert.ok(t.options.length>=2);
     for(const o of t.options) for(const res of o.need?[o.win,o.lose]:[o.out]) assert.ok(res.text.length===2&&res.text.every(Boolean)); }
 });

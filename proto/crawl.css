@@ -69,6 +69,7 @@ body.night.marsh:before{background-image:linear-gradient(#132e4d80,#082237cc),ur
 .stop.event .disc{background:#4b3a78;border-color:#c5a8ff}
 .stop.rest .disc,.stop.start .disc{border-color:#7cf0d8}
 .stop.chest .disc,.stop.vault .disc{border-color:#ffd65e}
+.stop.trader .disc{background:#5a3d1e;border-color:#ffb45e}
 .stop.captive .disc{border-color:#9fd0ff}
 .stop.hidden .disc{background:#12202f;border:2px dashed #7d8da0}
 .stop.hidden .disc b{color:#9db0c4}
@@ -101,3 +102,7 @@ body.night.marsh:before{background-image:linear-gradient(#132e4d80,#082237cc),ur
   .stop-bar{gap:8px;padding:8px 10px}
   .stop-info small{font-size:14px}
 }
+.stop .spoil,.field-guide .spoil{display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;line-height:1;width:24px;height:24px;border-radius:50%;background:#10202f;border:2px solid currentColor;color:#ffd65e;flex:none}
+.stop .spoil{position:absolute;left:-2px;bottom:-2px;z-index:4;pointer-events:none}
+.spoil.feast{color:#ff8fa3!important}
+.spoil.lesson{color:#7cf0d8!important}

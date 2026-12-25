@@ -60,6 +60,17 @@ try {
   await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.encounter=null;localStorage.dm2=JSON.stringify(s)});
   await visit("fight",["toad","netter"],{nap:true}); await p.locator('[data-act="fight"]').waitFor(); assert.equal((await J()).encounter.headStart[0],30);
   await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.encounter=null;localStorage.dm2=JSON.stringify(s)});
+  // The spoils of a fight show on the map and are paid out after it.
+  await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);for(const k of [s.J.main,...s.J.party]){s.J.xp[k]=940;s.J.hp[k]=1}localStorage.dm2=JSON.stringify(s)});
+  await edit(road,["fight",["toad"],null,{spoils:"feast"}]); assert.equal(await p.locator(".pathmap .spoil.feast").count(),1);
+  await p.keyboard.press("ArrowDown"); await tap("fight"); await tap("stopb"); await p.locator("body[data-screen=reward]").waitFor();
+  assert.equal((await J()).reward.spoils,"feast"); assert.equal(await p.locator('[data-act="prize"]').count(),2); await capture("path-feast"); await tap("prize",'[data-k="heal"]');
+  // The swap stall takes a relic or health, never both, and looking is free.
+  await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.relics=["fang","shell"];for(const k of [s.J.main,...s.J.party])s.J.hp[k]=.9;localStorage.dm2=JSON.stringify(s)});
+  await visit("trader"); await p.locator('[data-act="paystall"]').waitFor(); await capture("path-trader"); assert.equal(await p.locator('[data-act="swapstall"]').count(),2);
+  await tap("swapstall",'[data-k="fang"]'); j=await J(); assert.equal(j.relics.length,2); assert(!j.relics.includes("fang")); assert.equal(j.hp[j.main],.9); assert(!j.delve.open);
+  await visit("trader"); await tap("paystall"); j=await J(); assert.equal(j.relics.length,3); assert(Math.abs(j.hp[j.main]-.7)<.001);
+  await visit("trader"); await tap("skipstop"); assert.deepEqual((await J()).relics,j.relics);
   await visit("event"); await tap("tale"); await tap("closedlg"); assert.equal((await J()).delve.tales,1);
 
   // The stairs lead to the fork, and from there to the last floor with its guardian.

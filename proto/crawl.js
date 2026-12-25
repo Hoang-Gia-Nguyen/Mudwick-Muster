@@ -10,11 +10,13 @@ const ART={start:8,stairs:9,vault:10,rest:12,captive:14,chest:15};
 const tile=index=>`<span class="tile-art" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*100/3}%"></span>`;
 const NAMES={
   start:["Blue portal","Cổng xanh"],fight:["Fight","Trận đánh"],elite:["Tough fight","Quái mạnh"],event:["Strange meeting","Chuyện dọc đường"],
-  rest:["Rest stop","Trạm nghỉ"],chest:["Chest","Rương kho báu"],vault:["Iron door","Cửa sắt"],captive:["Captive","Người bị bắt"],
+  rest:["Rest stop","Trạm nghỉ"],chest:["Chest","Rương kho báu"],vault:["Iron door","Cửa sắt"],trader:["Swap stall","Sạp đổi đồ"],captive:["Captive","Người bị bắt"],
   stairs:["Stairs","Cầu thang"],guardian:["Guardian","Trùm"],hidden:["Too far to tell","Chưa nhìn rõ"]
 };
 // What the party can tell about a stop. Surprises (a chest that bites, an ambush) stay secret until it is entered.
 export const faceOf=(d,n)=>!known(d,n) ? "hidden" : n.kind==="end" ? n.foes?"guardian":"stairs" : n.kind;
+export const SPOIL={relic:["✦","Pick one of 3 relics","Chọn 1 trong 3 cổ vật"],feast:["♥","Everyone heals 25%, 1 relic on offer","Cả đội hồi 25% máu, có 1 cổ vật để lấy"],lesson:["▲","50% more XP, 1 relic on offer","Thêm 50% XP, có 1 cổ vật để lấy"]};
+const spoilOf=n=>SPOIL[n.spoils??"relic"];
 export const stopName=(d,n,tr)=>tr(...NAMES[faceOf(d,n)]);
 const shows=(d,n)=>["fight","elite","guardian"].includes(faceOf(d,n));
 
@@ -22,7 +24,7 @@ export function stopText(d,n,tr,level) {
   const face=faceOf(d,n);
   if(shows(d,n)) {
     const lead=face==="guardian" ? "" : n.nap ? tr("They are dozing: your party starts first. ","Chúng đang ngủ gật: đội bạn được ra tay trước. ") : "";
-    return `${n.foes.map(k=>`<span class="foechip">${token(k,"34px")}${foeName(k,tr)}</span>`).join("")}<small>${tr("Level","Cấp")} ${level+(face==="elite"?1:0)} · ${lead}${face==="elite"?tr("Harder to beat. A win gives 50% more XP, a prize and heals 20%.","Khó hơn. Thắng được thêm 50% XP, một phần thưởng và hồi 20% máu."):face==="guardian"?tr("Beat it to finish.","Hạ xong là về đích."):tr("A win gives XP and a prize.","Thắng được XP và một phần thưởng.")}</small>`;
+    return `${n.foes.map(k=>`<span class="foechip">${token(k,"34px")}${foeName(k,tr)}</span>`).join("")}<small>${tr("Level","Cấp")} ${level+(face==="elite"?1:0)} · ${lead}${face==="elite"?tr("Harder to beat. A win gives 50% more XP, a prize and heals 20%.","Khó hơn. Thắng được thêm 50% XP, một phần thưởng và hồi 20% máu."):face==="guardian"?tr("Beat it to finish.","Hạ xong là về đích."):`${spoilOf(n)[0]} ${tr(...spoilOf(n).slice(1))}.`}</small>`;
   }
   return `<small>${{
     stairs:tr("Down to the next floor. Everyone heals 15%.","Xuống tầng tiếp theo. Cả đội hồi 15% máu."),
@@ -30,6 +32,7 @@ export function stopText(d,n,tr,level) {
     rest:tr("Rest, train, or bring back a fallen friend. You can also leave the expedition from here.","Nghỉ hồi máu, tập luyện hoặc gọi đồng đội đã gục dậy. Cũng có thể rút lui từ đây."),
     chest:tr("Pick one of two relics, no fight needed. Some chests bite.","Chọn một trong hai cổ vật, không cần đánh. Vài chiếc rương biết cắn."),
     vault:tr("Three relics behind a lock. Hilda or a permit opens it; anyone else has to force it.","Ba cổ vật sau ổ khóa. Có Hilda hoặc giấy phép là mở được, không thì phải phá cửa."),
+    trader:tr("Trade one relic for another, or pay with health. No fight.","Đổi cổ vật này lấy cổ vật khác, hoặc trả bằng máu. Không phải đánh."),
     captive:tr("Someone is tangled in a net and could use your help.","Có người mắc trong lưới, đang cần bạn giúp."),
     hidden:tr("Get closer to see what is there. Night shortens your sight.","Lại gần hơn mới biết là gì. Ban đêm nhìn được gần hơn."),
     start:tr("The way in, and the way out.","Lối vào, cũng là lối ra.")
@@ -43,6 +46,7 @@ const placeY=(n,rows)=>(n.row+.5+(n.row&&n.kind!=="end" ? wobble(n,2)*.1 : 0))*1
 const heart=d=>{ const face=n=>faceOf(d,n); return n=>{
   if(shows(d,n)) return token(n.foes[0]);
   if(face(n)==="event") return "<b>?</b>";
+  if(face(n)==="trader") return "<b>⇄</b>";
   if(face(n)==="hidden") return "<b>·</b>";
   return tile(ART[face(n)]);
 }; };
@@ -59,13 +63,13 @@ export function pathMap(j,tr,face,chosen) {
     const here=n.id===d.at, kind=faceOf(d,n), can=open.includes(n.id);
     const cls=["stop",kind,here?"here":"",can?"open":"",walked.has(n.id)&&!here?"done":"",!reach.has(n.id)&&!walked.has(n.id)?"lost":"",n.id===chosen?"chosen":"",n.id===clue?"personal-site":""].filter(Boolean).join(" ");
     return `<button class="${cls}" data-act="stop" data-id="${n.id}" style="left:${placeX(n)}%;top:${placeY(n,rows)}%" ${can||here?"":'tabindex="-1"'} aria-label="${stopName(d,n,tr)}${can?" · "+tr("you can go here","đi được"):here?" · "+tr("you are here","bạn đang ở đây"):""}">
-      <span class="disc">${art(n)}</span>${n.nap&&shows(d,n)?'<i class="nap">zZ</i>':""}${n.id===clue?'<i class="clue">✦</i>':""}${here?`<span class="walker" data-walker="party">${face(j.main)}</span>`:""}</button>`;
+      <span class="disc">${art(n)}</span>${faceOf(d,n)==="fight"?`<i class="spoil ${n.spoils??"relic"}">${spoilOf(n)[0]}</i>`:""}${n.nap&&shows(d,n)?'<i class="nap">zZ</i>':""}${n.id===clue?'<i class="clue">✦</i>':""}${here?`<span class="walker" data-walker="party">${face(j.main)}</span>`:""}</button>`;
   }).join("");
   return `<div class="pathmap" role="group" aria-label="${tr("Expedition map","Bản đồ thám hiểm")}" style="--rows:${rows+2}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${stops}</div>`;
 }
 export function mapKey(tr) {
   const line=(kind,art)=>`<span><span class="stop ${kind}"><span class="disc">${art}</span></span>${tr(...NAMES[kind])}</span>`;
-  return `<div class="field-guide">${line("fight",token("toad"))}${line("elite",token("brute"))}${line("event","<b>?</b>")}${["rest","chest","vault"].map(k=>line(k,tile(ART[k]))).join("")}</div>`;
+  return `<div class="field-guide">${line("fight",token("toad"))}${line("elite",token("brute"))}${line("event","<b>?</b>")}${["rest","chest","vault"].map(k=>line(k,tile(ART[k]))).join("")}${line("trader","<b>⇄</b>")}${Object.entries({relic:["More relics to pick from","Nhiều cổ vật để chọn"],feast:["Heals the party","Hồi máu cả đội"],lesson:["More XP","Thêm XP"]}).map(([k,name])=>`<span><i class="spoil ${k}">${SPOIL[k][0]}</i>${tr(...name)}</span>`).join("")}</div>`;
 }
 // The party walks from the old stop to the new one.
 export function animateWalk(from,map) {

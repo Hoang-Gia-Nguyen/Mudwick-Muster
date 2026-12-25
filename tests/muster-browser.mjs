@@ -5,7 +5,7 @@ const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
 const errors=[];
 const url=process.env.GAME_URL || "http://localhost:5183/";
 // Heads for fights and rest stops, the way a player looking for levels would.
-const taste={rest:1,fight:2,chest:3,event:4,vault:5,captive:6,elite:7,end:0};
+const taste={rest:1,fight:2,chest:3,event:4,vault:5,captive:6,trader:6,elite:7,end:0};
 function way(d){
   const on=d.map.nodes.find(n=>n.id===d.at);
   return on.next.map(id=>d.map.nodes.find(n=>n.id===id)).sort((a,b)=>taste[a.kind]-taste[b.kind])[0].id;
@@ -59,6 +59,7 @@ async function play(seed,route,width,doomed=false){
       if(await p.locator("[data-act=rescue]").count()) await click("rescue");
       else if(await p.locator("[data-act=tale]").count()) { await click("tale"); await click("closedlg"); }
       else if(await p.locator("[data-act=rest]").count()) await click("rest",`[data-k=${Object.values(j.hp).some(h=>h<.8)?"sleep":"train"}]`);
+      else if(await p.locator("[data-act=skipstop]").count()&&!await p.locator("[data-act=vault]").count()) await click("skipstop");
       else if(await p.locator("[data-act=vault]").count()) await click("vault");
       else await click("closedlg");
     }else{

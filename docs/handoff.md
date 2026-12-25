@@ -1,5 +1,12 @@
 # Agent handoff and project status
 
+## Mudwick Muster v2 · The Moat Cup
+
+- Rules, story and UI. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `a3de8cd7-8fc3-4fad-b411-cfb6a9c239e5`, built from `99a470b`.
+- The Arena used to repeat one fight. It now also offers ten cup matches with their own teams, house rules, ringside lines and one-time prizes. Matches 3, 6 and 10 raise the practice level cap to 5, 6 and 7 for good. Practice partners change every day from the second day and stay one level below the leader. Cup and practice wins now fill the beast book. Daily journeys keep the old Arena. See `content/story/cup.js`, `engine/cup.js`, `cup-ui.js` and the [v2 guide](../proto/README.md). The dm2 save gains `cup`.
+- Simulated over 600 fights per match with random parties at the suggested level, the win rate falls from 92% to 69%. The faster levelling on later journeys was not simulated across a whole journey.
+- 79 Node checks, TypeScript and 14 browser suites passed on the bundle. All 433 live assets and media files matched it. Twelve suites passed on the public URL. The presentation suite failed three of five live runs because its limit for the height of the phone goals was 330 px and one leader's long English title takes 340. The limit is now 350 and the game was not changed. No image generation. Physical phones and pacing with people remain untested.
+
 ## Mudwick Muster v2 · Quicker battles and a compact town on phones
 
 - UI only. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `31db9b17-366a-45cb-815f-7657b4e310d6`, built from `e0eeb76`.

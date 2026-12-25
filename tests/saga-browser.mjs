@@ -51,6 +51,7 @@ try{ for(const [width,lang] of [[1280,"vi"],[375,"vi"],[800,"en"]].filter(([w])=
     while(await p.locator('[data-act="nextline"]').count()) await click("nextline");
     await shot("choices"+at); await click("sagapick",`[data-i="${at===2?2:at}"]`); await shot("result"+at); await click("closedlg");
     await shot("end"+at);
+    assert(await p.locator(".last-picture.won .team .token").count()>=2); assert.equal(await p.locator(".last-picture .them .token").count(),1); assert.equal(await p.locator(".run-tally span").count(),4);
     if(at<2) { await click("onward"); const s=await state(); assert.equal(s.J.over,null); assert.equal(s.J.loc,"town"); assert.equal(s.J.wins,at+1); }
   }
   const done=await state();

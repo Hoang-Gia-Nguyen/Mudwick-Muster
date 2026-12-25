@@ -72,6 +72,15 @@ export function triumph(state,keys,gain,title,line,tr) {
         ${up?`<br><span class="up">▲ ${tr("Level up!","Lên cấp!")}</span>${[VETERAN,LEGEND].filter(n=>levelAt(before)<n && levelAt(now)>=n).map(n=>`<p class="milestone">✦ ${milestone(n,tr)}</p>`).join("")}`:""}${rank(state,k,tr)}</div>`;
     }).join("")}</div></div>`;
 }
+// The picture on the last page: the party where it ended, and whoever stood in the way.
+export function lastPicture(state,where,foe,tr) {
+  const j=state.J, win=j.over.win, r=REGIONS[where]??REGIONS.marsh, scene=r.art??looks[where]?.[0]??looks.marsh[0];
+  const them=win ? r.guardian??(j.route==="crypt"?"inspector":"troll") : foe, level=k=>levelAt(j.xp[k]??0);
+  const lost=[...new Set(j.deceased??[])].filter(k=>k!==j.main && !j.party.includes(k)), team=[j.main,...j.party,...lost], down=k=>!win && k===j.main || lost.includes(k);
+  return `<figure class="last-picture ${win?"won":"fell"}"><div class="photo" style="background-image:linear-gradient(#0a192640,transparent 45%,#0a1926a0),url(${scene})">
+    ${them?`<span class="them">${token(them,"100%")}</span>`:""}<div class="team">${team.map(k=>`<span class="${down(k)?"down":""}">${token(k,"100%",level(k)>=ADVANCE_LEVEL ? state.advances?.[k] : undefined)}</span>`).join("")}</div></div>
+    <figcaption>${team.map(k=>`<span>${k===j.main?"★ ":""}<b>${CHARACTERS[k].name}</b> ${down(k)?tr("fell","gục ngã"):`${tr("level","cấp")} ${level(k)}`}</span>`).join("")}</figcaption></figure>`;
+}
 export function crossroads(k,tr,again=false) {
   const c=CHARACTERS[k];
   return `<section class="crossroads"><div class="hero-art"><img src="${splash(k)}" alt=""></div>

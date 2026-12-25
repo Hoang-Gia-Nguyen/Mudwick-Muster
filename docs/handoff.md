@@ -1,5 +1,17 @@
 # Agent handoff and project status
 
+## 2026-12-26: a picture on the last page, released
+
+The end of a journey was a page of text, and a winning player read that levels and relics start over just above the button that keeps them.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- The last page opens with a picture: the place, the party, and on a win the guardian knocked over. On a loss the fallen lie down and the first foe of the last fight stands. It reuses existing art. `lastPicture` in `screens.js`; `J.over` now also keeps `at` and `foe`, and older finished saves still open.
+- Score, foes, stops and relics are four figures in a row.
+- "Carry on with this party" and "Start a new Journey" each say what they keep and what they reset.
+- Evidence: 118 Node tests, 24 browser suites on the bundle. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: party health above the map, released
 
 Found by playing one marsh expedition at phone size: the map screen opened with two banners about things to do back in town, and the party's health was far below the map, though it decides whether to fight or rest.

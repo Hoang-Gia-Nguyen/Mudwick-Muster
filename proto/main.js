@@ -18,7 +18,7 @@ import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloa
 import { kw, hooks, setLang, label } from "./kw.js";
 import { TRAITS } from "./content/traits.js";
 import { REGIONS, lastFloor, regionOf, mixed, hosts } from "./engine/regions.js";
-import { worldMap, sceneArt, triumph, crossroads, ascended, canAdvance, rank, ahead, guardianName } from "./screens.js";
+import { worldMap, sceneArt, triumph, crossroads, ascended, lastPicture, canAdvance, rank, ahead, guardianName } from "./screens.js";
 import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
 import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
 import { ledgerButton, ledgerPage, nextUp } from "./ledger-ui.js";
@@ -107,7 +107,7 @@ function pickMain(k) {
   ui.screen = "town"; ui.sel = "tavern"; if(gift) ui.notice=`✦ ${tr("Left for you","Quà để lại")}: ${tr(...GIFTS[gift].label)}`; save(); render();
 }
 function finishJourney(win, how, why = null) {
-  const j = J(); if (j.over) return; j.over = { win, how, why, epitaph: null }; delete j.encounter;
+  const j = J(); if (j.over) return; j.over = { win, how, why, epitaph: null, at:win ? REGIONS[j.route] ? j.route : "marsh" : regionOf(j), foe:win ? null : ui.battle?.foes?.[0] ?? null }; delete j.encounter;
   if (!win) { S.wary.push(j.main); recordFall(S,ui.battle?.foes??[],j.route==="crypt"?"inspector":region().art?"expedition":j.delve?.region??"marsh"); }
   j.deceased.forEach(k => { if (!S.wary.includes(k) && k !== "journeyman") S.wary.push(k); });
   S.pendingReissue = [...(!win ? [j.main] : []), ...j.deceased.filter(k => k !== "journeyman")];
@@ -665,13 +665,13 @@ function finishBattle(res) {
 function endScreen() {
   const j = J(), o = j.over;
   app.innerHTML = `<div class="paper card"><div class="mast">${tr("The Daily Misfortune","Vận Rủi Hằng Ngày")}</div><h2>${o.win ? tr(...(REGIONS[j.route]??REGIONS.marsh).title) : tr(`${C(j.main).name.toUpperCase()} FALLS`,`${C(j.main).name.toUpperCase()} GỤC NGÃ`)}</h2>
+  ${lastPicture(S,o.at??(REGIONS[j.route]?j.route:"marsh"),o.foe,tr)}
   ${j.personal?.stage===4 ? `<div class="finale"><h3>✦ ${tr(...chronicles[j.main].title)}</h3><button data-act="personal">${tr("Read your ending","Đọc kết cục của bạn")}</button></div>`:""}
   ${saga(S).step===3?`<div class="finale"><h3>★ ${tr("Main story","Cốt truyện chính")} · ${tr(...sagaChapter(S).title)}</h3><button class="primary" data-act="saga">${tr("Decide what happens next","Quyết định chuyện tiếp theo")}</button></div>`:""}
-  ${fallCard(S,tr)}<p>${o.how}</p>${errandLetter(S,tr)}${o.why?whyBox(o.why,tr("What went wrong","Vì sao thua")):""}<h3>★ ${score(j)} · ${j.kills||0} ${tr("foes","địch")} · ${j.steps||0} ${tr("stops","chặng")}</h3>${!o.win ? `<p><i>${tr("Epitaph","Văn bia")}:</i> ${o.epitaph ? o.epitaph : tr("choose how your leader is remembered:","chọn cách đội trưởng được nhớ tới:")}</p>${o.epitaph ? "" : [tr("Brave, mostly.","Dũng cảm, gần như vậy."), tr("Late, as usual.","Tới muộn, như mọi khi."), tr("Owed an apology.","Đáng được xin lỗi.")].map(e => `<button class="small" data-act="epitaph" data-e="${e}">${e}</button>`).join(" ")}` : ""}
-  <h3>${tr("The Archive keeps it all","Những gì bạn giữ được")}</h3><p class="tip">${tr(`Kept: ${S.unlocked.length} heroes, their callings and your scores. Reset: levels, relics, items and the party.`,`Còn nguyên: ${S.unlocked.length} nhân vật đã mở khóa, con đường thăng tiến, cốt truyện và điểm số. Bắt đầu lại từ đầu: cấp độ, cổ vật, vật phẩm và đội hình.`)}</p>
+  ${fallCard(S,tr)}<p>${o.how}</p>${errandLetter(S,tr)}${o.why?whyBox(o.why,tr("What went wrong","Vì sao thua")):""}<div class="run-tally">${[["★ "+score(j),tr("score","điểm")],[j.kills||0,tr("foes beaten","địch đã hạ")],[j.steps||0,tr("stops walked","chặng đã đi")],[j.relics.length,tr("relics","cổ vật")]].map(([n,name])=>`<span><b>${n}</b><small>${name}</small></span>`).join("")}</div>${!o.win ? `<p><i>${tr("Epitaph","Văn bia")}:</i> ${o.epitaph ? o.epitaph : tr("choose how your leader is remembered:","chọn cách đội trưởng được nhớ tới:")}</p>${o.epitaph ? "" : [tr("Brave, mostly.","Dũng cảm, gần như vậy."), tr("Late, as usual.","Tới muộn, như mọi khi."), tr("Owed an apology.","Đáng được xin lỗi.")].map(e => `<button class="small" data-act="epitaph" data-e="${e}">${e}</button>`).join(" ")}` : ""}
   ${S.wary.length ? `<h3>${tr("Corrections (next journey)","Đính chính (hành trình sau)")}</h3>${(S.pendingReissue ?? []).map(k => `<p class="tip">${C(k).name} ${tr("will be reissued by the Guild (Form 7-B) and is Wary: make amends before they join you again.","sẽ trở lại ở hành trình sau nhưng còn dè chừng. Hãy làm hòa trước khi rủ họ đi tiếp.")}</p>`).join("")}` : ""}
-  ${o.win && !j.daily?`<p><button class="primary" data-act="onward">${tr("Carry on with this party","Đi tiếp với đội này")}</button><br><small class="tip">${tr("Back to Mudwick, healed, keeping levels and relics. The risk stays real.","Về thị trấn, hồi đầy máu, giữ cấp độ và cổ vật. Đội trưởng vẫn có thể gục ở chuyến sau.")}</small></p>`:""}
-  <p><button class="${o.win && !j.daily?"":"primary"}" data-act="newjourney">${tr("Start a new Journey","Hành trình mới")}</button></p></div>${muster()}`;
+  <div class="what-next">${o.win && !j.daily?`<button class="primary" data-act="onward"><b>${tr("Carry on with this party","Đi tiếp với đội này")}</b><small>${tr("Keep your levels, relics and items. Everyone is healed. The leader can still fall next time.","Giữ nguyên cấp độ, cổ vật và vật phẩm, cả đội hồi đầy máu. Đội trưởng vẫn có thể gục ở chuyến sau.")}</small></button>`:""}
+    <button class="${o.win && !j.daily?"":"primary"}" data-act="newjourney"><b>${tr("Start a new Journey","Hành trình mới")}</b><small>${tr(`A new party from level 1, without relics. Your ${S.unlocked.length} heroes, their callings, the story and your scores stay.`,`Đội mới bắt đầu từ cấp 1, chưa có cổ vật. ${S.unlocked.length} nhân vật đã mở, nhánh thăng tiến, cốt truyện và điểm số vẫn còn.`)}</small></button></div></div>${muster()}`;
 }
 
 function showBoard(html) {

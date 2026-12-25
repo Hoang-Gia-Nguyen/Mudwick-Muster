@@ -12,7 +12,8 @@ try {
   p.on("pageerror",e=>errors.push(e.message));
   p.on("response",r=>{if(r.status()>=400)errors.push(r.url())});
   p.setDefaultTimeout(9000);
-  const tap=(a,s="")=>p.locator(`[data-act="${a}"]${s}`).first().tap();
+  // The browser sends the click a moment after the touch ends, so give it that moment before reading the save.
+  const tap=async(a,s="")=>{ await p.locator(`[data-act="${a}"]${s}`).first().tap(); await p.waitForTimeout(80); };
   const J=()=>p.evaluate(()=>JSON.parse(localStorage.dm2).J);
   const edit=async(f,a)=>{ await p.evaluate(f,a); await p.reload(); await p.locator(".pathmap").waitFor(); };
   const capture=async name=>{

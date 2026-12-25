@@ -1,5 +1,18 @@
 # Agent handoff and project status
 
+## 2026-12-25: bosses turn the tables, released
+
+Eleven of the 14 bosses had no ultimate and fought the same way from start to finish. All 14 now have an ultimate and a turn of their own: below half HP the boss speaks a line, drops harmful effects, does something at once and swaps its basic attack. The setup screen lists both moves. Guide: "Bosses" in [the release guide](../proto/README.md); content in `proto/content/bosses.js`.
+
+Live as Worker version `1174c7d4-6bbf-4790-a860-ab0d25ac2ca4` (commit 6d8aa72).
+
+- Also fixed: on a phone, the words of a foe's ultimate lay over its picture; a field paused during a cut-in now follows a turned phone. Paused in the middle of a blow, it still waits for the blow to end.
+- Evidence: 92 Node tests, type check, 18 browser suites on the bundle or source. After the last change (the pause fix) the Node tests and eight of those suites ran again. 434 of 434 live files identical, 13 suites on the public site.
+- Balance, simulated whole expeditions at the advised level, before and after: marsh 84 and 85%, crypt 90 and 85%, Printing House 81 and 77%, side trips 86 to 93 and 83 to 90%. Bosses lost the 25% extra HP other foes have, to pay for the turn.
+- No image generation. The Guild Inspector's picture is cropped from the existing `cast.webp`; ten bosses use their 256 px field picture in the cut-in, which looks softer than hero art. Larger pictures can replace them in `splash` (`ultimate.js`).
+- Unverified: real phones, iPhone Safari, balance with real players.
+- Next ideas: ordinary foes still have no skills at all; the Printing House is the hardest place; iPhone Safari.
+
 ## 2026-12-25: newcomers catch up, released
 
 A companion recruited mid-journey used to start from the journey's starting level (level 1 without story bonuses), even next to a level 7 leader. They now join at most two levels below the leader, and the hire buttons show the level. The how-to text now shows the Arena's real level cap.

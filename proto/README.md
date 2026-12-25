@@ -121,6 +121,10 @@ Two heroes who are both standing at the end of a won battle gain a shared win (`
 
 Talks and habits are in `content/story/bonds.js`: 10 written for pairs of founders and 28 by trade, so any two heroes have one. Add a talk for an exact pair to `PAIRS` with the hero ids as its key. The battle reads `opts.habits` in `sim.js`. Run `node tests/bonds-browser.mjs` for the whole path at three widths.
 
+## Joining late
+
+A companion who joins the party (tavern, ferry, a finished recruit line, or a freed prisoner) starts at most two levels below the leader: `catchUp` in `engine/levels.js`, shown on the hire buttons. Nobody loses levels.
+
 ## Ultimate scenes
 
 After the cut-in, `Replay.unleash` in `stage.js` darkens the field and `spectacle.js` plays one of nine scenes (breath, meteor, tide, slash, vortex, pillar, stamp, storm, rain). `scenes` in `ultimate.js` gives each caster a scene; no two casters may share both scene and symbol. Everything is drawn in code. The scene runs with the cut-in setting off too. Reduced motion skips the drawing, flash and shake. The preview button on the setup screen plays the same scene and changes nothing.

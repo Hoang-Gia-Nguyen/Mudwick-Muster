@@ -17,7 +17,7 @@ import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloa
 import { kw, hooks, setLang, label } from "./kw.js";
 import { REGIONS, lastFloor, regionOf } from "./engine/regions.js";
 import { worldMap, triumph, crossroads, ascended, canAdvance, rank, guardianName } from "./screens.js";
-import { levelAt, battleXp, arenaXp } from "./engine/levels.js";
+import { levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
 import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
 import { ledgerButton, ledgerPage, nextUp } from "./ledger-ui.js";
 import { cupCard, cupRecord, cupResult, houseRule, teamName } from "./cup-ui.js";
@@ -166,7 +166,7 @@ function guide() {
   <li>${tr("Pick a leader. Hire two free allies at the tavern. If the leader falls the journey ends. Once per battle the leader gets a second wind while a friend is still standing.","Chọn đội trưởng rồi tuyển hai đồng đội miễn phí ở quán rượu. Đội trưởng gục là hết hành trình. Mỗi trận đội trưởng được gượng dậy một lần, nếu còn đồng đội đứng vững.")}</li>
   <li>${tr("★ is the main story: three chapters about a newspaper that prints bad news before it happens. It is kept even when a journey ends. Tap its banner and you go straight to the next step.","★ là cốt truyện chính: ba chương về tờ báo in tin xấu trước khi nó xảy ra. Tiến độ được giữ kể cả khi hành trình kết thúc. Chạm vào bảng ★ để tới thẳng việc tiếp theo.")}</li>
   <li>${tr("✦ is your leader’s own story, different for each leader. ◆ is a guild quest line in 3 steps: meet a hero, prove yourself, finish their story to unlock them for good. Finished friends also vouch for you in the main story. ☾ Losing opens a story of its own, with a gift for the next journey. ♥ Heroes who win together grow closer: let them talk, then pick a habit they use in battle.","✦ là chuyện riêng của đội trưởng, mỗi người một chuyện. ◆ là nhiệm vụ hội gồm 3 bước: gặp nhân vật, lập công, kết thúc câu chuyện để mở khóa họ vĩnh viễn. Những người bạn này còn làm chứng cho bạn trong cốt truyện chính. ☾ là chuyện chỉ mở ra khi bạn thua, kèm một món quà cho hành trình sau. ♥ Ai hay thắng trận cùng nhau sẽ thân nhau hơn: cho họ nói chuyện rồi chọn một thói quen phối hợp khi đánh.")}</li>
-  <li>${tr("🎲 In a dice check you choose who tries: trade and level both add to the roll. Practise in the Arena: nobody is lost there, and it teaches up to level 4. Pick a style, tap a hero then a tile to move. Red lines show who the enemy is aiming at. Battles play automatically. The inn heals everyone.","🎲 Khi phải tung xúc xắc, bạn chọn ai thử: nghề hợp và cấp cao sẽ được cộng điểm. Đấu thử ở Đấu trường: thua cũng không mất ai, luyện được tới cấp 4. Chọn lối đánh, chạm nhân vật rồi chạm ô để dời chỗ. Đường đỏ cho biết địch nhắm vào ai. Trận đấu tự diễn ra. Nhà trọ hồi máu cho cả đội.")}</li>
+  <li>${tr(`🎲 In a dice check you choose who tries: trade and level both add to the roll. Practise in the Arena: nobody is lost there, and it teaches up to level ${arenaLevel(S)}. Pick a style, tap a hero then a tile to move. Red lines show who the enemy is aiming at. Battles play automatically. The inn heals everyone.`,`🎲 Khi phải tung xúc xắc, bạn chọn ai thử: nghề hợp và cấp cao sẽ được cộng điểm. Đấu thử ở Đấu trường: thua cũng không mất ai, luyện được tới cấp ${arenaLevel(S)}. Chọn lối đánh, chạm nhân vật rồi chạm ô để dời chỗ. Đường đỏ cho biết địch nhắm vào ai. Trận đấu tự diễn ra. Nhà trọ hồi máu cho cả đội.`)}</li>
   <li>${tr("Enter Moat Marsh. Tap adjacent paths or use arrow keys. Find the stairs on the right. Keys open locks. The fountain heals once.","Vào Đầm lầy. Chạm ô bên cạnh hoặc dùng phím mũi tên. Tìm cầu thang ở phía bên phải. Nhặt chìa khóa để mở cửa sắt. Đài phun nước hồi máu một lần.")}</li>
   <li>${tr("Win fights to level up. At level 10 a hero Advances: choose one of two callings, for good. The gate also leads to the Crypt of Mild Regret, a harder three-floor region.","Thắng trận để lên cấp. Đạt cấp 10, nhân vật được Thăng tiến: chọn một trong hai con đường, vĩnh viễn. Từ cổng còn đi được tới Hầm Mộ Hối Tiếc Nhẹ, vùng ba tầng khó hơn.")}</li>
   <li>${tr("Relics work in families and pairs: look for “Works well with”. You carry five, then you swap. Choose a route, beat its boss and reach the final stairs. Daily mode repeats the same map until midnight UTC with tougher enemies.","Nhiều cổ vật đi cùng nhau sẽ mạnh hơn: để ý dòng “Hợp với”. Mang tối đa 5 món, lấy thêm thì phải đổi. Chọn đường, hạ trùm rồi tới cầu thang cuối. Thử thách ngày có địch mạnh hơn và đổi bản đồ lúc 7 giờ sáng giờ Việt Nam.")}</li></ol>
@@ -280,13 +280,14 @@ function classifieds() {
 }
 function musterPanel() {
   const j = J(), here = j.node, hire = j.cands.filter(c => (c.at === "tavern" && here === "tavern") || (c.at === "ferry" && here === "ferry")), full = j.party.length >= 2;
-  const row = (k,btn)=>`<div class="pc rosterline">${face(k)}<div><b>${C(k).name}</b><small>${label(C(k).cls)} · ${label(C(k).role)}</small></div>${btn}
+  const row = (k,btn)=>`<div class="pc rosterline">${face(k)}<div><b>${C(k).name}</b><small>${label(C(k).cls)} · ${label(C(k).role)} · ${tr("Level","Cấp")} ${j.party.includes(k)?lvl(k):joinLevel(j,k)}</small></div>${btn}
     <details><summary>${tr("Abilities","Chiêu thức")}</summary><p class="tip">${C(k).knack} · ${C(k).terms}<br>${C(k).styles.map(s=>s.name).join(" / ")}</p></details></div>`;
   return `<h3>${tr("Muster book","Sổ đồng đội")}</h3>` +
     j.party.map(k => row(k, `<button class="small" data-act="bench" data-k="${k}">${tr("Send to bench","Cho nghỉ dự bị")}</button>`)).join("") +
     j.bench.map(k => row(k, `<button class="small" data-act="hire" data-k="${k}" ${full ? "disabled" : ""}>${tr("Re-hire","Tuyển lại")}</button>`)).join("") +
     hire.map(c => row(c.key, `<button class="small primary" data-act="hire" data-k="${c.key}" ${full ? "disabled" : ""}>${tr("Hire (free)","Tuyển miễn phí")}</button>`)).join("") +
-    (full ? `<p class="tip">${tr("Bench a companion to open a slot.","Cho một đồng đội dự bị để đổi người.")}</p>` : "");
+    (full ? `<p class="tip">${tr("Bench a companion to open a slot.","Cho một đồng đội dự bị để đổi người.")}</p>` : "") +
+    (lvl(j.main)>CATCH_UP+1 ? `<p class="tip">${tr(`Newcomers catch up on the way: they join at most ${CATCH_UP} levels below your leader.`,`Người mới được đội trưởng kèm cặp dọc đường: vào đội là chỉ kém đội trưởng nhiều nhất ${CATCH_UP} cấp.`)}</p>` : "");
 }
 function goTown(id) {
   const j = J(), n = TOWN[id];
@@ -526,7 +527,7 @@ function freeWick() {
   const j = J(), d = j.delve; d.freed = true; j.rescued=true; if (!S.unlocked.includes("wick")) S.unlocked.push("wick");
   sfx("level"); dlogPush(tr("Wick is free and unlocked! He joins you for the rest of the delve.","Wick được tự do và đã mở khóa! Cậu đi cùng bạn hết chuyến này.")); d.guest = "wick"; fillGuest();
 }
-function fillGuest() { const j = J(), d = j.delve; if (d.guest && !d.fallen.some(f=>f.key===d.guest) && j.party.length < 2 && !j.party.includes(d.guest)) { j.party.push(d.guest); } }
+function fillGuest() { const j = J(), d = j.delve; if (d.guest && !d.fallen.some(f=>f.key===d.guest) && j.party.length < 2 && !j.party.includes(d.guest)) { j.party.push(d.guest); catchUp(j,d.guest); } }
 function leaveDelve(retreat = false) {
   const j = J(), d = j.delve; d.fallen.filter(f => !f.gone).forEach(f => { if (!j.deceased.includes(f.key)) j.deceased.push(f.key); });
   if (d.guest) { j.party = j.party.filter(k => k !== d.guest); j.bench=j.bench.filter(k=>k!==d.guest); }

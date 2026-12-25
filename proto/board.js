@@ -7,6 +7,7 @@ import { actors, attackText } from "./novel.js";
 import { SCENES } from "./content/vi/scenes.js";
 import { WORDS } from "./content/vi/words.js";
 import { biography } from "./screens.js";
+import { joinLevel } from "./engine/levels.js";
 
 const groups=[...new Set(Object.values(STORIES).map(s=>s.guild))];
 const cards=Object.entries(STORIES);
@@ -92,7 +93,7 @@ export function chapter(state,id,tr,receipt) {
       ${at===1?"":`<button class="primary" data-act="petition">${tr("Go to the ","Đi tới ")}${tr(...places[at===0?line(id).meet:line(id).final])}</button>`}`;
   } else {
     const ready=j.bench.includes(id);
-    const join=ready && j.party.length<2 ? `<button class="primary" data-act="join" data-k="${id}">${tr("Join party","Vào đội")}</button>` :
+    const join=ready && j.party.length<2 ? `<button class="primary" data-act="join" data-k="${id}">${tr("Join party","Vào đội")} · ${tr("Level","Cấp")} ${joinLevel(j,id)}</button>` :
       ready ? j.party.map(k=>`<button data-act="join" data-k="${id}" data-swap="${k}">${tr("Replace","Thay")} ${CHARACTERS[k].name}</button>`).join(" ") :
       state.wary.includes(id)?tr("Wary · Make amends in Heroes & records.","Đang dè chừng. Hãy làm hòa trong sổ nhân vật."):
       j.deceased.includes(id)?tr("Available next journey.","Có thể tuyển vào hành trình sau."):

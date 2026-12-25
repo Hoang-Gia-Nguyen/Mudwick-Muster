@@ -1,3 +1,4 @@
+import {LEVELS,levelAt} from "../proto/engine/levels.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -160,4 +161,13 @@ test("Quest lines need their own deed, survive a new journey and keep old half-f
   const old=town(); old.J.stories={nell:[1]};
   s=load({getItem:()=>JSON.stringify(old)});
   assert.equal(stage(s,"nell"),1);
+});
+
+test("A newcomer joins at most two levels below the leader and never loses levels",()=>{
+  const j={main:"hilda",loc:"town",node:"tavern",party:["chester"],bench:["nell","wick"],cands:[],deceased:[],xp:{hilda:LEVELS[6],chester:0,wick:LEVELS[8]}};
+  assert.equal(recruit(j,"nell"),true); assert.equal(levelAt(j.xp.nell),5); assert.equal(j.xp.chester,0);
+  assert.equal(recruit(j,"wick","chester"),true); assert.equal(j.xp.wick,LEVELS[8]);
+  assert.equal(recruit(j,"chester","nell"),true); assert.equal(levelAt(j.xp.chester),5);
+  const fresh={main:"hilda",loc:"town",node:"tavern",party:[],bench:["nell"],cands:[],deceased:[],xp:{}};
+  recruit(fresh,"nell"); assert.equal(levelAt(fresh.xp.nell),1);
 });

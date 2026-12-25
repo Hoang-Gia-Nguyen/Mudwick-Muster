@@ -38,10 +38,10 @@ try{ for(const [width,lang] of [[1280,"vi"],[375,"vi"],[800,"en"]].filter(([w])=
     d.F.monsters=[];d.F.chests=[];d.F.event=d.F.gate=d.F.key=d.F.heal=d.F.altar=null;d.F.captive={key:"wick",pos:[2,3]};d.F.exit=[11,7];d.rev=["1,3","2,3"];localStorage.dm2=JSON.stringify(s);});
   await p.keyboard.press("ArrowRight");
   assert.equal(await p.locator('.try[data-act="rescue"]').count(),3); await shot("rescue");
-  // A hopeless fight, played for real.
+  // A hopeless fight, played for real. Alone at 1% HP: with a friend standing, the leader's second wind can still win it.
   await edit(()=>{const s=JSON.parse(localStorage.dm2),d=s.J.delve;delete s.J.encounter;d.F.captive=null;d.pos=[1,3];s.J.route="bridge";
     d.F.monsters=[{id:"boss",type:"troll",x:2,y:3,behavior:"boss",noticed:true,alive:true}];
-    for(const k of [s.J.main,...s.J.party]) s.J.hp[k]=.15;localStorage.dm2=JSON.stringify(s);});
+    s.J.party=[];s.J.hp[s.J.main]=.01;localStorage.dm2=JSON.stringify(s);});
   await p.keyboard.press("ArrowRight"); await click("fight"); await p.waitForTimeout(500); await click("stopb");
   await p.waitForFunction(()=>document.body.dataset.screen!=="battle"||document.querySelector("[data-act=afterbattle]"));
   if(await p.evaluate(()=>document.body.dataset.screen)==="battle") await click("afterbattle");

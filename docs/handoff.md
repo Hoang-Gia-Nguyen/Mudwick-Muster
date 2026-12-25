@@ -1,5 +1,13 @@
 # Agent handoff and project status
 
+## Mudwick Muster v2 · Two callings per hero, side expeditions and saves on another device
+
+- Rules, art, story and UI. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `0863b33b-be56-4542-8f40-f9faaf9f580a`, built from `8bc453f`.
+- Codex added two callings with art for each of the 56 heroes, 100 creatures and 30 side expeditions. See `content/advance.js`, `content/bestiary.js` and `content/expeditions.js`. A player can also carry a save to another device by code or file. See `engine/transfer.js` and the [v2 guide](../proto/README.md).
+- Fixed before release: expedition backgrounds missing from the bundle, callings that lowered the win rate (Cheese Trap, Lily Pad Acrobat, Lantern Haunt, Harbour Mooring), scraps of neighbouring art on eight sprites, and unclear calling text. Picks made under the shared callings move to `oldAdvances` and each hero can choose again once. The dm2 save gains `callings`.
+- 70 Node checks and TypeScript passed. All 433 live assets and media files matched the build. The expeditions, transfer, bonds, falls, guilds, presentation, crawl, chronicle, muster and main story (375 px) browser suites passed on the public URL. The falls suite first failed at random because its random party sometimes won the staged defeat. The test now sends the leader alone at 1% HP.
+- In 900 simulated fights each, the four adjusted callings raise the win rate by 3 to 26 points. The strongest callings add 35 to 41 points and were left alone. No image generation. Physical phones and pacing with people remain untested.
+
 ## Mudwick Muster v2 · Friendships
 
 - Rules, story and UI. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `6e03bea5-6621-4364-936b-bb16ffea15ef`, built from `0f6802b`.

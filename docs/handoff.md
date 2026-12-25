@@ -1,5 +1,17 @@
 # Agent handoff and project status
 
+## 2026-12-25: newcomers catch up, released
+
+A companion recruited mid-journey used to start from the journey's starting level (level 1 without story bonuses), even next to a level 7 leader. They now join at most two levels below the leader, and the hire buttons show the level. The how-to text now shows the Arena's real level cap.
+
+Live as Worker version `a21db162-9dbc-485b-939a-5177a587c7b5` (commit 4c66d68).
+
+- Evidence: 88 Node tests, type check, 17 browser suites before release, 433 of 433 live files identical, 13 suites on the public site.
+- Whole expeditions simulated with wounds, relics and bosses, at the advised level: marsh 84%, crypt 90%, Printing House 81%, side trips 86 to 93%. The 25% extra foe HP did not make expeditions harder than before the signature moves. A level 1 companion beside a level 5 to 9 leader cost 3 to 8 points of win rate.
+- Reaching level 7 by practice alone needs the full cup; levels past that come from expeditions. No change was needed there.
+- Unverified: balance with real players, real phones, iPhone Safari.
+- Next ideas: ultimates in battles against one small beast; the Printing House losing more fights than the other places; iPhone Safari.
+
 ## 2026-12-25: turning a phone mid-battle, released
 
 The field kept its old shape when a phone was turned. It now rebuilds between two actions, also while paused, and at once on the setup screen. On a phone on its side the whole field fits under the header. Night, Dazzle and dark-arena texts no longer say ultimates can miss. Stacked notes over a fighter no longer cover the damage number.

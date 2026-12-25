@@ -4,13 +4,13 @@
 
 Found while studying levels 10 to 20: carrying on after a win drew exactly the same map, with the same creatures.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `775a7ec4-0ebd-4956-82c9-8a745a884624` (commit 9852c7f).
 
 - Every trip after a win now has new roads. A journey's first trip keeps its old map, and so do saves already inside one.
 - Even match: three of the six kinds of creature on a floor come from other places, out of 100.
 - Even match: each tough fight has one of six traits (shield wall, quick feet, payback, quick healers, prickly, well drilled), shown on the map before the choice. They have 5% extra HP instead of 15%, to pay for it.
 - Side trips on an even match stay one level lower. Simulated wins from level 8 to 20: 71 to 87%.
-- Evidence: 115 Node tests, 23 browser suites on the bundle. @@LIVE@@
+- Evidence: 115 Node tests, 23 browser suites on the bundle. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: level 20 is the top, released

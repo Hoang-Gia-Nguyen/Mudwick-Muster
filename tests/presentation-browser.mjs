@@ -21,6 +21,8 @@ try {
     await click("guide");await capture("guide");await click("closedlg");
     await click("book");await capture("roster");await click("closedlg");
     await click("newjourney");await capture("pick");
+    // The town map is already on its way before the player gets there.
+    assert(await p.evaluate(()=>performance.getEntriesByType("resource").some(r=>/\/town[^/]*\.webp/.test(r.name))),"town art preloaded");
     await click("inspect");await click("main");
     await capture("town");
     const roof=await p.locator(".atlas").evaluate(map=>{
@@ -41,6 +43,16 @@ try {
     await click("hire");await click("hire");
     await click("sel",'[data-id=brawl]');await click("go");
     await capture("setup");
+    // Phones get the upright field with larger fighters; every fighter, bar and name stays inside it.
+    const field=await p.evaluate(()=>{
+      const box=document.querySelector(".stagebox").getBoundingClientRect(), inside=r=>r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1;
+      return {ratio:box.height/box.width,tall:!!document.querySelector(".stagebox.tall"),
+        figure:Math.min(...[...document.querySelectorAll(".u .fig")].map(e=>e.getBoundingClientRect().height)),
+        inside:[...document.querySelectorAll(".u .fig>*,.u .nm,.u .bar")].every(e=>inside(e.getBoundingClientRect()))};
+    });
+    assert.equal(field.tall,width===375);
+    assert(field.inside,"fighter outside the field");
+    if(width===375) assert(field.ratio>1 && field.figure>=64,JSON.stringify(field));
     await click("peek"); await click("tryult");
     await p.waitForFunction(()=>document.querySelector(".burst-art img")?.naturalWidth);
     await p.waitForTimeout(600);await capture("cut");

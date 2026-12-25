@@ -13,7 +13,7 @@ import { CHARACTERS, STORIES, CLASSES, ROLES, UNLOCK_HINT, FOES, FORMATIONS, TOW
 import { buildSetup, simulate, firstTargets, foeAims, rangeTiles, describeShape, attackRange } from "./sim.js";
 import { surroundings, encounterIntro, animateStep, fieldGuide, floorMap, visible, visibleEnemy } from "./crawl.js";
 import { genFloor, exploredRoute, W, H, sightRadius, reveal, monsterTurn, touching } from "./delve.js";
-import { stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, token } from "./stage.js";
+import { stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
 import { REGIONS, lastFloor, regionOf } from "./engine/regions.js";
 import { worldMap, triumph, crossroads, ascended, canAdvance, rank, guardianName } from "./screens.js";
@@ -76,7 +76,8 @@ const deed = kind => {
   const id=notify(S,kind);
   return id ? tr(`◆ Quest updated: ${C(id).name} is impressed. Go finish the story.`,`◆ Nhiệm vụ cập nhật: ${C(id).name} đã bị thuyết phục. Đi kết thúc câu chuyện nhé.`) : "";
 };
-preload();
+// The town map first: it is the next thing a player sees. Battle poses follow once it is in.
+preloadScenes(J() && !J().over && isNight() ? "dusk" : "town").then(preload);
 
 // ---------- Journey ----------
 function newJourney(daily = null) {
@@ -222,6 +223,7 @@ function pick() {
 
 // ---------- Town ----------
 function townScreen() {
+  preloadScenes("town","dusk","marsh","delve");
   const j=J(), sel=ui.sel??j.node;
   const hiring=j.party.length<2;
   app.innerHTML=`<div class="town-title"><h2>Mudwick</h2><span>${hiring?tr("Recruit companions","Tuyển đồng đội"):tr("Party ready","Đội đã đủ")} · ${live().length}/3</span>

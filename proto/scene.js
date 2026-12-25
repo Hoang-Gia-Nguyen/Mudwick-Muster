@@ -1,5 +1,5 @@
 // Everything around the fighters: painted floor, drifting light, confetti. Drawn with code from art the game already has.
-import { colX, rowY } from "./stage.js";
+import { SW, SH, colX, rowY } from "./stage.js";
 
 export const place=()=>document.body.classList.contains("press")?"press":document.body.classList.contains("regret")?"crypt":document.body.classList.contains("marsh")?"marsh":"town";
 const images={};
@@ -28,7 +28,7 @@ export async function paintFloor(canvas) {
   const g=c.createLinearGradient(0,top,0,bottom);
   g.addColorStop(0,"#0a183a66");g.addColorStop(.45,"#0a183a10");g.addColorStop(1,"#fff0c81f");
   c.fillStyle=g;c.fillRect(0,0,canvas.width,canvas.height);
-  const side=c.createRadialGradient(500,rowY(1)+34,160,500,rowY(1)+34,560);
+  const side=c.createRadialGradient(SW/2,rowY(1)+34,160,SW/2,rowY(1)+34,560);
   side.addColorStop(0,"#0000");side.addColorStop(1,"#040a1ca6");
   c.fillStyle=side;c.fillRect(0,0,canvas.width,canvas.height);
   c.globalCompositeOperation="source-over";
@@ -56,9 +56,9 @@ export function ambience(canvas) {
   const tick=now=>{
     if(!canvas.isConnected) return;
     const dt=Math.min(.05,(now-last)/1000); last=now; t+=dt;
-    c.clearRect(0,0,1000,520);
+    c.clearRect(0,0,SW,SH);
     for(const p of parts){
-      p.x=(p.x+p.vx*dt+1040)%1040; p.y=(p.y+p.vy*dt+560)%560;
+      p.x=(p.x+p.vx*dt+SW+40)%(SW+40); p.y=(p.y+p.vy*dt+SH+40)%(SH+40);
       c.save(); kind.draw(c,p,t); c.restore();
     }
     requestAnimationFrame(tick);

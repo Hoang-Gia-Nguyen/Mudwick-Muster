@@ -9,10 +9,18 @@ import { paintFloor, ambience, confetti } from "./scene.js";
 import { createFx } from "./fx.js";
 import { kw, label } from "./kw.js";
 
-export const SW = 1000, SH = 520;
-export const rowY = v => 240 + v * 92;
-const rowS = v => 0.76 + v * 0.12;
-export const colX = (c, v) => 500 + (c - 3) * 152 * rowS(v);
+// Two shapes of the same field: wide, and tall for a phone held upright, where fighters are drawn about twice as large.
+const SHAPES = {
+  wide:{ w:1000, h:520, top:240, row:92, near:.76, grow:.12, col:152, size:.84, boss:1.13, head:135, foot:50 },
+  tall:{ w:640, h:690, top:196, row:189, near:.92, grow:.05, col:101, size:.94, boss:1.16, head:143, foot:74 },
+};
+let G = SHAPES.wide;
+export let SW = G.w, SH = G.h;
+const tall = () => G === SHAPES.tall;
+function shapeField() { G = innerWidth < 560 ? SHAPES.tall : SHAPES.wide; SW = G.w; SH = G.h; }
+export const rowY = v => G.top + v * G.row;
+const rowS = v => G.near + v * G.grow;
+export const colX = (c, v) => SW / 2 + (c - 3) * G.col * rowS(v);
 export const project = (col, row) => ({ x: colX(col + 0.5, row), y: rowY(row) + 34, s: rowS(row) });
 const posed = Object.keys(CHARACTERS).filter(k=>CHARACTERS[k].sprite);
 export const sprite = (key, pose = "idle") => `media/founders/${key}-${pose}.webp`;
@@ -33,10 +41,21 @@ export function preloadFoes(keys) {
   for(const k of keys) for(const src of [token(k).match(/src="([^"]+)"/)?.[1],signatures[k] && splash(k)])
     if(src && !fetched.has(src)) { fetched.add(src); new Image().src=src; }
 }
+// Large backgrounds, fetched one step before they are shown so a slow connection does not reveal an empty map.
+const scenery={
+  town:()=>new URL("./media/town.webp",import.meta.url).href, marsh:()=>new URL("./marsh.webp",import.meta.url).href,
+  delve:()=>new URL("./media/delve.webp",import.meta.url).href, dusk:()=>new URL("./media/dusk.webp",import.meta.url).href
+};
+export function preloadScenes(...names) {
+  return Promise.all(names.map(n=>scenery[n]()).filter(src=>!fetched.has(src)).map(src=>new Promise(done=>{
+    fetched.add(src);
+    const image=new Image(); image.onload=image.onerror=done; image.src=src;
+  })));
+}
 export const art = key => `media/${key}.webp`;
 
 export function tilesSvg(sel = new Set(), drop = new Set(), range = new Set()) {
-  let out = "";
+  shapeField(); let out = "";
   for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
     const v0 = r - 0.5, v1 = r + 0.5, p = [[colX(c, v0), rowY(v0) + 34], [colX(c + 1, v0), rowY(v0) + 34], [colX(c + 1, v1), rowY(v1) + 34], [colX(c, v1), rowY(v1) + 34]].map(q => q.join(",")).join(" ");
     const k = c + "," + r;
@@ -44,14 +63,14 @@ export function tilesSvg(sel = new Set(), drop = new Set(), range = new Set()) {
   }
   return `<svg class="tiles" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none">${out}</svg>`;
 }
-const figureHeight=(u,p)=>150*p.s*(u.boss?1.13:.84);
+const figureHeight=(u,p)=>150*p.s*(u.boss?G.boss:G.size);
 function unitHtml(u) {
   const p = project(u.col, u.row), h = figureHeight(u,p);
   const body = u.sprite && !u.branch ? `<img class="sp" src="${sprite(u.key)}" style="height:${h}px" alt="${u.name}" draggable="false">`
     : token(u.key, h + "px", u.branchIndex);
   return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${10 + u.row * 3 + (u.alive === false ? -1 : 0)};--s:${p.s}">
     <div class="mark">▼</div>${u.threat?`<div class="threat ${u.threat.hot?"hot":""}" aria-hidden="true">⚠ ${u.threat.n}</div>`:""}<div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
-    <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.name}${u.isMain ? " ★" : ""}</div>
+    <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.name}${u.isMain ? "\u00a0★" : ""}</div>
     <div class="bar"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge"><i style="width:${u.gauge ?? 0}%"></i></div></div>`;
 }
 function statusBadge(t, detail=false) {
@@ -71,8 +90,9 @@ export function aimsSvg(units,aims) {
   }).join("")}</svg>`;
 }
 export function stageHtml(units, { tiles = "", id = "stage" } = {}) {
+  shapeField();
   for (const u of units) if(u.ult && signatures[u.key]) new Image().src=splash(u.key,u.branchIndex);
-  return `<div class="stagebox" id="${id}box"><div class="stage" id="${id}">
+  return `<div class="stagebox ${tall()?"tall":""}" id="${id}box"><div class="stage" id="${id}" style="width:${SW}px;height:${SH}px">
     <div class="bg far"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0 220 Q150 120 300 200 T620 170 T1000 210 V300 H0Z" fill="#2c4a56"/></svg></div>
     <div class="bg near"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M0 250 Q200 170 420 240 T800 215 T1000 245 V300 H0Z" fill="#26402f"/><g fill="#1c3024"><path d="M70 230 l14 -46 l14 46z"/><path d="M180 240 l12 -38 l12 38z"/><path d="M830 220 l16 -50 l16 50z"/><path d="M930 238 l12 -40 l12 40z"/></g></svg></div>
     <div class="cam" id="cam"><canvas class="floor" width="${SW}" height="${SH}" aria-hidden="true"></canvas>${tiles}<div class="units" id="units">${units.map(unitHtml).join("")}</div><div id="conditions"></div><canvas class="fxc" id="fxc" width="${SW}" height="${SH}"></canvas></div>
@@ -91,13 +111,13 @@ export class Replay {
     const live=[...cam.querySelectorAll(".u:not(.dead)")];
     const xs=live.map(e=>parseFloat(e.style.left)), ys=live.map(e=>parseFloat(e.style.top));
     const left=Math.min(...xs)-92, right=Math.max(...xs)+92;
-    const top=Math.min(...ys)-196, bottom=Math.max(...ys)+50;
+    const top=Math.min(...ys)-G.head-61, bottom=Math.max(...ys)+G.foot;
     s=Math.max(1,Math.min(s,SW/(right-left),SH/(bottom-top)));
-    const dx=Math.min(0,-left*s,Math.max(SW-right*s,500-x*s));
-    const dy=Math.min(0,-top*s,Math.max(SH-bottom*s,260-y*s));
+    const dx=Math.min(0,-left*s,Math.max(SW-right*s,SW/2-x*s));
+    const dy=Math.min(0,-top*s,Math.max(SH-bottom*s,SH/2-y*s));
     cam.style.transform=`translate(${dx}px,${dy}px) scale(${s})`;
-    document.querySelector(".bg.far").style.transform = `scale(${1 + (s - 1) * 0.25}) translateX(${(500 - x) * (s - 1) * 0.1}px)`;
-    document.querySelector(".bg.near").style.transform = `scale(${1 + (s - 1) * 0.55}) translateX(${(500 - x) * (s - 1) * 0.25}px)`;
+    document.querySelector(".bg.far").style.transform = `scale(${1 + (s - 1) * 0.25}) translateX(${(SW / 2 - x) * (s - 1) * 0.1}px)`;
+    document.querySelector(".bg.near").style.transform = `scale(${1 + (s - 1) * 0.55}) translateX(${(SW / 2 - x) * (s - 1) * 0.25}px)`;
   }
   async waitUnpaused() { while (this.paused && !this.cancel) await sleep(80); }
   apply(fr, units) {
@@ -116,7 +136,7 @@ export class Replay {
       if(u.tenacity>0)effects.push({k:"tenacity",dur:u.tenacity});
       if(!u.alive || !effects.length) continue;
       const p=project(u.col,u.row), name=units.find(unit=>unit.id===u.id).name;
-      icons+=`<div class="sts" data-owner="${u.id}" style="left:${p.x}px;top:${p.y-135*p.s-28}px">${effects.map(t=>statusBadge(t)).join("")}</div>`;
+      icons+=`<div class="sts" data-owner="${u.id}" style="left:${p.x}px;top:${p.y-G.head*p.s-28}px">${effects.map(t=>statusBadge(t)).join("")}</div>`;
       rows+=`<div><b>${name}</b>${effects.map(t=>statusBadge(t,true)).join("")}</div>`;
     }
     if(panel.innerHTML!==icons) panel.innerHTML=icons;
@@ -133,9 +153,9 @@ export class Replay {
     const bubble=document.createElement("div");
     bubble.className="shout "+(unit.side?"foe":"ally"); bubble.textContent=text; bubble.setAttribute("aria-hidden","true");
     // Keep the bubble inside the stage: it hangs towards the middle of the field.
-    const edge=innerWidth<520?250:160;
+    const edge=tall()?172:160;
     bubble.style.left=Math.max(edge,Math.min(SW-edge,parseFloat(el.style.left)))+"px";
-    bubble.style.top=Math.max(74,parseFloat(el.style.top)-(unit.boss?205:158)*rowS((parseFloat(el.style.top)-274)/92))+"px";
+    bubble.style.top=Math.max(74,parseFloat(el.style.top)-(unit.boss?205:158)*rowS((parseFloat(el.style.top)-34-G.top)/G.row))+"px";
     document.getElementById("units").append(bubble);
     setTimeout(()=>bubble.remove(),2300/this.speed);
   }
@@ -268,14 +288,14 @@ export class Replay {
         this.pose(actor.id,actor.key,"idle");
       } else hit();
       if(this.speed && fr.kind!=="start") await sleep(this.speed===1?(fr.fx.length?410:630):130);
-      this.setCam(1,500,260);
+      this.setCam(1,SW/2,SH/2);
       banner.className="banner";
       document.querySelectorAll(".u.acting").forEach(e=>e.classList.remove("acting"));
 
     }
     banner.className="banner";
     field.querySelectorAll(".acting").forEach(e=>e.classList.remove("acting"));
-    this.setCam(1, 500, 260);
+    this.setCam(1, SW/2, SH/2);
     const last=frames.at(-1).units;
     if(this.speed && !this.cancel && !last.some(u=>byId[u.id].side && u.alive)) await this.cheer(last.map(u=>({...byId[u.id],...u})));
   }

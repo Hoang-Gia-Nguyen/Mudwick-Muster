@@ -1,5 +1,14 @@
 # Agent handoff and project status
 
+## Mudwick Muster v2 · Quicker battles and a compact town on phones
+
+- UI only. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `31db9b17-366a-45cb-815f-7657b4e310d6`, built from `e0eeb76`.
+- Fixed: a battle paused itself when a status word appeared under a resting mouse, because its tooltip opened. A hover now needs the pointer to move. See `kw.js`.
+- Fixed: the battle camera always pushed the leftmost fighter to the edge and left half of the field empty. It now follows the actor within the edge of the field.
+- Pauses around each action at 1× are shorter, mostly for walking. See `PACE` in `stage.js`. The two test battles in the Arena took about 71 s.
+- On phones the goals above the town map take two or three short rows, and hiring comes first while the party is short. The town map starts about 110 px higher for a new player at 375 px.
+- 74 Node checks, TypeScript and 13 browser suites passed on the bundle. All 433 live assets and media files matched it, and eleven suites passed on the public URL. The presentation suite now covers the resting mouse and the height of the goals. Rules and saves are unchanged. No image generation. Physical phones and pacing with people remain untested.
+
 ## Mudwick Muster v2 · Upright battlefield on phones
 
 - UI only. Live on [mm.hgnlab.org](https://mm.hgnlab.org/) as Worker version `8e59555a-f3db-4f19-9ccd-ee8f148f98c3`, built from `486a6fd`.

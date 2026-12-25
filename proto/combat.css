@@ -165,3 +165,6 @@ body button.talk.bond{display:block;width:100%;margin:8px 0 0;color:#ffd9d2;bord
   .quick-styles .selc{border-color:#ffd56a;box-shadow:0 0 0 2px #ffd56a}
 }
 @media(min-width:821px){.quick-tip{display:none}}
+
+.hurry{position:absolute;right:8px;bottom:8px;z-index:70;pointer-events:none;font:900 14px/1.2 Muster,Georgia,serif;color:#3d2615;background:#ffd56a;border-radius:3px 9px;padding:3px 10px;opacity:0;transition:opacity .2s}
+.stagebox.mopup .hurry{opacity:1}

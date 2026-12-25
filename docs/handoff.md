@@ -1,5 +1,18 @@
 # Agent handoff and project status
 
+## 2026-12-26: the mopping-up is hurried, released
+
+Counted over 600 simulated ordinary fights at levels 1, 5, 10 and 15: a fight lasts an estimated 50 to 58 seconds at 1×, and 7 to 12 of its turns are spent on the last foe standing, when the result is no longer in doubt.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- Once one ordinary foe faces two or more friends with clearly more health, the replay runs 2.2 times faster and shows "Mopping up". Ultimates, a boss, and the last blow always play in full. A fight that starts with a single foe is never hurried. Rules in `engine/pace.js`.
+- Only the showing changes. The fight is decided before it is shown, so results are the same.
+- Estimated saving: 5 to 8 seconds per fight at 1×, about 2 at 2×. Of 529 hurried fights in the sample, one was not won.
+- A checkbox beside the camera option turns it off.
+- Evidence: 120 Node tests, 24 browser suites on the bundle. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: fighting styles right under the field, released
 
 On a phone the setup screen showed the field and the Fight button, while the choice of fighting style sat in cards below the fold, so it was easy to start every fight without knowing it existed.

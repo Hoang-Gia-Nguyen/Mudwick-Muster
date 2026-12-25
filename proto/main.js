@@ -597,6 +597,7 @@ hooks(() => { if (replay && ui.screen === "battle") { replay.paused = true; } },
 function presentationSettings(set,suffix="") {
   const labels={full:tr("Full","Đầy đủ"),short:tr("Short","Ngắn"),first:tr("First time","Lần đầu"),off:tr("Off","Tắt")};
   return `<label class="tip">${tr("Turn camera","Máy quay theo người đang đánh")} <input type="checkbox" id="camopt${suffix}" ${set.camera?"checked":""}></label>
+    <label class="tip">${tr("Speed up when one foe is left","Tua nhanh khi địch chỉ còn một tên")} <input type="checkbox" id="mopopt${suffix}" ${set.mopup===false?"":"checked"}></label>
     <label class="tip">${tr("Cut-ins","Tranh khi tung tuyệt chiêu")} <select id="cutopt${suffix}">${Object.entries(labels).map(([v,label])=>`<option value="${v}" ${set.cutin===v?"selected":""}>${label}</option>`).join("")}</select></label>`;
 }
 function motionSetting() {
@@ -1026,6 +1027,7 @@ document.addEventListener("change", e => {
   if (e.target.id === "volume") { S.settings.volume = Number(e.target.value); configure(S.settings); save(); sfx("chest"); }
   if (e.target.id === "motionopt") { if(e.target.value==="auto") delete S.settings.motion; else S.settings.motion=e.target.value; applyMotion(); save(); if(ui.screen==="title") render(); }
   if (e.target.id === "camopt") { S.settings.camera = e.target.checked; save(); }
+  if (e.target.id === "mopopt" || e.target.id === "mopopt2") { S.settings.mopup = e.target.checked; save(); }
   if (e.target.id === "cutopt") { S.settings.cutin = e.target.value; save(); }
   if (e.target.id === "cutopt2") { S.settings.cutin = e.target.value; save(); }
   if (e.target.id === "camopt2") { S.settings.camera = e.target.checked; save(); }

@@ -24,7 +24,7 @@ try {
     await p.locator(".relic-burst.big").first().waitFor({state:"attached"}); await p.locator('.relicbar [data-relic="umbrella"].used').waitFor();
     assert.equal(await p.locator(".relicbar .relic-art img").count(),2);
     await click("stopb"); await click("afterbattle").catch(()=>{}); await p.locator('[data-act="prize"]').first().waitFor();
-    assert.deepEqual(await p.locator('[data-act="prize"]').evaluateAll(l=>l.map(e=>e.dataset.k)),["heal","drill","camp"]);
+    assert.deepEqual(await p.locator('[data-act="prize"]').evaluateAll(l=>l.map(e=>e.dataset.k).sort()),["camp","drill","heal"]);
     const before=await J(); assert.equal(before.charge,25);
     await click("prize",'[data-k="drill"]'); const after=await J(); assert.equal(after.xp[after.main]-before.xp[before.main],before.reward.drill); assert.deepEqual(after.relics,["umbrella","fang"]);
 

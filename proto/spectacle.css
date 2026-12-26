@@ -325,3 +325,21 @@ body .ledger button.strand{display:flex;align-items:center;gap:12px;width:100%;m
 .dares .d2,.seal-won.d2{--seal:#d3e2ee}.dares .d3,.seal-won.d3{--seal:#ffd56a}
 .dares .won{background:linear-gradient(#ffffff1f,#ffffff08)}.dares button:disabled{opacity:.5}
 .seal-won{--seal:#a4582a;font-weight:700;text-align:center;border:2px solid #6b3b1f;border-radius:8px;padding:7px;color:#4a2814;background:linear-gradient(100deg,#fff0,var(--seal),#fff0)}
+/* A beaten boss: flat out, still talking. */
+.triumph>.confetti{position:absolute}
+.triumph.over-boss{border-width:2px;background:radial-gradient(ellipse at 50% 26%,#ffb23a8c,transparent 60%),linear-gradient(#5a2430,#0b202e 78%)}
+.felled{display:flex;justify-content:center;align-items:end;gap:14px;margin:10px 0 2px}
+.felled figure{margin:0;flex:0 1 300px;min-width:0}
+.felled .token{float:none!important;display:block!important;margin:0 auto!important;height:150px!important;width:150px!important;object-fit:contain;filter:saturate(.55) brightness(.85);rotate:82deg;animation:topple .7s .25s cubic-bezier(.5,0,.9,.6) backwards}
+.felled figure>div{height:150px;display:grid;place-items:center;filter:drop-shadow(0 8px 5px #0009)}
+@keyframes topple{from{rotate:0deg;translate:0 -14px;filter:none}80%{rotate:90deg}}
+.felled blockquote{margin:0 auto 4px;max-width:270px;padding:9px 13px;border-radius:14px;background:#fff3e6;color:#3a2114;font-weight:700;font-size:16px;line-height:1.25;position:relative;animation:come .4s 1.05s both}
+.felled blockquote::after{content:"";position:absolute;left:50%;bottom:-8px;border:8px solid transparent;border-top-color:#fff3e6;border-bottom:0;translate:-50%}
+.felled figcaption{position:relative;z-index:2;text-shadow:0 1px 3px #000,0 0 6px #000;line-height:1.15;font-weight:900;color:#ffdca0;font-size:17px}
+:root.still{.felled .token,.felled blockquote{animation:none}}
+/* On a phone the win card stays short, so the choice below it is in sight at once. */
+@media(max-width:700px){
+  .triumph{padding:12px 10px 10px;margin-bottom:9px}.triumph h2{font-size:32px}.triumph>.gain{margin:0;font-size:16px;line-height:1.2}
+  .podium{margin-top:4px}.podium .token{height:62px!important}.podium b{font-size:15px}.podium small{font-size:13px}.podium br{display:none}
+  .up{font-size:14px;margin-top:2px}.felled .token{height:104px!important;width:104px!important}.felled figure>div{height:106px}
+}

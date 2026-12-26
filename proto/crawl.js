@@ -6,7 +6,7 @@ import { FOES } from "./data.js";
 import { TRAITS } from "./content/traits.js";
 import { WORDS } from "./content/vi/words.js";
 
-const foeName=(key,tr)=>tr(FOES[key].name,WORDS[FOES[key].name]??FOES[key].name);
+export const foeName=(key,tr)=>tr(FOES[key].name,WORDS[FOES[key].name]??FOES[key].name);
 // Painted tiles from media/delve.webp, by position in the sheet.
 const ART={start:8,stairs:9,vault:10,rest:12,captive:14,chest:15};
 const tile=index=>`<span class="tile-art" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*100/3}%"></span>`;

@@ -23,6 +23,7 @@ import { GRUDGES } from "./content/story/amends.js";
 import { fireIdeas, byTheFire, GUARD, LIGHT, NIBBLE, HARD, FAR } from "./engine/fire.js";
 import { CAMPFIRE, FIRESIDES } from "./content/story/fire.js";
 import { rehearse, mood, shift } from "./engine/rehearse.js";
+import { LAST_WORDS } from "./content/story/lastwords.js";
 import { DARES, dareAt, dareStars, seal } from "./engine/dares.js";
 import { campIdea, useCamp, NURSE, NAP, TUTOR } from "./engine/camp.js";
 import { worldMap, sceneArt, triumph, crossroads, ascended, lastPicture, canAdvance, rank, ahead, guardianName } from "./screens.js";
@@ -204,20 +205,23 @@ function campCard({id,who}) {
   })[id];
 }
 function reward() {
-  const j = J(), full = j.relics.length >= MAX_RELICS;
+  const j = J(), full = j.relics.length >= MAX_RELICS, felled=(j.reward.felled??[]).filter(k=>LAST_WORDS[k]), fit=live().every(k=>hpOf(k)>=.995);
   const relic = (k, extra, note="") => `<button class="opt relic-pick" data-act="prize" data-k="${k}" ${extra}>${relicArt(k,"84px")}<span><b>${t(RELICS[k].name)}</b><small>${kw(t(RELICS[k].text))}</small>${note}</span></button>`;
   const why = j.reward.loot ? "" : whyBox(j.reward.why, tr("How it went","Trận vừa rồi"));
   if (ui.swap && j.reward.options.includes(ui.swap)) { app.innerHTML = `<section class="choice"><h2>${tr("Your relic shelf is full","Túi cổ vật đã đầy")}</h2>
     <p>${tr("Which one do you leave behind for","Bạn bỏ món nào để lấy")} <b>${t(RELICS[ui.swap].name)}</b>?</p>
     ${j.relics.map(k => `<button class="opt relic-pick" data-act="prize" data-k="${ui.swap}" data-out="${k}">${relicArt(k,"64px")}<span><b>✕ ${t(RELICS[k].name)}</b><small>${kw(t(RELICS[k].text))}</small></span></button>`).join("")}
     <button class="opt" data-act="unswap">‹　${tr("Pick something else","Chọn món khác")}</button></section>`; return; }
-  app.innerHTML = `<section class="choice">${j.reward.loot ? `<h2>${j.reward.loot==="vault"?tr("The iron door swings open","Cánh cửa sắt mở ra"):tr("The chest opens","Chiếc rương mở ra")}</h2>` : triumph(S,live(),j.reward.xp,tr("Victory!","Chiến thắng!"),`+${j.reward.xp} XP`,tr)}
+  // Nobody needs supper at full health, so it goes last then.
+  const supper=`<button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${fit?tr("Everyone is already at full HP","Cả đội đang đầy máu rồi"):tr("+35% HP for everyone","Cả đội hồi 35% máu")}</small></button>`;
+  app.innerHTML = `<section class="choice">${j.reward.loot ? `<h2>${j.reward.loot==="vault"?tr("The iron door swings open","Cánh cửa sắt mở ra"):tr("The chest opens","Chiếc rương mở ra")}</h2>` : triumph(S,live(),j.reward.xp,felled.length?tr("Boss beaten!","Hạ trùm rồi!"):tr("Victory!","Chiến thắng!"),`+${j.reward.xp} XP`,tr,felled)}
   ${j.reward.fallen?.length?`<p class="warn">${tr("Fallen","Đã gục ngã")} · ${j.reward.fallen.map(k=>C(k).name).join(", ")}</p>`:""}${j.reward.loot?"":bondNews(S,j.reward.closer,tr)+newPages(j.reward.fresh,tr)}${j.reward.spoils==="feast"?`<p class="good">♥ ${tr("There was food. Everyone healed 25%.","Có đồ ăn. Cả đội hồi 25% máu.")}</p>`:j.reward.spoils==="spark"?`<p class="good">⚡ ${tr("In high spirits: your party moves sooner in the next fight.","Đang hăng: trận sau phe mình được ra tay sớm hơn.")}</p>`:j.reward.spoils==="lesson"?`<p class="good">▲ ${tr("A good lesson: 50% more XP included.","Bài học hay: đã tính thêm 50% XP.")}</p>`:""}${why}
   <h3>${j.reward.options.length?tr("A relic! Choose one prize","Có cổ vật! Chọn một phần thưởng"):tr("Choose what to do next","Chọn việc làm tiếp theo")}${full&&j.reward.options.length?` <small>${tr("(relic shelf full: swap one)","(túi đầy: phải đổi một món)")}</small>`:""}</h3>
   ${j.reward.options.map(k=>{ const with_=matches(k,j.relics); return relic(k,"",with_.length?`<small class="fits">⇄ ${tr("Works well with","Hợp với")} ${with_.map(x=>t(RELICS[x].name)).join(", ")}</small>`:""); }).join("")}
-  <button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${live().every(k=>hpOf(k)>=.995)?tr("Everyone is already at full HP","Cả đội đang đầy máu rồi"):tr("+35% HP for everyone","Cả đội hồi 35% máu")}</small></button>
+  ${fit?"":supper}
   ${j.reward.drill?`<button class="opt" data-act="prize" data-k="drill">▲　${tr("Talk the fight over","Ngồi lại rút kinh nghiệm")}<small>+${j.reward.drill} XP ${tr("for everyone","cho cả đội")}</small></button>`:""}
-  ${j.reward.camp?(([mark,name,text])=>`<button class="opt camp" data-act="prize" data-k="camp">${mark}　${name}<small>${text}</small></button>`)(campCard(j.reward.camp)):""}</section>`;
+  ${j.reward.camp?(([mark,name,text])=>`<button class="opt camp" data-act="prize" data-k="camp">${mark}　${name}<small>${text}</small></button>`)(campCard(j.reward.camp)):""}${fit?supper:""}</section>`;
+  if(felled.length && !reduced && ui.cheered!==j.reward.xp+j.seed+j.kills) { ui.cheered=j.reward.xp+j.seed+j.kills; confetti($(".triumph")); }
 }
 function route() {
   app.innerHTML = `<section class="choice"><h2>${tr("The bridge forks","Cầu rẽ hai ngả")}</h2><p>${tr("One way only. Choose your final floor.","Chỉ được chọn một đường, không quay lại được.")}</p>
@@ -718,7 +722,7 @@ function finishBattle(res) {
       const pool=b.elite || nodeOf(j.delve).kind==="end" ? Object.keys(RELICS).filter(k=>!j.relics.includes(k)) : [];
       const options=[];
       while (pool.length && options.length<3) options.push(pool.splice(hash(j.seed+":"+j.kills+":"+options.length)%pool.length,1)[0]);
-      j.reward={xp,drill:Math.round(xp*.4),options,spoils:b.spoils,why,closer,fresh,fallen:b.party.filter(p=>!live().includes(p.key)).map(p=>p.key)};
+      j.reward={xp,felled:b.foes.filter(k=>FOES[k].boss),drill:Math.round(xp*.4),options,spoils:b.spoils,why,closer,fresh,fallen:b.party.filter(p=>!live().includes(p.key)).map(p=>p.key)};
       fillGuest(); j.watch++; updateSight();
       if(!options.length) j.reward.camp=campIdea(S,hash(j.seed+":camp:"+j.kills));
       save(); return resume();

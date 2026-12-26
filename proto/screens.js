@@ -4,6 +4,8 @@ import { REGIONS } from "./engine/regions.js";
 import { regionOpen } from "./engine/saga.js";
 import { TRIGGERS, ADVANCE_LEVEL, branchesOf, branchOf } from "./content/advance.js";
 import { token } from "./stage.js";
+import { foeName } from "./crawl.js";
+import { LAST_WORDS } from "./content/story/lastwords.js";
 import { splash } from "./ultimate.js";
 import { levelAt, progressAt, MAX_LEVEL, VETERAN, LEGEND, VETERAN_GAUGE, LEGEND_GAUGE, EVEN_FROM, evenMatch, evenLevels } from "./engine/levels.js";
 import { DARES, openDare, sealOf } from "./engine/dares.js";
@@ -70,8 +72,10 @@ export function rank(state,k,tr) {
   return b ? `<div class="rankline">♛ ${tr(...b.name)}</div>` :
     canAdvance(state,k) ? `<button class="advance-call" data-act="advance" data-k="${k}">♛ ${tr("Advance!","Thăng tiến!")}</button>` : "";
 }
-export function triumph(state,keys,gain,title,line,tr) {
-  return `<div class="triumph"><div class="rays"></div><h2>${title}</h2><p>${line}</p>
+// Beating a boss gets its own picture: whoever lost, flat on their back, with something to say about it.
+const felledPicture=(felled,tr)=>`<div class="felled">${felled.map(k=>`<figure><blockquote>${tr(...LAST_WORDS[k])}</blockquote><div>${token(k,"150px")}</div><figcaption>${foeName(k,tr)}</figcaption></figure>`).join("")}</div>`;
+export function triumph(state,keys,gain,title,line,tr,felled=[]) {
+  return `<div class="triumph ${felled.length?"over-boss":""}"><div class="rays"></div><h2>${title}</h2>${felled.length?felledPicture(felled,tr):""}<p class="gain">${line}</p>
     <div class="podium">${keys.map(k=>{
       const now=state.J.xp[k]??0, before=Math.max(0,now-(typeof gain==="object"?gain[k]??0:gain)), up=levelAt(now)>levelAt(before);
       return `<div>${token(k,"120px",levelAt(now)>=ADVANCE_LEVEL ? state.advances?.[k] : undefined)}<b>${CHARACTERS[k].name}</b>

@@ -1003,7 +1003,7 @@ document.addEventListener("click", e => {
     }
     case "amends": if(ready(S)>=3) break; dlg.close(); S.wary = S.wary.filter(k => k !== el.dataset.k); save(); render(); break;
     case "sel": ui.sel = el.dataset.id; ui.notice = ""; render(); document.querySelector(`.landmark[data-id="${ui.sel}"]`)?.focus({preventScroll:true}); if($("#place").getBoundingClientRect().top>innerHeight-180) $("#place").scrollIntoView({block:"nearest"}); break;
-    case "go": goTown(el.dataset.id); break;
+    case "go": { const land=el.dataset.land; goTown(el.dataset.id); if(land) dlgbody.querySelector(`.region[data-region="${land}"]`)?.scrollIntoView({block:"start"}); break; }
     case "ledger": if(ui.screen==="town" && !j.daily) showBoard(ledgerPage(S,tr)); break;
     case "cup": {
       const match=ui.screen==="town" && !j.done.brawl && cupBattle(S); if(!match) break;

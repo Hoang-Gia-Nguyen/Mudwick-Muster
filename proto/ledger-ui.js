@@ -5,23 +5,30 @@ import { ERRANDS } from "./content/story/errands.js";
 import { ledger, progress, suggest } from "./engine/ledger.js";
 import { cupWins } from "./engine/cup.js";
 import { sagaGoal } from "./saga-ui.js";
+import { DARES } from "./engine/dares.js";
+import { REGIONS } from "./engine/regions.js";
 import { nextStep } from "./board.js";
 import { token } from "./stage.js";
 import { chronicles } from "./engine/chronicle.js";
 
 const names={
-  saga:["Main story","Cốt truyện chính"],leaders:["Leader stories","Chuyện của các đội trưởng"],guild:["Guild heroes","Nhân vật của hội"],
+  saga:["Main story","Cốt truyện chính"],lands:["Big places","Các vùng lớn"],leaders:["Leader stories","Chuyện của các đội trưởng"],guild:["Guild heroes","Nhân vật của hội"],
   cup:["The Moat Cup","Cúp Hào Nước"],errands:["Side expeditions","Thám hiểm phụ"],bonds:["Friendships","Tình bạn"],beasts:["Beast book","Sổ quái vật"]
 };
-const faces={saga:"brass",guild:"honey",cup:"bench",beasts:"lilyShark"};
+const faces={saga:"brass",lands:"crownedLichBishop",guild:"honey",cup:"bench",beasts:"lilyShark"};
 const go={
-  saga:()=>'data-act="saga"',leaders:r=>r.who?'data-act="personal"':'data-act="newjourney"',guild:r=>r.who?`data-act="sidequest" data-k="${r.who}"`:'data-act="board"',
+  saga:()=>'data-act="saga"',lands:r=>`data-act="go" data-id="marsh" data-land="${r.land?.id??""}"`,leaders:r=>r.who?'data-act="personal"':'data-act="newjourney"',guild:r=>r.who?`data-act="sidequest" data-k="${r.who}"`:'data-act="board"',
   cup:()=>'data-act="sel" data-id="brawl"',errands:()=>'data-act="go" data-id="marsh"',bonds:r=>r.pair?`data-act="bond" data-k="${r.pair}"`:'data-act="sel" data-id="tavern"',beasts:()=>'data-act="beasts" data-i="0"'
 };
 function step(state,r,tr) {
   if(r.done>=r.all) return tr("All done.","Đã xong hết.");
   switch(r.id) {
     case "saga": return sagaGoal(state,tr);
+    case "lands": {
+      if(!r.land) return tr("The next place opens as your leader levels up.","Đội trưởng lên cấp thì nơi tiếp theo sẽ mở.");
+      const {id,tier,level}=r.land, name=tr(...REGIONS[id].name), at=r.ready?"":tr(`, suggested level ${level}`,`, nên đạt cấp ${level}`);
+      return tier ? tr(`${name} on ${DARES[tier-1].name[0]}`,`${name}, mức ${DARES[tier-1].name[1]}`)+at : tr(`Clear ${name}`,`Chinh phục ${name}`)+at;
+    }
     case "leaders": return r.who ? tr(`${CHARACTERS[r.who].name}: ${chronicles[r.who].title[0]}`,`${CHARACTERS[r.who].name}: ${chronicles[r.who].title[1]}`)
       : tr("This leader’s story is told. Start a journey with someone new.","Chuyện của đội trưởng này đã kể xong. Hãy đi hành trình mới với người khác.");
     case "guild": return r.who ? `${CHARACTERS[r.who].name}: ${nextStep(state,r.who,tr) ?? tr("unlocked, pick someone new","đã mở khóa, chọn người mới nhé")}` : tr("Pick a hero to recruit","Chọn một người để chiêu mộ");

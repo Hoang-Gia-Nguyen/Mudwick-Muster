@@ -13,15 +13,17 @@ import { chronicles } from "./chronicle.js";
 import { cupWins, nextMatch } from "./cup.js";
 import { stage } from "./petition.js";
 import { saga } from "./saga.js";
+import { landsAll, landsDone, nextLand } from "./dares.js";
 
 const heroes=Object.keys(CHARACTERS).filter(id=>chronicles[id]), guild=Object.keys(STORIES), pairs=Object.keys(PAIRS);
 const told=(state,id)=>!!state.readEndings?.[id];
 
 export function ledger(state) {
-  const j=state.J, party=[j.main,...j.party], level=levelAt(j.xp[j.main]), match=nextMatch(state);
+  const j=state.J, party=[j.main,...j.party], level=levelAt(j.xp[j.main]), match=nextMatch(state), land=nextLand(state,level), lands=landsDone(state);
   const errand=ERRANDS.filter(e=>!finished(state,e)).sort((a,b)=>doneSites(state,b).length-doneSites(state,a).length)[0];
   return [
     {id:"saga",done:Math.min(SAGA.length,saga(state).at),all:SAGA.length,ready:true},
+    {id:"lands",done:lands,all:landsAll,land,ready:lands>0 && !!land && level>=land.level},
     {id:"leaders",done:heroes.filter(id=>told(state,id)).length,all:heroes.length,who:told(state,j.main)?null:j.main,ready:!told(state,j.main)},
     {id:"guild",done:guild.filter(id=>stage(state,id)===3).length,all:guild.length,who:state.petition??null,ready:!!state.petition},
     {id:"cup",done:cupWins(state),all:CUP.length,ready:!!match && level>=match.level && !j.done.brawl},

@@ -18,7 +18,7 @@ try{
     await p.goto(url); await p.selectOption("#lang","vi");
     for(const a of ["newjourney","inspect","main","hire","hire"]) await click(a);
     assert.match(await p.locator(".ledger-link").innerText(),/Sổ việc 0%/);
-    await click("ledger"); assert.equal(await p.locator(".strand").count(),7);
+    await click("ledger"); assert.equal(await p.locator(".strand").count(),8);
     assert.match(await p.locator(".strand.pick").innerText(),/Cốt truyện chính 0\/3/); await fits("new"); await click("closedlg");
     // The main story is over and four cup matches are won.
     await p.evaluate(()=>{
@@ -30,10 +30,10 @@ try{
     assert.doesNotMatch(await p.locator(".ledger").innerText(),/undefined|null/);
     await p.locator(".strand.pick").click(); assert.equal(await p.locator(".landmark.chosen").getAttribute("data-id"),"brawl"); assert.equal(await p.locator("dialog[open]").count(),0);
     // Each of the other rows opens something, and nothing breaks.
-    for(const [i,want] of [[2,".boardhead"],[4,".world"],[6,".beastbook"]]) {
+    for(const [i,want] of [[1,".world"],[3,".boardhead"],[5,".world"],[7,".beastbook"]]) {
       await click("ledger"); await p.locator(".strand").nth(i).click(); await p.locator(`dialog[open] ${want}`).first().waitFor(); await p.reload();
     }
-    await click("ledger"); await p.locator(".strand").nth(5).click(); assert.equal(await p.locator(".landmark.chosen").getAttribute("data-id"),"tavern");
+    await click("ledger"); await p.locator(".strand").nth(6).click(); assert.equal(await p.locator(".landmark.chosen").getAttribute("data-id"),"tavern");
     // Everything finished in English.
     await p.selectOption("#lang","en"); await click("ledger"); assert.match(await p.locator(".ledger").innerText(),/The town ledger/); await click("closedlg");
     assert.deepEqual(errors,[]); await ctx.close();

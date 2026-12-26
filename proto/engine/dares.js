@@ -5,10 +5,24 @@ export const DARES=[
   {tier:2,up:5,stars:800,name:["Very hard","Rất khó"]},
   {tier:3,up:8,stars:1500,name:["Mad","Điên rồ"]}
 ];
+import { REGIONS } from "./regions.js";
+import { regionOpen } from "./saga.js";
 const won=(state,id)=>state.history.some(h=>h.win && !h.daily && (["bridge","crypt"].includes(h.route)?"marsh":h.route??"marsh")===id);
 export const sealOf=(state,id)=>Math.min(DARES.length,Number(state.seals?.[id])||0);
 // The highest dare that can be picked here; 0 when none can.
 export const openDare=(state,id)=>state.J?.daily || !["marsh","regret","press","reunion"].includes(id) || !(won(state,id)||sealOf(state,id)) ? 0 : Math.min(DARES.length,sealOf(state,id)+1);
+// The four big places: each counts once for a first win and once for every seal.
+export const LANDS=["marsh","regret","press","reunion"];
+export const landsAll=LANDS.length*(1+DARES.length);
+export const landsDone=state=>LANDS.reduce((n,id)=>n+(won(state,id)||sealOf(state,id)?1:0)+sealOf(state,id),0);
+// The best next target there: a place not cleared yet if the leader is ready for it, otherwise the gentlest step left. tier 0 is the first win.
+export function nextLand(state,level) {
+  const steps=LANDS.filter(id=>regionOpen(state,id)).flatMap(id=>{
+    const tier=won(state,id)||sealOf(state,id) ? sealOf(state,id)+1 : 0;
+    return tier>DARES.length ? [] : [{id,tier,level:Math.min(20,REGIONS[id].advice+(DARES[tier-1]?.up??0))}];
+  }).sort((a,b)=>a.level-b.level);
+  return steps.find(x=>!x.tier && x.level<=level) ?? steps[0] ?? null;
+}
 export const dareAt=(state,id,tier)=>Number.isInteger(tier) && tier>0 && tier<=openDare(state,id) ? DARES[tier-1] : null;
 // The usual 80 stars for each extra foe level are already in the score; stars is the total the card promises.
 export const dareStars=j=>{const d=j.over?.win && DARES[j.dare?.tier-1]; return d ? d.stars-d.up*80 : 0;};

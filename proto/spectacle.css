@@ -354,3 +354,4 @@ body .ledger button.strand{display:flex;align-items:center;gap:12px;width:100%;m
   .mainland .region:not(.lead){min-height:0}.mainland .region:not(.lead) .view{min-height:110px}
   .pace{gap:6px;margin:8px 0}.pace button{min-height:48px;padding:7px 10px;justify-content:center}.pace b{font-size:16px}.pace small{font-size:14px}.pace button:not(.on) small{display:none}
 }
+.region{scroll-margin-top:14px}

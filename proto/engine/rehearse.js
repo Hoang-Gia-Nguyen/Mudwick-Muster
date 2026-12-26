@@ -1,11 +1,15 @@
 import { simulate } from "../sim.js";
-// Plays the coming fight many times with other dice, so the player can see what a change of place or style is worth.
+// Plays fights like the coming one, so the player can see what a change of place or style is worth.
 // It never uses the seed of the real fight, and it spends nothing.
 export const RUNS=30;
-export function rehearse(make,opts,runs=RUNS) {
+// Most fights play out the same way whatever the dice, so exact replays would give the result away and hang on a single beat.
+// Each run starts a little differently: up to SPREAD points of head start for either side, the same ones for every line-up.
+const SPREAD=20;
+export function rehearse(make,opts,runs=RUNS,from=0) {
   let wins=0, falls=0;
-  for(let i=1;i<=runs;i++) {
-    const res=simulate(make(),{...opts,seed:((opts.seed>>>0)^Math.imul(i,0x9e3779b1))>>>0});
+  for(let i=from+1;i<=from+runs;i++) {
+    const start=side=>(opts.headStart?.[side]||0)+(Math.imul(i*2+side,0x9e3779b1)>>>8)%SPREAD;
+    const res=simulate(make(),{...opts,seed:((opts.seed>>>0)^Math.imul(i,0x9e3779b1))>>>0,headStart:{0:start(0),1:start(1)}});
     if(res.result==="victory") wins++;
     if(res.units.some(u=>u.isMain && !u.alive)) falls++;
   }

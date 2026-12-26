@@ -1,5 +1,15 @@
 # Agent handoff and project status
 
+## 2026-12-26: the rehearsal shows odds instead of the answer, released
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- The rehearsal beside "Khai chiến!" replayed the exact fight. Few skills roll to hit, so it showed 0 or 30 of 30 in 83% of 800 random fights and called the real result 95% of the time. `rehearse` now shifts the starting turns by up to 20 points in each run, the same shifts for every line-up.
+- What the words mean now, measured on the same fights (early party / level 15): "Rất nguy hiểm" was really won 18% / 8% of the time, "Năm ăn năm thua" 56% / 54%, "Có lợi thế" 81% / 65%, "Khá an toàn" 99% / 99%.
+- `lesson` (the report after a loss) uses the same function, so both show the same number for the same line-up. It still spends nothing and never uses the real seed.
+- Evidence: 146 Node tests and 36 browser suites pass on the bundle. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: a loss names what would have helped, released
 
 Live as Worker version `17d5c067-e5ed-4c3d-9b55-4c73f4fe966f` (commit 4a9cc0f).

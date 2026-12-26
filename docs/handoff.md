@@ -2,12 +2,12 @@
 
 ## 2026-12-27: who to bring to a stage, released
 
-Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+Live as Worker version `9d7497e3-fe60-4b37-b0d9-b7b2d15e0db7` (commit af9a055).
 
 - Found by playing the middle of the game: with twenty heroes or more nothing said whom to bring where, so owning many niche heroes had little use.
 - "Change" on a stage, and "Change the team" after a loss, now open a sheet: the team rehearses against that boss, then every hero the player owns is tried in each place. The best four are shown with their specialty and wins out of 30, and one tap swaps them in. When nobody wins it alone it names who comes closest. It works in small steps so the page stays responsive, and spends nothing.
 - Only the boss fight is rehearsed, at full HP. Places with changing guests are rehearsed against five different groups.
-- Evidence: 146 Node tests and 38 browser suites pass on the bundle; new are `tests/scout.test.mjs` and `tests/scout-browser.mjs`. LIVE_CHECKS Unverified: how long it takes on a real phone (about 0.8 s here with all 56 heroes).
+- Evidence: 146 Node tests and 38 browser suites pass on the bundle; new are `tests/scout.test.mjs` and `tests/scout-browser.mjs`. On the public address all 434 files match the build, and the scout, firststeps, stages and coach suites pass. Unverified: how long it takes on a real phone (about 0.8 s here with all 56 heroes).
 
 ## 2026-12-27: one tap of help before a hard fight, released
 

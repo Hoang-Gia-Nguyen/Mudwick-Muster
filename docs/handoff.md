@@ -2,12 +2,12 @@
 
 ## 2026-12-27: following a battle from under the field, released
 
-Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+Live as Worker version `b5459759-dd1a-40b1-b009-400be1b6d5b5` (commit 9907cad).
 
 - The space under the field was a loose list of statuses. It now shows who acts next (six turns ahead) and a card per fighter with HP in numbers, the gauge, how many turns until the skill, a glow when the ultimate is ready, and their statuses. The speed, pause and skip buttons stay at the lower edge of the screen on every size.
 - The order comes from what each frame shows of everyone's charge and speed (`proto/engine/turns.js`), never from the frames still to come, so it gives nothing away. Specialties and hurry can still change it; the test asks for more than 90% right.
 - `proto/crew.js` draws the cards inside `#status-list`. Frames now also carry `charge`, `speed` and `beat`.
-- Evidence: 152 Node tests and 40 browser suites pass on the bundle; the last change (buttons pinned on wide screens too) was followed by nine of them. New are `tests/turns.test.mjs` and `tests/crew-browser.mjs`. LIVE_CHECKS Unverified: real phones.
+- Evidence: 152 Node tests and 40 browser suites pass on the bundle; the last change (buttons pinned on wide screens too) was followed by nine of them. New are `tests/turns.test.mjs` and `tests/crew-browser.mjs`. On the public address all 434 files match the build, and the crew, firststeps, stages and rotate suites pass. Unverified: real phones.
 
 ## 2026-12-27: every area has a law from Hard on, released
 

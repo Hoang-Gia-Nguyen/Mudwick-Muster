@@ -2,7 +2,7 @@ export default {
   briar: {
     bio: ["Briar speaks for trees in court when neighbours dispute a boundary.","Briar thay mặt cây rừng ra tòa mỗi khi có tranh chấp đất."],
     question: ["What did you promise the printers?","Cô đã hứa gì với nhà in vậy?"],
-    place: "ferry",
+    place: "inn",
     witness: "bloom",
     site: "altar",
     title: ["Roots Across the Border","Rễ qua biên giới"],
@@ -26,7 +26,7 @@ export default {
   cap: {
     bio: ["Cap edits a paper for mushrooms. All the news travels by root.","Cap làm báo cho nấm. Tin tức truyền qua những nhánh rễ dưới đất."],
     question: ["Did you two fall out again?","Hai mẹ con cậu lại giận nhau à?"],
-    place: "tavern",
+    place: "library",
     witness: "quill",
     site: "heal",
     title: ["Underground News","Tin dưới lòng đất"],
@@ -50,7 +50,7 @@ export default {
   hop: {
     bio: ["A frog prince whose kingdom is a pond in the middle of the road.","Hoàng tử ếch cai quản một vương quốc rộng bằng cái ao giữa đường."],
     question: ["Is that a real crown on your head?","Vương miện trên đầu ngài là đồ thật chứ?"],
-    place: "customs",
+    place: "square",
     witness: "bench",
     site: "altar",
     title: ["A Puddle Kingdom","Vương quốc một vũng"],
@@ -86,7 +86,7 @@ export default {
   jack: {
     bio: ["Jack scares crows all week. On Sundays they play cards together.","Jack đuổi quạ suốt tuần. Chủ nhật cả bọn lại rủ nhau đánh bài."],
     question: ["Did you read them another one of your stories?","Anh lại đọc tin tự bịa cho chúng nghe à?"],
-    place: "tavern",
+    place: "ferry",
     witness: "wing",
     site: "chest",
     title: ["A Frightened Scarecrow","Bù nhìn biết sợ"],
@@ -98,7 +98,7 @@ export default {
   zen: {
     bio: ["A red panda monk who waits patiently for his echo to answer.","Nhà sư gấu trúc đỏ kiên nhẫn đợi tiếng vọng đáp lời."],
     question: ["Who pulls the rope the first time?","Ai là người kéo dây chuông lần đầu?"],
-    place: "brawl",
+    place: "newsroom",
     witness: "brass",
     site: "altar",
     title: ["The Second Echo","Tiếng vọng thứ hai"],

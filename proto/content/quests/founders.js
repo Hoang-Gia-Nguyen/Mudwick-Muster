@@ -14,7 +14,7 @@ export default {
   griselda: {
     bio: ["A witch with a duck on her shoulder. The duck checks her spelling.","Phù thủy có chú vịt đậu trên vai chuyên dò lỗi chính tả cho cô."],
     question: ["You checked that spell three times. Did you leave it out on purpose?","Cô dò câu thần chú ấy tới ba lần cơ mà. Có phải cô cố ý bỏ sót chữ đó không?"],
-    place: "customs",
+    place: "library",
     witness: "page",
     site: "key",
     title: ["One Wrong Letter","Một chữ sai"],
@@ -74,7 +74,7 @@ export default {
   journeyman: {
     bio: ["A recruit who remembers every face except his own.","Người lính mới nhớ mặt tất cả mọi người, trừ chính mình."],
     question: ["You signed this form twice. Why did you sign as your own witness?","Anh ký đơn này hai lần. Sao lại tự ký làm chứng cho mình?"],
-    place: "tavern",
+    place: "square",
     witness: "bench",
     site: "altar",
     title: ["Where Is My Name","Tên tôi ở đâu"],

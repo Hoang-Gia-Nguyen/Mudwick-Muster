@@ -8,7 +8,9 @@ import { lastFloor } from "./regions.js";
 import { ahead, nodeOf } from "../path.js";
 
 export const chronicles={...founders,...harbour,...market,...academy,...wildwood,...palace};
-export const places={inn:["Inn","Nhà trọ"],tavern:["Tavern","Quán rượu"],customs:["Customs","Hải quan"],brawl:["Arena","Đấu trường"],ferry:["Ferry","Bến phà"]};
+export const places={inn:["Inn","Nhà trọ"],tavern:["Tavern","Quán rượu"],customs:["Customs","Hải quan"],brawl:["Arena","Đấu trường"],ferry:["Ferry","Bến phà"],
+  // The person to meet stands where they are met in the main story: Ada at the library, Pip at the newsroom, Bench at the square.
+  library:["Old Library","Thư viện cũ"],square:["Square","Quảng trường"],newsroom:["Newsroom","Tòa soạn"]};
 export const sites={
   altar:["rest stop","trạm nghỉ"],heal:["rest stop","trạm nghỉ"],
   chest:["chest","rương kho báu"],key:["iron door","cánh cửa sắt"],end:["way out","chặng cuối"]

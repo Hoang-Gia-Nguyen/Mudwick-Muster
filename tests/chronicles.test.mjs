@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CHARACTERS, TOWN } from "../proto/data.js";
+import { SAGA } from "../proto/content/story/saga.js";
 import { beginChronicle, chronicles, progress, trace } from "../proto/engine/chronicle.js";
 import { enter, genMap } from "../proto/path.js";
 import { load,save } from "../proto/engine/save.js";
@@ -65,4 +66,11 @@ test("Incomplete stories resume only for the same leader and never advance after
   s.J.over={win:false};assert(!progress(s,"find"));
   s.J=journey("hilda");beginChronicle(s);assert.equal(s.J.personal.stage,0);
   s.J=journey("reginald");beginChronicle(s);assert.equal(s.J.personal.stage,1);
+});
+
+test("a person waits in one place, whoever leads and whatever the main story asks", () => {
+  const spots={};
+  for(const c of SAGA) for(const m of [c.talk,c.errand]) if(m?.place && m.who) (spots[m.who]??=new Set()).add(m.place);
+  for(const c of Object.values(chronicles)) (spots[c.witness]??=new Set()).add(c.place);
+  for(const [who,at] of Object.entries(spots)) assert.equal(at.size,1,`${who}: ${[...at]}`);
 });

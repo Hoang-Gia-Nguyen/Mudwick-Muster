@@ -50,7 +50,7 @@ export default {
   toll: {
     bio: ["A goat who eats unpaid bills with a side of parsley.","Chú dê thích ăn hóa đơn quá hạn kèm rau mùi tây."],
     question: ["Didn’t the town cancel that debt?","Thị trấn xóa món nợ ấy rồi mà?"],
-    place: "customs",
+    place: "square",
     witness: "bench",
     site: "altar",
     title: ["Inherited Interest","Nợ từ kiếp trước"],
@@ -110,7 +110,7 @@ export default {
   shard: {
     bio: ["A glass giant who used to be a jeweller’s shop window.","Anh chàng khổng lồ bằng kính từng là tủ trưng bày ở tiệm kim hoàn."],
     question: ["You know that rhythm. Why won’t you open up?","Cậu nhận ra tiếng gõ ấy mà. Sao cậu vẫn chưa chịu mở?"],
-    place: "customs",
+    place: "inn",
     witness: "scale",
     site: "altar",
     title: ["Inside the Glass","Người trong kính"],

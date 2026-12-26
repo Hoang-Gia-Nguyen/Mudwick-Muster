@@ -2,7 +2,7 @@ export default {
   quill: {
     bio: ["An owl who can stretch a single objection to forty pages.","Vị viện trưởng cú mèo có thể viết đơn phản đối dài bốn mươi trang."],
     question: ["Is that your red ink over her name?","Vệt mực đỏ đè lên tên em ấy là của thầy à?"],
-    place: "customs",
+    place: "library",
     witness: "page",
     site: "chest",
     title: ["Struck Out","Dòng bị gạch"],
@@ -14,7 +14,7 @@ export default {
   page: {
     bio: ["Ada runs a library where books can check out readers.","Ada trông coi thư viện nơi sách cũng được quyền mượn độc giả."],
     question: ["Who keeps extending his loan?","Ai cứ liên tục gia hạn mượn anh ấy thế?"],
-    place: "inn",
+    place: "library",
     witness: "quill",
     site: "key",
     title: ["On Loan","Sách mượn người"],
@@ -38,7 +38,7 @@ export default {
   marrow: {
     bio: ["A skeleton who writes wills for the dead. They keep changing their minds.","Bộ xương chuyên soạn di chúc cho người chết. Họ cứ đổi ý suốt."],
     question: ["Who did you leave your bones to?","Ông định để lại bộ xương của mình cho ai?"],
-    place: "customs",
+    place: "inn",
     witness: "lily",
     site: "altar",
     title: ["My Own Will","Di chúc của tôi"],
@@ -62,7 +62,7 @@ export default {
   rune: {
     bio: ["Rue reads the future in the cracks of old teacups.","Rue nhìn thấy tương lai trong vết nứt trên những tách trà cũ."],
     question: ["How did the paper get hold of your visions?","Sao tòa báo lại biết được những gì cô nhìn thấy?"],
-    place: "tavern",
+    place: "inn",
     witness: "sand",
     site: "heal",
     title: ["A Shattered Day","Ngày vỡ vụn"],
@@ -98,7 +98,7 @@ export default {
   cog: {
     bio: ["The seventh clockwork pupil. The first six now run the school.","Học sinh máy thứ bảy. Sáu người máy đầu đã lên làm ban giám hiệu."],
     question: ["When did you last change a part?","Lần cuối cậu thay linh kiện là khi nào?"],
-    place: "customs",
+    place: "brawl",
     witness: "forge",
     site: "key",
     title: ["Order Zero","Lệnh số không"],

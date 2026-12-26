@@ -28,7 +28,7 @@ export function dossier(id,tr){
   return `<section class="dossier">
     <div class="profile"><img src="${splash(id)}" alt=""><div><h2>${c.name}</h2>
     <b>${label(c.cls)} · ${label(c.role)}</b>
-    <div>${tr("HP","Máu")} ${c.hp}　${tr("Power","Sức mạnh")} ${c.power}　${tr("Speed","Tốc độ")} ${c.speed}</div></div></div>
+    <div class="stats"><span>${tr("HP","Máu")} ${c.hp}</span><span>${tr("Power","Sức mạnh")} ${c.power}</span><span>${tr("Speed","Tốc độ")} ${c.speed}</span></div></div></div>
     <h3>${tr("Their story","Câu chuyện riêng")} · ${tr(...story.title)}</h3>
     <p class="tip">${tr(...story.bio)}</p><blockquote>“${tr(...story.motive)}”</blockquote>
     ${techniques(c,tr)}
@@ -75,7 +75,7 @@ export function actors(left,right,speaker){
 export function visualNovel(id,stage,line,tr,choice) {
   const arc=chronicles[id], script=lines(id,stage,tr,choice);
   const [speaker,text]=script[line], last=line===script.length-1;
-  const setting=stage>=4?"press":stage>=2?"marsh":["inn","tavern"].includes(arc.place)?"tavern":"quay";
+  const setting=stage>=4?"press":stage>=2?"marsh":({inn:"tavern",tavern:"tavern",library:"library",square:"plaza",newsroom:"press"})[arc.place]??"quay";
   const decisions=last && stage===2;
   const action=last?(stage===0?"accept":"closedlg"):"nextline";
   const label=last?(stage===0?tr("Follow the lead","Theo dấu manh mối"):tr("Close","Đóng")):tr("Next","Tiếp");

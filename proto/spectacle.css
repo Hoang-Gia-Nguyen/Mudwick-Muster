@@ -177,8 +177,9 @@ body .questlog button.todo.need{border-color:#ffd56a;box-shadow:0 0 0 1px #ffd56
   .goals .todo.need{order:-1}
   body .goals button.storyline:not(.landmark),body .goals button.todo{margin:0;padding:7px 10px;min-width:0}
   .goals .storyline:not(.focus) .steps{display:none}
-  body .goals button.storyline:not(.saga){display:block}
-  .goals .storyline:not(.saga)>span:nth-child(3){display:block;max-width:none;margin-top:2px;text-align:left}
+  .goals .storyline .steps{margin-top:7px}
+  body .goals button.storyline:not(.landmark){display:block}
+  .goals .storyline>span:nth-child(3){display:block;max-width:none;margin-top:2px;text-align:left}
   .goals .todo:not(.need) .seal,.goals .todo:not(.need)>span:last-child{display:none}
   .goals .todo:not(.need) b,.goals .storyline:not(.saga) b{font-size:15px}
 

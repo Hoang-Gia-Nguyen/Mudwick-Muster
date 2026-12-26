@@ -14,7 +14,7 @@ export default {
   red: {
     bio: ["Red can lift an anchor with one hand. He saves the other for hauling friends aboard.","Red nhấc neo bằng một tay. Tay kia anh dành để kéo bạn lên tàu."],
     question: ["Why didn’t you pull them aboard?","Sao anh không kéo họ lên tàu?"],
-    place: "brawl",
+    place: "ferry",
     witness: "nell",
     site: "altar",
     title: ["The Sunken Shift","Ca trực dưới đáy"],
@@ -38,7 +38,7 @@ export default {
   finn: {
     bio: ["A mermaid who sells the sound of the sea in shells.","Nàng tiên cá bán tiếng sóng biển đựng trong vỏ ốc."],
     question: ["What happened to the shell you wore around your neck?","Vỏ ốc cô vẫn đeo ở cổ đâu rồi?"],
-    place: "inn",
+    place: "ferry",
     witness: "lumen",
     site: "heal",
     title: ["Sea in a Shell","Biển trong vỏ ốc"],
@@ -50,7 +50,7 @@ export default {
   brine: {
     bio: ["An otter who charts every sandbank and still gets lost on the way home.","Chú rái cá vẽ bản đồ từng doi cát mà vẫn lạc đường về nhà."],
     question: ["Isn’t that your stamp on the chart?","Chính anh đã đóng dấu duyệt bản đồ ấy mà?"],
-    place: "customs",
+    place: "ferry",
     witness: "nell",
     site: "key",
     title: ["Island Zero","Đảo số không"],
@@ -74,7 +74,7 @@ export default {
   pouch: {
     bio: ["A pelican postman. Six parcels fit in his beak if he skips lunch.","Bác bồ nông đưa thư. Hôm nào nhịn trưa, mỏ bác đựng được sáu bưu kiện."],
     question: ["What’s that tucked inside your beak?","Anh giấu gì trong mỏ thế?"],
-    place: "tavern",
+    place: "library",
     witness: "page",
     site: "chest",
     title: ["Yesterday’s Mail","Thư gửi hôm qua"],

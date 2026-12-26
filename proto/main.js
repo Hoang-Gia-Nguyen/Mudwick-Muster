@@ -255,7 +255,7 @@ function sulkScene(k,done) {
 }
 function muster() { // Muster Book: unlocked, locked silhouettes, Wary
   const locked = Object.keys(UNLOCK_HINT).filter(k => !S.unlocked.includes(k));
-  return `<div class="card left"><h3>${tr("Muster book","Sổ nhân vật")} <span class="tip">${S.unlocked.length} ${tr("unlocked · Journeys","đã mở khóa · Hành trình")}: ${S.journeys}</span></h3>
+  return `<div class="card left"><h3>${tr("Muster book","Sổ nhân vật")} <span class="tip" style="display:block">${tr(`${S.unlocked.length} unlocked · ${S.journeys} journeys`,`${S.unlocked.length} người đã mở khóa · ${S.journeys} hành trình`)}</span></h3>
   <div class="roster">${S.unlocked.map(k => `<div class="pc ${S.wary.includes(k) ? "wary" : ""}">${face(k)}<b>${C(k).name}</b><br>${chip(k)}${[0,1].filter(i=>S.readEndings?.[k]&(1<<i)).map(i=>`<button class="small" data-act="revisit" data-k="${k}" data-i="${i}">✦ ${tr("Ending","Kết cục")} ${i+1}</button>`).join("")}${S.wary.includes(k) ? `<br><span class="tag">${tr("Wary","Đang dè chừng")}</span> ${ready(S)<3 ? `<button class="small" data-act="amends" data-k="${k}">${tr("Make amends","Làm hòa")}</button>` : `<br><span class="tip">${tr("Waits in town:","Đợi bạn trong thị trấn:")} ${placeOfHero(k)}</span>`}` : ""}</div>`).join("")}
   ${locked.length ? `<details><summary>${tr("Find new heroes in town under Guild quests","Tìm nhân vật mới ở mục Nhiệm vụ hội trong thị trấn")} · ${locked.length}</summary>`:""}
   ${locked.map(k => `<div class="pc locked"><b>${C(k).name}</b><br><span class="chip">${CLASSES[C(k).cls].glyph} ${label(C(k).cls)}</span><br><span class="tip">${UNLOCK_HINT[k]}</span></div>`).join("")}${locked.length?"</details>":""}</div></div>`;

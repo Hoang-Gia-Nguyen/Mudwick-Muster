@@ -9,6 +9,7 @@ body dialog:has(.dossier){width:min(640px,95vw);padding:16px}
 .profile{position:relative;isolation:isolate;border:1px solid var(--rim);border-radius:6px 16px;overflow:hidden;background:#0a1b27}
 .profile img{position:absolute;left:0;top:0;width:48%;height:100%;object-fit:cover;object-position:50% 35%;mask-image:linear-gradient(90deg,black 65%,transparent);z-index:-1}
 .profile>div{margin-left:45%;padding:18px 8px;font-size:16px}
+.profile .stats{display:flex;flex-wrap:wrap;gap:0 14px}.profile .stats span{white-space:nowrap}
 .profile h2{font-size:clamp(22px,5vw,34px)}
 .dossier h3{color:#ffe2a4;font-size:21px;margin-top:14px}
 .dossier blockquote{font-size:19px}

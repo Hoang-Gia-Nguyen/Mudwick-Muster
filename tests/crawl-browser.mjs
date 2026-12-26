@@ -80,6 +80,10 @@ try {
   await visit("trader"); await tap("paystall"); j=await J(); assert.equal(j.relics.length,3); assert(Math.abs(j.hp[j.main]-.7)<.001);
   await visit("trader"); await tap("skipstop"); assert.deepEqual((await J()).relics,j.relics);
   await visit("event"); await tap("tale"); await tap("closedlg"); assert.equal((await J()).delve.tales,1);
+  // Somebody met on an earlier trip turns up again and remembers what was done.
+  await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.told={campfire:{at:1,pick:2},heron:{at:9,pick:0}};localStorage.dm2=JSON.stringify(s)});
+  await visit("event"); await p.locator('[data-act="tale"]').first().waitFor(); assert.match(await p.locator("dialog").first().innerText(),/cái nồi tốt của bà/); await capture("path-sequel"); await tap("tale"); await tap("closedlg");
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.dm2).told.campfire2.at),10);
 
   // The stairs lead to the fork, and from there to the last floor with its guardian.
   await visit("end"); await tap("route",'[data-k="crypt"]'); await p.locator(".map-window.vaulted .stop.guardian").waitFor(); await capture("path-vaulted"); assert.equal((await J()).delve.floor,2);

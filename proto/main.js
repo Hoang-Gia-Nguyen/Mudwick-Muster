@@ -340,7 +340,7 @@ function goTown(id) {
   j.prev = j.node; j.node = id;
   if (!["event", "battle", "scene"].includes(n.type) || j.done[id]) { save(); return render(); }
   if (n.type === "battle") return startSetup({ ...practice(S,lvl(j.main)), kind: "town", node: id });
-  if (n.type === "scene") { save(); render(); return showBoard(taleCard(previewTale(j,sceneOf(j,id)),"townscene",tr,id)+`<p><button data-act="closedlg">${tr("Not now","Để sau")}</button></p>`); }
+  if (n.type === "scene") { save(); render(); return showBoard(taleCard(previewTale(j,sceneOf(j,id,S.told)),"townscene",tr,id)+`<p><button data-act="closedlg">${tr("Not now","Để sau")}</button></p>`); }
   openEvent(id);
 }
 
@@ -469,7 +469,7 @@ function arrive() {
   if(n.kind==="chest" && n.foes) dlogPush(tr("The chest is not a chest!","Cái rương không phải là rương!"));
   if(n.kind==="event" && n.foes) dlogPush(tr("It was a trap!","Hóa ra là bẫy!"));
   if(n.foes) return startStopBattle(n);
-  if(n.kind==="event") return showBoard(taleCard(previewTale(j,taleOf(j)),"tale",tr));
+  if(n.kind==="event") return showBoard(taleCard(previewTale(j,taleOf(j,S.told)),"tale",tr));
   if(n.kind==="rest") return openRest();
   if(n.kind==="chest") return openLoot("chest",2);
   if(n.kind==="vault") return openVault();
@@ -941,14 +941,14 @@ document.addEventListener("click", e => {
     case "tale": {
       const d=j.delve;
       if(!d?.open || nodeOf(d).kind!=="event") break;
-      const tale=taleOf(j), result=settleTale(S,tale,Number(el.dataset.i),roll,el.dataset.who);
+      const tale=taleOf(j,S.told), result=settleTale(S,tale,Number(el.dataset.i),roll,el.dataset.who);
       if(result) { d.open=false; d.tales=(d.tales??0)+1; updateSight(); }
       finishTale(result,tale); break;
     }
     case "townscene": {
       const id=el.dataset.id;
       if(TOWN[id]?.type!=="scene" || j.loc!=="town" || j.node!==id || j.done[id] || j.over) break;
-      const tale=sceneOf(j,id), result=settleTale(S,tale,Number(el.dataset.i),roll,el.dataset.who);
+      const tale=sceneOf(j,id,S.told), result=settleTale(S,tale,Number(el.dataset.i),roll,el.dataset.who);
       if(result) { j.done[id]=true; j.watch++; }
       finishTale(result,tale); nav(); break;
     }

@@ -1,14 +1,35 @@
 // Small scenes on the road and in town: who may choose what, and what it costs.
 import { CHARACTERS, RELICS, MAX_RELICS } from "../data.js";
 import { TALES, WAYSIDE, TOWN_SCENES } from "../content/story/encounters.js";
+import { SEQUELS } from "../content/story/sequels.js";
 import { CLIPPINGS } from "../content/story/saga.js";
 import { saga } from "./saga.js";
 import { testers, attempt, knock, LESSON } from "./checks.js";
 
-export const sceneOf=(j,id)=>TOWN_SCENES[id]?.[((j.seed>>>0)%997+Math.floor(j.watch/2)+id.length)%TOWN_SCENES[id].length];
-export function taleOf(j) {
+// state.told={id:{at,pick}}: when a scene was last met and what was chosen, kept between journeys.
+// Whatever was met longest ago comes next; the seed decides between scenes that are new. A daily looks the same for everyone, so it ignores this.
+const LATER=3;
+const memory=(j,told)=>j.daily ? {} : told??{};
+const last=(told,id)=>Number(told[id]?.at)||0;
+const oldest=(list,start,told)=>list.map((_,i)=>list[(start+i)%list.length]).reduce((a,t)=>last(told,t.id)<last(told,a.id)?t:a);
+const latest=told=>Math.max(0,...Object.keys(told).map(id=>last(told,id)));
+export function remember(state,id,pick) {
+  if(state.J?.daily) return;
+  const told=state.told??={}; told[id]={at:latest(told)+1,pick};
+}
+export function sceneOf(j,id,told) {
+  const list=TOWN_SCENES[id];
+  return list && oldest(list,((j.seed>>>0)%997+Math.floor(j.watch/2)+id.length)%list.length,memory(j,told));
+}
+export function taleOf(j,told) {
   const d=j.delve, list=[...TALES[d.region??"marsh"]??[],...WAYSIDE];
-  return list[((j.seed>>>0)%991+d.floor+(d.region??"").length+(d.tales??0))%list.length];
+  const start=((j.seed>>>0)%991+d.floor+(d.region??"").length+(d.tales??0))%list.length, past=memory(j,told), now=latest(past);
+  // Somebody met a few scenes ago turns up again, once the party has had time to miss them.
+  const back=SEQUELS.filter(t=>last(past,t.after) && now-last(past,t.after)>=LATER);
+  const next=back.find(t=>!last(past,t.id)) ?? oldest([...list,...back],start,past);
+  if(!next.recall) return next;
+  const line=next.recall[past[next.after]?.pick]??next.recall[0];
+  return {...next,text:next.text.map((x,i)=>`${line[i]} ${x}`)};
 }
 export function previewTale(j,tale) {
   const party=[j.main,...j.party].filter(k=>CHARACTERS[k]);
@@ -25,6 +46,7 @@ export function settleTale(state,tale,index,roll,who) {
   const check=option.need ? attempt(j,option.skill,option.need,roll(tale.id,index),who) : null;
   if(option.need && !check) return null;
   const out=check ? (check.ok ? option.win : option.lose) : option.out, hurt=check && !check.ok && out.hp<0;
+  remember(state,tale.id,index);
   const got=[], party=[j.main,...j.party];
   for(const k of party) {
     if(out.hp && !hurt) { const hp=j.hp[k]??1; j.hp[k]=out.hp>0 ? Math.min(1,hp+out.hp) : Math.max(Math.min(hp,.15),hp+out.hp); }

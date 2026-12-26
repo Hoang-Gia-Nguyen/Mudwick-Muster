@@ -180,6 +180,7 @@ b.trait-name,.stop-info b.trait-name{display:inline;font-size:inherit;color:#ffb
 /* Short phones: the one line of advice floats over the sky of the field, so the style buttons fit above the Fight bar. */
 @media(max-width:360px),(max-width:520px) and (max-height:700px){
   .setup-field{position:relative}
+  .muster>.foes:has(~.heads){display:none} /* a rule of the day takes its place; the names stand on the field */
   .setup-field>.heads.hot,.setup-field>.howto-line{position:absolute;z-index:46;left:6px;right:6px;top:5px;margin:0;padding:4px 9px;border-radius:9px;font-size:14px;line-height:1.25;text-align:center;pointer-events:none;background:#0b2433d9;color:#e6f0f0}
   .setup-field>.heads.hot{background:#5a211fe6;border:1px solid #ff8468;color:#ffe3d8}
   .setup-field>.howto-line [data-kw]{pointer-events:auto}

@@ -154,7 +154,7 @@ export const HERO_BRANCHES={
     calling(["Skeleton Keys","Chìa Vạn Năng"], "skill", "storm", "needle", [["team","clean"],["far","strip"]]),
   ],
   bloom:[
-    calling(["Garden of Second Chances","Vườn Mầm Hồi Sinh"], "skill", "orbit", "flower", [["weak","soothe","rewind"],["self","focus"]]),
+    calling(["Garden of Second Chances","Vườn Mầm Hồi Sinh"], "skill", "orbit", "flower", [["weak","soothe","rewind","ward"],["self","focus"]]),
     calling(["Sunseed Battery","Pháo Hạt Hướng Dương"], "third", "flare", "leaf", [["marked","burn"],["enemies","mark"]]),
   ],
   shard:[
@@ -174,7 +174,7 @@ export const HERO_BRANCHES={
     calling(["Comet Rider","Kỵ Sĩ Sao Chổi"], "ult", "slash", "flame", [["enemies","burn"],["self","encore","haste"]]),
   ],
   marrow:[
-    calling(["Counsel for the Dead","Luật Sư Âm Phủ"], "skill", "storm", "rune", [["strong","weaken"],["weak","clean","boost"]]),
+    calling(["Counsel for the Dead","Luật Sư Âm Phủ"], "skill", "storm", "rune", [["strong","weaken","silence"],["weak","clean","boost","ward"]]),
     calling(["Ribcage Sonata","Khúc Nhạc Xương Sườn"], "third", "vortex", "note", [["enemies","slow"],["team","focus"]]),
   ],
   fizz:[
@@ -182,7 +182,7 @@ export const HERO_BRANCHES={
     calling(["Bottle Pilot","Phi Công Chai Lọ"], "move", "storm", "bubble", [["self","focus","empower"],["near","push"]]),
   ],
   rune:[
-    calling(["Mirror Broker","Người Buôn Gương"], "skill", "orbit", "suit", [["strong","copy","strip","weaken"],["self","focus"]]),
+    calling(["Mirror Broker","Người Buôn Gương"], "skill", "orbit", "suit", [["strong","copy","strip","weaken"],["self","focus","ward"]]),
     calling(["Shard Puppeteer","Rối Thủy Tinh"], "third", "slash", "crystal", [["enemies","scramble"],["fast","delay","mark"]]),
   ],
   scale:[
@@ -211,7 +211,7 @@ export const HERO_BRANCHES={
   ],
   cap:[
     calling(["Spore Piper","Sáo Bào Tử"], "third", "wave", "heart", [["fast","slow"],["weak","soothe"]]),
-    calling(["Fairy Ring","Vòng Nấm Tiên"], "skill", "orbit", "leaf", [["others","echoBuff","focus"],["self","ward"]]),
+    calling(["Fairy Ring","Vòng Nấm Tiên"], "skill", "orbit", "leaf", [["self","ward"],["others","echoBuff","focus"]]),
   ],
   honey:[
     calling(["Keeper of the Comb","Người Giữ Tổ"], "third", "orbit", "hive", [["team","soothe","focus"]]),
@@ -226,7 +226,7 @@ export const HERO_BRANCHES={
     calling(["Talon Dive","Bổ Nhào Vuốt Sắt"], "second", "slash", "feather", [["self","leap"],["far","echo","delay"]]),
   ],
   snow:[
-    calling(["Rime Skater","Trượt Băng Giá"], "move", "wave", "snow", [["line","slow"],["self","focus","haste"]]),
+    calling(["Rime Skater","Trượt Băng Giá"], "move", "wave", "snow", [["line","slow"],["self","focus"],["team","haste"]]),
     calling(["Heart of Ice","Lõi Băng"], "third", "orbit", "snow", [["fast","stun"],["self","ward"]]),
   ],
   jack:[
@@ -254,7 +254,7 @@ export const HERO_BRANCHES={
     calling(["Punchline","Cú Chốt Hạ"], "skill", "quake", "suit", [["near","launch","dazzle"],["self","leap"]]),
   ],
   fang:[
-    calling(["Scent Trail","Lần Theo Dấu"], "attack", "orbit", "claw", [["frail","lure"],["self","boost"]]),
+    calling(["Scent Trail","Lần Theo Dấu"], "attack", "orbit", "claw", [["frail","lure","slow"],["self","boost"]]),
     calling(["Moon Pack","Bầy Sói Trăng"], "third", "storm", "shield", [["others","haste"],["frail","echo","mark"]]),
   ],
   bench:[
@@ -262,7 +262,7 @@ export const HERO_BRANCHES={
     calling(["Royal Pardon","Lệnh Ân Xá"], "skill", "flare", "rune", [["team","clean"],["weak","relay"]]),
   ],
   brass:[
-    calling(["The Long Call","Hồi Kèn Dài"], "second", "flare", "note", [["others","focus"],["fast","push","weaken"]]),
+    calling(["The Long Call","Hồi Kèn Dài"], "second", "flare", "note", [["others","focus"],["fast","push","weaken","delay"]]),
     calling(["Marching Band","Đội Trống Diễu Hành"], "third", "quake", "shield", [["team","boost","haste"]]),
   ],
   lily:[

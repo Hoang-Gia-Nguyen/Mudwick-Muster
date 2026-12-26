@@ -4,12 +4,12 @@
 
 A first marsh trip was played to the end from a clean save on a 390 px screen in Vietnamese. Two things stood out: beating the Toll Troll showed the same page as beating a pig, and after every fight the choice of prize was below the fold.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `5134591c-4006-4f91-bdcf-e6d56c6f624a` (commit 84d900c).
 
 - A beaten boss lies flat on its back with something to say (`content/story/lastwords.js`, 14 bosses in both languages), under "Boss beaten!" and confetti. No bosses die: the Troll still talks in the scene that follows. Two bosses at one table both speak. `j.reward.felled` lists them; older saves without it show the ordinary page.
 - On phones the win card is about 200 px tall (was about 340), so the prizes start on the first screen.
 - With everyone at full health, Hot supper moves to the end of the list.
-- Evidence: 139 Node tests, 29 browser suites on the bundle, one of them new (`victory-browser.mjs`). @@LIVE@@
+- Evidence: 139 Node tests, 29 browser suites on the bundle, one of them new (`victory-browser.mjs`). 434 live files identical; 6 suites pass on the public site, the new one included.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: a new player reaches the first fight sooner, released

@@ -4,11 +4,11 @@
 
 Every ordinary win ended with the same two choices, heal 35% or a little XP, and the party's health always gave the answer.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `25f5df4a-df5b-432b-87ad-58d6df550116` (commit 3c42ad5).
 
 - A third choice now changes from fight to fight and never repeats twice in a row: look after the most hurt fighter (+80%), warm up for the next fight, see one stop farther on this floor, wait for morning (+15%, one watch), teach whoever is behind (three times the XP), or bring two fighters closer. Each comes up only when it makes sense. Rules in `engine/camp.js`, words in `campCard`. Fights that give a relic keep their choices.
 - Balance, 1,500 simulated trips per region before and after, with a sensible player using two of the six (look after one, warm up): marsh 87 to 88%, crypt 88 to 88%, printing house 81 to 81%, reunion 83 to 85%. The other four are not in the simulation.
-- Evidence: 122 Node tests, 24 browser suites on the bundle. @@LIVE@@
+- Evidence: 122 Node tests, 24 browser suites on the bundle. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: a new hero makes an entrance, released

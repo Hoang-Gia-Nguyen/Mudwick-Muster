@@ -2,14 +2,14 @@
 
 ## 2026-12-26: both callings of a hero are worth choosing, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `43d940ba-5622-43ae-a61d-6c9da88f13fa` (commit 5b80230).
 
 - Measured every hero's two Advance branches in the same 1,500 fights (levels 10, 15 and 20, rooms from the marsh, the archive and the press, foes strong enough that about a quarter are lost). Five heroes had a branch 8 to 12 points of win rate behind: Marrow, June Bloom, Snow, Cap and Brass. Zen and Fizz, listed as weak before, are about 5 behind.
 - Seven weaker branches got more, no strong one was cut: Counsel for the Dead also Silences the strongest foe and Wards the ally it helps; Garden of Second Chances also Wards; Rime Skater hastens the whole team; The Long Call also takes 35 action points; Fairy Ring now Wards first, so the shield really is among the good effects it shares; Mirror Broker Wards itself; Scent Trail also Slows its prey.
 - After: no hero is more than 7 points apart (widest: Fen and Cog 6.5), median 2.4.
 - The numbers depend on which fights are used. Five fixed fights gave gaps of 15 to 23 points for heroes that are 4 to 7 apart in real rooms, so measure with `genMap` rooms.
 - Short phones: when a rule line shows (night, a trait), the list of foe names above the field steps aside, so the ⇄ buttons stay in sight at night too. A trait text of two lines was not measured.
-- New check: `tests/branches.test.mjs` (fails above 13 points; about 11 s). Evidence: 147 Node tests and 37 browser suites pass on the bundle. @@LIVE@@
+- New check: `tests/branches.test.mjs` (fails above 13 points; about 11 s). Evidence: 147 Node tests and 37 browser suites pass on the bundle. 434 live files identical; 5 suites pass on the public site.
 - Unverified: real players.
 
 ## 2026-12-26: the style buttons fit on short phones, released

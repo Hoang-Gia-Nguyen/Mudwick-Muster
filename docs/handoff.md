@@ -1,5 +1,16 @@
 # Agent handoff and project status
 
+## 2026-12-26: a loss names what would have helped, released
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- The report after a lost fight gave rules of thumb. Measured on 300 lost fights, "put a sturdy friend in front" clearly helped in 16 to 28% of the cases where it was given.
+- `lesson` in `engine/lesson.js` now tries one change at a time (a move, a swap, the other fighting style, full HP) and names the one that wins most of 30 similar fights. On variations it had not seen, that change clearly helped in 97 to 100% of cases. It says so when the loss was close, or when no single change would have helped. This line comes first in the report. It takes about 0.1 s on the Mac (0.23 s at most); not measured on a phone.
+- Found on the way: most battles play out the same whatever the seed, because few skills roll to hit. The rehearsal before a fight (`rehearse`) therefore often shows 0 or 30 of 30: it is the real outcome, not odds. `similar` shifts the starting turns by up to 20 points to get real variation. The rehearsal itself was not changed; whether it should show odds instead is a design question.
+- New checks: `tests/lesson.test.mjs`, `tests/loss-browser.mjs`.
+- Evidence: 145 Node tests and 36 browser suites pass on the bundle. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: more of the battle setup fits on a phone, released
 
 Live as Worker version `fc8623a9-c661-47f3-a9ba-2c98ee7da919` (commit ae0e2dc).

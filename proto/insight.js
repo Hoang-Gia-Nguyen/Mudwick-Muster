@@ -26,8 +26,21 @@ export function leaderAdvice(setup,aims,tr) {
   return "";
 }
 
+// What the replays of a lost fight showed, in one sentence. name(key) and style(key,index) give the words on screen.
+export function lessonLine({base,runs,best},{name,style},tr) {
+  if(base>=runs*.7) return tr(`So close: this line-up wins ${base} of ${runs} fights like this one.`,`Suýt thắng: đánh ${runs} trận tương tự thì đội hình này thắng ${base}.`);
+  if(!best) return tr("No single change of place or style would have turned this fight. More levels or relics would.","Trận này đổi một chỗ đứng hay một lối đánh cũng không cứu được. Bạn cần thêm cấp hoặc cổ vật.");
+  const col=[["back","sau"],["middle","giữa"],["front","trước"]][best.col], row=[["top","trên"],["middle","giữa"],["bottom","dưới"]][best.row];
+  const what={
+    move:()=>tr(`${name(best.key)} in the ${col[0]} column, ${row[0]} row`,`xếp ${name(best.key)} ở cột ${col[1]}, hàng ${row[1]}`),
+    swap:()=>tr(`${name(best.key)} and ${name(best.with)} trading places`,`đổi chỗ ${name(best.key)} với ${name(best.with)}`),
+    style:()=>tr(`${name(best.key)} using “${style(best.key,best.style)}”`,`cho ${name(best.key)} đổi sang lối đánh “${style(best.key,best.style)}”`),
+    heal:()=>tr("everyone at full HP","cả đội vào trận khi đầy máu")
+  }[best.kind]();
+  return tr(`Worth trying: ${what}. That wins ${best.wins} of ${runs} fights like this one; your line-up wins ${base}.`,`Nên thử: ${what}. Đánh ${runs} trận tương tự thì thắng ${best.wins}, còn giữ đội hình cũ chỉ thắng ${base}.`);
+}
 // Why it ended like this. `setup` is the field before the fight, `result` comes from simulate().
-export function recap(setup,result,{foeLevel=1,partyLevel=1,night=false},tr) {
+export function recap(setup,result,{foeLevel=1,partyLevel=1,night=false,taught=""},tr) {
   const party=result.units.filter(u=>!u.side), foes=result.units.filter(u=>u.side);
   const lead=party.find(u=>u.isMain) ?? party[0], start=setup.units.find(u=>u.id===lead.id);
   const best=[...party].sort((a,b)=>b.dealt-a.dealt)[0], wall=[...party].sort((a,b)=>b.taken-a.taken)[0];
@@ -41,11 +54,13 @@ export function recap(setup,result,{foeLevel=1,partyLevel=1,night=false},tr) {
     return out;
   }
   if(result.result==="standoff") {
-    out.push(tr(`Not enough damage: the foes kept ${pct(foes.reduce((n,u)=>n+u.hp,0),foes.reduce((n,u)=>n+u.maxHp,0))}% of their HP.`,`Đội bạn đánh chưa đủ mạnh: địch vẫn còn ${pct(foes.reduce((n,u)=>n+u.hp,0),foes.reduce((n,u)=>n+u.maxHp,0))}% máu.`));
+    out.push(tr(`Not enough damage: the foes kept ${pct(foes.reduce((n,u)=>n+u.hp,0),foes.reduce((n,u)=>n+u.maxHp,0))}% of their HP.`,`Phe mình đánh chưa đủ mạnh: địch vẫn còn ${pct(foes.reduce((n,u)=>n+u.hp,0),foes.reduce((n,u)=>n+u.maxHp,0))}% máu.`));
+    if(taught) out.push(taught);
     return out;
   }
   const [killer,amount]=Object.entries(lead.hitBy).sort((a,b)=>b[1]-a[1])[0]??[], foe=foes.find(u=>u.id===killer);
   if(foe) out.push(tr(`${foe.name} did the most harm to ${lead.name}: ${amount} damage, ${pct(amount,lead.taken)}% of what they took.`,`${foe.name} đánh ${lead.name} đau nhất: ${amount} sát thương, chiếm ${pct(amount,lead.taken)}% số đòn phải chịu.`));
+  if(taught) return [taught,...out]; // the useful line first: on a phone the rest may sit below the fold
   const tips=[];
   if(start.hp<start.maxHp*.6) tips.push(tr(`${lead.name} went in with only ${pct(start.hp,start.maxHp)}% HP. Heal first next time.`,`${lead.name} vào trận khi chỉ còn ${pct(start.hp,start.maxHp)}% máu. Lần sau hãy hồi máu trước.`));
   if(foeLevel>partyLevel+1) tips.push(tr(`The foes were level ${foeLevel}, your leader level ${partyLevel}. Win a few easier fights first.`,`Địch cấp ${foeLevel} còn đội trưởng mới cấp ${partyLevel}. Hãy thắng vài trận dễ hơn để lên cấp.`));

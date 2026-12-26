@@ -38,7 +38,8 @@ import { fallScene, fallCard, giftResult } from "./falls-ui.js";
 import { shareWin, agree, habitsIn, talkOf } from "./engine/bonds.js";
 import { bondStrip, bondScene, bondNews, habitResult, habitLine } from "./bonds-ui.js";
 import { GIFTS } from "./content/story/falls.js";
-import { threats, threatLine, leaderAdvice, recap, whyBox, bossCard, foeSkills } from "./insight.js";
+import { lesson } from "./engine/lesson.js";
+import { threats, threatLine, leaderAdvice, lessonLine, recap, whyBox, bossCard, foeSkills } from "./insight.js";
 import { localize } from "./locale.js";
 import { recordBeasts, errandJourney, errandExpedition, helps } from "./engine/errands.js";
 import { errandLetter, errandScene, errandLines, newPages, beastBook, beastLink } from "./errands-ui.js";
@@ -588,7 +589,7 @@ function startStopBattle(n) {
   startSetup({ foes:[...n.foes], lvl:foeLevel()+(elite?1:0), kind:"delve", elite, ...(elite&&n.trait?{trait:n.trait}:{}), ...(n.kind==="fight"?{spoils:spoilKey(n)}:{}), ...(elite?{foeHp:n.trait?1.05:1.15}:{}), headStart:n.nap?{0:30,1:0}:ambush?{0:0,1:30}:{0:0,1:0},
     start:n.nap ? "Sneak attack: your party starts with a head start." : ambush ? "Ambush! The enemy starts with a head start." : "A normal start." });
 }
-function curSetup() { const b = ui.battle; const s = buildSetup(b.party, b.foes, { lvl: b.lvl, relics: J().relics, trait: b.trait, foeHp: (J().daily ? 1.2 : 1) * (J().route==="crypt" && b.kind==="delve" ? 1.3 : 1) * (b.foeHp ?? 1) });
+function curSetup(party = ui.battle.party) { const b = ui.battle; const s = buildSetup(party, b.foes, { lvl: b.lvl, relics: J().relics, trait: b.trait, foeHp: (J().daily ? 1.2 : 1) * (J().route==="crypt" && b.kind==="delve" ? 1.3 : 1) * (b.foeHp ?? 1) });
   for (const u of s.units) if (u.side) u.name = t(u.name);
   return s; }
 function stageUnitsForSetup(s, sel) { return s.units; }
@@ -707,7 +708,9 @@ function battleScreen() {
 }
 function finishBattle(res) {
   const b = ui.battle, j = J(), party = res.units.filter(u => u.side === 0); let html = "", mainDied = false;
-  const why = recap(curSetup(), res, { foeLevel: b.lvl, partyLevel: lvl(j.main), night: isNight() || !!b.dark }, tr);
+  // A lost fight is replayed with one thing changed at a time, so the report can name what would have helped.
+  const taught = res.result==="victory" ? "" : lessonLine(lesson(curSetup,b.party,battleOpts(b)), { name:k=>C(k).name, style:(k,i)=>C(k).styles[i].name }, tr);
+  const why = recap(curSetup(), res, { taught, foeLevel: b.lvl, partyLevel: lvl(j.main), night: isNight() || !!b.dark }, tr);
   delete j.encounter; delete j.charge;
   b.party.forEach((p, i) => { const u = party[i]; j.hp[p.key] = u.alive ? Math.max(0.05, u.hp / u.maxHp) : 0.3; if (!u.alive) { if (b.kind === "delve") { if (u.isMain) mainDied = true; else { const d = j.delve; const noRestore = !!d.restored[p.key]; d.fallen.push({ key: p.key, noRestore }); j.party = j.party.filter(k => k !== p.key); j.bench = j.bench.filter(k => k !== p.key); if (noRestore) { d.fallen[d.fallen.length - 1].gone = true; j.deceased.push(p.key); html += `<p>${C(p.key).name} ${tr("falls again: Deceased on the spot.","gục lần nữa: qua đời tại chỗ.")}</p>`; } else html += `<p>${kw("[[Fallen]]")}: ${C(p.key).name} ${tr("is out of the fight.","rời trận.")}</p>`; } } } });
   if (mainDied) { sfx("lose"); return finishJourney(false, tr(`${C(j.main).name} fell in the ${region().name[0]} fighting `,`${C(j.main).name} gục ngã tại ${region().name[1]} khi đấu với `)+guardianName(b,t)+".",why); }

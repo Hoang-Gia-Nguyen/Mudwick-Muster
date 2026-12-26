@@ -1,5 +1,13 @@
 # Agent handoff and project status
 
+## 2026-12-27: one tap of help before a hard fight, released
+
+Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+
+- Found by playing from the start: with the default places the boss of 1-2 won 29 of 30 rehearsals, one change of place turned that into 30 wins, and the game only said so in words after the loss.
+- When the rehearsal is "could go either way" or "dangerous", the odds box beside Fight becomes a button, "Get a tip". It makes the one change of place or style that wins the most rehearsals (`engine/lesson.js`, the search the loss page already used), says what it did, and can be undone. If no single change helps it says so. It spends nothing and never shows for safe fights.
+- Evidence: 143 Node tests and 37 browser suites pass on the bundle; the new one is `tests/coach-browser.mjs`. LIVE_CHECKS Unverified: real players and a real phone.
+
 ## 2026-12-27: every blow sounds and lands differently, released
 
 Live as Worker version `f36c408d-e1c0-45c1-963d-705b210916e3` (commit 14e4817).

@@ -137,6 +137,10 @@ Every hero has one rule of their own that nobody else has, in `content/fortes.js
 - `forte-ui.js` shows the tag on cards, the full text on hero pages, and in battle a portrait the first time, the name in gold afterwards, and dots over heroes who are counting up.
 - Foes grew with it: `GRIT`, `HEFT` and `BITE` in `sim.js`. `tests/fortes.test.mjs` checks that every specialty is unique, works in ordinary fights, and says the numbers it uses.
 
+## Help before a hard fight
+
+The odds beside Fight come from 30 rehearsals (`engine/rehearse.js`). When they are not good, the same box is a button: `case "coach"` in `main.js` asks `engine/lesson.js` for the one change of place or style that wins the most, makes it, and keeps the old line-up for "Undo".
+
 ## How a blow looks
 
 `content/moves.js` gives every hero three lines: the basic attack, the skill and the specialty, each as "body flight prop hit colour". No two share a prop and a hit. Bosses have a line before and after they turn. Other foes strike with the prop of their skill, in the way their attack reaches.

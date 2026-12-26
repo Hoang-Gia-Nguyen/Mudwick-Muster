@@ -31,14 +31,22 @@ export function standAdvice(setup,aims,tr) {
 export function lessonLine({base,runs,best},{name,style},tr) {
   if(base>=runs*.7) return tr(`So close: this line-up wins ${base} of ${runs} fights like this one.`,`Suýt thắng: đánh ${runs} trận tương tự thì đội hình này thắng ${base}.`);
   if(!best) return tr("No single change of place or style would have turned this fight. More levels or relics would.","Trận này đổi một chỗ đứng hay một lối đánh cũng không cứu được. Bạn cần thêm cấp hoặc cổ vật.");
+  const what=change(best,{name,style},tr);
+  return tr(`Worth trying: ${what}. That wins ${best.wins} of ${runs} fights like this one; your line-up wins ${base}.`,`Nên thử: ${what}. Đánh ${runs} trận tương tự thì thắng ${best.wins}, còn giữ đội hình cũ chỉ thắng ${base}.`);
+}
+function change(best,{name,style},tr) {
   const col=[["back","sau"],["middle","giữa"],["front","trước"]][best.col], row=[["top","trên"],["middle","giữa"],["bottom","dưới"]][best.row];
-  const what={
+  return {
     move:()=>tr(`${name(best.key)} in the ${col[0]} column, ${row[0]} row`,`xếp ${name(best.key)} ở cột ${col[1]}, hàng ${row[1]}`),
     swap:()=>tr(`${name(best.key)} and ${name(best.with)} trading places`,`đổi chỗ ${name(best.key)} với ${name(best.with)}`),
     style:()=>tr(`${name(best.key)} using “${style(best.key,best.style)}”`,`cho ${name(best.key)} đổi sang lối đánh “${style(best.key,best.style)}”`),
     heal:()=>tr("everyone at full HP","cả đội vào trận khi đầy máu")
   }[best.kind]();
-  return tr(`Worth trying: ${what}. That wins ${best.wins} of ${runs} fights like this one; your line-up wins ${base}.`,`Nên thử: ${what}. Đánh ${runs} trận tương tự thì thắng ${best.wins}, còn giữ đội hình cũ chỉ thắng ${base}.`);
+}
+// The same search before the fight, after the change was made for the player.
+export function coachLine({base,runs,best},words,tr) {
+  if(!best) return tr("No single change of place or style helps much here. Try other heroes, or raise their levels first.","Đổi một chỗ đứng hay một lối đánh cũng không khá hơn mấy. Bạn thử đổi tướng, hoặc lên thêm cấp rồi quay lại.");
+  return tr(`Done: ${change(best,words,tr)}. Rehearsals won go from ${base} to ${best.wins} of ${runs}.`,`Đã ${change(best,words,tr)}. Diễn tập ${runs} lần, số trận thắng tăng từ ${base} lên ${best.wins}.`);
 }
 // Why it ended like this. `setup` is the field before the fight, `result` comes from simulate().
 export function recap(setup,result,{foeLevel=1,partyLevel=1,night=false,taught=""},tr) {

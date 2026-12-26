@@ -43,7 +43,7 @@ import { bondScene, bondNews, habitResult, habitLine } from "./bonds-ui.js";
 import { GIFTS } from "./content/story/falls.js";
 import { lesson } from "./engine/lesson.js";
 import { forteCard, forteTag } from "./forte-ui.js";
-import { threats, threatLine, standAdvice, lessonLine, recap, whyBox, bossCard, foeSkills } from "./insight.js";
+import { threats, threatLine, standAdvice, lessonLine, coachLine, recap, whyBox, bossCard, foeSkills } from "./insight.js";
 import { localize } from "./locale.js";
 import { recordBeasts, helps } from "./engine/errands.js";
 import { errandLetter, errandScene, errandLines, newPages, beastBook, beastLink } from "./errands-ui.js";
@@ -466,10 +466,10 @@ function rehearsal(b) {
   if(ui.tried?.key!==key) { const now=rehearse(curSetup,battleOpts(b)); ui.tried={key,fight,now,step:shift(now,ui.tried?.fight===fight?ui.tried.now:null)}; }
   const {now,step}=ui.tried, m=mood(now);
   return `<div class="rehearsal m${m}" role="status"><b>${[tr("Looks safe","Khá an toàn"),tr("Looks good","Có lợi thế"),tr("Could go either way","Năm ăn năm thua"),tr("Dangerous","Rất nguy hiểm")][m]}${step?` <em class="${step>0?"up":"down"}">${step>0?"▲":"▼"}<span class="full"> ${step>0?tr("better","tốt hơn"):tr("worse","kém hơn")}</span></em>`:""}</b>
-    <i style="--win:${now.wins/now.runs*100}%"></i><small>${tr(`Wins ${now.wins} of ${now.runs} rehearsals`,`Diễn tập ${now.runs} lần, thắng ${now.wins}`)}</small></div>`;
+    <i style="--win:${now.wins/now.runs*100}%"></i><small>${tr(`Wins ${now.wins} of ${now.runs} rehearsals`,`Diễn tập ${now.runs} lần, thắng ${now.wins}`)}</small>${m>1 && !(ui.coached?.key===key && !ui.coached.was)?`<button class="coach" data-act="coach">💡 ${tr("Get a tip","Xin gợi ý")}</button>`:""}</div>`;
 }
 function setup() {
-  const b = ui.battle, j = J(), s = curSetup(), tg = firstTargets(s), sel = b.sel ? s.units.find(u => u.id === b.sel) : null;
+  const b = ui.battle, odds = rehearsal(b), j = J(), s = curSetup(), tg = firstTargets(s), sel = b.sel ? s.units.find(u => u.id === b.sel) : null;
   const rng2 = sel ? rangeTiles(s, sel) : new Set(), drop = new Set();
   if (sel) for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) if (!s.units.some(u => u.col === c && u.row === r)) drop.add(c + "," + r);
   const night = isNight() || b.dark, aims = foeAims(s), danger = threats(s, aims), advice = standAdvice(s, aims, tr);
@@ -489,7 +489,7 @@ function setup() {
   // On a phone the full cards start below the fold, so the one choice that matters for each fighter also sits right under the field.
   const quick = s.units.filter(u => u.side === 0).map((u, i) => { const p = b.party[i], st = C(p.key).styles[p.styleIndex], aim = tg[u.id];
     return `<button class="${b.sel===u.id?"selc":""}" data-act="swapstyle" data-k="${p.key}" aria-label="${C(p.key).name}: ${st.name}. ${tr("Change style","Đổi lối đánh")}">${token(p.key,"34px",p.branch)}<b>⇄ ${st.name}</b><small>${aim ? `🎯 ${aim.name}` : tr("walks up first","tiến lên trước")}</small></button>`; }).join("");
-  const told = !sel && b.party.find(p => p.key === ui.told), hint = told && C(told.key).styles[told.styleIndex];
+  const coached = !sel && ui.coached?.line && ui.coached.key===ui.tried?.key ? ui.coached : null, told = !sel && !coached && b.party.find(p => p.key === ui.told), hint = told && C(told.key).styles[told.styleIndex];
   const foes = s.units.filter(u => u.side === 1).map(miniFoe).join(""), habits = habitLine(S,b.party,tr), tricks = foeSkills(s.units,tr,kw,token);
   const head = b.cup >= 0 ? `🏆 ${teamName(b.cup,tr)}` : b.kind === "town" ? t(FORMATIONS[TOWN[b.node].battle].name) : `${stageNo(j.delve.region)} · ${nodeOf(j.delve).kind==="end" ? tr("Boss fight","Đấu trùm") : nodeOf(j.delve).id==="one" ? tr("Fight 1 of 2","Trận thường 1/2") : nodeOf(j.delve).id==="two" ? tr("Fight 2 of 2","Trận thường 2/2") : tr("Extra fight","Trận thêm")}`;
   const start = b.kind === "delve" && b.start && b.start !== "A normal start." ? t(b.start) : "";
@@ -498,10 +498,10 @@ function setup() {
   ${TRAITS[b.trait]?`<p class="heads trait"><b class="trait-name">${TRAITS[b.trait].mark} ${tr(...TRAITS[b.trait].name)}</b> ${kw(tr(...TRAITS[b.trait].text))}</p>`:""}
   ${[start, b.cup>=0 && houseRule(b.cup,tr), (isNight() || edict(j.daily)==="fog") && tr("Night: skills hit 30% less often.","Ban đêm: kỹ năng dễ trượt hơn 30%."), j.daily && edictText(j.daily)].filter(Boolean).map(x=>`<p class="heads">${x}</p>`).join("")}
   <div class="setup-field">${advice?`<p class="heads hot">⚠ ${advice}</p>`:""}${stageHtml(s.units, { tiles: tilesSvg(new Set(), drop, rng2) + aimsSvg(s.units, aims) })}
-  <p class="howto-line ${sel||hint?"now":""}">${sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : hint ? `<b>${C(told.key).name} · ${hint.name}:</b> ${kw(t(hint.note))}` : tr("Tap a hero to move them.","Chạm nhân vật để dời chỗ.")+` <span class="aim-tip">${tr("Red lines show who each foe is after.","Đường đỏ cho biết địch đang nhắm vào ai.")}</span> <span class="quick-tip">${tr("⇄ changes how they fight.","Nút ⇄ đổi lối đánh.")}</span>`}</p></div>
+  <p class="howto-line ${coached?"now coached":sel||hint?"now":""}" ${coached?`role="status"`:""}>${coached ? `<span>💡 ${coached.line}</span>${coached.was?` <button class="small" data-act="uncoach">${tr("Undo","Để như cũ")}</button>`:""}` : sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : hint ? `<b>${C(told.key).name} · ${hint.name}:</b> ${kw(t(hint.note))}` : tr("Tap a hero to move them.","Chạm nhân vật để dời chỗ.")+` <span class="aim-tip">${tr("Red lines show who each foe is after.","Đường đỏ cho biết địch đang nhắm vào ai.")}</span> <span class="quick-tip">${tr("⇄ changes how they fight.","Nút ⇄ đổi lối đánh.")}</span>`}</p></div>
   <div class="quick-styles" role="group" aria-label="${tr("Fighting styles","Lối đánh")}">${quick}</div>
   ${bossCard(s.units,tr,kw)}${tricks?`<details class="foeplan" ${ui.peek?.has("foes")?"open":""}><summary data-act="peek" data-id="foes">${tr("What the foes can do","Địch có chiêu gì?")}</summary>${tricks}<p class="tip">${tr("The violet bar under a foe fills up as its skill gets ready, then shows a “!”. A Silenced foe cannot use it.","Khi vạch tím dưới chân địch đầy và hiện dấu “!”, nó sắp tung chiêu. Địch đang bị Câm lặng thì không tung chiêu được.")}</p></details>`:""}${habits?`<p class="heads habits">${habits}</p>`:""}<div class="cards">${cards}</div>
-  <div class="fightbar">${rehearsal(b)}${b.kind === "town" ? `<button data-act="cancelsetup">${tr("Back","Quay lại")}</button>` : `<button data-act="quit">${tr("Leave","Rời màn")}</button>`}<button class="primary" data-act="fight">${tr("Fight!","Khai chiến!")}</button></div></section>`;
+  <div class="fightbar">${odds}${b.kind === "town" ? `<button data-act="cancelsetup">${tr("Back","Quay lại")}</button>` : `<button data-act="quit">${tr("Leave","Rời màn")}</button>`}<button class="primary" data-act="fight">${tr("Fight!","Khai chiến!")}</button></div></section>`;
   for (const id of ui.peek ?? []) { const d = document.querySelector(`.fighter[data-id="${id}"] details`); if (d) d.open = true; }
   fitStage($("#stagebox"));
 }
@@ -920,6 +920,13 @@ document.addEventListener("click", e => {
       const h=C(k).styles[i].home; if(!ui.battle.party.some(q=>q!==p && q.col===h[0] && q.row===h[1])) { p.col=h[0]; p.row=h[1]; }
       render(); if(a==="swapstyle") $(`[data-act="swapstyle"][data-k="${k}"]`)?.focus({preventScroll:true}); break;
     }
+    case "coach": { // one change of place or style, the one that wins the most rehearsals; nothing is spent
+      const b=ui.battle, was=b.party.map(p=>({...p})), told=lesson(curSetup,b.party,battleOpts(b),false);
+      const line=coachLine(told,{name:k=>C(k).name,style:(k,i)=>C(k).styles[i].name},tr);
+      if(told.best) { b.party.forEach((p,i)=>{ const q=told.best.party[i]; Object.assign(p,{col:q.col,row:q.row,styleIndex:q.styleIndex}); j.styles[p.key]=p.styleIndex; }); }
+      b.sel=null; ui.told=null; rehearsal(b); ui.coached={line,was:told.best?was:null,key:ui.tried.key}; save(); render(); $('.fightbar .primary')?.focus({preventScroll:true}); break;
+    }
+    case "uncoach": { const b=ui.battle; ui.coached?.was?.forEach((q,i)=>{ Object.assign(b.party[i],{col:q.col,row:q.row,styleIndex:q.styleIndex}); j.styles[q.key]=q.styleIndex; }); ui.coached=null; save(); render(); break; }
     case "tryult": {
       const key=el.dataset.k, hero=C(key);
       if(ui.screen!=="setup" || $("#cutin").classList.contains("on")) break;

@@ -197,3 +197,13 @@ b.trait-name,.stop-info b.trait-name{display:inline;font-size:inherit;color:#ffb
   .quick-styles button{grid-template-columns:27px 1fr;padding:5px}.quick-styles .token{width:27px;height:27px!important}.quick-styles b{font-size:14px}
 }
 @media(max-width:340px){header{padding-inline:4px;gap:4px}header nav button,header nav select{padding-inline:6px}}
+/* The offer of help takes the whole odds box as its button, so a thumb finds it. */
+.rehearsal:has(.coach){position:relative}
+.fightbar .rehearsal .coach{grid-column:1/-1;order:5;min-height:0;width:auto;margin:2px 0 0;padding:4px 8px;font-size:14px;line-height:1.2;color:#ffe28c;border:1px solid #d9a52a;border-radius:8px;background:#3a2c12;box-shadow:none}
+.rehearsal .coach::after{content:"";position:absolute;inset:-4px}
+.howto-line [data-act=uncoach]{pointer-events:auto;margin-left:6px;min-height:44px}
+@media(max-width:360px),(max-width:520px) and (max-height:700px){.rehearsal:has(.coach) small{display:none}.fightbar .rehearsal .coach{padding-block:1px;margin-top:1px;font-size:13px}}
+.fightbar .rehearsal .coach:is(:hover,:active,:focus-visible){transform:none;translate:none;scale:none;filter:none;position:static}
+.setup-field:has(.coached){position:relative}.setup-field>.heads.hot:has(~.coached){display:none}
+.setup-field>.howto-line.coached{position:absolute;z-index:46;top:6px;left:6px;right:6px;margin:0;padding:6px 6px 6px 11px;border-radius:9px;border:1px solid #d9a52a;background:#0b2433f0;color:#f3f0e2;font-size:15px;line-height:1.25;text-align:left;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none}
+.setup-field>.howto-line.coached [data-act]{flex:none;margin:0}

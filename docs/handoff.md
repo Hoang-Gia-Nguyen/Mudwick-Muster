@@ -2,12 +2,12 @@
 
 ## 2026-12-26: everyone in town has one place, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `e6e7aedb-1e69-4f6f-9eae-9b85b1605911` (commit d4a843f).
 
 - On the first day as Griselda the main story said "meet Ada Page at the Old Library" and the leader's story said "meet Ada Page at Customs". Eighteen leader stories sent the player to a place where that person did not stand elsewhere in the story. Now each person waits in one place: Ada and Quill at the library, Pip at the newsroom, Bench at the square, and so on. A story already started keeps its progress; only the meeting place changes.
 - Leader stories can now start at the library, the square and the newsroom, with their own backgrounds. Guild quests still meet and finish at the places of the guild.
 - Phones: the goal of the main story stands on its own line under the title instead of a narrow column at the right. Hero stats and the counts above the muster book no longer break in the middle.
-- New check in `tests/chronicles.test.mjs`: one place per person. Evidence: 150 Node tests and 37 browser suites pass on the bundle. @@LIVE@@
+- New check in `tests/chronicles.test.mjs`: one place per person. Evidence: 150 Node tests and 37 browser suites pass on the bundle. All 434 files match the live site, and the chronicle, saga, firststeps and setup suites pass on it.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: the Moat Cup is a contest again, released

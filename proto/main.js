@@ -10,8 +10,8 @@ import { accept, notify, placeOf } from "./engine/petition.js";
 import { decide } from "./engine/stories.js";
 import { areaScreen, focusOf, sceneFor, placeName } from "./area-ui.js";
 import { heroesScreen, heroSheet, joinedSheet, offerButton, offerSheet, relicSheet } from "./heroes-ui.js";
-import { AREAS, ORDER, areaOf, bossOf, cleared, dailyStage, fightXp, mightOf, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, starsOf, tierOpen } from "./engine/areas.js";
-import { chooseHero, draw, field, gainRelic, offerOf, promise, wear, HEROES } from "./engine/collection.js";
+import { AREAS, ORDER, areaOf, bossOf, cleared, dailyStage, fightXp, mightOf, nextFinal, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, starsOf, tierOpen } from "./engine/areas.js";
+import { chooseHero, draw, field, gainRelic, offerOf, promise, wear, HEROES, waiting } from "./engine/collection.js";
 import { squad, teamOf, topLevel } from "./engine/squad.js";
 import { afterFight, beforeBoss, extraXp, giftsOf, openStage, promised } from "./engine/perks.js";
 import { CHARACTERS, CLASSES, ROLES, FOES, FORMATIONS, TOWN, ITEMS, RELICS, MAX_RELICS, matches } from "./data.js";
@@ -122,6 +122,12 @@ function enterStage(id,tier=0,date=null) {
   if(gift) ui.notice=`✦ ${tr("The gift you left","Món quà bạn để lại")}: ${tr(...GIFTS[gift].gain)}`;
   walkOn();
 }
+const offerRoll=(id,tier)=>i=>hash([J().seed,"offer",id,tier,i].join(":"));
+// The three who wait at the end of the next area are settled the first time anyone could see them.
+function lookAhead() {
+  const f=nextFinal(S); if(!f) return; const was=JSON.stringify(S.eyeing);
+  waiting(S,f.area,f.tier,offerRoll(f.id,f.tier)); if(JSON.stringify(S.eyeing)!==was) save();
+}
 const xpFor=share=>Math.round(share*(1+extraXp(S)+(J().study?.5:0)));
 // Leaves the stage in any way. Only what was learned and found stays.
 function leaveStage() {
@@ -133,7 +139,7 @@ function finishStage(win,{foe=null,why=null,foes=[]}={}) {
   const stars=win ? rate(hps) : 0, day=j.daily, area=areaOf(id), final=area.final===id;
   if(win) progress(S,"cross");
   const first=win && !day && record(S,id,tier,stars), told=win && !day && advance(S,"region",id);
-  const roll=i=>hash([j.seed,"offer",id,tier,i].join(":"));
+  const roll=offerRoll(id,tier);
   const offered=first && final && promise(S,area.id,tier,roll).length>0, given=win ? promised(S,roll(9)) : [];
   if(win && day) { S.daily={date:day,stars:Math.max(stars,S.daily?.date===day?S.daily.stars:0)}; }
   S.history=[...S.history,{win,route:id,tier,...(day?{daily:day}:{})}].slice(-50);
@@ -260,12 +266,13 @@ function resume() {
 }
 // ---------- Areas and heroes ----------
 function areas() {
+  lookAhead();
   const day=today(), won=S.daily?.date===day ? S.daily.stars : 0, id=dailyStage(S,day,topLevel(J())).id;
   app.innerHTML=areaScreen(S,ui.view,tr,{daily:`${placeName(id,tr)}. ${won?`★ ${won}/3`:tr("A new one every day.","Mỗi ngày một màn khác.")}`});
   const chip=$(".area-chips .on"); chip?.parentElement.scrollTo({left:chip.offsetLeft-chip.parentElement.clientWidth/2+chip.clientWidth/2});
   preloadFoes([]);
 }
-function heroes() { app.innerHTML=heroesScreen(S,ui.view,tr,t); }
+function heroes() { lookAhead(); app.innerHTML=heroesScreen(S,ui.view,tr,t); }
 function goAreas(id,tier=0) {
   ui.view=id && REGIONS[id] ? {...ui.view,area:areaOf(id).id,stage:id,tier:stageOpen(S,id,tier)?tier:0} : {...ui.view,...focusOf(S)};
   ui.screen="areas"; ui.notice=""; render();
@@ -806,6 +813,7 @@ document.addEventListener("click", e => {
     case "gostage": goAreas(el.dataset.k,Number(el.dataset.i)||0); break;
     case "scout": { const o=j.over, id=el.dataset.k; if(j.delve) break; if(o) { leaveEnd(); goAreas(id,o.tier); } openScout(id,ui.view.tier).catch(console.error); break; }
     case "scoutpick": if(field(S,el.dataset.k,Number(el.dataset.i))) { sfx("level"); save(); render(); openScout(ui.view.stage,ui.view.tier).catch(console.error); } break;
+    case "metguild": { const y=scrollY; ui.view.met=ui.view.met===el.dataset.k?null:el.dataset.k; render(); window.scrollTo(0,y); $(`[data-act="metguild"][data-k="${el.dataset.k}"]`)?.focus({preventScroll:true}); break; }
     case "enterstage": enterStage(el.dataset.k,ui.view.tier); window.scrollTo(0,0); break;
     case "nextstage": case "again": { const o=j.over; if(!o) break; const id=a==="again"?o.id:el.dataset.k; leaveEnd(); ui.view={...ui.view,area:areaOf(id).id,stage:id,tier:o.tier}; enterStage(id,o.tier,a==="again"?o.daily:null); window.scrollTo(0,0); break; }
     case "quit": showBoard(`<h2>${tr("Leave the stage?","Rời màn này?")}</h2><p>${tr("You keep the XP and relics you already have. Next time the stage starts from the first fight.","XP và cổ vật đã có thì vẫn giữ. Lần sau vào lại, bạn đánh từ trận đầu.")}</p><div class="sheet-foot"><button class="primary" data-act="closedlg">${tr("Stay","Ở lại")}</button><button data-act="doquit">${tr("Leave","Rời màn")}</button></div>`); break;

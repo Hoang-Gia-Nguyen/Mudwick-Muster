@@ -12,7 +12,7 @@ import { teamOf } from "./engine/squad.js";
 import { joinLevel } from "./engine/levels.js";
 import { splash } from "./ultimate.js";
 
-const groups=[...new Set(Object.values(STORIES).map(s=>s.guild))];
+export const groups=[...new Set(Object.values(STORIES).map(s=>s.guild))];
 const cards=Object.entries(STORIES);
 
 export const places={inn:["Inn","Nhà trọ"],tavern:["Tavern","Quán rượu"],customs:["Customs","Hải quan"],brawl:["Arena","Đấu trường"],ferry:["Ferry","Bến phà"]};
@@ -40,15 +40,16 @@ const stepList=(state,id,tr)=>`<ol class="line">${steps(id,tr).map((text,i)=>{
   return `<li class="${i<at?"done":i===at?"now":""}">${i<at?"✓ ":""}${text}</li>`;
 }).join("")}</ol>`;
 
+const row=(act,mark,title,text)=>`<button class="todo" ${act}><span class="seal">${mark}</span><span><b>${title}</b><small>${text}</small></span><span>›</span></button>`;
+export const questRow=(state,tr)=>{ const id=state.petition; return row(`data-act="sidequest" data-k="${id}"`,"◆",tr(`Recruit ${CHARACTERS[id].name} · ${stage(state,id)+1}/3`,`Chiêu mộ ${CHARACTERS[id].name} · ${stage(state,id)+1}/3`),nextStep(state,id,tr)); };
 // The town's to-do list next to the main quest banner.
 export function sideLog(state,tr) {
   const j=state.J, id=state.petition;
   const count=cards.filter(([k])=>state.unlocked.includes(k)).length;
-  const row=(act,mark,title,text)=>`<button class="todo" ${act}><span class="seal">${mark}</span><span><b>${title}</b><small>${text}</small></span><span>›</span></button>`;
   const risen=teamOf(j).filter(k=>canAdvance(state,k));
   return `<div class="questlog">
     ${risen.length?`<button class="todo need rise" data-act="advance" data-k="${risen[0]}"><span class="seal">♛</span><span><b>${tr(`${CHARACTERS[risen[0]].name} can Advance!`,`${CHARACTERS[risen[0]].name} đã đủ cấp thăng tiến!`)}</b><small>${tr("Choose one of two paths. It is free.","Chọn một trong hai nhánh, không tốn gì.")}${risen.length>1?` ${tr(`${risen.length-1} more waiting.`,`Còn ${risen.length-1} người nữa đang chờ.`)}`:""}</small></span><span>›</span></button>`:""}
-    ${id?row(`data-act="sidequest" data-k="${id}"`,"◆",tr(`Recruit ${CHARACTERS[id].name} · ${stage(state,id)+1}/3`,`Chiêu mộ ${CHARACTERS[id].name} · ${stage(state,id)+1}/3`),nextStep(state,id,tr)):
+    ${id?questRow(state,tr):
       row(`data-act="board"`,"◇",tr("Guild: pick a hero to recruit","Hội: chọn người bạn muốn chiêu mộ"),
         tr(`${count}/${cards.length} unlocked · side quests, optional`,`Đã mở ${count}/${cards.length} · nhiệm vụ phụ, không bắt buộc`))}
   </div>`;

@@ -10,6 +10,7 @@ import { TRAITS } from "./content/traits.js";
 import { token } from "./stage.js";
 import { foeName } from "./crawl.js";
 import { icon } from "./icons.js";
+import { waitingAt } from "./heroes-ui.js";
 
 export const sceneFor=id=>REGIONS[id]?.art ?? REGIONS[id]?.scene ?? REGIONS.marsh.scene;
 export const placeName=(id,tr)=>tr(...REGIONS[id].name);
@@ -45,14 +46,14 @@ export function areaScreen(state,view,tr,{daily}={}) {
 }
 function stagePanel(state,id,tier,tr) {
   const r=REGIONS[id], open=stageOpen(state,id,tier), boss=bossOf(id,tier,i=>i*5+id.length), n=starsOf(state,id,tier), level=stageLevel(id,tier), mine=topLevel(state.J);
-  const site=ERRANDS.flatMap(e=>Object.entries(e.sites)).find(([k])=>k===id)?.[1], extra=extraOf(state,id,tier), final=areaOf(id).final===id;
+  const site=ERRANDS.flatMap(e=>Object.entries(e.sites)).find(([k])=>k===id)?.[1], extra=extraOf(state,id,tier), final=areaOf(id).final===id, faces=final && !n ? waitingAt(state,areaOf(id).id,tier) : [];
   const prizes=[!n && final && tr("one of three new heroes","chọn 1 trong 3 tướng mới"),!n && final && tr("a relic","một cổ vật"),(extra==="chest"||extra==="vault") && tr("a relic on the way","một cổ vật dọc đường"),extra==="event" && tr("a meeting on the road","một chuyện dọc đường")].filter(Boolean);
   return `<section class="stage-panel card" aria-live="polite">
     <div class="stage-title"><h2><small>${stageNo(id)}</small> ${placeName(id,tr)}</h2>${n?stars(n,tr):""}</div>
     <div class="stage-facts"><span class="boss-chip">${boss.foes.map(k=>token(k,"38px")).join("")}<span><b><small>${tr("Boss","Trùm")}</small> ${r.invited?tr("Different guests each time","Mỗi lần một nhóm khác"):foeName(boss.foes[0],tr)}</b>${boss.trait?`<em>${TRAITS[boss.trait].mark} ${tr(...TRAITS[boss.trait].name)}</em>`:""}</span></span>
       <span class="${mine<level?"hard":""}"><b><small>${tr("Suggested level","Nên đạt cấp")}</small> ${level}</b><em>${tr(`Yours is ${mine}`,`Bạn đang cấp ${mine}`)}</em></span></div>
     <p class="ask">${tr(...(site?(cleared(state,id)?site.done:site.ask):r.text))}</p>
-    ${prizes.length?`<p class="prizes">✦ ${tr("First win","Thắng lần đầu")}: ${prizes.join(", ")}.</p>`:""}
+    ${prizes.length?`<p class="prizes">✦ ${tr("First win","Thắng lần đầu")}: ${prizes.join(", ")}.</p>${faces.length?`<div class="faces">${faces.map(k=>`<button data-act="hero" data-k="${k}">${token(k,"44px")}<b>${CHARACTERS[k].name}</b></button>`).join("")}</div>`:""}`:""}
     <div class="go-row"><button class="lineup" data-act="scout" data-k="${id}" aria-label="${tr("Change the team","Đổi đội hình")}">${teamOf(state.J).map(k=>token(k,"38px")).join("")}<small>${tr("Change","Đổi")}</small></button>
       <button class="primary" data-act="enterstage" data-k="${id}" ${open?"":"disabled"}>${open?tr("Enter the stage","Vào màn"):tr("Clear the stage before it first","Hãy qua màn trước đã")}</button></div>
   </section>`;

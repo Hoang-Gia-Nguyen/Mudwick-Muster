@@ -3,8 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CHARACTERS, FOES, RELICS } from "../proto/data.js";
 import { TRAITS } from "../proto/content/traits.js";
-import { AREAS, ORDER, TIERS, areaOf, cleared, dailyStage, extraOf, mightOf, nextStage, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, tierOpen } from "../proto/engine/areas.js";
-import { chooseHero, draw, field, gainRelic, offerOf, promise, wear } from "../proto/engine/collection.js";
+import { AREAS, ORDER, TIERS, areaOf, cleared, dailyStage, extraOf, mightOf, nextStage, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, tierOpen, nextFinal } from "../proto/engine/areas.js";
+import { chooseHero, draw, field, gainRelic, offerOf, promise, wear, waiting } from "../proto/engine/collection.js";
 import { enter, nexts, step } from "../proto/path.js";
 import { buildSetup, simulate } from "../proto/sim.js";
 import { squad, teamOf } from "../proto/engine/squad.js";
@@ -88,4 +88,10 @@ test("older saves keep what was earned, and moving in happens once",()=>{
   assert.deepEqual(s.relics,["fang","pen","bell","pie"]); assert.equal(s.J.relics.length,3); assert.equal(s.offers.length,2); assert(stageOpen(s,ORDER[ORDER.indexOf("regret")+1]));
   const again=fresh(JSON.parse(JSON.stringify(s))); assert.deepEqual(again,s);
   assert.equal(teamOf(fresh({version:2,seed:1,unlocked:["reginald","griselda","bardolph","chester","hilda"],history:[],J:null}).J).length,3);
+});
+test("the three who wait at the end of an area are the three who are offered",()=>{
+  const s=fresh(), f=nextFinal(s); assert.deepEqual([f.area,f.id,f.tier],["marsh",AREAS[0].final,0]); assert.equal(f.left,7);
+  const three=[...waiting(s,f.area,0,roll(3))]; assert.equal(three.length,3); assert.deepEqual(waiting(s,f.area,0,roll(9)),three);
+  s.unlocked.push(three[1]); const next=[...waiting(s,f.area,0,roll(5))]; assert.equal(next.length,3); assert(next.includes(three[0]) && next.includes(three[2]) && !next.includes(three[1]));
+  assert.deepEqual(promise(s,f.area,0,roll(1)),next); assert.equal(s.eyeing,undefined); assert.deepEqual(offerOf(s).keys,next); assert(waiting(s,"coast",0,roll(2)).every(k=>!next.includes(k)));
 });

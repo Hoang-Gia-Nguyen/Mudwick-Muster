@@ -145,6 +145,10 @@ The odds beside Fight come from 30 rehearsals (`engine/rehearse.js`). When they 
 
 `engine/scout.js` tries every owned hero in the team against the boss of a stage: five rehearsals each, then fourteen for the best twelve, then thirty for the best six. `openScout` in `main.js` runs it a few fights at a time and `scout-ui.js` shows the result behind "Change" on the stage card.
 
+## Who comes next
+
+`waiting` in `engine/collection.js` settles the three heroes at the end of the next area (`nextFinal` in `engine/areas.js`) and keeps them in `state.eyeing`; `promise` then offers the same three. `heroes-ui.js` shows them, with everyone else folded away by guild.
+
 ## How a blow looks
 
 `content/moves.js` gives every hero three lines: the basic attack, the skill and the specialty, each as "body flight prop hit colour". No two share a prop and a hit. Bosses have a line before and after they turn. Other foes strike with the prop of their skill, in the way their attack reaches.

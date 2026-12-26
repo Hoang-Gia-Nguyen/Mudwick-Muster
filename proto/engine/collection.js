@@ -14,13 +14,24 @@ export const offerOf=state=>{
   const keys=offer.keys.filter(k=>!state.unlocked.includes(k));
   return keys.length ? {...offer,keys} : null;
 };
-export function promise(state,area,tier,roll) {
-  const taken=new Set((state.offers??=[]).flatMap(o=>o.keys)), pool=missing(state).filter(k=>!taken.has(k)), keys=[];
+// Fills a list up to three heroes nobody else has promised.
+function gather(state,start,roll) {
+  const taken=new Set((state.offers??=[]).flatMap(o=>o.keys)), free=missing(state).filter(k=>!taken.has(k)), keys=start.filter(k=>free.includes(k)), pool=free.filter(k=>!keys.includes(k));
   while(pool.length && keys.length<3) {
     // Three different trades whenever that is possible, so the choice is about how to play.
     const fresh=pool.filter(k=>!keys.some(x=>CHARACTERS[x].cls===CHARACTERS[k].cls)), list=fresh.length?fresh:pool;
     const k=list[roll(keys.length)%list.length]; keys.push(k); pool.splice(pool.indexOf(k),1);
   }
+  return keys;
+}
+// Who waits at the end of an area, shown before the player gets there. They stay the same three; only one who joins some other way is replaced.
+export function waiting(state,area,tier,roll) {
+  const e=state.eyeing, same=e?.area===area && e.tier===tier, keys=gather(state,same?e.keys:[],roll);
+  if(!same || keys.join()!==e.keys.join()) state.eyeing={area,tier,keys};
+  return keys;
+}
+export function promise(state,area,tier,roll) {
+  const keys=waiting(state,area,tier,roll); delete state.eyeing;
   if(keys.length) state.offers.push({area,tier,keys});
   return keys;
 }

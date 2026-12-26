@@ -1,7 +1,8 @@
 // The hero collection: the team of three, everyone who has joined, the relic shelf and the choice of a new hero.
-import { CHARACTERS, CLASSES, RELICS, UNLOCK_HINT } from "./data.js";
+import { CHARACTERS, CLASSES, RELICS, STORIES, UNLOCK_HINT } from "./data.js";
 import { MAX_RELICS } from "./content/relics.js";
-import { AREAS, TIERS } from "./engine/areas.js";
+import { AREAS, TIERS, areaOf, nextFinal, stageNo } from "./engine/areas.js";
+import { groups, questRow } from "./board.js";
 import { HEROES, offerOf, shelf } from "./engine/collection.js";
 import { TEAM, teamOf } from "./engine/squad.js";
 import { chronicles } from "./engine/chronicle.js";
@@ -20,6 +21,22 @@ const level=(state,k)=>teamOf(state.J).includes(k) ? levelAt(state.J.xp[k]) : jo
 const figure=(state,k,size)=>token(k,size,branchAt(state,k));
 export const offerButton=(state,tr)=>offerOf(state) ? `<button class="todo need offer-call" data-act="offer"><span class="seal">✦</span><span><b>${tr("A new hero wants to join you!","Có tướng mới muốn theo bạn!")}</b><small>${tr("Choose one of three.","Mời bạn chọn 1 trong 3.")}</small></span><span>›</span></button>` : "";
 
+const awayCard=(k,tr)=>`<button class="hero-card" data-act="hero" data-k="${k}">${token(k,"100%").replace("<img ",'<img loading="lazy" ')}<i class="cls">${CLASSES[CHARACTERS[k].cls].glyph}</i><b>${CHARACTERS[k].name}</b>${forteTag(k,tr)}</button>`;
+export const waitingAt=(state,area,tier)=>state.eyeing?.area===area && state.eyeing.tier===tier ? state.eyeing.keys.filter(k=>!state.unlocked.includes(k)) : [];
+const stageName=(f,tr)=>`${stageNo(f.id)} · ${tr(...areaOf(f.id).name)}${f.tier?` · ${tr(...TIERS[f.tier].name)}`:""}`;
+// Everyone still out there: who comes next, the quest being followed, and the rest folded away by guild.
+function meetSection(state,view,away,tr) {
+  const f=nextFinal(state), next=f?waitingAt(state,f.area,f.tier):[], cls=view.cls ?? "";
+  if(cls) return `<h3>${tr("Not met yet","Chưa gặp")} · ${away.length}</h3><div class="hero-grid away">${away.map(k=>awayCard(k,tr)).join("")}</div>`;
+  return `<h3>${tr("Heroes to meet","Những người sắp gặp")} · ${away.length}</h3>
+    ${next.length?`<div class="meet-next card"><p><b>${tr("Win stage","Thắng màn")} ${stageName(f,tr)}</b><small>${f.left>1?tr(`${f.left} stages to go. Then one of these three joins you, and you choose who.`,`Còn ${f.left} màn nữa. Sau đó bạn được chọn một trong ba người này.`):tr("This is the last stage. Win it and choose one of these three.","Đây là màn cuối rồi. Thắng là bạn được chọn một trong ba người này.")}</small></p>
+      <div class="hero-grid">${next.map(k=>awayCard(k,tr).replace('class="hero-card"',`class="hero-card" style="--c:${CLASSES[CHARACTERS[k].cls].color}"`)).join("")}</div><button class="primary" data-act="areas">${tr("Go to the stages","Đến các màn chơi")}</button></div>`:""}
+    <p class="tip">${tr("Want someone in particular? Tap them and take their guild quest.","Bạn thích đích danh ai thì chạm vào người đó rồi nhận nhiệm vụ hội của họ.")}</p>
+    ${state.petition?questRow(state,tr):""}
+    ${away.includes("wick")?`<button class="todo guild-row" data-act="hero" data-k="wick">${token("wick","48px")}<span><b>${CHARACTERS.wick.name}</b><small>${tr(`Held captive in stage ${stageNo("lotus")}`,`Đang bị bắt giữ ở màn ${stageNo("lotus")}`)}</small></span><span>›</span></button>`:""}
+    ${groups.map((g,i)=>{ const all=HEROES.filter(k=>STORIES[k]?.guild===g), left=all.filter(k=>away.includes(k)), on=view.met===String(i); if(!left.length) return "";
+      return `<button class="todo guild-row" data-act="metguild" data-k="${i}" aria-expanded="${on}"><span><b>${label(g)}</b><small>${tr(`${all.length-left.length} of ${all.length} met`,`Đã gặp ${all.length-left.length}/${all.length} người`)}</small></span><span class="peeks">${left.slice(0,4).map(k=>token(k,"40px")).join("")}</span><span>${on?"⌃":"⌄"}</span></button><div class="hero-grid away" ${on?"":"hidden"}>${left.map(k=>awayCard(k,tr)).join("")}</div>`; }).join("")}`;
+}
 export function heroesScreen(state,view,tr,t) {
   const j=state.J, team=teamOf(j), cls=view.cls ?? "", owned=HEROES.filter(k=>state.unlocked.includes(k)), relics=shelf(state);
   const list=owned.filter(k=>!cls || CHARACTERS[k].cls===cls).sort((a,b)=>team.includes(b)-team.includes(a) || level(state,b)-level(state,a));
@@ -32,15 +49,14 @@ export function heroesScreen(state,view,tr,t) {
     ${bondStrip(state,team,tr)}
     <div class="class-filter" role="group" aria-label="${tr("Class","Nghề")}"><button data-act="herofilter" data-k="" class="${cls?"":"on"}" aria-pressed="${!cls}">${tr("All","Tất cả")}</button>${Object.keys(CLASSES).map(c=>`<button data-act="herofilter" data-k="${c}" class="${cls===c?"on":""}" aria-pressed="${cls===c}" aria-label="${label(c)}" title="${label(c)}">${CLASSES[c].glyph}</button>`).join("")}</div>
     <div class="hero-grid">${list.map(k=>`<button class="hero-card ${team.includes(k)?"in":""}" data-act="hero" data-k="${k}" style="--c:${CLASSES[CHARACTERS[k].cls].color}">${figure(state,k,"100%")}<i class="lv">${level(state,k)}</i><i class="cls">${CLASSES[CHARACTERS[k].cls].glyph}</i>${canAdvance(state,k)?'<em class="rise">♛</em>':""}<b>${CHARACTERS[k].name}</b>${forteTag(k,tr)}</button>`).join("")}</div>
-    ${away.length?`<h3>${tr("Not met yet","Chưa gặp")} · ${away.length}</h3><p class="tip">${tr("Win the last stage of an area to choose a new hero, or finish a guild quest to recruit the one you want.","Thắng màn cuối của một khu vực để chọn tướng mới, hoặc làm xong nhiệm vụ hội để mời đúng người bạn thích.")}</p>
-    <div class="hero-grid away">${away.map(k=>`<button class="hero-card" data-act="hero" data-k="${k}">${token(k,"100%").replace("<img ",'<img loading="lazy" ')}<i class="cls">${CLASSES[CHARACTERS[k].cls].glyph}</i><b>${CHARACTERS[k].name}</b>${forteTag(k,tr)}</button>`).join("")}</div>`:""}
+    ${away.length?meetSection(state,view,away,tr):""}
   </section>`;
 }
 // Everything about one hero, with the buttons that matter at the bottom of the sheet.
 export function heroSheet(state,k,tr) {
   const j=state.J, c=CHARACTERS[k], team=teamOf(j), mine=state.unlocked.includes(k), at=team.indexOf(k), story=chronicles[k], stage=state.chronicles?.[k]?.stage??0, told=state.readEndings?.[k]??0, following=j.follow===k;
-  const n=level(state,k), away=j.delve||j.encounter;
-  const act=!mine ? `<p class="tip">${UNLOCK_HINT[k] ? `${UNLOCK_HINT[k]}. `:""}${tr("You can also meet them by winning the last stage of an area.","Bạn cũng có thể gặp họ khi thắng màn cuối của một khu vực.")}</p>${k==="wick"?"":`<button class="primary" data-act="story" data-k="${k}">${tr("See their guild quest","Xem nhiệm vụ hội")}</button>`}`
+  const n=level(state,k), away=j.delve||j.encounter, f=nextFinal(state), coming=f && waitingAt(state,f.area,f.tier).includes(k);
+  const act=!mine ? `<p class="tip">${UNLOCK_HINT[k] ? `${UNLOCK_HINT[k]}. `:""}${coming?tr(`They are also waiting at the end of stage ${stageName(f,tr)}.`,`Người này cũng đang đợi bạn ở cuối màn ${stageName(f,tr)}.`):tr("You can also meet them by winning the last stage of an area.","Bạn cũng có thể gặp họ khi thắng màn cuối của một khu vực.")}</p>${k==="wick"?"":`<button class="primary" data-act="story" data-k="${k}">${tr("See their guild quest","Xem nhiệm vụ hội")}</button>`}`
     : away ? "" : at>=0 ? `<p class="goal">✓ ${tr("On the team","Đang trong đội")}</p>`
     : team.length<TEAM ? `<button class="primary" data-act="field" data-k="${k}" data-i="${team.length}">${tr("Put on the team","Cho vào đội")}</button>`
     : `<div class="swaps"><p>${tr("Who makes room?","Thay cho ai?")}</p>${team.map((x,i)=>`<button data-act="field" data-k="${k}" data-i="${i}">${token(x,"44px")}<b>${CHARACTERS[x].name}</b></button>`).join("")}</div>`;

@@ -53,7 +53,7 @@ export async function unpack(text) {
   try { const plain=JSON.stringify(clean(JSON.parse(json))); state=load({getItem:()=>plain}); }
   catch { throw Error("newer"); }
   const j=state.J, list=x=>Array.isArray(x) ? x : [], people=[j.main,...list(j.party),j.follow].filter(Boolean), d=j.delve, e=j.encounter;
-  const foes=[...list(d?.map?.nodes).flatMap(n=>list(n?.foes)),...list(e?.foes)], offered=list(state.offers).flatMap(o=>list(o?.keys));
+  const foes=[...list(d?.map?.nodes).flatMap(n=>list(n?.foes)),...list(e?.foes)], offered=[...list(state.offers),...list(state.eyeing && [state.eyeing])].flatMap(o=>list(o?.keys));
   if(!known(CHARACTERS,[...state.unlocked,...people,...offered]) || !known(FOES,[...Object.keys(state.beasts),...foes]) || !known(RELICS,[...state.relics,...list(j.relics)]) || !known(REGIONS,[...Object.keys(state.stages),...(d?[d.region]:[])])) throw Error("newer");
   if(!numbers(state.beasts) || !Number.isFinite(state.cup) || !Object.values(state.stages).every(row=>Array.isArray(row) && numbers(row))) throw Error("damaged");
   if(e && ![e.lvl,e.cup??0,e.xp??0,e.foeHp??1].every(Number.isFinite)) throw Error("damaged");

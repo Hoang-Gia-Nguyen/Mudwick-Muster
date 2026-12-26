@@ -55,6 +55,11 @@ export function nextStage(state) {
   const left=TIERS.flatMap((_,tier)=>ORDER.filter(id=>stageOpen(state,id,tier) && !cleared(state,id,tier)).map(id=>({id,tier,level:stageLevel(id,tier)})));
   return left.find(x=>!x.tier) ?? left.sort((a,b)=>a.level-b.level || a.tier-b.tier)[0] ?? null;
 }
+// The next area to finish, which is where the next new hero comes from.
+export function nextFinal(state) {
+  const next=nextStage(state); if(!next) return null;
+  const a=areaOf(next.id); return {area:a.id,id:a.final,tier:next.tier,left:a.stages.filter(id=>!cleared(state,id,next.tier)).length};
+}
 // Three stars: won, nobody fell, everyone above half health at the end.
 export const rate=(hps)=>1+(hps.every(x=>x>0)?1:0)+(hps.every(x=>x>.5)?1:0);
 // Keeps the best result. Says whether this was the first win here on this difficulty.

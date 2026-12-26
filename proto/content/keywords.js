@@ -41,14 +41,9 @@ export const KEYWORDS = {
   Spellcraft: { g: "Class", en: `The effects a Muddler causes last one turn longer.`, vi: `Hiệu ứng do Pháp Sư gây ra kéo dài thêm một lượt.` },
   Backstab: { g: "Class", en: `A Skulker hits harder from behind, or when the target is Silenced or Rooted.`, vi: `Đạo Tặc đánh đau hơn khi đánh từ sau lưng, hoặc khi mục tiêu đang bị câm lặng hay bị trói.` },
   Flustered: { g: "Term", en: `A foe has run out of HP and leaves the field.`, vi: `Kẻ địch hết máu và rời sân.` },
-  Humiliated: { g: "Term", en: `The party ran out of HP in a safe place. Nobody dies, but everyone is embarrassed.`, vi: `Cả đội hết máu ở nơi an toàn. Không ai chết, chỉ xấu hổ thôi.` },
-  Fallen: { g: "Term", en: `A companion ran out of HP on an expedition. Bring them back at a rest stop before you go home, or they are gone for this journey.`, vi: `Đồng đội hết máu trong chuyến thám hiểm. Phải gọi họ dậy ở trạm nghỉ trước khi ra về, nếu không họ sẽ rời hẳn hành trình này.` },
-  Deceased: { g: "Term", en: `They are gone until this journey ends. They come back on the next one, but they will be wary of you.`, vi: `Đã mất cho tới hết hành trình này. Hành trình sau họ sẽ trở lại, nhưng còn dè chừng bạn.` },
-  Wary: { g: "Term", en: `They remember being left behind last time. Make amends before they will travel with you again.`, vi: `Họ vẫn nhớ lần trước bị bỏ lại. Bạn phải làm hòa thì họ mới chịu đi cùng.` },
-  "Retreat Gate": { g: "Term", en: `The blue portal at the start of each floor. You can go back to town from here, and it costs one watch.`, vi: `Cổng xanh ở đầu mỗi tầng. Từ đây bạn có thể rút về thị trấn và tốn một buổi.` },
+  Fallen: { g: "Term", en: `A hero ran out of HP. They sit out the rest of the stage unless a friend wakes them at a rest stop. Nobody stays down once the stage is over.`, vi: `Tướng đã hết máu. Họ phải nghỉ tới hết màn, trừ khi được gọi dậy ở trạm nghỉ. Hết màn thì ai cũng khỏe lại.` },
   Watch: { g: "Term", en: `Half a day. Each day has a morning watch and a night watch.`, vi: `Nửa ngày: một ngày có buổi sáng và buổi đêm.` },
   "Night sight": { g: "Term", en: `This unit’s skills do not miss more often at night.`, vi: `Ban đêm kỹ năng không bị dễ trượt hơn.` },
-  Prep: { g: "Term", en: `One member of the party starts the battle closer to their first turn.`, vi: `Một người trong đội vào trận với thanh hành động đã đầy một phần.` },
 };
 // What each class is good at, by keyword.
 export const TRAITS = { Brandisher: "Guard", Poker: "Pierce", Plinker: "Lob", Galloper: "Charge", Flailer: "Frenzy", Muddler: "Spellcraft", Skulker: "Backstab" };

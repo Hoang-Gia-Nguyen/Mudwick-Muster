@@ -2,13 +2,13 @@ import { STORIES, CHARACTERS } from "../data.js";
 
 import { rewards } from "../content/rewards.js";
 import { line, stage } from "./petition.js";
+import { catchUp } from "./levels.js";
+import { teamOf } from "./squad.js";
 
 // A duplicate permit or a fully charged bonus would otherwise waste the choice.
 function prize(j, key) {
   const r=rewards[key];
-  const full=r.heal>0 && [j.main,...j.party].every(k=>(j.hp[k]??1)>=1);
-  if (full || (r.item && j.items.includes(r.item)) || (r.sight && j.sight) || (r.charge && j.charge)) return rewards.drill;
-  return r;
+  return (r.item && j.items.includes(r.item)) || (r.prep && j.prep) || (r.charge && j.charge) ? rewards.drill : r;
 }
 
 // Preview returns only the public scene and available actions.
@@ -26,7 +26,7 @@ export function scene(state, id) {
 
 export function decide(state, id, step, index) {
   const j=state.J, arc=STORIES[id];
-  if (!j?.main || j.over || j.encounter || j.loc!=="town" || !arc) return null;
+  if (!j || j.delve || j.encounter || j.loc!=="town" || !arc) return null;
   // A scene plays only for the tracked quest line, at its meeting place, once the deed is done.
   const at=stage(state,id);
   if (state.petition!==id || (at!==0 && at!==2) || j.node!==(at===0?line(id).meet:line(id).final) ||
@@ -40,21 +40,15 @@ export function decide(state, id, step, index) {
   j.watch++;
   if (reward.item && !j.items.includes(reward.item)) j.items.push(reward.item);
   if (reward.charge) j.charge=reward.charge;
-  if (reward.sight) j.sight=reward.sight;
+  if (reward.prep) j.prep=reward.prep;
   const complete=step+1===arc.events.length;
   if (complete) {
     if (!state.unlocked.includes(id)) state.unlocked.push(id);
     state.endings ??= {};
     state.endings[id]=[...picks];
     state.petition=null;
-    if (![j.main,...j.party,...j.bench,...j.deceased,...state.wary].includes(id)) {
-      j.cands=j.cands.filter(c=>c.key!==id);
-      j.bench.push(id);
-    }
+    catchUp(j,id);
   }
-  for (const k of [j.main,...j.party]) {
-    if (reward.heal) j.hp[k]=Math.min(1, Math.max(.15,(j.hp[k]??1)+reward.heal));
-    if (reward.xp) j.xp[k]=(j.xp[k]??0)+reward.xp;
-  }
+  for (const k of teamOf(j)) if (reward.xp) j.xp[k]=(j.xp[k]??0)+reward.xp;
   return {complete, text:choice.result, hero:CHARACTERS[id].name, reward:reward.label};
 }

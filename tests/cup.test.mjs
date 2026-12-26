@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {CUP,PARTNERS,RULES} from "../proto/content/story/cup.js";
 import {CHARACTERS,FOES} from "../proto/data.js";
 import {arenaLevel,cupBattle,cupUp,cupWins,nextMatch,practice,winMatch} from "../proto/engine/cup.js";
-import {LEVELS} from "../proto/engine/levels.js";
 import {buildSetup,simulate} from "../proto/sim.js";
 import {pack,unpack} from "../proto/engine/transfer.js";
 import {load} from "../proto/engine/save.js";
@@ -35,9 +34,9 @@ test("a match pays once, in order, and practice teaches further for good", () =>
   assert.equal(nextMatch(s),null); assert.equal(cupBattle(s),null); assert.equal(arenaLevel(s),7);
 });
 
-test("full hands keep their relics, and daily journeys have no cup", () => {
-  const s=fresh(); s.cup=1; s.J.relics=["a","b","c","d","e"];
-  assert.equal(winMatch(s,1,0).relic,null); assert.equal(s.J.relics.length,5);
+test("a prize relic is always kept, and the daily stage has no cup", () => {
+  const s=fresh(); s.cup=1; s.J.relics=["a","b","c"];
+  const won=winMatch(s,1,0).relic; assert.ok(won && s.relics.includes(won)); assert.equal(s.J.relics.length,3);
   s.J.daily="2026-12-25"; assert.equal(nextMatch(s),null); assert.equal(arenaLevel(s),4); assert.equal(winMatch(s,2,0),null);
   s.J.watch=6; assert.deepEqual(practice(s,9),{foes:["brawler","slinger"],lvl:1});
 });
@@ -49,18 +48,15 @@ test("practice starts with the known pair, then changes partners by day", () => 
 });
 
 test("the cup travels with the save and a broken count is refused", async () => {
-  const s=fresh(); s.J=null; s.cup=4;
+  const s=fresh(); s.cup=4;
   assert.equal((await unpack(await pack(s))).cup,4);
   s.cup="4"; await assert.rejects(unpack(await pack(s)),/damaged/);
   assert.equal(load({getItem:()=>JSON.stringify({unlocked:[],history:[],version:2})}).cup,0);
 });
 
-test("visitors prepare for relics always, and for levels and Advances when foes match the party", () => {
-  const s=fresh(); assert.deepEqual(cupUp(s),{relics:0,party:0}); assert.equal(cupBattle(s).lvl,CUP[0].lvl);
+test("visitors prepare for the relics that are worn", () => {
+  const s=fresh(); assert.equal(cupUp(s),0); assert.equal(cupBattle(s).lvl,CUP[0].lvl);
   s.J.relics=["fang","pie"]; assert.equal(cupBattle(s).lvl,CUP[0].lvl+6);
-  s.J.xp={reginald:LEVELS[13]}; s.advances={reginald:1}; assert.deepEqual(cupUp(s),{relics:6,party:21});
-  s.even=false; assert.deepEqual(cupUp(s),{relics:6,party:0});
-  s.cup=10; assert.deepEqual(cupUp(s),{relics:0,party:0});
 });
 
 test("at the suggested level a mixed party that changes nothing can lose, and never has no chance", () => {

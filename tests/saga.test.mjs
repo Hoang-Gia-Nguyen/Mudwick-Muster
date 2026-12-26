@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import { CHARACTERS, STORIES, TOWN, FOES } from "../proto/data.js";
 import { SAGA, AFTERMATH, CLIPPINGS, STANDINS } from "../proto/content/story/saga.js";
 import { TALES, TOWN_SCENES } from "../proto/content/story/encounters.js";
-import { saga, chapter, advance, meeting, regionOpen, witnesses, startJourney, startExpedition } from "../proto/engine/saga.js";
+import { saga, chapter, advance, meeting, witnesses } from "../proto/engine/saga.js";
 import { settleTale, previewTale, sceneOf, taleOf } from "../proto/engine/tales.js";
+import { ORDER } from "../proto/engine/areas.js";
 import { REGIONS } from "../proto/engine/regions.js";
 import { load } from "../proto/engine/save.js";
+import { extraXp, openStage, promised } from "../proto/engine/perks.js";
 
 const pair=(x,at)=>assert(Array.isArray(x) && x.length===2 && x.every(s=>typeof s==="string" && s.trim()),at);
-const fresh=()=>({unlocked:["reginald","griselda","bardolph","chester","hilda"],history:[],wary:[],petitions:{},
+const fresh=()=>({unlocked:["reginald","griselda","bardolph","chester","hilda"],history:[],stages:{},relics:[],petitions:{},
   J:{main:"reginald",party:["griselda","chester"],loc:"town",node:"tavern",hp:{},xp:{},relics:[],items:[],seed:9,watch:0}});
 
 test("the main story is complete in both languages and set in real places", () => {
@@ -27,30 +29,29 @@ test("the main story is complete in both languages and set in real places", () =
   AFTERMATH.flat().forEach(x=>pair(x,"aftermath")); CLIPPINGS.forEach(x=>pair(x,"clipping"));
   for(const who of Object.values(STANDINS)) assert(CHARACTERS[who]);
 });
-test("every ending can be reached in order, and regions open with the story", () => {
+test("every ending can be reached in order, and every decision leaves something behind", () => {
   for(const picks of [[0,0,0],[1,1,1],[0,1,2]]) {
     const s=fresh();
-    assert(regionOpen(s,"marsh") && !regionOpen(s,"regret") && !regionOpen(s,"press"));
     for(const [at,c] of SAGA.entries()) {
       assert.equal(chapter(s),c);
       assert(!advance(s,"talk"),"must stand at the right place");
       s.J.node=meeting(s).place; assert(advance(s,"talk"));
       if(c.errand.witnesses) {
-        assert.equal(meeting(s),null); assert(!regionOpen(s,c.region));
+        assert.equal(meeting(s),null);
         for(const id of Object.keys(STORIES).slice(0,c.errand.witnesses)) s.unlocked.push(id);
         assert(witnesses(s).length>=c.errand.witnesses);
       } else { s.J.node=meeting(s).place; assert(advance(s,"talk")); }
-      assert.equal(saga(s).step,2); assert(regionOpen(s,c.region));
+      assert.equal(saga(s).step,2);
       assert(!advance(s,"decide",0)); assert(!advance(s,"region","elsewhere"));
       assert(advance(s,"region",c.region)); assert(!advance(s,"decide",9));
       assert(advance(s,"decide",picks[at]));
     }
     assert.equal(chapter(s),null); assert.deepEqual(saga(s).picks,picks);
     assert(!advance(s,"region","marsh"));
-    startJourney(s,5); startExpedition(s);
-    assert.equal(s.J.relics.length,picks[1]===0?1:0);
-    assert.equal(s.J.startXp,100+(picks[1]===1?40:0));
-    assert(picks[0]===0?s.J.charge===25:s.J.sight===1);
+    openStage(s); assert(picks[0]===0?s.J.charge===25&&!s.J.prep:s.J.prep===25&&!s.J.charge);
+    assert.equal(promised(s,5).length,picks[1]===0?1:0); assert.deepEqual(promised(s,5),[]);
+    assert(Math.abs(extraXp(s)-(.1+(picks[1]===1?.1:0)))<1e-9);
+    s.J.daily="2026-12-27"; assert.equal(extraXp(s),0);
   }
 });
 test("winning early skips the errands instead of blocking the story", () => {
@@ -75,17 +76,17 @@ test("every small scene settles, stays bilingual and never kills", () => {
       for(const hp of Object.values(s.J.hp)) assert(hp>0 && hp<=1);
     }});
   }
-  for(const id of Object.keys(TALES)) assert(REGIONS[id] && TALES[id].length>=REGIONS[id].floors);
+  for(const id of Object.keys(TALES)) assert(REGIONS[id] && TALES[id].length);
 });
-test("meetings on one expedition differ, on side trips too", () => {
+test("the same meeting does not come back until the others have been seen", () => {
   for(const region of ["marsh","regret","press","reeds"]) for(let seed=1;seed<60;seed++) {
-    const d={region,floor:1,tales:0}, met=[]; for(let i=0;i<3;i++) { met.push(taleOf({seed,delve:d}).id); d.tales++; }
+    const told={}, met=[]; for(let i=0;i<3;i++) { const id=taleOf({seed,watch:0,delve:{region}},told).id; met.push(id); told[id]={at:i+1,pick:0}; }
     assert.equal(new Set(met).size,3,region);
   }
 });
 test("any seed finds a scene, negative ones too", () => {
   for(const seed of [-463861123,-1,0,7,1537883519]) for(let watch=0;watch<8;watch++) {
     for(const id of Object.keys(TOWN_SCENES)) assert(sceneOf({seed,watch},id),`${id} ${seed}`);
-    for(const region of [undefined,...Object.keys(TALES)]) for(const floor of [1,2,3]) assert(taleOf({seed,delve:{region,floor}}));
+    for(const region of ORDER) assert(taleOf({seed,watch,delve:{region}}));
   }
 });

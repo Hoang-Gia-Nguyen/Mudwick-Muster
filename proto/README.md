@@ -8,53 +8,49 @@ Tap a building or its plaque on the illustrated map. The pointer marks your curr
 
 When nothing is in range, even a Hold unit spends its turn moving one free tile horizontally or vertically. It seeks a position for an available Ultimate, Skill or basic attack, accounting for cooldowns and minimum range. Root prevents movement. Scuffle is a fallback when pinned beside a foe. Pending formations in existing saves use the updated rules.
 
-## Dungeon controls
+## Areas, stages and heroes
 
-An expedition is a map of stops joined by forking paths, walked from the top down. Tap a stop to see its foes, level and reward; that costs nothing. Tap it again or press Go to walk there. There is no turning back. Arrow keys also work: left and right choose, down goes. Rules live in `path.js` (seeded and free of the page), drawing in `crawl.js`, settling a stop in `arrive()` in `main.js`. A stop is spent only when its choice is made, so a reload always comes back to it.
+Five areas of seven stages, in a fixed order (`engine/areas.js`). A stage is two ordinary fights and a boss. HP, falls and charge count only inside the stage; the next one starts fresh. On the first visit an extra stop may wait before the boss: a scene, a chest, a rest, an iron door or a captive. The last stage of each area always has a rest. A stage gives up to three stars: won, nobody fell, everyone above half HP. Beating the last stage of an area opens the next difficulty there: Normal, Hard, Very hard, Mad. `state.stages` holds the best stars per difficulty.
 
-Stops: fight, tough fight (one level higher, 50% more XP, heals 20%), strange meeting (sometimes an ambush), rest (heal 50%, train, or bring back a fallen friend; half a day passes), chest (one of two relics; some bite), iron door (one of three relics; Hilda or the permit opens it, others roll), captive, stairs and guardian. Each fight shows its spoils on the map: ✦ three relics to pick from, ♥ 25% healing and one relic, ▲ 50% more XP and one relic. Roads that part offer different ones. The swap stall trades a relic for a relic, or for 20% of everyone's HP. Nobody is forced into a tough fight and a rest stop always comes before the guardian. Sight, shorter at night, decides how many rows ahead are named; paths and the last stop always show. Retreat works at the start of a floor and at rest stops, and keeps the exact stop. The leader's ✦ moves to a stop still ahead when the party takes another road. Saves from the old tile maze open on the same floor with a new map (`oldMaze()` in `main.js`).
+Nobody leads. Any three owned heroes make the team (`engine/squad.js`); the data still keeps them as `J.main` plus `J.party`, in slot order only. A hero who falls sits out until the stage ends or somebody wakes them at a rest. A stage is lost when all three are down, and nothing owned is lost with it.
+
+New heroes come by progress, never by chance or by repeating: the first win over an area boss on each difficulty offers three heroes of different trades and the player keeps one (`promise` and `chooseHero` in `engine/collection.js`). Guild stories and the captive in stage 1-2 give heroes too. There are no duplicates. A new hero starts close to the level of the team.
+
+Relics stay on a shelf (`state.relics`) and up to five are carried. Lasting help from stories is listed in `engine/perks.js`. Screens: `area-ui.js` and `heroes-ui.js`, styles in `stages.css`. The main buttons and the dock sit at the bottom, within reach of a thumb on a phone.
+
+`MIGHT` in `engine/areas.js` sets how strong the foes of each stage are. It was measured by simulated play: mixed parties at the suggested level win about 95% on Normal, 94% on Hard, 86% on Very hard and 69% on Mad.
+
+Old saves keep heroes, levels, relics, stories and cleared places (`engine/save.js`, `tests/oldsaves-browser.mjs`). A dungeon left halfway is closed and its XP kept.
 
 ## Main story
 
-The gold ★ banner is the main story, "The Last Edition": three chapters about a newspaper that prints bad news before it happens. It lives in `S.saga` and survives failed journeys and changes of leader. Each chapter has four steps: talk, prepare, expedition, decide. Tapping the banner goes straight to the next step, and the town map shows a star on the place to visit.
+The gold ★ banner is the main story, "The Last Edition": three chapters about a newspaper that prints bad news before it happens. It lives in `S.saga` and does not depend on the team. Each chapter has four steps: talk, prepare, expedition, decide. Tapping the banner goes straight to the next step, and the town map shows a star on the place to visit.
 
 - Text: `content/story/saga.js`. Rules: `engine/saga.js`. Screens: `saga-ui.js`. Every line is `[English, Vietnamese]`.
-- Regions open with the story. Moat Marsh is open from the start, the Crypt of Mild Regret opens in chapter 2, the Printing House in chapter 3. A region already cleared in an older save stays open. Clearing a region early skips the remaining errands of its chapter.
-- Chapter 3 asks for three witnesses. Every finished guild quest line and every finished leader story counts as one.
-- Each decision has a lasting effect on later journeys. After a win, **Carry on with this party** returns to town with the same levels and relics.
+- Chapters lead to stages 1-7, 3-7 and 4-7. Areas open by winning stages, so the story never locks a road. Clearing one early skips the remaining errands of its chapter.
+- Chapter 3 asks for three witnesses. Every finished guild quest line and every finished personal story counts as one.
+- Each decision has a lasting effect, listed in `engine/perks.js`.
 
 ## Small scenes and clippings
 
-The Old Library, Fountain Square and the Newsroom each rotate three scenes. Every expedition floor hides one more, marked `?`. Scenes are in `content/story/encounters.js`, their rules in `engine/tales.js`. They can hurt but never kill. Some give one of 12 clippings, kept in Heroes & records.
+The Old Library, Fountain Square and the Newsroom each rotate three scenes. Some stages hide one more. Scenes are in `content/story/encounters.js`, their rules in `engine/tales.js`. They can hurt but never kill. Some give one of 12 clippings, kept in Heroes & records.
 
 The Printing House uses no new art. Its enemies set `look` to a hero id and are drawn from that hero's sprite with a newsprint filter. To replace them later, add `media/foes/<id>.webp`, then replace `look` with `art: true` in `content/opposition.js`.
 
-## Leader stories
+## Personal stories
 
-Tap any of the three portraits for the leader’s background, motive, basic attack, two skill variants and Ultimate. Close the profile to compare another candidate. Confirm to start.
-
-Follow the gold star in town. Talk to the witness, accept the lead, then locate the marked object in the marsh. Open the quest banner to examine the evidence. Your decision grants either +25 starting Ultimate gauge for the leader or +1 party sight in the marsh. Defeat the guardian and take the eastern stairs to see the ending. The main quest is separate from guild recruitment. All leaders share the same world and final crossing.
-
-Click dialogue to reveal the line, use Next or the arrow keys to turn pages, and use Heroes & records to revisit a completed ending. Progress resumes with the same leader after a failed journey. A completed story can be replayed for its other ending. The main quest text and skill summaries are available in English and Vietnamese.
+Each hero has one, and one is followed at a time. Open a hero under **Heroes** and choose to follow the story: a witness in town, a clue in any stage, a decision, then the next boss. The finished story leaves the hero 25 starting charge or a small shield, depending on the ending. Finished endings can be read again from the hero page.
 
 ## Guild quests
 
-After picking a leader, open **Guild quests** in town. Each of the 50 guild heroes has a three-step recruit quest line: meet them at a named place, prove yourself (either of two deeds, such as winning at the Arena or opening a marsh chest), then finish their story at a second place. One line is tracked at a time and progress is kept across journeys. Finishing unlocks the hero for good. Places and deeds per guild are in `engine/petition.js`. Content guide: [docs/guilds.md](../docs/guilds.md).
-
-## Journey
-
-Pick one of three leaders. Recruit free allies at the tavern or ferry. Practice at the docks, rest at the inn or enter Moat Marsh. Choose a style and formation. Battles play automatically. A leader's death in the marsh ends the Journey. Rescue Wick to add him to the roster. Make amends in Heroes & records to return Wary heroes to the pool.
-
-Find the stairs on the right. Choose healing or extra XP after a marsh victory, or a relic after a tough one. The Toll Bridge heals the party before the last floor. The Guild Vault pays 350 extra points for a harder fight. The daily challenge changes at midnight UTC, rotates three rules and increases enemy health by 20%. Scores and honours stay local.
+Open **Guild quests** in town. Each of the 50 guild heroes has a three-step recruit quest line: meet them at a named place, prove yourself (either of two deeds, such as winning at the Arena or opening a marsh chest), then finish their story at a second place. One line is tracked at a time and progress is kept from stage to stage. Finishing unlocks the hero for good. Places and deeds per guild are in `engine/petition.js`. Content guide: [docs/guilds.md](../docs/guilds.md).
 
 ## Balance, relics and levels
 
-- A leader's death still ends the journey. Close-range leaders get extra health (`LEADER_HP` in `sim.js`), and any leader gets one second wind per battle while a companion is standing.
-- Relics are rare: only tough fights, guardians, chests, iron doors, the swap stall and some meetings hold them, about one for every six or seven stops. Ordinary fights leave food, a lesson or a head start, and a choice of 35% HP or extra XP.
+- Relics are rare: area bosses, chests, iron doors, some scenes and Moat Cup matches hold them. Ordinary fights leave a choice of HP or extra XP.
 - `sim.js` calls `spark(ctx, id, unit)` whenever a relic does its work. `relic-fx.js` plays it over the fighter (each relic has its own move and bits), and the row under the battlefield lights up. `relic-art.js` draws the 24 pictures in code; put a file path in `PAINTED` to replace one with painted art.
-- From level 4 the gate map offers an even match (`state.even`, the usual choice past level 10): foes rise by the leader's level minus the place's suggested level, kept in `delve.up`. It pays more XP and 80 ★ for each added level.
-- On an even match `mixed` in `engine/regions.js` swaps half the crowd for creatures from other places, and each tough fight has one of six traits from `content/traits.js` (rules in `sim.js`), marked on the map, at setup and in battle. Carrying on after a win draws new roads.
-- The Villains' Reunion (`reunion` in `engine/regions.js`) opens to leaders of level 12. Each of its three floors ends with guardians drawn by `hosts`, two of them on the last. An even match, and the reunion always, add one foe level for each relic carried in.
+- The bosses of small stages carry one of six traits from `content/traits.js` (rules in `sim.js`), shown at setup and in battle.
+- The Villains' Reunion is stage 5-7; `hosts` in `engine/regions.js` draws its guardians.
 - `content/relics.js` holds 24 relics in five families. The reward screen marks relics that work together. A party carries five, then has to swap one.
 - `engine/levels.js` holds the XP curve. It runs to level 20; level 10 opens the Advance, level 15 starts fights with 25% more of the ultimate and level 20 keeps 40% of it after use. Each level costs more than the last and Arena practice teaches up to level 4 until the Moat Cup raises it. Journeys saved on the old curve keep their level.
 - The formation screen shows who every foe is after (`foeAims`). After a battle `insight.js` explains the result in one to three lines, computed from the damage tallies.
@@ -66,49 +62,47 @@ Find the stairs on the right. Choose healing or extra XP after a marsh victory, 
 ## Checks and release
 
 - `rtk npm test` runs the pilot and v2 rules checks. The browser test uses Playwright with an installed Chromium. Set CHROMIUM to override the executable.
-- `rtk env GAME_URL=http://localhost:5180/ node tests/muster-browser.mjs` plays both routes and checks reloads, wins and deaths in isolated browser contexts.
+- `tests/play.mjs` holds the helpers the browser tests share: a prepared save, a stage at any stop, screenshots.
 - Run `rtk env GAME_URL=http://localhost:5180/ node tests/guilds-browser.mjs` for the new board. The tests use isolated browser storage.
 - For a bundled preview, run `rtk npx vite build proto --outDir ../dist/mudwick-muster`, then `rtk cp -R proto/media dist/mudwick-muster/`. Serve with `rtk npx vite preview proto --outDir ../dist/mudwick-muster --port 5185 --host 127.0.0.1`. Vite's pilot build clears dist, so rebuild this preview after running the pilot build.
 - For each game update, deploy the tested build to the existing Cloudflare Worker `mudwick-muster`. Use a clean staging directory named `mudwick-muster` and put the Vite build and media under `public/`. Run `rtk npx -y cf@1.4.0 deploy public --dry-run` from that directory. Confirm the Worker name in `.cloudflare/output/v1/workers/default/worker.config.json`, then deploy without --dry-run. Keep the existing custom domain.
 - Compare live HTML at https://mm.hgnlab.org/ with the bundled JS and CSS filenames. If stale, purge only the site root and /index.html from Cloudflare cache. Run all five public browser checks with GAME_URL set to https://mm.hgnlab.org/ and confirm the new content is playable.
 - Run `rtk env GAME_URL=http://localhost:5180/ node tests/presentation-browser.mjs` for desktop and narrow layouts. Run `rtk env SOURCE_URL=http://localhost:5180/ node tests/ultimate-browser.mjs` on the source server to exercise all caster assets, status badges and camera bounds. The latter test imports source modules directly.
-- `rtk env GAME_URL=http://localhost:5180/ node tests/crawl-browser.mjs` exercises the expedition map in an isolated mobile browser: previews, walking, every kind of stop, reloads, retreat and saves from the old maze. `rtk env SOURCE_URL=http://localhost:5180/ node tests/effects-browser.mjs` checks every canvas recipe on the source server.
-- Run `rtk env GAME_URL=http://localhost:5180/ node tests/chronicle-browser.mjs` for two leader paths in isolated browser profiles. The test positions clues and cleared exits in those profiles to isolate story transitions.
+- `node tests/stages-browser.mjs` plays areas and stages at three widths. `rtk env SOURCE_URL=http://localhost:5180/ node tests/effects-browser.mjs` checks every canvas recipe on the source server.
+- Run `rtk env GAME_URL=http://localhost:5180/ node tests/chronicle-browser.mjs` for two personal stories.
 - `rtk env GAME_URL=http://localhost:5180/ node tests/saga-browser.mjs` plays the whole main story at three widths. Set WIDTH to 1280, 375 or 800 for one of them.
 - Before a release, run the browser checks on the bundled build as well as the source server. The source server also serves files that the bundle leaves out.
 - Save key dm2 is local to this browser and origin. Reloading during combat restores the formation before that combat. Pending rewards and route choices survive reload. There is no cross-device sync, but a code carries a save to another device (see below).
 
 The 50 guild heroes use individual WebP sprites with shared combat animation and skill effects. The five founders share the guild chibi style. Each has four pose files in media/founders and uses the idle pose in the roster. Wick, the reserve and ten enemy types use an illustrated atlas. Vietnamese covers menus, the main story, leader stories, guild scenes, combat text and relics. At level 10 a hero can Advance into one of two callings (`content/advance.js`).
 
-## Dice checks and lost journeys
+## Dice checks and lost stages
 
 Rules live in `engine/checks.js`. The player picks who tries: d6 + trade bonus (0 to 2) + level bonus (1 from level 4, 2 from level 8). A 6 always works and a 1 always fails. The chance on each button comes from the same function as the roll. After a failure only the hero who tried takes the damage, and gains 15 XP. Checks are used by town scenes, crawl meetings, the customs office and Wick's rescue.
 
-A lost journey opens the next scene in Lily's parlour (`content/story/falls.js`, 8 scenes, then 3 short visits in rotation) and leaves one gift for the next ordinary journey: 40 XP, a map or a relic. The last scene raises the leader's second wind from 25% to 40% HP. The save gains an optional `falls` record. Old saves load unchanged. Run `node tests/falls-browser.mjs` for the whole path at three widths.
+A lost stage opens the next scene in Lily's parlour (`content/story/falls.js`, 8 scenes, then 3 short visits in rotation) and leaves one gift for the next stage. The save gains an optional `falls` record. Run `node tests/falls-browser.mjs` for the whole path at three widths.
 
-## Side expeditions and Advance art
-
-On an ordinary journey, open the gate and expand Side expeditions. Each of the 30 locations has one seeded floor, three local species and one of ten guardians. Leaving by the final stairs ends the journey without advancing a campaign region. Daily runs keep their existing destinations. The side floors have no campaign scene, captive or restoration altar.
+## Creature, place and Advance art
 
 Keep the order in `content/bestiary.js` and `content/expeditions.js` stable. Each set of 20 entries contains six trios followed by two bosses. The first boss guards the first three locations, the second guards the last three. Creature art lives in `media/foes/<key>.webp` and location art in `media/dungeons/<id>.webp`.
 
-For each of the 56 heroes who can Advance, `media/advance/<key>-0.webp` and `-1.webp` follow the order in `content/advance.js`. Each branch uses a single cutout with the shared battle motion and effects. The five founders keep their four original poses before Advance. Run `rtk env GAME_URL=http://localhost:5180/ node tests/expeditions-browser.mjs` for branch previews, dungeon entry, combat reload and victory.
+For each of the 56 heroes who can Advance, `media/advance/<key>-0.webp` and `-1.webp` follow the order in `content/advance.js`. Each branch uses a single cutout with the shared battle motion and effects. The five founders keep their four original poses before Advance. Run `rtk env GAME_URL=http://localhost:5180/ node tests/stages-browser.mjs` for areas, stages, rewards and new heroes.
 
 Callings used to be shared by class. On first load `engine/save.js` moves picks made then from `advances` to `oldAdvances` and sets `callings` to 2, so each hero can choose again once. A code brought from an older version goes through the same step.
 
 ## Side storylines and the beast book
 
-The 30 side expeditions form five storylines of six places, each for one person: Fen Reed, Brine, Marrow Gold, Dean Quill and Cog Seven. Text is in `content/story/errands.js`, rules in `engine/errands.js`, screens in `errands-ui.js`. Places can be cleared in any order, so every ask and every outcome must stand alone. Clears are read from `state.history`, so older wins count.
+The first six stages of each area form one of five storylines, each for one person: Fen Reed, Brine, Marrow Gold, Dean Quill and Cog Seven. Text is in `content/story/errands.js`, rules in `engine/errands.js`, screens in `errands-ui.js`. Places can be cleared in any order, so every ask and every outcome must stand alone.
 
-Finishing all six opens an ending and leaves lasting help for ordinary journeys: +1 sight on the first floor, 20% HP at the start of an expedition, one random relic, +40 XP, or +10 action points at the start of each battle. Daily journeys ignore all of it.
+Finishing all six opens an ending and leaves lasting help (`engine/perks.js`). The daily stage ignores all of it. Clears are read from `state.stages`.
 
 The beast book has one page for each of the 100 creatures in `content/bestiary.js` (`content/story/beasts.js`, same order). `state.beasts` counts wins per creature. On load, places cleared before the book existed fill in their boss and its two guards. Run `node tests/errands-browser.mjs` for the whole path at three widths.
 
 ## The Moat Cup
 
-The Arena offers ten matches against visiting teams, one win at a time. A win counts once and `state.cup` keeps the number of wins between journeys. Visitors grow by three levels per relic carried and, when foes match the party, with the leader's level and the party's Advances (`cupUp`). Four house rules change a match: visitors start early, lamps out, extra padding, and five against three. Wins pay XP in full, some add a relic, and matches 3, 6 and 10 raise the level practice can teach from 4 to 5, 6 and 7 for good. A defeat costs only HP. Daily journeys have no cup and keep the old practice.
+The Arena offers ten matches against visiting teams, one win at a time. A win counts once and `state.cup` keeps the number of wins for good. Visitors grow by three levels per relic carried (`cupUp`). Four house rules change a match: visitors start early, lamps out, extra padding, and five against three. Wins pay XP in full, some add a relic, and matches 3, 6 and 10 raise the level practice can teach from 4 to 5, 6 and 7 for good. A defeat costs only HP. The daily stage has no cup and keep the old practice.
 
-From the second day practice partners change every day and stay one level below the leader. Text and teams are in `content/story/cup.js`, rules in `engine/cup.js`, screens in `cup-ui.js`. With random parties at the suggested level the simulated win rate falls from about 92% in the first match to 69% in the last.
+From the second day practice partners change every day and stay one level below the strongest hero. Text and teams are in `content/story/cup.js`, rules in `engine/cup.js`, screens in `cup-ui.js`. With random parties at the suggested level the simulated win rate falls from about 92% in the first match to 69% in the last.
 
 ## Signature moves
 
@@ -118,17 +112,13 @@ Fight styles differ by movement (hold, kite, rush, strike and step back, get beh
 
 ## The town ledger
 
-**To do** at the top of the town lists seven long-running strands with progress, the next step and a button that goes there. The percentage gives each strand the same weight. Nothing new is saved: `engine/ledger.js` reads the records that already exist, and `suggest` picks one row. The main story comes first. After it, the ★ banner shows the suggested row and opens the ledger. Daily journeys have no ledger.
+**To do** at the top of the town lists seven long-running strands with progress, the next step and a button that goes there. The percentage gives each strand the same weight. Nothing new is saved: `engine/ledger.js` reads the records that already exist, and `suggest` picks one row. The main story comes first. After it, the ★ banner shows the suggested row and opens the ledger. The daily stage has no ledger.
 
 ## Friendships
 
-Two heroes who are both standing at the end of a won battle gain a shared win (`engine/bonds.js`, saved in `state.bonds` as `"a+b": {wins, habit}`). At 2 wins they have a talk and the player picks one of two habits for the pair. At 6 wins the habit gets stronger. Friendships carry over between journeys and never go down. Talking again changes the habit. Habits have no effect in daily journeys.
+Two heroes who are both standing at the end of a won battle gain a shared win (`engine/bonds.js`, saved in `state.bonds` as `"a+b": {wins, habit}`). At 2 wins they have a talk and the player picks one of two habits for the pair. At 6 wins the habit gets stronger. Friendships carry over for good and never go down. Talking again changes the habit. Habits have no effect in the daily stage.
 
 Talks and habits are in `content/story/bonds.js`: 10 written for pairs of founders and 28 by trade, so any two heroes have one. Add a talk for an exact pair to `PAIRS` with the hero ids as its key. The battle reads `opts.habits` in `sim.js`. Run `node tests/bonds-browser.mjs` for the whole path at three widths.
-
-## Joining late
-
-A companion who joins the party (tavern, ferry, a finished recruit line, or a freed prisoner) starts at most two levels below the leader: `catchUp` in `engine/levels.js`, shown on the hire buttons. Nobody loses levels.
 
 ## Bosses
 
@@ -140,7 +130,7 @@ Animations follow the device's Reduce Motion setting until the player picks "Alw
 
 ## Hero strength
 
-Heroes are meant to stay within about 20 points of the average win rate as leaders, so that the three leaders on offer are all worth taking. `tests/heroes.test.mjs` plays five fights with random companions for each hero and fails when one drifts further. Each class has one trait (`TRAITS` in `content/keywords.js`), shown on the hero page. Brandishers take 20% less damage (`GUARD` in `sim.js`, party side only).
+Heroes are meant to stay within about 20 points of the average win rate, so that every hero on offer is worth taking. `tests/heroes.test.mjs` plays five fights with random companions for each hero and fails when one drifts further. Each class has one trait (`TRAITS` in `content/keywords.js`), shown on the hero page. Brandishers take 20% less damage (`GUARD` in `sim.js`, party side only).
 
 The two fight styles of a hero should both be worth picking. The same test file plays each hero with both styles in the same fights and fails at a gap of 17 points or more.
 

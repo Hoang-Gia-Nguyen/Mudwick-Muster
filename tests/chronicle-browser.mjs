@@ -1,74 +1,20 @@
+// A personal story: chosen for any hero, a witness in town, a clue out in a stage, a decision, and an ending after the boss.
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
-import { road } from "./road.mjs";
 import {chronicles} from "../proto/engine/chronicle.js";
-
+import { open, stage, strong, team } from "./play.mjs";
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
-try{
-  for (const [width,id,branch] of [[375,"reginald",0],[1280,"finn",1]]) {
-    const p=await browser.newPage({viewport:{width,height:830}});
-    p.setDefaultTimeout(9000);
-    const errors=[];
-    p.on("pageerror",e=>errors.push(e.message));
-    p.on("response",r=>{if(r.status()>=400)errors.push(r.url())});
-    const state=()=>p.evaluate(()=>JSON.parse(localStorage.dm2));
-    const click=(name,s="")=>p.locator(`[data-act="${name}"]${s}`).first().click();
-    const shot=async name=>{
-      await p.waitForTimeout(450);
-      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && (!document.querySelector("dialog").open || document.querySelector("dialog").scrollWidth<=document.querySelector("dialog").clientWidth)),name);
-      if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/vn-${width}-${name}.png`});
-    };
-    await p.goto(process.env.GAME_URL||"http://localhost:5183");
-    await p.selectOption("#lang","vi");
-    await click("newjourney");
-    await p.evaluate(id=>{
-      const s=JSON.parse(localStorage.dm2);
-      if(!s.unlocked.includes(id))s.unlocked.push(id);
-      s.J.offers=[id,"hilda","chester"];
-      localStorage.dm2=JSON.stringify(s);
-    },id);
-    await p.reload();
-    const before=await state();
-    await click("inspect");await shot("intro");
-    assert.equal(await p.locator(".moves p").count(),4); // class trait, attack, skill, ultimate
-    assert.match(await p.locator(".moves p").first().innerText(),id==="reginald"?/Đỡ đòn[\s\S]*20%/:/Giỏi phép/);
-    await click("closedlg");
-    assert.deepEqual(await state(),before);
-    await click("inspect");await click("main");
-    await click("personal");await click("nextline");
-    await p.waitForTimeout(650);await shot("witness");
-    await click("prevline");await click("nextline");await click("nextline");await click("nextline");
-    await click("accept");
-    assert.equal((await state()).J.personal.stage,1);
-    await p.reload();
-    await click("sel",'[data-id="marsh"]');await click("go");await click("enterdelve");
-    // Put the clue next to the party in isolated local storage to test both dialog types.
-    await p.evaluate(road,["rest"]);
-    await p.reload();
-    assert.equal(await p.locator(".personal-site").count(),1);
-    await p.keyboard.press("ArrowDown");
-    await p.locator(".novel").waitFor();
-    await p.reload();
-    assert.equal((await state()).J.personal.stage,2);
-    await click("personal");await click("nextline");await shot("fork");
-    await click("branch",`[data-i="${branch}"]`);
-    await click("nextline");await click("closedlg");
-    const selected=await state();
-    assert.equal(selected.J.personal.choice,branch);
-    await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.route="bridge";localStorage.dm2=JSON.stringify(s);});
-    await p.evaluate(road,["end",["troll"],2]);
-    await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2),d=s.J.delve;d.at="end";d.open=false;localStorage.dm2=JSON.stringify(s);});
-    await p.reload();
-    await click("visit");
-    await click("nextline");await click("nextline");
-    await p.waitForFunction(t=>document.querySelector(".spoken")?.textContent===t,chronicles[id].choices[branch].ending[1]);
-    await shot("ending");
-    await p.reload();
-    assert.equal((await state()).history.length,1);
-    assert.equal((await state()).readEndings[id],1<<branch);
-    await click("revisit");await click("nextline");await click("nextline");
-    assert.deepEqual(errors,[]);
-    console.log(id,width,"preview, witness, discovery, branch, ending, archive passed");
-    await p.close();
-  }
-}finally{await browser.close()}
+try{ for(const [width,id,branch] of [[375,"reginald",0],[1280,"finn",1]]) {
+  const {p,click,count,state,edit,fight,look,done}=await open(browser,{width,quiet:true,change:s=>{ if(!s.unlocked.includes(id)) s.unlocked.push(id); strong(s,2000); }}), lines=async()=>{ while(await count('[data-act="nextline"]:visible')) await click("nextline"); };
+  // Reading about somebody changes nothing. Following them opens their story, whether or not they are on the team.
+  await click("heroes"); const before=await state(); await p.locator(`.hero-grid [data-act="hero"][data-k="${id}"]`).click(); assert.equal(await count(".moves p"),4); await look("chronicle-hero"); await click("closedlg"); assert.deepEqual(await state(),before);
+  await p.locator(`.hero-grid [data-act="hero"][data-k="${id}"]`).click(); if(id!=="reginald") { await click("follow"); await p.locator(".novel").waitFor(); } else await click("personal");
+  assert.equal((await state()).J.follow,id); await click("nextline"); await look("chronicle-witness"); await click("prevline"); await lines(); await click("accept"); assert.equal((await state()).J.personal.stage,1); await p.reload();
+  // The clue lies at the next stop.
+  await edit(s=>{ stage(s,"rest"); s.J.delve.at="start"; s.J.delve.open=false; s.J.delve.trail=["start"]; }); assert.equal(await count(".trail .clue"),1); await look("chronicle-road"); await click("visit"); await p.locator(".novel").waitFor(); assert.equal((await state()).J.personal.stage,2);
+  await p.reload(); await click("visit"); await p.locator(".novel").waitFor(); await click("nextline"); await look("chronicle-fork"); await click("branch",`[data-i="${branch}"]`); await lines(); await click("closedlg"); assert.equal((await state()).J.personal.choice,branch);
+  await edit(s=>{ stage(s,"end",["toad"]); }); await click("visit"); await fight(); if(await count(".relic-pick")) await p.locator(".relic-pick").first().click({position:{x:50,y:20}});
+  await p.locator(".novel").waitFor(); await click("nextline"); await click("nextline"); await p.waitForFunction(t=>document.querySelector(".spoken")?.textContent===t,chronicles[id].choices[branch].ending[1]); await look("chronicle-ending");
+  await p.reload(); assert.equal((await state()).readEndings[id],1<<branch); await click("areas"); await click("heroes"); await p.locator(`.hero-grid [data-act="hero"][data-k="${id}"]`).click(); await click("revisit"); await p.locator(".novel").waitFor();
+  await done(); console.log(id,width,"follow, witness, clue, branch, ending and archive passed");
+} } finally { await browser.close(); }

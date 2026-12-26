@@ -1,5 +1,5 @@
-// What happens after a leader falls: Lily's parlour, one scene per lost journey, kept across journeys.
-// Speakers: me = the fallen leader, lily, guest = the visitor in black. Text is [English, Vietnamese].
+// What happens after the whole party falls: Lily's parlour, one scene per lost stage.
+// Speakers: me = the first hero on the team, lily, guest = the visitor in black. Text is [English, Vietnamese].
 export const FALLS=[
   {title:["The postponed funeral","Đám tang bị hoãn"],lines:[
     ["lily",["Easy there, lie back down. I’ve paid for the flowers until Thursday.","Bạn cứ nằm yên đấy. Tôi thuê hoa đến tận thứ Năm cơ mà."]],
@@ -61,7 +61,7 @@ export const REGULARS=[
     ["me",["They’ve earned a place on my windowsill.","Vậy thì tôi phải mang nó về trưng bên cửa sổ mới được."]],
     ["guest",["I’ll carry the vase. I promise I’ll only hold it by the base.","Để tôi bưng bình cho. Tôi hứa chỉ cầm vào phần đáy thôi."]]]}
 ];
-// Lily's first words depend on where the leader fell, or on the boss who did it.
+// Lily's first words depend on where the party fell, or on the boss who did it.
 export const ARRIVALS={
   expedition:["The guides brought you back. They’d like their map back too, once you let go.","Đội dẫn đường đã đưa bạn về. Họ cũng muốn lấy lại bản đồ, khi nào bạn chịu buông tay."],
   marsh:["They carried you in from the marsh. There is a frog in your boot, and it will not leave.","Họ khiêng bạn từ đầm lầy về. Trong ủng bạn còn một con ếch, đuổi mãi nó không chịu đi."],
@@ -73,8 +73,8 @@ export const ARRIVALS={
   editor:["The Final Draft sent a note about you. It says “Needs more work.”","Bản Thảo Cuối Cùng gửi kèm một lời nhận xét về bạn: “Cần sửa thêm.”"]
 };
 export const GIFTS={
-  lesson:{label:["Write down what went wrong","Ghi lại bài học"],gain:["Next journey: everyone starts with +40 XP","Hành trình sau: cả đội bắt đầu với +40 XP"]},
-  map:{label:["Leave a map and a pot of tea","Để lại bản đồ và bình trà"],gain:["Next journey: see 1 stop farther on the first floor, and act sooner in the first fight","Hành trình sau: nhìn trước thêm 1 chặng ở tầng đầu và được ra tay sớm hơn ở trận đầu"]},
-  keepsake:{label:["Pass on a keepsake","Gửi lại một món kỷ vật"],gain:["Next journey: start with a random relic","Hành trình sau: có sẵn một cổ vật ngẫu nhiên"]}
+  lesson:{label:["Write down what went wrong","Ghi lại bài học"],gain:["The next stage you win gives 50% more XP.","Màn tiếp theo bạn thắng sẽ cho thêm 50% XP."]},
+  map:{label:["Leave a map and a pot of tea","Để lại bản đồ và bình trà"],gain:["In the first fight of the next stage your party moves sooner.","Ở trận đầu của màn sau, phe mình được ra tay sớm hơn."]},
+  keepsake:{label:["Pass on a keepsake","Gửi lại một món kỷ vật"],gain:["The party starts the next stage with 50 ultimate gauge.","Màn sau cả đội vào trận với sẵn 50 điểm tuyệt chiêu."]}
 };
-export const WATCH=["The visitor’s watch: a leader’s second wind now restores 40% HP instead of 25%","Đồng hồ của vị khách: từ nay đội trưởng gượng dậy với 40% máu thay vì 25%"];
+export const WATCH=["The visitor leaves you a pocket watch. Once per battle, the first hero to fall gets back up with 40% HP while a friend is still standing.","Vị khách để lại cho bạn chiếc đồng hồ quả quýt. Mỗi trận một lần, tướng đầu tiên gục ngã sẽ đứng dậy với 40% máu nếu còn đồng đội trên sân."];

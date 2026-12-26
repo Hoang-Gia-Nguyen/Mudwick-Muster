@@ -3,8 +3,8 @@
 import { STORIES } from "../data.js";
 
 export const LINES = {
-  "Harbour Crew":   { meet:"tavern",  final:"ferry",   goals:["brawl","chest"] },
-  "Market Guild":   { meet:"tavern",  final:"customs", goals:["customs","chest"] },
+  "Harbour Crew":   { meet:"tavern",  final:"ferry",   goals:["brawl","boss"] },
+  "Market Guild":   { meet:"tavern",  final:"customs", goals:["customs","boss"] },
   "Royal Academy":  { meet:"inn",     final:"customs", goals:["customs","kill"] },
   "Wildwood Circle":{ meet:"ferry",   final:"inn",     goals:["kill","brawl"] },
   "Palace Guard":   { meet:"customs", final:"brawl",   goals:["brawl","kill"] }

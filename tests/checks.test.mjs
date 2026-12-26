@@ -11,7 +11,7 @@ import {falls,recordFall,fallScript,leaveGift,openGift,standOf} from "../proto/e
 import {buildSetup,simulate} from "../proto/sim.js";
 import {load} from "../proto/engine/save.js";
 
-const state=()=>({unlocked:["reginald"],history:[],J:{seed:9,main:"reginald",party:["griselda","chester"],loc:"town",node:"customs",watch:0,done:{},flags:{},items:[],relics:[],hp:{},xp:{}}});
+const state=()=>({unlocked:["reginald"],history:[],relics:[],J:{seed:9,main:"reginald",party:["griselda","chester"],loc:"town",node:"customs",watch:0,done:{},flags:{},items:[],relics:[],hp:{},xp:{}}});
 const scenes=[...Object.values(TALES),...Object.values(TOWN_SCENES)].flat();
 const pair=x=>assert(Array.isArray(x) && x.length===2 && x.every(s=>typeof s==="string" && s.trim()));
 
@@ -37,7 +37,7 @@ test("Trade and level both help, and the best hero is offered first",()=>{
   assert.equal(attempt(J,"wits",6,6,"nell"),null,"only the party can try");
 });
 test("A failed attempt hurts and teaches only the one who tried",()=>{
-  const tale=scenes.find(s=>s.id==="overdue"), i=tale.options.findIndex(o=>o.need), s=state();
+  const tale=scenes.find(s=>s.id==="overdue"), i=tale.options.findIndex(o=>o.need), s=state(); s.J.delve={fallen:[]};
   const r=settleTale(s,tale,i,()=>1,"chester");
   assert.equal(r.check.ok,false); assert.equal(r.check.who,"chester");
   assert(s.J.hp.chester<1); assert.equal(s.J.hp.reginald,undefined);
@@ -45,9 +45,9 @@ test("A failed attempt hurts and teaches only the one who tried",()=>{
   const c=state(), sneak=previewTownEvent(c.J,"customs").options.findIndex(o=>o.need);
   assert.equal(settleTownEvent(c.J,"customs",sneak,()=>1,"nobody"),null); assert.equal(c.J.watch,0);
   settleTownEvent(c.J,"customs",sneak,()=>1,"griselda");
-  assert(c.J.hp.griselda<1 && c.J.hp.reginald===undefined); assert.deepEqual(c.J.items,["permit"]);
+  assert.deepEqual(c.J.hp,{},"HP only exists inside a stage"); assert.deepEqual(c.J.items,["permit"]);
 });
-test("Lost journeys tell the parlour story in order and leave one gift each",()=>{
+test("Lost stages tell the parlour story in order and leave one gift each",()=>{
   for(const s of [...FALLS,...REGULARS]) { pair(s.title); for(const [who,x] of s.lines) { assert(["me","lily","guest"].includes(who)); pair(x); } }
   Object.values(ARRIVALS).forEach(pair); Object.values(GIFTS).forEach(g=>{pair(g.label);pair(g.gain);}); pair(WATCH);
   const s=state(), seen=[];
@@ -61,19 +61,20 @@ test("Lost journeys tell the parlour story in order and leave one gift each",()=
   }
   assert.deepEqual(seen.slice(0,FALLS.length),FALLS.map(f=>f.title[0])); assert(new Set(seen).size===FALLS.length+REGULARS.length);
 });
-test("A gift helps exactly one ordinary journey",()=>{
+test("A gift helps exactly one ordinary stage",()=>{
   for(const id of Object.keys(GIFTS)) {
     const s=state(); s.J.over={}; recordFall(s,[],"marsh"); leaveGift(s,id);
-    s.J={...state().J,daily:"2026-12-24"}; assert.equal(openGift(s,3),null);
-    s.J=state().J; assert.equal(openGift(s,3),id);
-    assert(id==="lesson"?s.J.startXp===40:id==="map"?s.J.sight===1&&s.J.charge===25:s.J.relics.length===1);
-    s.J=state().J; assert.equal(openGift(s,3),null);
+    s.J={...state().J,daily:"2026-12-24"}; assert.equal(openGift(s),null);
+    s.J=state().J; assert.equal(openGift(s),id);
+    assert(id==="lesson"?s.J.study:id==="map"?s.J.charge===25:s.J.prep===50);
+    s.J=state().J; assert.equal(openGift(s),null);
   }
   const old=load({getItem:()=>JSON.stringify({unlocked:["reginald"],history:[],J:null})}); assert.deepEqual(old.falls,{at:0,gift:null});
 });
-test("The visitor's watch makes the second wind stronger",()=>{
-  const run=(stand,lvl)=>simulate(buildSetup([{key:"hilda",isMain:true,hpPct:.4},{key:"nell"},{key:"red"}],["troll","brute","slinger"],{lvl}),{seed:1,lethal:true,stand});
-  const rise=r=>{for(const f of r.frames) if(f.pops.some(p=>p.text==="Second wind!")) return f.units[0];};
-  const lvl=[4,5,6,7,8,9,10].find(n=>rise(run(undefined,n)) && rise(run(.4,n))), plain=rise(run(undefined,lvl)), timed=rise(run(.4,lvl));
-  assert.equal(plain.hp,Math.round(plain.maxHp*.25)); assert.equal(timed.hp,Math.round(timed.maxHp*.4));
+test("The visitor's watch lets the first hero who falls get up again, once",()=>{
+  const run=(stand,lvl)=>simulate(buildSetup([{key:"hilda",hpPct:.4},{key:"nell"},{key:"red"}],["troll","brute","slinger"],{lvl}),{seed:1,lethal:true,stand});
+  const rises=r=>r.frames.flatMap(f=>f.pops.filter(p=>p.text==="Second wind!").map(p=>f.units.find(u=>u.id===p.id)));
+  const all=[4,5,6,7,8,9,10].map(n=>run(.4,n)); assert(all.some(r=>rises(r).length===1)); assert(all.every(r=>rises(r).length<=1));
+  const up=all.flatMap(rises)[0]; assert.equal(up.hp,Math.round(up.maxHp*.4));
+  assert([4,7,10].every(n=>!rises(run(undefined,n)).length));
 });

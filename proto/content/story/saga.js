@@ -1,5 +1,5 @@
-// The main story, kept across journeys. Text is [English, Vietnamese]; {name} is the current leader.
-// Speaker "me" is the leader. Each chapter: talk, errand, region, decision.
+// The main story, kept for good. Text is [English, Vietnamese]; {name} is the first hero on the team.
+// Speaker "me" is that hero. Each chapter: talk, errand, region, decision.
 export const SAGA=[
   {
     id:"obituary", region:"marsh", title:["The Early Obituary","Cáo phó đến sớm"],
@@ -24,8 +24,8 @@ export const SAGA=[
       ["me",["Who started this book? Here, the first page says “Librarian, 1204.”","Ai lập sổ này nhỉ? Trang đầu có chữ ký của bà thủ thư từ năm 1204."]],
       ["troll",["She’s been dead for centuries, and she still sends me overdue notices. What do I do with the book now?","Bà ấy mất mấy trăm năm rồi mà vẫn gửi giấy đòi sách. Giờ tôi làm gì với cuốn sổ này?"]]],
       choices:[
-        {label:["Teach the troll to read","Dạy Troll đọc chữ"],end:["The troll sounds out his first word. It’s your name. From now on he only takes coins.","Troll đánh vần được chữ đầu tiên. Đó là tên bạn. Từ nay ai qua cầu cũng phải trả bằng tiền."],boon:["A friend at the bridge: +25 ultimate gauge in the first fight of every expedition","Có bạn giữ cầu: +25 điểm tuyệt chiêu ở trận đầu mỗi chuyến"]},
-        {label:["Burn the book, open the bridge","Đốt sổ, mở cầu miễn phí"],end:["The last page curls into ash. Under the new lanterns the troll sells pancakes to travellers who cross for free.","Trang cuối cháy thành tro. Khách qua cầu được miễn phí. Dưới ánh đèn lồng, Troll bày bán bánh kếp."],boon:["Lanterns on the road: +1 sight on the first floor of every expedition","Đường có đèn: nhìn trước thêm 1 chặng ở tầng đầu mỗi chuyến"]}]}
+        {label:["Teach the troll to read","Dạy Troll đọc chữ"],end:["The troll sounds out his first word. It’s your name. From now on he only takes coins.","Troll đánh vần được chữ đầu tiên. Đó là tên bạn. Từ nay ai qua cầu cũng phải trả bằng tiền."],boon:["You have a friend at the bridge. In the first fight of every stage your party moves sooner.","Bạn có người quen giữ cầu. Ở trận đầu mỗi màn, phe mình được ra tay sớm hơn."]},
+        {label:["Burn the book, open the bridge","Đốt sổ, mở cầu miễn phí"],end:["The last page curls into ash. Under the new lanterns the troll sells pancakes to travellers who cross for free.","Trang cuối cháy thành tro. Khách qua cầu được miễn phí. Dưới ánh đèn lồng, Troll bày bán bánh kếp."],boon:["There are lanterns on the road. The party starts every stage with 25 ultimate gauge.","Đường đi đã có đèn. Đầu mỗi màn, cả đội có sẵn 25 điểm tuyệt chiêu."]}]}
   },
   {
     id:"fines", region:"regret", title:["Fines Since 1204","Tiền phạt từ năm 1204"],
@@ -52,8 +52,8 @@ export const SAGA=[
       ["me",["So it’s the paper that causes the disasters. Where can I find it?","Vậy ra chính tờ báo gây nên mọi tai họa. Giờ nó đang ở đâu?"]],
       ["librarian",["It’s downstairs at the newsroom, and it calls itself the Editor now. Before you go, whose name goes on this bill?","Nó ở dưới tầng hầm tòa soạn, và giờ tự xưng là Tổng biên tập. Khoan đi đã, hóa đơn này ghi tên ai đây?"]]],
       choices:[
-        {label:["Forgive every fine","Xóa hết tiền phạt"],end:["At dawn every doorstep has a book. Tucked inside is a note in her careful hand. “Keep it.”","Sáng ra, trước mỗi nhà đều có một cuốn sách. Bên trong là nét chữ nắn nót của bà. “Tặng bạn đấy.”"],boon:["A gift from below: start every journey with a relic","Quà từ lòng đất: mỗi hành trình bắt đầu với một cổ vật"]},
-        {label:["Send the bill to the newspaper","Gửi hóa đơn cho tòa báo"],end:["The Editor pays up. With the change alone, the library fixes the roof and starts free reading lessons.","Tổng biên tập trả đủ tiền. Chỉ riêng tiền lẻ đã đủ sửa mái thư viện và mở lớp dạy đọc miễn phí."],boon:["Reading class: everyone starts each journey with +40 XP","Lớp dạy đọc: cả đội bắt đầu mỗi hành trình với +40 XP"]}]}
+        {label:["Forgive every fine","Xóa hết tiền phạt"],end:["At dawn every doorstep has a book. Tucked inside is a note in her careful hand. “Keep it.”","Sáng ra, trước mỗi nhà đều có một cuốn sách. Bên trong là nét chữ nắn nót của bà. “Tặng bạn đấy.”"],boon:["The librarian sends you a gift: one relic to keep.","Bà thủ thư gửi tặng bạn một cổ vật để giữ mãi."]},
+        {label:["Send the bill to the newspaper","Gửi hóa đơn cho tòa báo"],end:["The Editor pays up. With the change alone, the library fixes the roof and starts free reading lessons.","Tổng biên tập trả đủ tiền. Chỉ riêng tiền lẻ đã đủ sửa mái thư viện và mở lớp dạy đọc miễn phí."],boon:["Your heroes go to the reading class too. Every stage gives 10% more XP.","Các tướng cũng đi học lớp này. Mỗi màn cho thêm 10% XP."]}]}
   },
   {
     id:"draft", region:"press", title:["The Final Draft","Bản thảo cuối cùng"],
@@ -64,8 +64,8 @@ export const SAGA=[
       ["brass",["I saw a paper copy of you. It does whatever the Editor prints. You’re first, and the rest of us are next.","Tôi thấy một bản sao của bạn bằng giấy. Tổng biên tập in ra thứ gì là thứ ấy thành thật. Hôm nay đến lượt bạn, mai sẽ đến lượt chúng tôi."]],
       ["me",["How do I get downstairs before it takes my place?","Làm sao xuống hầm trước khi nó thế chỗ tôi?"]],
       ["brass",["The guard can’t tell you two apart. You’ll need three people to swear you’re the real one.","Lính gác chẳng phân biệt được hai người đâu. Phải có ba người xác nhận bạn là người thật."]],
-      ["brass",["Ask people you’ve helped. Finish a guild quest line or a leader’s story and you’ll have a witness.","Cứ tìm những người bạn từng giúp. Làm trọn chuỗi nhiệm vụ hội hoặc kể xong chuyện một đội trưởng là có người làm chứng."]]]},
-    errand:{witnesses:3,goal:["Finish guild or leader stories for three different heroes","Hoàn thành nhiệm vụ hội hoặc chuyện đội trưởng của ba người khác nhau"]},
+      ["brass",["Ask people you’ve helped. Finish a guild quest line or a hero’s own story and you’ll have a witness.","Cứ tìm những người bạn từng giúp. Làm trọn chuỗi nhiệm vụ hội hoặc kể xong chuyện riêng của một tướng là có người làm chứng."]]]},
+    errand:{witnesses:3,goal:["Finish the guild quest or the personal story of three different heroes","Làm xong nhiệm vụ hội hoặc chuyện riêng của ba tướng khác nhau"]},
     goal:["Defeat your paper double","Đánh bại bản sao bằng giấy của bạn"],
     decision:{who:"editor",lines:[
       ["editor",["Careful, or you’ll tear me! I’m your new edition. The Editor fixed all your mistakes.","Nhẹ tay thôi kẻo rách tôi bây giờ! Tôi là bản mới của bạn đây, Tổng biên tập đã sửa hết lỗi rồi."]],
@@ -74,9 +74,9 @@ export const SAGA=[
       ["me",["On page six I ran away, and a friend came back for me. Did they cut that part too?","Ở trang sáu tôi đã bỏ chạy, rồi có người quay lại tìm tôi. Đoạn ấy cũng bị cắt mất rồi à?"]],
       ["editor",["I… never thought to ask who helped you. Well, you beat me. Tomorrow’s front page is yours.","Tôi… chưa từng nghĩ đến chuyện ai đã cứu bạn. Thôi, bạn thắng rồi. Trang nhất ngày mai sẽ do bạn quyết định."]]],
       choices:[
-        {label:["Stop the presses","Tắt máy in"],end:["Nobody gets a paper. By noon the whole town is still in the square, catching up over tea.","Sáng ấy chẳng nhà nào nhận được báo. Đến trưa, cả trấn vẫn còn ngồi uống trà kể chuyện ở quảng trường."],boon:["A quiet town: everyone starts each journey with +100 XP","Thị trấn yên ắng: cả đội bắt đầu mỗi hành trình với +100 XP"]},
-        {label:["Write the next issue myself","Tự tay viết số tiếp theo"],end:["You print a flood warning and a map to higher ground. Eleven copies sell. Everyone makes it out.","Bạn đăng cảnh báo lũ kèm bản đồ đường lên đồi. Bán được mười một tờ. Cả trấn thoát nạn."],boon:["Honest warnings: everyone starts each journey with +100 XP","Cảnh báo thật lòng: cả đội bắt đầu mỗi hành trình với +100 XP"]},
-        {label:["Give everyone a blank page","Phát cho mỗi người một trang trắng"],end:["By sunset the square is covered in poems, recipes and complaints. Tolliver asks for seconds. He ate his sheet.","Đến chiều, quảng trường dán đầy thơ, công thức nấu ăn và đơn kiện. Tolliver xin thêm tờ nữa. Tờ đầu cậu ăn mất rồi."],boon:["Room to write: everyone starts each journey with +100 XP","Trang giấy trắng: cả đội bắt đầu mỗi hành trình với +100 XP"]}]}
+        {label:["Stop the presses","Tắt máy in"],end:["Nobody gets a paper. By noon the whole town is still in the square, catching up over tea.","Sáng ấy chẳng nhà nào nhận được báo. Đến trưa, cả trấn vẫn còn ngồi uống trà kể chuyện ở quảng trường."],boon:["The town is quiet and everybody sleeps well. Every stage gives 10% more XP.","Thị trấn yên ắng nên ai cũng ngủ ngon. Mỗi màn cho thêm 10% XP."]},
+        {label:["Write the next issue myself","Tự tay viết số tiếp theo"],end:["You print a flood warning and a map to higher ground. Eleven copies sell. Everyone makes it out.","Bạn đăng cảnh báo lũ kèm bản đồ đường lên đồi. Bán được mười một tờ. Cả trấn thoát nạn."],boon:["People now tell you what lies ahead. Every stage gives 10% more XP.","Giờ ai cũng báo trước cho bạn chuyện phía trước. Mỗi màn cho thêm 10% XP."]},
+        {label:["Give everyone a blank page","Phát cho mỗi người một trang trắng"],end:["By sunset the square is covered in poems, recipes and complaints. Tolliver asks for seconds. He ate his sheet.","Đến chiều, quảng trường dán đầy thơ, công thức nấu ăn và đơn kiện. Tolliver xin thêm tờ nữa. Tờ đầu cậu ăn mất rồi."],boon:["Your heroes keep a diary on their blank pages. Every stage gives 10% more XP.","Các tướng dùng trang giấy trắng để viết nhật ký. Mỗi màn cho thêm 10% XP."]}]}
   }
 ];
 export const AFTERMATH=[
@@ -84,7 +84,7 @@ export const AFTERMATH=[
   [["RAIN ON THURSDAY, TAKE A COAT","THỨ NĂM CÓ MƯA, NHỚ MANG ÁO"],["Also: {name} was seen eating lunch, alive, with friends.","Tin thêm: {name} được nhìn thấy đang ăn trưa cùng bạn bè, còn sống."]],
   [["____________________","____________________"],["Write your own headline here. The newsroom will not check it.","Tự viết tít của bạn vào đây. Tòa soạn sẽ không kiểm tra."]]
 ];
-// Someone else steps in when the leader is the person you were meant to meet.
+// Someone else steps in when that hero is the person you were meant to meet.
 export const STANDINS={page:"quill",brass:"wing",bench:"marrow"};
 
 // Scraps of old issues, always found in this order.

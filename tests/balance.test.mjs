@@ -2,10 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {CHARACTERS,FOES} from "../proto/data.js";
 import {RELICS,FAMILIES,matches} from "../proto/content/relics.js";
-import {buildSetup,simulate,foeAims,LEADER_HP} from "../proto/sim.js";
-import {REGIONS} from "../proto/engine/regions.js";
+import {buildSetup,simulate,foeAims} from "../proto/sim.js";
 import {TRAITS} from "../proto/content/traits.js";
-import {LEVELS,levelAt,progressAt,arenaXp,ARENA_LEVEL,convertXp,evenLevels} from "../proto/engine/levels.js";
+import {LEVELS,levelAt,progressAt,arenaXp,ARENA_LEVEL,convertXp} from "../proto/engine/levels.js";
 import {load} from "../proto/engine/save.js";
 import {recap,threats} from "../proto/insight.js";
 
@@ -59,23 +58,11 @@ test("Relics that work together are pointed out both ways",()=>{
   }
   assert.ok(Object.keys(RELICS).filter(a=>matches(a,Object.keys(RELICS)).length).length>=18);
 });
-test("Close-range leaders are sturdier, and only as leaders",()=>{
-  for(const [key,c] of Object.entries(CHARACTERS)) {
-    const hp=isMain=>buildSetup([{key,isMain}],["clerk"]).units[0].maxHp;
-    assert.equal(hp(true),Math.round(c.hp*(1+(LEADER_HP[c.cls]??0))));
-    assert.equal(hp(false),c.hp);
-  }
-});
-test("A leader gets one second wind per battle, and none when alone",()=>{
-  const leaders=["reginald","chester","hilda","wick","griselda","bardolph"];
-  const hard=friends=>leaders.flatMap(key=>[3,6].map(lvl=>fight([],{},[{key,isMain:true},...friends],["troll","brute","slinger"],lvl)));
-  const together=hard([{key:"nell"},{key:"red"}]), alone=hard([]);
-  const winds=r=>pops(r).filter(p=>p.text==="Second wind!");
-  assert.ok(together.some(r=>winds(r).length===1));
-  assert.ok(together.every(r=>winds(r).length<=1 && winds(r).every(p=>p.id==="p0")));
-  assert.ok(alone.every(r=>!winds(r).length));
-  // The rule itself stands: a fallen leader still ends the journey.
-  assert.ok(alone.some(r=>r.result==="mainDied"));
+test("Nobody leads: every hero has the same HP in every place, and the battle goes on while one stands",()=>{
+  for(const [key,c] of Object.entries(CHARACTERS)) if(key!=="journeyman") assert.equal(buildSetup([{key}],["clerk"]).units[0].maxHp,c.hp);
+  const lost=[1,2,3,4,5,6].flatMap(seed=>[5,8].map(lvl=>fight([],{seed},[{key:"griselda"},{key:"nell"},{key:"red"}],["troll","brute","slinger"],lvl)));
+  assert.ok(lost.some(r=>r.result==="defeat")); assert.ok(lost.every(r=>["victory","defeat","standoff"].includes(r.result)));
+  for(const r of lost) if(r.result==="defeat") assert.ok(r.units.filter(u=>!u.side).every(u=>!u.alive));
 });
 test("Each level costs more, and the Arena stops teaching",()=>{
   for(let n=2;n<LEVELS.length;n++) assert.ok(LEVELS[n]-LEVELS[n-1]>LEVELS[n-1]-LEVELS[n-2]);
@@ -118,7 +105,7 @@ test("The recap names real units, adds up, and speaks both languages",()=>{
     assert.ok(lines.length>=1 && lines.length<=3);
     assert.equal(recap(setup,result,info,en).length,lines.length);
     assert.ok(!/NaN|undefined|null/.test(lines.join()+recap(setup,result,info,en).join()));
-    if(result.result==="mainDied") { losses++; assert.match(lines.join(),/Địch cấp 7/); }
+    if(result.result==="defeat") { losses++; assert.match(lines.join(),/Địch cấp 7/); }
   }
   assert.ok(losses>0);
   const setup=buildSetup(TEAM,FOE), after=threats(setup,foeAims(setup));
@@ -132,17 +119,6 @@ test("Levels go on after the Advance, up to 20, and each step past it is felt",(
   const party=["hilda","nell","red"].map((key,i)=>({key,isMain:!i,level:20,branch:0}));
   const seen=[1,2,3,4].some(seed=>simulate(buildSetup(party,["troll","brute","slinger"],{lvl:20}),{seed,lethal:true}).frames.some(f=>f.kind==="ult"&&f.pops.some(p=>p.text==="Legend")));
   assert.ok(seen);
-});
-test("An even match lifts foes to the leader, never lowers them, and stays out of daily journeys",()=>{
-  const place={advice:4}, s={J:{}};
-  assert.equal(evenLevels(s,3,place),0); assert.equal(evenLevels(s,9,place),0); assert.equal(evenLevels(s,12,place),8);
-  assert.equal(evenLevels({J:{},even:true},9,place),5); assert.equal(evenLevels({J:{},even:true},4,{advice:7}),0);
-  assert.equal(evenLevels({J:{relics:["fang","pie"]},even:true},9,place),7); assert.equal(evenLevels({J:{relics:["fang"]},even:false},9,place),0);
-  assert.equal(evenLevels({J:{relics:["fang"]},even:false},15,REGIONS.reunion),1);
-  const risen={J:{main:"hilda",party:["finn","nell"],xp:{hilda:1000,finn:1000,nell:100}},advances:{hilda:0,nell:1},even:true};
-  assert.equal(evenLevels(risen,10,place),8); assert.equal(evenLevels({...risen,even:false},10,place),0); assert.equal(evenLevels({...risen,even:false},10,place,true),8);
-  assert.equal(evenLevels({...risen,even:false},15,REGIONS.reunion),2);
-  assert.equal(evenLevels({J:{},even:false},20,place),0); assert.equal(evenLevels({J:{daily:"x"},even:true},20,place),0);
 });
 test("Every foe trait does what its text says",()=>{
   const party=["reginald","nell","red"].map((key,i)=>({key,isMain:!i,level:12,branch:0})), foes=["brute","netter","toad"];

@@ -104,7 +104,7 @@ export const NOTES={
 // ---------- Harbour Crew ----------
 art("nell",["All Aboard","Lên Phà Nào",4,"shield","beside ward; self taunt","aim@1-2 hit110 push; beside boost"],
   ["Wrong Harbour","Cập Nhầm Bến","coins","near@1-3 slam35 launch; team boost"],
-  ["Harbour Wall","Đê Chắn Sóng","hold 2,1 byLeader nearest"],["Ramming Speed","Hết Tốc Lực","rush 2,0 frontMost lowestHp"]);
+  ["Harbour Wall","Đê Chắn Sóng","hold 2,1 byFront nearest"],["Ramming Speed","Hết Tốc Lực","rush 2,0 frontMost lowestHp"]);
 art("red",["Drop Anchor","Quăng Neo",4,"bash","front hit90 slow","aim@1-3 hook hit120"],
   ["Anchors Aweigh","Nhổ Neo","inferno","around@1-2 hit250 root"],
   ["Union Break","Nghỉ Giữa Ca","hold 2,2 nearest healthiest"],["Heave-Ho","Hò Dô Ta","rush 2,1 healthiest nearest"]);
@@ -136,7 +136,7 @@ art("fen",["Reed Snare","Bẫy Sậy",4,"slash","aim@1-3 behind hit80 slow","nea
 // ---------- Market Guild ----------
 art("flour",["Fresh Loaf","Bánh Mới Ra Lò",4,"crumbs","weak heal soothe","near@1-2 dazzle; beside empower; self soothe"],
   ["Baker's Dozen","Một Tá Mười Ba Ổ","crumbs","team cure20 soothe empower"],
-  ["Warm Oven","Lò Ấm","hold 1,1 byLeader acting"],["Rolling Start","Lăn Bột Xông Lên","hold 2,0 nearest highestPower"]);
+  ["Warm Oven","Lò Ấm","hold 1,1 byFront acting"],["Rolling Start","Lăn Bột Xông Lên","hold 2,0 nearest highestPower"]);
 art("skillet",["Hot Pan","Chảo Nóng",4,"ember","front hit100 weaken; self ward","near@1-1 hit150 launch"],
   ["Full Breakfast","Bữa Sáng Thịnh Soạn","inferno","cross@1-2 hit220; team cure15"],
   ["Low Heat","Lửa Nhỏ","hold 2,1 clustered lowestHp"],["High Heat","Lửa Lớn","rush 2,2 highestPower nearest"]);
@@ -152,15 +152,15 @@ art("toll",["Compound Interest","Lãi Mẹ Đẻ Lãi Con",4,"coins","near@1-2 h
 art("forge",["Temper","Tôi Thép",4,"ember","self taunt; striker empower","front hit140; self soothe"],
   ["Strike While It's Hot","Rèn Lúc Sắt Nóng","ember","near@1-2 slam42; team ward"],
   ["Anvil","Cái Đe","hold 2,0 nearest frontMost"],["Hammer","Cái Búa","rush 2,1 frontMost healthiest"]);
-art("hem",["Quick Stitch","Khâu Vội",4,"slash","weak ward mend","aim@1-2 hit60 silence; leader ward; self ward"],
+art("hem",["Quick Stitch","Khâu Vội",4,"slash","weak ward mend","aim@1-2 hit60 silence; front ward; self ward"],
   ["Made to Measure","May Đo Theo Người","sparkle","team ward ward clean"],
-  ["Invisible Seam","Đường Chỉ Ẩn","hitrun 1,1 byLeader nearest"],["Sharp Scissors","Kéo Bén","hold 2,2 acting lowestHp"]);
+  ["Invisible Seam","Đường Chỉ Ẩn","hitrun 1,1 byFront nearest"],["Sharp Scissors","Kéo Bén","hold 2,2 acting lowestHp"]);
 art("paws",["Light Fingers","Nhón Tay",4,"shuffle","fast@1-3 behind hit150 siphon weaken","frail@1-3 behind finish120; self soothe"],
   ["Everything Must Go","Dọn Sạch Túi","shuffle","enemies siphon; frail hit320"],
   ["Soft Landing","Tiếp Đất Êm","stalk 1,2 acting isolated"],["Nine Lives","Chín Mạng","hitrun 2,1 lowestHp nearest"]);
 art("bloom",["Get Well Soon","Chóng Khỏe Nhé",5,"sparkle","team soothe","aim@2-4 hit70; weak heal"],
   ["Bouquet Toss","Tung Hoa Cưới","sparkle","team cure25 haste"],
-  ["Flower Bed","Luống Hoa","kite 0,1 byLeader nearest"],["Thorny Reply","Lời Đáp Có Gai","hold 1,0 highestPower nearest"]);
+  ["Flower Bed","Luống Hoa","kite 0,1 byFront nearest"],["Thorny Reply","Lời Đáp Có Gai","hold 1,0 highestPower nearest"]);
 art("shard",["Refraction","Khúc Xạ",4,"hex","self ward; near@1-2 dazzle","line hit90 dazzle"],
   ["Window Display","Tủ Kính Trưng Bày","sparkle","near@1-3 slam30; self ward ward; others echoBuff"],
   ["Shop Window","Ô Kính Mặt Tiền","hold 2,1 highestPower nearest"],["Loose Edge","Cạnh Sắc","rush 2,0 sameRow lowestHp"]);
@@ -189,7 +189,7 @@ art("scale",["Precise Measure","Đo Cho Chuẩn",4,"jab","tough@1-3 hit130 mark"
   ["Field Notes","Ghi Chép Thực Địa","hold 1,1 healthiest marked"],["Live Subject","Mẫu Vật Sống","rush 2,2 healthiest lowestHpPct"]);
 art("mask",["House Call","Khám Tại Nhà",4,"slash","weak mend clean rewind","aim@1-2 punish80; weak mend"],
   ["Strict Quarantine","Cách Ly Nghiêm Ngặt","scream","team cure30 clean; near hit150 launch"],
-  ["Bedside Manner","Ân Cần Bên Giường","hitrun 1,0 byLeader lowestHp"],["Second Opinion","Khám Lại Lần Hai","stalk 1,1 afflicted nearest"]);
+  ["Bedside Manner","Ân Cần Bên Giường","hitrun 1,0 byFront lowestHp"],["Second Opinion","Khám Lại Lần Hai","stalk 1,1 afflicted nearest"]);
 art("cog",["Wind Up","Lên Dây Cót",4,"bash","self ward boost; front hit70 slow","aim@1-1 hit130; self haste; others rewind"],
   ["All Gears","Chạy Hết Công Suất","bash","team rewind relaySmall; self ward ward taunt"],
   ["Idle Mode","Chế Độ Chờ","hold 2,0 sameRow nearest"],["Overclock","Quá Tải","rush 2,1 acting nearest"]);
@@ -232,7 +232,7 @@ art("cliff",["Rope Swing","Đu Dây",4,"slash","aim@1-4 dash hit165","frail@1-4 
 // ---------- Palace Guard ----------
 art("roar",["Licensed Roar","Gầm Có Giấy Phép",4,"scream","self taunt; adjacent hit90 weaken","line hit60 weaken"],
   ["Emergency Roar","Gầm Khẩn Cấp","scream","enemies hit80 weaken push; team empower"],
-  ["State Portrait","Chân Dung Hoàng Gia","hold 2,1 highestPower byLeader"],["Loose Lion","Sư Tử Sổng Chuồng","rush 2,1 highestPower lowestHp"]);
+  ["State Portrait","Chân Dung Hoàng Gia","hold 2,1 highestPower byFront"],["Loose Lion","Sư Tử Sổng Chuồng","rush 2,1 highestPower lowestHp"]);
 art("dawn",["First Cut","Nhát Kiếm Đầu Tiên",4,"slash","strong@1-2 hit140; self ward","aim@1-2 finish120; self haste"],
   ["Sunrise Duel","Đấu Tay Đôi Lúc Rạng Đông","slash","strong@1-4 dash hit420"],
   ["Formal Duel","Đấu Đúng Nghi Thức","hold 2,0 highestPower healthiest"],["Before Breakfast","Xong Trước Bữa Sáng","rush 2,2 lowestHpPct nearest"]);
@@ -241,7 +241,7 @@ art("grin",["Whose Voice?","Giọng Ai Đấy?",4,"shuffle","strong@1-3 hit70 lu
   ["Straight Face","Mặt Tỉnh Bơ","hitrun 1,2 highestPower backMost"],["Pratfall","Giả Vờ Ngã","stalk 1,2 acting backMost"]);
 art("fang",["Pick Up the Scent","Đánh Hơi",4,"slash","frail@1-4 dash mark; self ward","fast@1-4 dash hit90 slow"],
   ["Case Closed","Phá Án","slash","enemies mark; frail dash hit230; self taunt"],
-  ["Stakeout","Nằm Vùng","hold 2,2 marked byLeader"],["Hot Pursuit","Truy Đuổi","rush 1,2 marked lowestHp"]);
+  ["Stakeout","Nằm Vùng","hold 2,2 marked byFront"],["Hot Pursuit","Truy Đuổi","rush 1,2 marked lowestHp"]);
 art("bench",["Overruled","Bác Bỏ",4,"bash","strong@1-3 silence weaken","front hit80 delay"],
   ["Community Service","Lao Động Công Ích","bash","front hit190 stun"],
   ["Court in Session","Phiên Tòa Bắt Đầu","hold 2,0 richest acting"],["Recess","Nghỉ Giải Lao","rush 2,0 acting sameRow"]);

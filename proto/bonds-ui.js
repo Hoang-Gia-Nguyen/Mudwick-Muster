@@ -37,7 +37,7 @@ export function habitResult(state,pair,tr) {
   return `<section class="turning bond-made"><div class="duo">${pair.split("+").map(k=>token(k,"110px")).join(`<span class="hearts">♥</span>`)}</div>
     <h2>${h.icon} ${tr(...h.name)}</h2><p class="goal">${effect(b.habit,close,tr)}</p>
     <p>${close?tr("They will do it without thinking now.","Giờ hai người làm việc này không cần nghĩ nữa."):`${tr(`After ${CLOSE_AT} wins together:`,`Khi đủ ${CLOSE_AT} trận thắng cùng nhau:`)} ${kw(tr(...h.more))}`}</p>
-    <p class="tip">${tr("Friendships stay with them in every journey. Talk again to change the habit.","Tình đồng đội được giữ qua mọi hành trình. Muốn đổi thói quen thì cho họ nói chuyện lại.")}</p>
+    <p class="tip">${tr("Friendships last for good. Talk again to change the habit.","Tình đồng đội được giữ mãi. Muốn đổi thói quen thì cho họ nói chuyện lại.")}</p>
     <button class="primary" data-act="closedlg">${tr("Carry on","Tiếp tục")}</button></section>`;
 }
 // After a win: who just grew closer.

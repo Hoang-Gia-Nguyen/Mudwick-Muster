@@ -1,6 +1,7 @@
 import { convertXp } from "./levels.js";
 import { catchUp } from "./errands.js";
 import { STARTERS } from "../content/founders.js";
+import { moveIn } from "./frame.js";
 
 const KEY="dm2";
 const defaults={cutin:"full",camera:true,lang:"en",speed:1};
@@ -8,7 +9,7 @@ const defaults={cutin:"full",camera:true,lang:"en",speed:1};
 export function load(storage=localStorage) {
   const raw=storage.getItem(KEY);
   const state=raw ? JSON.parse(raw) : {
-    seed:(Date.now()%1e9)|1, unlocked:[...STARTERS], wary:[], history:[], journeys:0, J:null
+    seed:(Date.now()%1e9)|1, unlocked:[...STARTERS], history:[], journeys:0, J:null
   };
   if (!Array.isArray(state.unlocked) || !Array.isArray(state.history) || state.version>2) {
     throw Error("Unsupported Mudwick save");
@@ -37,6 +38,7 @@ export function load(storage=localStorage) {
   state.petitions ??= Object.fromEntries(Object.entries(state.J?.stories ?? {})
     .filter(([id,picks])=>picks.length===1 && !state.unlocked.includes(id))
     .map(([id,picks])=>[id,{picks:[...picks]}]));
+  moveIn(state);
   catchUp(state);
   state.version=2;
   return state;

@@ -1,5 +1,7 @@
 # Game design
 
+This page describes the first pilot in `src/`. The current game, Mudwick Muster v2, follows the player's direction of 27 December 2026: areas and stages, a hero collection without a leader, no permanent death. Its rules are in [the v2 guide](../proto/README.md).
+
 Players finish a 10–15 minute browser adventure through one citizen’s eyes. The next citizen lives with the consequences. The first test is whether a player can explain how yesterday’s failed job created today’s opportunity.
 
 ## Experience

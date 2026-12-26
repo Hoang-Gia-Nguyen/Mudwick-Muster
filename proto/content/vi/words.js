@@ -24,7 +24,7 @@ export const WORDS={
   // relics and items
   "Permit A (damp)":"Giấy phép A (hơi ẩm)","Permit A":"Giấy phép A",
   // rewards
-  "+20% HP":"+20% máu","+10 XP":"+10 XP","+1 sight next floor":"Tầng tới nhìn trước thêm 1 chặng","+25 starting charge next battle":"Trận tới được ra tay sớm hơn","+20 XP · −10% HP":"+20 XP · −10% máu",
+  "+15 XP":"+15 XP","+10 XP":"+10 XP","+25 ultimate gauge next battle":"Trận tới cả đội có sẵn 25 điểm tuyệt chiêu","+25 starting charge next battle":"Trận tới được ra tay sớm hơn","+20 XP":"+20 XP",
   // Customs House
   "Customs House":"Sở Hải Quan","The clerk hands you a form. “Fill this in for Permit A. Yes, the first box asks for your Permit A number.”":"Viên chức đưa bạn tờ đơn. “Điền vào đây để xin giấy phép A. Vâng, ô đầu tiên hỏi số giấy phép A của bạn.”",
   "The guard nods off. The ledger snores. The stamp you need is right there on the desk.":"Lính gác ngủ gật. Cả cuốn sổ cái cũng ngáy khò khò. Con dấu bạn cần nằm ngay trên bàn.",
@@ -33,17 +33,17 @@ export const WORDS={
   // fight style notes
   "Stands in front and fights any foe within reach.":"Đứng ở tuyến đầu và đánh bất cứ địch nào trong tầm.","[[Kite]]s from the back column.":"[[Kite]] từ cột sau.","Stays at the back and [[Kite]]s.":"Đứng ở phía sau và luôn [[Kite]].","Steps up to the middle of the field to fight.":"Tiến lên giữa sân để đánh.","Sings from the back and moves closer when nobody is in range.":"Đứng phía sau hát, và tiến lại gần khi chưa ai ở trong tầm.","Steps up to be rude to foes from a distance.":"Tiến lên để buông lời khiếm nhã với địch từ xa.","Stands still while a foe is in range, and moves when he can use Mimic.":"Đứng yên khi có địch trong tầm, chỉ di chuyển để dùng chiêu Nhại.","Goes around and [[Flank]]s to hit from behind.":"Đi vòng để [[Flank]] từ sau lưng.","[[Rush]]es the nearest foe.":"[[Rush]] kẻ địch gần nhất.","[[Kite]]s from as far away as possible.":"Luôn [[Kite]] ở mức xa nhất có thể.","Steps up closer to fight.":"Tiến lại gần hơn để đánh.","Walks forward.":"Đi thẳng tới.","Keep out of reach.":"Luôn đứng ngoài tầm với của địch.","Keeps out of the foes’ reach.":"Luôn đứng ngoài tầm với của địch.","Engage the closest enemy.":"Giao chiến kẻ gần nhất.","Close into range and finish wounded targets.":"Vào tầm và kết liễu kẻ bị thương.","Rush wounded enemies first.":"Lao vào kẻ bị thương trước.",
   // targeting
-  nearest:"gần nhất",sameRow:"cùng hàng",frontMost:"trước nhất",backMost:"sau nhất",lowestHp:"ít máu nhất",lowestHpPct:"tỉ lệ máu thấp nhất",marked:"bị đánh dấu",unmarked:"chưa bị đánh dấu",highestPower:"mạnh nhất",acting:"sắp ra đòn",lastAttacker:"kẻ vừa đánh mình",isolated:"đứng một mình",healthiest:"còn nhiều máu nhất",richest:"nhiều điểm tuyệt chiêu nhất",afflicted:"dính nhiều hiệu ứng xấu nhất",clustered:"đứng tụm với đồng bọn",byLeader:"gần đội trưởng nhất",
-  "most HP":"còn nhiều máu nhất","fullest gauge":"nhiều điểm tuyệt chiêu nhất","most harmful effects":"dính nhiều hiệu ứng xấu nhất","in a group":"đứng tụm với đồng bọn","nearest the leader":"gần đội trưởng nhất",
+  nearest:"gần nhất",sameRow:"cùng hàng",frontMost:"trước nhất",backMost:"sau nhất",lowestHp:"ít máu nhất",lowestHpPct:"tỉ lệ máu thấp nhất",marked:"bị đánh dấu",unmarked:"chưa bị đánh dấu",highestPower:"mạnh nhất",acting:"sắp ra đòn",lastAttacker:"kẻ vừa đánh mình",isolated:"đứng một mình",healthiest:"còn nhiều máu nhất",richest:"nhiều điểm tuyệt chiêu nhất",afflicted:"dính nhiều hiệu ứng xấu nhất",clustered:"đứng tụm với đồng bọn",byFront:"gần người đứng trước nhất",
+  "most HP":"còn nhiều máu nhất","fullest gauge":"nhiều điểm tuyệt chiêu nhất","most harmful effects":"dính nhiều hiệu ứng xấu nhất","in a group":"đứng tụm với đồng bọn","nearest your front-most hero":"gần người đứng trước nhất",
   "Walks up until a foe is in range, then stands and fights.":"Tiến lên tới khi địch vào tầm rồi đứng lại đánh.","Goes straight for its chosen target.":"Lao thẳng tới mục tiêu đã chọn.","Strikes, then steps back out of reach.":"Đánh xong lùi lại một bước cho khỏi bị đánh trả.","Looks for a tile behind its target.":"Tìm đường vòng ra sau lưng mục tiêu.",
   "same row":"cùng hàng","front-most":"trước nhất","back-most":"sau nhất","lowest HP":"ít máu nhất","lowest share of HP":"tỉ lệ máu thấp nhất","strongest":"mạnh nhất","acting soonest":"sắp ra đòn","last attacker":"kẻ vừa đánh mình",
   // keyword names and groups
-  Aura:"Hào quang",Global:"Toàn sân",Hurry:"Giục giã",Guard:"Đỡ đòn",Pierce:"Đâm xuyên",Lob:"Bắn cầu vồng",Charge:"Phi thẳng",Frenzy:"Say máu",Spellcraft:"Giỏi phép",Backstab:"Đâm lén",Flustered:"Bối rối","Retreat Gate":"Cổng xanh",Watch:"Buổi","Night sight":"Nhìn trong đêm",Prep:"Chuẩn bị trước",
+  Aura:"Hào quang",Global:"Toàn sân",Hurry:"Giục giã",Guard:"Đỡ đòn",Pierce:"Đâm xuyên",Lob:"Bắn cầu vồng",Charge:"Phi thẳng",Frenzy:"Say máu",Spellcraft:"Giỏi phép",Backstab:"Đâm lén",Flustered:"Bối rối",Watch:"Buổi","Night sight":"Nhìn trong đêm",
   Status:"Trạng thái",Range:"Tầm đánh",Battle:"Trong trận",Class:"Riêng từng nghề",Term:"Luật chơi",
   // pops
   "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Sent back":"Hất trả","Not heard":"Không ai nghe","Legend":"Huyền thoại","Shield wall":"Tường khiên","Quick feet":"Nhanh chân",Payback:"Báo thù","Quick healers":"Mau lành",Prickly:"Gai góc","Well drilled":"Thuộc bài","Side by side":"Kề vai","Passed on":"Tiếp sức",
   Miss:"Trượt",Immune:"Miễn nhiễm","Warded!":"Khiên đỡ!",Pushed:"Bị đẩy",Stunned:"Choáng",Stun:"Choáng",Slow:"Chậm",Silence:"Câm lặng",Root:"Trói",Taunt:"Khiêu khích",Dazzle:"Chói mắt",Mark:"Đánh dấu",Weaken:"Suy yếu",Haste:"Tăng tốc",Ward:"Khiên",Empower:"Cường hóa",Soothe:"Xoa dịu",Tenacity:"Kiên cường",
-  Touch:"Kề bên",Pole:"Đâm thẳng",Line:"Bắn thẳng",Arc:"Vòng cung",Burst:"Nổ",Sweep:"Quét",Kite:"Giữ khoảng cách",Rush:"Lao vào",Flank:"Đánh úp",Cooldown:"Hồi chiêu",Gauge:"Thanh tuyệt chiêu",Ultimate:"Tuyệt chiêu",Scuffle:"Xô xát",Exposed:"Hở sườn",Standoff:"Hòa",Humiliated:"Muối mặt",Fallen:"Gục",Deceased:"Qua đời",Wary:"Dè chừng",
+  Touch:"Kề bên",Pole:"Đâm thẳng",Line:"Bắn thẳng",Arc:"Vòng cung",Burst:"Nổ",Sweep:"Quét",Kite:"Giữ khoảng cách",Rush:"Lao vào",Flank:"Đánh úp",Cooldown:"Hồi chiêu",Gauge:"Thanh tuyệt chiêu",Ultimate:"Tuyệt chiêu",Scuffle:"Xô xát",Exposed:"Hở sườn",Standoff:"Hòa",Fallen:"Gục",
   Move:"Di chuyển",Wait:"Chờ"
 };
 const S={Stunned:"[[Stun]]",Slowed:"[[Slow]]",Silenced:"[[Silence]]",Rooted:"[[Root]]",Taunting:"[[Taunt]]",Dazzled:"[[Dazzle]]",Marked:"[[Mark]]",Weakened:"[[Weaken]]",Hasted:"[[Haste]]",Warded:"[[Ward]]",Empowered:"[[Empower]]",Soothed:"[[Soothe]]"};
@@ -99,8 +99,8 @@ const LOG=[
   [/^Nobody hears (.+)'s (.+)\.$/,(a,b)=>`Không ai nghe thấy ${b} của ${a}.`],
   [/^Trait · (.+)\.$/,a=>`Đặc tính của địch · ${WORDS[a]??a}.`],
   [/^Relic · (.+)\.$/,a=>`Cổ vật · ${WORDS[a]??a}.`],
-  [/^The party falls\.$/,()=>"Cả đội gục ngã."],[/^The party is Humiliated.*$/,()=>"Cả đội muối mặt. Không ai chết, chỉ xấu hổ thôi."],
-  [/^Time runs out.*$/,()=>"Hết giờ. Hai bên bất phân thắng bại."],[/^The Main has fallen.*$/,()=>"Đội trưởng gục ngã. Hành trình kết thúc."]
+  [/^The party falls\.$/,()=>"Cả đội gục ngã."],
+  [/^Time runs out.*$/,()=>"Hết giờ. Hai bên bất phân thắng bại."]
 ];
 export function translateLog(line) {
   for(const [re,fn] of LOG) { const m=line.match(re); if(m) return fn(...m.slice(1)); }

@@ -1,6 +1,6 @@
 # Mudwick Muster
 
-A funny-fantasy party battler for the browser. Pick a leader, gather two friends, and find out why the town newspaper prints disasters the day before they happen. English and Vietnamese.
+A funny-fantasy hero collector for the browser. Send out any three heroes, clear areas stage by stage, choose who joins next, and find out why the town newspaper prints disasters the day before they happen. English and Vietnamese.
 
 Play at [mm.hgnlab.org](https://mm.hgnlab.org/). To run it locally with Node 24 or newer:
 

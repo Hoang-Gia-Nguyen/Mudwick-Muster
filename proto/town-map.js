@@ -15,26 +15,25 @@ const landmarks = {
   brawl:[78,86,"979 751 990 652 1084 605 1184 582 1281 604 1373 666 1391 768 1349 851 1226 914 1114 875 1035 823"]
 };
 export const placeNames={
-  inn:["Inn","Nhà trọ"],guild:["Guild quests","Nhiệm vụ hội"],marsh:["Moat Marsh","Đầm lầy"],
+  inn:["Inn","Nhà trọ"],guild:["Guild quests","Nhiệm vụ hội"],marsh:["Town gate","Cổng thành"],
   tavern:["Tavern","Quán rượu"],customs:["Customs","Hải quan"],ferry:["Ferry","Bến phà"],brawl:["Arena","Đấu trường"],
   library:["Old Library","Thư viện cũ"],square:["Square","Quảng trường"],newsroom:["Newsroom","Tòa soạn"]
 };
 function purposes(j,tr) {
-  const ferry=j.cands.some(c=>c.at==="ferry");
   return {
-    inn:[tr("Full heal","Hồi đầy máu"),tr("Sleep until dawn to heal everyone and reopen town events.","Ngủ đến sáng để hồi máu cả đội và mở lại sự kiện.")],
-    guild:[tr("Unlock heroes","Mở nhân vật"),tr("Finish a hero’s story to recruit them. Each choice costs one watch.","Hoàn thành câu chuyện để tuyển nhân vật. Mỗi lựa chọn tốn một buổi.")],
-    marsh:[tr("Boss & relics","Trùm và cổ vật"),tr("This road leads out of town, to bosses and relics. New regions open as the main story moves on. If your leader falls, the journey ends.","Đường này dẫn ra khỏi trấn, tới chỗ có trùm và cổ vật. Vùng mới mở dần theo cốt truyện chính. Nếu đội trưởng gục ngã thì hành trình kết thúc.")],
-    tavern:[tr("Hire & swap","Tuyển và đổi"),tr("Hire companions for free or swap them with your reserves.","Tuyển đồng đội miễn phí hoặc đổi với người dự bị.")],
-    customs:[tr("Get permit","Lấy giấy phép"),tr("Get a permit for the iron door in the marsh. It costs one watch.","Lấy giấy phép để mở cửa sắt trong đầm lầy. Việc này tốn một buổi.")],
-    ferry:ferry?[tr("New ally","Tuyển thêm"),tr("Meet another recruit on the pier. Travel is free.","Có một đồng đội mới đang chờ ở bến phà. Tới đó không tốn gì.")]:[tr("Swap allies","Đổi đội hình"),tr("Switch companions at the dock for free.","Đổi đồng đội miễn phí ở bến phà.")],
+    inn:[tr("Sleep","Ngủ"),tr("Sleep until dawn to reopen the town’s events.","Ngủ tới sáng để mở lại các sự kiện trong thị trấn.")],
+    guild:[tr("Recruit heroes","Chiêu mộ tướng"),tr("Finish a hero’s quest to recruit them. Each choice costs one watch.","Làm xong nhiệm vụ của một tướng để mời họ theo mình. Mỗi lựa chọn tốn một buổi.")],
+    marsh:[tr("Stages","Chọn màn"),tr("This road leads out of town, to the areas and their stages.","Đường này dẫn ra khỏi trấn, tới các khu vực và màn chơi.")],
+    tavern:[tr("Your heroes","Các tướng"),tr("Your heroes sit here between stages. Change the team or hear their stories.","Các tướng ngồi đây khi không đi đánh. Bạn đổi đội hình hoặc nghe chuyện của họ.")],
+    customs:[tr("Get permit","Lấy giấy phép"),tr("Get a permit for the iron doors out in the stages. It costs one watch.","Lấy giấy phép để mở các cửa sắt trong màn chơi. Việc này tốn một buổi.")],
+    ferry:[tr("The pier","Cầu tàu"),tr("Travellers wait here. Some of them have a story for you.","Khách đi đường đợi thuyền ở đây. Vài người có chuyện muốn kể với bạn.")],
     library:[tr("Lore & rest","Tra cứu"),tr("Ada looks after old maps and books that bite. There is a new scene each day. A visit costs one watch.","Ada trông coi bản đồ cũ và những cuốn sách biết cắn. Mỗi ngày có một chuyện mới. Vào đây tốn một buổi.")],
     square:[tr("Town talk","Chuyện phố"),tr("People come here for speeches, wishes and second-hand luck. There is a new scene each day. A visit costs one watch.","Người ta tới đây diễn thuyết, xin điều ước và mua vận may cũ. Mỗi ngày có một chuyện mới. Vào đây tốn một buổi.")],
     newsroom:[tr("Tomorrow’s news","Tin ngày mai"),tr("This is where bad news is written before it happens. There is a new scene each day. A visit costs one watch.","Đây là nơi viết tin xấu trước khi nó xảy ra. Mỗi ngày có một chuyện mới. Vào đây tốn một buổi.")],
-    brawl:[tr("Train · XP","Luyện lấy XP"),tr("Earn XP in a practice fight where nobody dies. It costs one watch.","Đấu tập ở đây để lấy XP, không ai tử trận. Mỗi trận tốn một buổi.")]
+    brawl:[tr("Train · XP","Luyện lấy XP"),tr("Earn a little XP in a practice fight. Losing costs nothing. It takes one watch.","Đấu tập ở đây để lấy thêm XP, thua cũng không mất gì. Mỗi trận tốn một buổi.")]
   };
 }
-export function townMap(j,sel,tr,lead,saga,sore=[]) {
+export function townMap(j,sel,tr,lead,saga) {
   const actions=purposes(j,tr);
   const markers=Object.entries(landmarks).map(([id,[x,y,points]])=>{
     const here=id===j.node, active=id===sel, visited=j.done[id];
@@ -44,7 +43,7 @@ export function townMap(j,sel,tr,lead,saga,sore=[]) {
       aria-label="${label} · ${purpose}" aria-describedby="tip-${id}" ${here?'aria-current="location"':""} ${id!=="guild"?`aria-pressed="${active}" aria-controls="place"`:""}
       style="--x:${x}%;--y:${y}%;--mx:${x}cqw;--my:${y*2/3}cqw">
       <svg viewBox="0 0 1536 1024" class="outline" aria-hidden="true"><polygon points="${points}"/></svg>
-      <span class="pin">${saga===id?'<i class="lead-star story">★</i>':j.personal?.stage===0 && chronicles[j.main].place===id?'<i class="lead-star">✦</i>':lead===id?'<i class="lead-star">◆</i>':sore.includes(id)?'<i class="lead-star">♡</i>':""}${icon(id)}<span>${label}<small>${purpose}</small></span></span>
+      <span class="pin">${saga===id?'<i class="lead-star story">★</i>':j.personal?.stage===0 && chronicles[j.follow].place===id?'<i class="lead-star">✦</i>':lead===id?'<i class="lead-star">◆</i>':""}${icon(id)}<span>${label}<small>${purpose}</small></span></span>
       <span class="landmark-tip" id="tip-${id}" role="tooltip">${hint}</span>
     </button>`;
   }).join("");

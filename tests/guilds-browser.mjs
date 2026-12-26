@@ -21,9 +21,8 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
       (!document.querySelector("dialog").open || document.querySelector("dialog").scrollWidth<=document.querySelector("dialog").clientWidth)));
   };
-  await click("newjourney");
-  await click("inspect");await click("main");
-  await click("hire");await click("hire");await click("board");
+  await click("continue"); await click("town"); await click("board");
+  const p_field=()=>page.locator(`dialog[open] [data-act="field"]`).first().click();
   const groups=await page.locator(".guilds [data-group]").count();
   let total=0;
   for(let g=0;g<groups;g++){
@@ -37,7 +36,7 @@ try {
       if(!total) await shot("first");
       await go();await click("decide");
       if(!total){
-        await page.reload();
+        await page.reload(); await click("town");
         await page.setViewportSize({width:375,height:800});
         await click("board");await shot("phone");
         await click("story",`[data-k="${id}"]`);await shot("second");
@@ -46,7 +45,7 @@ try {
       if(!total) { assert(await page.locator(".deed-go .primary").count()); }
       // The deed itself is covered by the unit and quest-line browser checks.
       await page.evaluate(k=>{const s=JSON.parse(localStorage.dm2);s.petitions[k].deed=true;localStorage.dm2=JSON.stringify(s)},id);
-      await page.reload();
+      await page.reload(); await click("town");
       await click("board");await click("board",`[data-group="${g}"]`);await click("story",`[data-k="${id}"]`);await go();
       assert.equal(await page.locator("#dlg h2").innerText(),STORIES[id].events[1].title);
       await click("decide",'[data-i="1"]');
@@ -54,9 +53,9 @@ try {
       total++;
       assert(await page.locator(".welcome-art img").evaluate(i=>i.decode().then(()=>i.naturalWidth>0)),id);
       if(total===1){
-        await shot("complete");await click("join");
-        assert((await state()).J.party.includes(id));
-        await click("sel",'[data-id="brawl"]');await click("go");
+        await shot("complete");await p_field();
+        { const j=(await state()).J; assert([j.main,...j.party].includes(id)); }
+        await click("town"); await click("sel",'[data-id="brawl"]');await click("go");
         await page.setViewportSize({width:1280,height:850});
         await page.waitForFunction(()=>document.querySelector("#stage img.recruit")?.naturalWidth);
         await shot("combat");await click("fight");await click("stopb");await click("afterbattle");
@@ -64,7 +63,7 @@ try {
       }else await page.locator("dialog [data-act=board]").click();
     }
   }
-  await page.reload();
+  await page.reload(); await click("town");
   assert.equal(Object.keys((await state()).endings).length,total);
   assert.equal(total,Object.keys(STORIES).length);
   assert.deepEqual(errors,[]);

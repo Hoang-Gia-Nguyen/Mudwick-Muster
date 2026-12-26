@@ -1,17 +1,12 @@
 // In a real battle a foe's skill plays its own picture (foefx.js), not the heroes' effects; with less motion it draws nothing.
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
-const url=process.env.GAME_URL||"http://localhost:5180/", shots=process.env.SHOTS;
+import { open, shots, stage, strong, team } from "./play.mjs";
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 try {
   for(const [width,reducedMotion] of [[375,"no-preference"],[1280,"no-preference"],[1280,"reduce"]]) {
-    const p=await (await browser.newContext({viewport:{width,height:844},reducedMotion})).newPage(), errors=[];
-    p.on("pageerror",e=>errors.push(e.message)); p.setDefaultTimeout(8000);
-    const click=(act,extra="")=>p.locator(`[data-act="${act}"]${extra}`).first().click();
-    await p.goto(url); await p.selectOption("#lang","vi");
-    for(const a of ["newjourney","inspect","main","hire","hire"]) await click(a);
-    await p.evaluate(()=>{ const s=JSON.parse(localStorage.dm2); s.cup=2; s.seed=s.J.seed=7; [s.J.main,...s.J.party]=["hilda","chester","bardolph"]; for(const k of [s.J.main,...s.J.party]){s.J.hp[k]=1;s.J.xp[k]=300;} localStorage.dm2=JSON.stringify(s); });
-    await p.reload(); await click("sel",'[data-id="brawl"]'); await click("cup"); await p.locator(".foeplan summary").click();
+    const {p,click,done}=await open(browser,{width,quiet:reducedMotion==="reduce",change:s=>{ s.cup=2; s.seed=s.J.seed=7; team(s,["hilda","chester","bardolph"]); strong(s,300); }});
+    await click("town"); await click("sel",'[data-id="brawl"]'); await click("cup"); await p.locator(".foeplan summary").click();
     const names=(await p.locator(".foeplan p b").allInnerTexts()).map(x=>x.split(" · ")[1].trim());
     await p.evaluate(names=>{ // the heroes' effects glow with radial gradients, the foes' pictures never do
       window.seen={drawn:0,glows:0,skills:0,frames:0}; let was=false;
@@ -27,7 +22,7 @@ try {
     assert.equal(over,"seen","the battle ended before two foe skills were seen");
     const seen=await p.evaluate(()=>window.seen);
     assert.equal(seen.glows,0); if(reducedMotion==="reduce") assert.equal(seen.drawn,0); else assert.ok(seen.drawn>12);
-    assert.deepEqual(errors,[]); await p.close();
+    await done();
   }
   console.log("Foe skills play their own pictures; none with less motion OK");
 } finally { await browser.close(); }

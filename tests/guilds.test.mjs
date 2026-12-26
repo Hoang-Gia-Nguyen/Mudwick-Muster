@@ -6,14 +6,13 @@ import {CHARACTERS, STORIES, STARTERS, UNLOCK_HINT} from "../proto/data.js";
 import {scene, decide} from "../proto/engine/stories.js";
 import {accept, notify, stage, line} from "../proto/engine/petition.js";
 import {rewards} from "../proto/content/rewards.js";
-import {recruit, draw} from "../proto/engine/party.js";
+import {field} from "../proto/engine/collection.js";
 import {load, save} from "../proto/engine/save.js";
 import {simulate, buildSetup} from "../proto/sim.js";
 
 function town() {
-  return {seed:31415,unlocked:[...STARTERS],history:[],wary:[],journeys:0,
-    J:{seed:71,main:"reginald",loc:"town",node:"tavern",party:["chester","hilda"],
-      items:[],bench:[],deceased:[],hp:{},xp:{},watch:0,cands:[]}};
+  const s=load({getItem:()=>JSON.stringify({seed:31415,unlocked:[...STARTERS],history:[]})});
+  Object.assign(s.J,{seed:71,main:"reginald",party:["chester","hilda"],node:"tavern"}); return s;
 }
 
 // Walk to the meeting place of the tracked quest line, doing the deed first if it is due.
@@ -24,16 +23,16 @@ function arrive(state,id) {
 }
 const play=(state,id,step,i)=>{arrive(state,id);return decide(state,id,step,i)};
 
-test("Unversioned dm2 saves keep an ongoing formation, history, settings and roster",()=>{
-  const old=town();
-  old.J.encounter={kind:"town",party:[{key:"chester",styleIndex:1}]};
+test("Unversioned dm2 saves keep the team, relics, history, settings and roster",()=>{
+  const old={seed:31415,unlocked:[...STARTERS],history:[],wary:["hilda"],journeys:2,J:{seed:71,main:"chester",loc:"town",node:"tavern",party:["hilda"],relics:["fang","pen","bell","pie"],items:[],bench:[],deceased:["reginald"],hp:{},xp:{chester:100},watch:3,cands:[]}};
   old.history.push({main:"wick",win:true});
   old.unlocked.push("wick");
   old.settings={lang:"vi",speed:2};
   let raw=JSON.stringify(old);
   const storage={getItem:()=>raw,setItem:(k,v)=>{assert.equal(k,"dm2");raw=v}};
   const s=load(storage);
-  assert.deepEqual(s.J,{...old.J,stories:{},curve:2});
+  assert.equal(s.J.main,"chester"); assert.equal(s.J.party[0],"hilda"); assert.equal(s.J.party.length,2); assert.equal(s.J.follow,"chester"); assert.equal(s.J.watch,3);
+  assert.deepEqual(s.relics,old.J.relics); assert.equal(s.J.relics.length,3); assert.ok(!s.wary);
   assert.deepEqual(s.unlocked,old.unlocked);
   assert.deepEqual(s.history,old.history);
   assert.equal(s.settings.lang,"vi");
@@ -85,18 +84,13 @@ test("Every choice path survives a reload, pays once and allows one safe swap",(
       assert.equal(state.J.watch,2);
       assert.deepEqual(state.endings[id],[i,k]);
       assert.equal(state.unlocked.at(-1),id);
-      assert.equal(recruit(state.J,id),false);
-      assert.equal(recruit(state.J,id,"chester"),true);
-      assert.equal(recruit(state.J,id,"hilda"),false);
-      assert.deepEqual(state.J.party,[id,"hilda"]);
-      assert.ok(state.J.bench.includes("chester"));
-      state.unlocked=["hilda","chester",id];
-      assert.ok(draw(state).includes(id));
+      assert.ok(!field(state,"nobody",0)); assert.ok(field(state,id,1));
+      assert.deepEqual(state.J.party,[id,"hilda"]); assert.ok(field(state,id,0)); assert.deepEqual([state.J.main,...state.J.party],[id,"reginald","hilda"]);
     }
   }
 });
 
-test("Each recruit can lead a deterministic battle in either style",()=>{
+test("Each recruit fights a repeatable battle in either style",()=>{
   for(const key of Object.keys(STORIES)) for (const styleIndex of [0,1]) {
     const setup=buildSetup([{key,styleIndex,isMain:true}],["clerk","piglet"]);
     const opts={seed:77,lethal:true,night:!!styleIndex};
@@ -131,12 +125,12 @@ test("Quest prizes match previews and survive interrupted progress",()=>{
   const s=town();
   const supply=scene(s,"nell").options[0];
   assert.equal(play(s,"nell",0,0).reward,supply.reward);
-  assert.equal(s.J.hp.hilda,.9);
+  assert.deepEqual(s.J.hp,{});
   assert.equal(s.J.xp.hilda,20);
   play(s,"nell",1,0);
   assert.equal(s.J.charge,25);
   play(s,"brine",0,0);
-  assert.equal(s.J.sight,1);
+  assert.equal(s.J.prep,25);
   play(s,"brine",1,0);
   assert.deepEqual(s.J.items,["permit"]);
   assert.equal(scene(s,"pincers").options[1].reward,rewards.drill.label);
@@ -144,30 +138,26 @@ test("Quest prizes match previews and survive interrupted progress",()=>{
   assert.equal(s.J.xp.hilda,30);
 });
 
-test("Quest lines need their own deed, survive a new journey and keep old half-finished stories", () => {
+test("Quest lines need their own deed, are kept with the save, as are old half-finished stories", () => {
   let s=town();
   assert.equal(accept(s,"nell"),true);
   assert.equal(notify(s,line("nell").goals[0]),null);
   play(s,"nell",0,0);
   assert.equal(notify(s,"customs"),null);
-  assert.equal(notify(s,"chest"),"nell");
-  assert.equal(notify(s,"chest"),null);
-  s.J={...town().J};
+  assert.equal(notify(s,"boss"),"nell");
+  assert.equal(notify(s,"boss"),null);
   assert.equal(stage(s,"nell"),2);
   assert.equal(play(s,"nell",1,0).complete,true);
   assert.equal(accept(s,"nell"),true);
   assert.equal(stage(s,"nell"),0);
   assert.ok(s.unlocked.includes("nell"));
-  const old=town(); old.J.stories={nell:[1]};
+  const old={seed:3,unlocked:[...STARTERS],history:[],J:{main:"reginald",party:[],xp:{},stories:{nell:[1]}}};
   s=load({getItem:()=>JSON.stringify(old)});
   assert.equal(stage(s,"nell"),1);
 });
 
-test("A newcomer joins at most two levels below the leader and never loses levels",()=>{
-  const j={main:"hilda",loc:"town",node:"tavern",party:["chester"],bench:["nell","wick"],cands:[],deceased:[],xp:{hilda:LEVELS[6],chester:0,wick:LEVELS[8]}};
-  assert.equal(recruit(j,"nell"),true); assert.equal(levelAt(j.xp.nell),5); assert.equal(j.xp.chester,0);
-  assert.equal(recruit(j,"wick","chester"),true); assert.equal(j.xp.wick,LEVELS[8]);
-  assert.equal(recruit(j,"chester","nell"),true); assert.equal(levelAt(j.xp.chester),5);
-  const fresh={main:"hilda",loc:"town",node:"tavern",party:[],bench:["nell"],cands:[],deceased:[],xp:{}};
-  recruit(fresh,"nell"); assert.equal(levelAt(fresh.xp.nell),1);
+test("A newcomer joins at most two levels below the best hero and never loses levels",()=>{
+  const s=town(); s.J.xp={reginald:LEVELS[6],hilda:0,nell:0}; s.unlocked.push("nell","wick");
+  assert.ok(field(s,"nell",1)); assert.equal(levelAt(s.J.xp.nell),5); assert.equal(s.J.xp.hilda,0);
+  s.J.xp.wick=LEVELS[8]; assert.ok(field(s,"wick",2)); assert.equal(s.J.xp.wick,LEVELS[8]);
 });

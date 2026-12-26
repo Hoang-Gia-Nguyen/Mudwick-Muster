@@ -1,13 +1,12 @@
 import { CHARACTERS, EVENTS, TOWN, ITEMS } from "../data.js";
-import { testers, attempt, knock, LESSON } from "./checks.js";
+import { teamOf } from "./squad.js";
+import { testers, attempt, LESSON } from "./checks.js";
 
-function party(j) {
-  return [j.main, ...j.party];
-}
+const party=teamOf;
 
 export function previewTownEvent(j, id) {
   const place=TOWN[id], event=EVENTS[place?.event];
-  if (!event || j.loc!=="town" || j.over || j.done[id]) return null;
+  if (!event || j.delve || j.done[id]) return null;
   const night=j.watch%2===1;
   return {
     title:event.title,
@@ -39,11 +38,9 @@ export function settleTownEvent(j,id,index,roll,who) {
   }
   if(out.flag) j.flags[out.flag]=true;
   for(const k of party(j)) {
-    if(out.dignity && !failed) j.hp[k]=Math.min(1,Math.max(.15,(j.hp[k]??1)+out.dignity/100));
     if(out.xp) j.xp[k]=(j.xp[k]??0)+out.xp;
   }
   if(failed) {
-    if(out.dignity) knock(j,check.who,out.dignity/100);
     j.xp[check.who]=(j.xp[check.who]??0)+LESSON;
   }
   j.done[id]=true;

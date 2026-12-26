@@ -3,6 +3,8 @@
 import { CHARACTERS, FOES, RELICS } from "../data.js";
 import { REGIONS } from "./regions.js";
 import { load } from "./save.js";
+import { ORDER, cleared } from "./areas.js";
+import { teamOf, topLevel } from "./squad.js";
 
 export const KEPT="dm2-before", TRIAL="dm2-trial";
 const LIMIT=2_000_000;
@@ -50,24 +52,19 @@ export async function unpack(text) {
   let state;
   try { const plain=JSON.stringify(clean(JSON.parse(json))); state=load({getItem:()=>plain}); }
   catch { throw Error("newer"); }
-  const j=state.J, list=x=>Array.isArray(x) ? x : [];
-  if(!known(CHARACTERS,[...state.unlocked,...list(state.wary)]) || !known(FOES,Object.keys(state.beasts))) throw Error("newer");
-  if(!numbers(state.beasts) || !Number.isFinite(state.cup)) throw Error("damaged");
-  if(j) {
-    const people=[j.main,...list(j.party),...list(j.bench),...list(j.offers),...list(j.cands).map(c=>c?.key)].filter(Boolean);
-    const foes=[j.delve,j.retreat].flatMap(d=>[...list(d?.F?.monsters).map(m=>m?.type),...list(d?.map?.nodes).flatMap(n=>list(n?.foes))]).concat(list(j.encounter?.foes));
-    const e=j.encounter; if(e && ![e.lvl,e.cup??0,e.xp??0,e.foeHp??1].every(Number.isFinite)) throw Error("damaged");
-    const regions=[j.delve,j.retreat].filter(Boolean).map(d=>d.region??"marsh");
-    if(!known(CHARACTERS,people) || !known(FOES,foes) || !known(RELICS,list(j.relics)) || !known(REGIONS,regions)) throw Error("newer");
-    if(!numbers(j.xp) || !numbers(j.hp) || !Number.isFinite(j.seed) || !Number.isFinite(j.watch)) throw Error("damaged");
-  }
+  const j=state.J, list=x=>Array.isArray(x) ? x : [], people=[j.main,...list(j.party),j.follow].filter(Boolean), d=j.delve, e=j.encounter;
+  const foes=[...list(d?.map?.nodes).flatMap(n=>list(n?.foes)),...list(e?.foes)], offered=list(state.offers).flatMap(o=>list(o?.keys));
+  if(!known(CHARACTERS,[...state.unlocked,...people,...offered]) || !known(FOES,[...Object.keys(state.beasts),...foes]) || !known(RELICS,[...state.relics,...list(j.relics)]) || !known(REGIONS,[...Object.keys(state.stages),...(d?[d.region]:[])])) throw Error("newer");
+  if(!numbers(state.beasts) || !Number.isFinite(state.cup) || !Object.values(state.stages).every(row=>Array.isArray(row) && numbers(row))) throw Error("damaged");
+  if(e && ![e.lvl,e.cup??0,e.xp??0,e.foeHp??1].every(Number.isFinite)) throw Error("damaged");
+  if(!numbers(j.xp) || !numbers(j.hp) || !Number.isFinite(j.seed) || !Number.isFinite(j.watch)) throw Error("damaged");
   return state;
 }
 
 // What the player compares before choosing which save to keep.
 export const summary=state=>({
-  heroes:state.unlocked.length, journeys:state.journeys??state.history.length, chapter:Math.min(3,(state.saga?.at??0)+1), told:(state.saga?.at??0)>=3,
-  leader:state.J && !state.J.over ? state.J.main ?? null : null, day:state.J ? 1+Math.floor((state.J.watch??0)/2) : 0,
+  heroes:state.unlocked.length, stages:ORDER.filter(id=>cleared(state,id)).length, chapter:Math.min(3,(state.saga?.at??0)+1), told:(state.saga?.at??0)>=3,
+  team:teamOf(state.J), level:topLevel(state.J),
 });
 
 // Puts another save in place. The one it replaces stays on this device and can be brought back.

@@ -19,6 +19,7 @@
 
 - The simulation owns facts. Authored scenes and UI read only what their characters or public audience may know.
 - A preview cannot spend dice or advance time. A completed run updates the district exactly once. Death is permanent. Survival and victory are independent.
+- In Mudwick Muster v2 (`proto/`) the player replaced two of these on 27 December 2026: there is no leader, and a fallen hero is back after the stage. See `proto/README.md`.
 - Keep saves local and portable. Avoid dependencies on a live AI service or remote account.
 - Use [the shared ferry dispute](docs/district.md) for the first integration check. Report actual evidence and anything unverified using the [handoff template](docs/handoff.md).
 

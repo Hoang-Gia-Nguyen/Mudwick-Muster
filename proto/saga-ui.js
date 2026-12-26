@@ -12,7 +12,7 @@ import { icon } from "./icons.js";
 import { checkOption, checkRule, checkSum } from "./checks-ui.js";
 import { fallsLog } from "./falls-ui.js";
 import { bondLog } from "./bonds-ui.js";
-import { arenaLevel } from "./engine/cup.js";
+import { stageLevel, stageNo } from "./engine/areas.js";
 
 export const personFor=(state,who)=>who==="me" || who===state.J?.main && !STANDINS[who] ? state.J.main : who===state.J?.main ? STANDINS[who] : who;
 const nameOf=(id,tr)=>CHARACTERS[id]?.name ?? tr(FOES[id].name,WORDS[FOES[id].name]??FOES[id].name);
@@ -22,24 +22,23 @@ const roman=["I","II","III"];
 // The one thing the main story wants next.
 export function sagaGoal(state,tr) {
   const s=saga(state), c=chapter(state), m=meeting(state);
-  if(!c) return tr("The front page is yours. Finish leader stories and meet the rest of the town.","Trang nhất đã là của bạn. Hãy kể nốt chuyện các đội trưởng và làm quen cả trấn.");
+  if(!c) return tr("The front page is yours. Hear your heroes’ own stories and meet the rest of the town.","Trang nhất đã là của bạn. Giờ bạn nghe nốt chuyện riêng của các tướng và làm quen cả trấn nhé.");
   if(s.step===3) return tr("Decide what happens next","Quyết định chuyện tiếp theo");
   if(m) {
     const where=tr(...placeNames[m.place]);
     return m.goal ? `${tr(...m.goal)} · ${where}` : tr(`Talk to ${nameOf(personFor(state,m.who),tr)} · ${where}`,`Gặp ${nameOf(personFor(state,m.who),tr)} · ${where}`);
   }
   if(s.step===1) return `${tr(...c.errand.goal)} · ${Math.min(witnesses(state).length,c.errand.witnesses)}/${c.errand.witnesses}`;
-  return `${tr(...c.goal)} · ${tr(...REGIONS[c.region].name)}`;
+  return `${tr(...c.goal)} · ${stageNo(c.region)} ${tr(...REGIONS[c.region].name)}`;
 }
 export function sagaBanner(state,tr,{focus=false,level=1,after=""}={}) {
   const s=saga(state), c=chapter(state);
-  const steps=[tr("Talk","Hỏi chuyện"),tr("Prepare","Chuẩn bị"),tr("Expedition","Lên đường"),tr("Decide","Quyết định")];
-  const weak=c && s.step===2 && !state.J.delve && level<REGIONS[c.region].advice;
+  const steps=[tr("Talk","Hỏi chuyện"),tr("Prepare","Chuẩn bị"),tr("Stage","Vượt màn"),tr("Decide","Quyết định")];
+  const weak=c && s.step===2 && !state.J.delve && level<stageLevel(c.region);
   return `<button class="storyline saga ${focus?"focus":""}" data-act="saga">
     <span class="seal">★</span><span><small>${tr("Main story","Cốt truyện chính")} · ${c?tr(`Chapter ${roman[s.at]} of III`,`Chương ${roman[s.at]}/III`):tr("Epilogue","Hậu truyện")}</small>
     <b>${c?tr(...c.title):tr("A town with its own front page","Thị trấn tự viết trang nhất")}</b></span>
-    <span>${focus?`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `:""}${!c && after || sagaGoal(state,tr)} ›${weak?`<small class="hint">${level<arenaLevel(state) ? tr(`Suggested level ${REGIONS[c.region].advice}. The Arena is safe training up to level ${arenaLevel(state)}.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Có thể luyện an toàn ở Đấu trường tới cấp ${arenaLevel(state)}.`)
-      : tr(`Suggested level ${REGIONS[c.region].advice}. Easier regions will get you there.`,`Nên đạt cấp ${REGIONS[c.region].advice}. Hãy lên cấp ở vùng dễ hơn trước.`)}</small>`:""}</span>
+    <span>${focus?`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `:""}${!c && after || sagaGoal(state,tr)} ›${weak?`<small class="hint">${tr(`Suggested level ${stageLevel(c.region)}. The stages before it will get you there.`,`Nên đạt cấp ${stageLevel(c.region)}. Cứ qua dần các màn trước đó là đủ cấp.`)}</small>`:""}</span>
     ${c?`<span class="steps">${steps.map((x,i)=>`<i class="${i<s.step?"done":i===s.step?"now":""}">${i<s.step?"✓ ":""}${x}</i>`).join("")}</span>`:""}</button>`;
 }
 export function frontPage(state,tr,lead="") {
@@ -76,13 +75,13 @@ export function sagaResult(state,at,index,tr) {
   const o=SAGA[at].decision.choices[index], next=SAGA[at+1];
   return `<section class="turning"><h2>${tr(...o.label)}</h2><p class="end">${tr(...o.end)}</p>
     <p class="goal">★ ${tr(...o.boon)}</p>${frontPage(state,tr,CHARACTERS[state.J.main].name)}
-    <p>${next?tr(`Next chapter: ${next.title[0]}`,`Chương tiếp theo: ${next.title[1]}`):tr("The main story is finished. The town, its people and every region stay open.","Cốt truyện chính đã khép lại. Thị trấn, mọi người và các vùng đất vẫn mở cửa.")}</p>
+    <p>${next?tr(`Next chapter: ${next.title[0]}`,`Chương tiếp theo: ${next.title[1]}`):tr("The main story is finished. The town and its people are still here.","Cốt truyện chính đã khép lại. Thị trấn và mọi người vẫn ở đây với bạn.")}</p>
     <button class="primary" data-act="closedlg">${tr("Turn the page","Lật trang")}</button></section>`;
 }
 export const gainText=(got,tr)=>got.map(([kind,value])=>({
   hp:()=>`${value>0?"+":"−"}${Math.round(Math.abs(value)*100)}% ${tr("HP","máu")}`,
   xp:()=>`+${value} XP`, charge:()=>tr("your party moves sooner next fight","trận sau phe mình ra tay sớm hơn"),
-  sight:()=>tr("+1 sight","nhìn xa thêm 1 ô"),
+  prep:()=>tr("+25 ultimate gauge for everyone in the next fight","trận sau cả đội có sẵn 25 điểm tuyệt chiêu"),
   knock:()=>`${CHARACTERS[value.who].name} −${Math.round(-value.hp*100)}% ${tr("HP","máu")}`,
   lesson:()=>tr(`${CHARACTERS[value.who].name} learns from it: +${value.xp} XP`,`${CHARACTERS[value.who].name} rút kinh nghiệm: +${value.xp} XP`),
   relic:()=>`${relicArt(value,"64px")} ${tr("Relic","Cổ vật")}: ${tr(RELICS[value].name,WORDS[RELICS[value].name])}`,
@@ -109,5 +108,5 @@ export function scrapbook(state,tr) {
     ${boons(state).map(b=>`<p class="goal">★ ${tr(...b)}</p>`).join("")}
     <h3>${tr("Clippings","Mẩu báo cũ")} ${s.clips}/${CLIPPINGS.length}</h3>
     ${CLIPPINGS.slice(0,s.clips).map(c=>`<blockquote class="clip">${tr(...c)}</blockquote>`).join("")}
-    ${s.clips<CLIPPINGS.length?`<p class="tip">${tr("Find more in strange meetings in town and underground.","Tìm thêm trong những cuộc gặp lạ ở thị trấn và dưới hầm.")}</p>`:""}${bondLog(state,tr)}${fallsLog(state,tr)}`;
+    ${s.clips<CLIPPINGS.length?`<p class="tip">${tr("You find more in meetings in town and on the road.","Bạn sẽ tìm thêm được trong những chuyện ở thị trấn và dọc đường.")}</p>`:""}${bondLog(state,tr)}${fallsLog(state,tr)}`;
 }

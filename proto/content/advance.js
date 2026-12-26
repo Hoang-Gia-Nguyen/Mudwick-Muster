@@ -15,7 +15,7 @@ export const TRIGGERS={
 // [English, Vietnamese, English is plural]
 export const TARGETS={
   self:["this hero","nhân vật này"],team:["all allies","cả đội",1],others:["the other allies","các đồng đội khác",1],
-  weak:["the most hurt ally","đồng minh mất máu nhiều nhất"],leader:["the leader","đội trưởng"],
+  weak:["the most hurt ally","đồng minh mất máu nhiều nhất"],front:["your front-most hero","người đứng trước nhất"],
   slowest:["the ally who acts last","đồng đội đến lượt muộn nhất"],poor:["the ally with the least ultimate gauge","đồng minh có ít điểm tuyệt chiêu nhất"],
   striker:["the strongest ally","đồng minh mạnh nhất"],near:["the nearest foe","địch gần nhất"],far:["the farthest foe","địch xa nhất"],
   fast:["the foe who acts next","địch sắp đến lượt nhất"],slowfoe:["the foe who acts last","địch đến lượt muộn nhất"],
@@ -78,7 +78,7 @@ export const HERO_BRANCHES={
     calling(["Full Dragon","Rồng Toàn Phần"], "third", "flare", "flame", [["line","burn","push"],["self","leap"]], ["I only wore the cardigan as a kindness to you.","Bấy lâu ta mặc áo len là để nương tay với các người."]),
   ],
   wick:[
-    calling(["Employee of the Month","Nhân Viên Của Tháng"], "skill", "flare", "coin", [["leader","boost","empower"],["self","focus"]], ["They finally spelled my name right, even if it was on the wanted poster.","Cuối cùng họ cũng viết đúng tên tôi, dù là trên lệnh truy nã."]),
+    calling(["Employee of the Month","Nhân Viên Của Tháng"], "skill", "flare", "coin", [["front","boost","empower"],["self","focus"]], ["They finally spelled my name right, even if it was on the wanted poster.","Cuối cùng họ cũng viết đúng tên tôi, dù là trên lệnh truy nã."]),
     calling(["Self-Employed","Làm Riêng"], "second", "storm", "stone", [["far","echo"],["near","echo"]], ["I have no boss, no net and a great many pebbles.","Tôi không còn sếp, không còn mắc lưới, và có rất nhiều sỏi."]),
   ],
   nell:[
@@ -107,7 +107,7 @@ export const HERO_BRANCHES={
   ],
   pouch:[
     calling(["Air Mail","Thư Đường Không"], "attack", "storm", "letter", [["slowest","boost"],["self","haste"]]),
-    calling(["Return to Sender","Hoàn Thư"], "third", "orbit", "letter", [["fast","delay"],["leader","rewind"]]),
+    calling(["Return to Sender","Hoàn Thư"], "third", "orbit", "letter", [["fast","delay"],["front","rewind"]]),
   ],
   pincers:[
     calling(["Chain Dancer","Vũ Công Dây Neo"], "attack", "slash", "anchor", [["far","pull"],["near","mark"]]),
@@ -239,14 +239,14 @@ export const HERO_BRANCHES={
   ],
   cliff:[
     calling(["Belay Master","Bậc Thầy Dây Leo"], "second", "slash", "stone", [["weak","swap","boost"],["far","pull"]]),
-    calling(["First Ascent","Chinh Phục Đỉnh Cao"], "open", "flare", "letter", [["team","focus"],["leader","haste"]]),
+    calling(["First Ascent","Chinh Phục Đỉnh Cao"], "open", "flare", "letter", [["team","focus"],["front","haste"]]),
   ],
   roar:[
     calling(["Call of the Pride","Tiếng Gọi Bầy Sư Tử"], "skill", "wave", "claw", [["line","push"],["others","empower"]]),
     calling(["Crown Bearer","Người Truyền Ngôi"], "second", "orbit", "star", [["poor","empower","boost"],["self","taunt"]]),
   ],
   dawn:[
-    calling(["Sunrise Rite","Lễ Bình Minh"], "open", "flare", "shield", [["team","sight","ward"],["leader","focus"]]),
+    calling(["Sunrise Rite","Lễ Bình Minh"], "open", "flare", "shield", [["team","sight","ward"],["front","focus"]]),
     calling(["Twin Eclipse","Nhật Thực Kép"], "third", "orbit", "blade", [["rich","silence","steal"],["poor","focus","empower"]]),
   ],
   grin:[

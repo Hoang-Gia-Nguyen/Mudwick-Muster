@@ -17,16 +17,11 @@ try {
       if(process.env.SHOTS) await p.screenshot({path:`${process.env.SHOTS}/ui-${name}-${width}.png`});
     };
     await capture("menu");
+    assert(await p.evaluate(()=>performance.getEntriesByType("resource").some(r=>/\/town[^/]*\.webp/.test(r.name))),"town art preloaded");
     await click("settings");await capture("settings");await click("closedlg");
     await click("guide");await capture("guide");await click("closedlg");
     await click("book");await capture("roster");await click("closedlg");
-    await click("newjourney");await capture("pick");
-    // The town map is already on its way before the player gets there.
-    assert(await p.evaluate(()=>performance.getEntriesByType("resource").some(r=>/\/town[^/]*\.webp/.test(r.name))),"town art preloaded");
-    await click("inspect");await click("main");
-    await capture("town");
-    // Measured for all 56 leaders in both languages: 343 px for most, 361 px for the three with the longest next step.
-    if(width===375) assert(await p.evaluate(()=>document.querySelector(".atlas").getBoundingClientRect().top+scrollY)<365,"goals push the map down");
+    await click("continue");await capture("areas"); await click("town"); await capture("town");
     assert.equal(await p.locator(".now-tag").count(),1);
     const roof=await p.locator(".atlas").evaluate(map=>{
       const r=map.getBoundingClientRect();
@@ -37,13 +32,11 @@ try {
     assert.equal(await p.locator(".landmark .pin small").count(),10);
     await p.locator(".landmark[data-id=marsh]").hover();
     await p.locator("#tip-marsh").waitFor({state:"visible"});
-    assert.match(await p.locator("#tip-marsh").textContent(),/relics/);
     for(const id of ["inn","ferry","customs","marsh","tavern"]){
       await click("sel",`[data-id="${id}"]`);
       assert.equal(await p.locator(".landmark.chosen").getAttribute("data-id"),id);
     }
     await click("board");await capture("board");await click("closedlg");
-    await click("hire");await click("hire");
     await click("sel",'[data-id=brawl]');await click("go");
     await capture("setup");
     // Phones get the upright field with larger fighters; every fighter, bar and name stays inside it.
@@ -82,8 +75,7 @@ try {
     assert(await p.locator(".sts .condition").count()>0);
     await click("spd",'[data-v="2"]');await click("pause");await click("stopb");
     await click("afterbattle");await capture("result");
-    await click("sel",'[data-id=marsh]');await click("go");await capture("warning");
-    await click("enterdelve");await capture("delve");
+    await click("sel",'[data-id=marsh]');await click("go");await p.locator(".stage-panel").waitFor();await click("heroes");await capture("heroes");
     console.log(width, "first action ms",elapsed);
     await p.close();
   }

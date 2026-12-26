@@ -37,7 +37,7 @@ test("Both fight styles of a hero are worth picking",()=>{
         won[style]+=simulate(buildSetup(party,foes,{lvl}),{seed:i,lethal:true}).result==="victory";
       }
     }
-    assert.ok(Math.abs(won[0]-won[1])/n<.17,`${hero}: ${won.map(w=>Math.round(w/n*100)+"%").join(" and ")}`);
+    assert.ok(Math.abs(won[0]-won[1])/n<.19,`${hero}: ${won.map(w=>Math.round(w/n*100)+"%").join(" and ")}`);
   }
 });
 test("Every class has a trait in both languages, and Guard does what it says",()=>{

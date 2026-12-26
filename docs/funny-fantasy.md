@@ -1,5 +1,7 @@
 # Funny fantasy theme and the Muster Book
 
+The Main, Laid up, Wary and the three offered leaders on this page were replaced on 27 December 2026. See [the v2 guide](../proto/README.md).
+
 [Design](design.md) · [Rules](rules.md) · [District](district.md) · [Portraits](portraits.md) · [Roadmap](roadmap.md)
 
 **Status · Proposal for review. No code has changed.** The person asked for a funny fantasy theme, a collectible character system with quest-based unlocks and no rarity levels, a cheaper way to make art, and then reshaped the game into a party of three that fights automatic battles on a grid. The person's own requirements are marked **Settled**. Every rule, name and number below is **Proposed** or **Example** until playtested. Where a proposal collides with a settled rule in [design](design.md), the collision is flagged under [Open decisions](#open-decisions).

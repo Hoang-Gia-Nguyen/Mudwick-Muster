@@ -5,7 +5,7 @@ export const ERRANDS=[
   {id:"fen", patron:"fen", perk:"scout",
     title:["The Ranger Nobody Has Seen","Người Gác Rừng Chưa Ai Thấy"],
     why:["Fen Reed must hand in a full report on the marsh by Friday. Fen is very good at hiding and very bad at being believed.","Thứ Sáu này Fen Reed phải nộp báo cáo về đầm lầy. Fen trốn thì rất giỏi, nhưng nói chẳng ai tin."],
-    gain:["Every ordinary expedition starts with +1 sight on its first floor.","Mỗi chuyến đi thường, tầng đầu tiên nhìn trước thêm 1 chặng."],
+    gain:["The party heals 15% HP right before every boss.","Trước mỗi trận trùm, cả đội được hồi 15% máu."],
     sites:{
       reeds:{ask:["The reeds have started whistling at night, and it is my tune. I would like to know who taught it to them.","Đêm nào đám sậy cũng huýt sáo, mà lại huýt đúng bài của tôi. Tôi muốn biết ai đã dạy chúng."],
         done:["A snail had been practising my tune for a month, and it is better than me. I wrote “no unusual activity” in the report.","Hóa ra có một con ốc tập bài của tôi cả tháng nay, và nó thổi còn hay hơn tôi. Tôi ghi vào báo cáo là “không có gì bất thường”."]},
@@ -28,7 +28,7 @@ export const ERRANDS=[
   {id:"brine", patron:"brine", perk:"harbour",
     title:["The Last Blank on the Chart","Khoảng Trống Cuối Cùng Trên Hải Đồ"],
     why:["Brine has charted every sandbank on this coast except the one he lives on. The harbour wants the map finished. He keeps finding other things to measure.","Brine đã vẽ mọi cồn cát dọc bờ biển, trừ cái cồn chính cậu đang ở. Cảng đòi bản đồ cho xong. Còn cậu thì cứ kiếm thứ khác để đo."],
-    gain:["The party heals 20% HP when an ordinary expedition begins.","Mỗi khi bắt đầu chuyến đi thường, cả đội hồi 20% máu."],
+    gain:["The party heals 10% HP after every ordinary fight in a stage.","Sau mỗi trận thường trong màn, cả đội được hồi 10% máu."],
     sites:{
       coral:{ask:["The coral moved half a mile and left no forwarding address. I have letters for it.","Đám san hô dọn đi gần cây số mà không để lại địa chỉ. Tôi còn mấy lá thư phải giao cho nó."],
         done:["It is all delivered, and it was mostly bills. The coral has asked to be drawn slightly to the left, where it is not.","Tôi giao xong rồi, toàn là hóa đơn. San hô nhờ tôi vẽ nó lệch sang trái, đúng chỗ mà nó không có mặt."]},
@@ -51,7 +51,7 @@ export const ERRANDS=[
   {id:"marrow", patron:"marrow", perk:"legacy",
     title:["A Will With Six Witnesses","Bản Di Chúc Sáu Nhân Chứng"],
     why:["Marrow Gold is settling the estate of Old Count Bloodmoon, who has died eleven times. This time he wants six witnesses, all of them dead.","Marrow Gold đang lo chuyện thừa kế của Bá tước Trăng Máu già, người đã chết mười một lần. Lần này ông ta đòi sáu nhân chứng, và phải là người chết cả."],
-    gain:["Every ordinary journey starts with one random relic.","Mỗi hành trình thường bắt đầu với một cổ vật ngẫu nhiên."],
+    gain:["You receive one relic to keep.","Bạn được tặng một cổ vật để giữ mãi."],
     sites:{
       candles:{ask:["Witness one lives among a thousand candles and will only sign by daylight.","Nhân chứng thứ nhất sống giữa ngàn ngọn nến, nhưng chỉ chịu ký dưới ánh mặt trời."],
         done:["We moved one candle to the window and called it the sun, so he signed. He also left himself the candle.","Tôi dời một ngọn nến ra cửa sổ rồi gọi nó là mặt trời, thế là ông ấy ký. Ký xong, ông ấy còn tự để lại cho mình ngọn nến đó."]},
@@ -74,7 +74,7 @@ export const ERRANDS=[
   {id:"quill", patron:"quill", perk:"lecture",
     title:["The Forty-Page Objection","Bản Phản Đối Bốn Mươi Trang"],
     why:["Dean Quill was forty pages into the greatest objection of his career when someone opened a window. Six chapters blew away. He has forgotten what he objected to.","Viện trưởng Quill viết tới trang bốn mươi của bản phản đối để đời thì có người mở cửa sổ. Sáu chương bay mất. Giờ ông quên luôn mình đang phản đối chuyện gì."],
-    gain:["Every ordinary journey starts with +40 XP for all heroes.","Mỗi hành trình thường, mọi nhân vật bắt đầu với thêm 40 XP."],
+    gain:["Every stage gives 10% more XP.","Mỗi màn cho thêm 10% XP."],
     sites:{
       stacks:{ask:["Chapter one was filed under Overdue. I was too, briefly.","Chương một bị xếp vào mục Quá Hạn. Có lúc tôi cũng bị xếp vào đó."],
         done:["I have it back, slightly chewed. It begins “How dare you”, which is strong. I do hope I find out who.","Tôi lấy lại được rồi, tuy hơi bị gặm. Nó mở đầu bằng câu “Sao ông dám”, nghe mạnh đấy. Tôi chỉ mong sẽ biết được ông nào."]},
@@ -92,12 +92,12 @@ export const ERRANDS=[
     end:[["quill","It is all here. Last night I read it aloud, all forty pages and four hundred footnotes. It turns out I object to my best student leaving.","Đủ cả rồi. Tối qua tôi đọc to từ đầu tới cuối, bốn mươi trang với bốn trăm chú thích. Hóa ra tôi phản đối chuyện học trò giỏi nhất của tôi bỏ đi."],
       ["me","Did you ever send it?","Ông đã gửi nó đi chưa?"],
       ["quill","It has only one sentence worth sending, and it was in the footnotes. “Come back and visit.” I posted it this morning.","Cả bản chỉ có một câu đáng gửi, mà nó lại nằm trong chú thích: “Nhớ về thăm.” Sáng nay tôi bỏ thư rồi."],
-      ["quill","I shall read the other thirty-nine pages to your party before every journey. Sit up straight, because it builds character.","Ba mươi chín trang còn lại tôi sẽ đọc cho đội của bạn nghe trước mỗi hành trình. Ngồi thẳng lên nào, nghe những thứ này mới nên người."]]
+      ["quill","I shall read the other thirty-nine pages to your party before every stage. Sit up straight, because it builds character.","Ba mươi chín trang còn lại tôi sẽ đọc cho đội của bạn nghe trước mỗi màn. Ngồi thẳng lên nào, nghe những thứ này mới nên người."]]
   },
   {id:"cog", patron:"cog", perk:"winding",
     title:["What Happened to Six","Chuyện Của Số Sáu"],
     why:["Cog Seven is the seventh prototype. The other six sit on the school board and never discuss the workshop they came from. Seven has begun asking.","Cog Seven là mẫu thử thứ bảy. Sáu mẫu trước ngồi trong hội đồng trường và không bao giờ nhắc tới cái xưởng nơi họ ra đời. Seven bắt đầu hỏi."],
-    gain:["In ordinary journeys the party starts every battle with +10 action points.","Trong hành trình thường, cả đội vào mỗi trận với thêm 10 điểm hành động."],
+    gain:["Your party gets to move a little sooner in every battle.","Phe mình được ra tay sớm hơn một chút trong mọi trận đấu."],
     sites:{
       gears:{ask:["Number One says the vault is empty, and One has never told a joke before. Please go and check.","Số Một nói căn hầm này trống rỗng, mà từ trước tới giờ Số Một chưa từng nói đùa. Nhờ bạn xem giúp tôi."],
         done:["Inside, someone had scratched a height chart on the wall, from One to Six. There was also a mark for Seven, much too high. Someone was hopeful about me.","Trong hầm có một bảng đo chiều cao khắc trên tường, từ Một tới Sáu. Có cả một vạch cho Bảy, cao quá trời. Ai đó đã kỳ vọng ở tôi nhiều lắm."]},

@@ -1,12 +1,13 @@
 // Carrying a save to another device: copy or download a code here, paste or open it there.
 import { CHARACTERS } from "./data.js";
 import { KEPT, summary } from "./engine/transfer.js";
+import { ORDER } from "./engine/areas.js";
 import { token } from "./stage.js";
 
 const card=(title,state,tr)=>{
   const s=summary(state);
-  return `<div class="savecard"><h4>${title}</h4>${s.leader?`<p class="lead">${token(s.leader,"52px")}<span><b>${CHARACTERS[s.leader].name}</b><br>${tr(`Day ${s.day} of the journey`,`Ngày ${s.day} của hành trình`)}</span></p>`:`<p>${tr("No journey under way","Không có hành trình đang chơi")}</p>`}
-    <ul><li>${tr(`${s.heroes} heroes unlocked`,`Đã mở khóa ${s.heroes} nhân vật`)}</li><li>${s.told?tr("Main story finished","Đã xong cốt truyện chính"):tr(`Main story: chapter ${s.chapter}`,`Cốt truyện chính: chương ${s.chapter}`)}</li><li>${tr(`${s.journeys} finished journeys`,`${s.journeys} hành trình đã kết thúc`)}</li></ul></div>`;
+  return `<div class="savecard"><h4>${title}</h4><p class="lead">${s.team.map(k=>token(k,"52px")).join("")}</p><p>${s.team.map(k=>CHARACTERS[k].name).join(", ")}. ${tr(`The highest level is ${s.level}.`,`Cấp cao nhất là ${s.level}.`)}</p>
+    <ul><li>${tr(`${s.heroes} heroes collected`,`Đã có ${s.heroes} tướng`)}</li><li>${tr(`${s.stages} of ${ORDER.length} stages cleared`,`Đã qua ${s.stages}/${ORDER.length} màn`)}</li><li>${s.told?tr("Main story finished","Đã xong cốt truyện chính"):tr(`Main story: chapter ${s.chapter}`,`Cốt truyện chính: chương ${s.chapter}`)}</li></ul></div>`;
 };
 const problems={
   damaged:["This code is incomplete. Copy all of it, from MM to the last letter, and try again.","Mã này bị thiếu. Bạn hãy chép lại toàn bộ, từ chữ MM đến ký tự cuối, rồi thử lại."],

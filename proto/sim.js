@@ -21,20 +21,19 @@ const exposed = u => (u.side === 0 ? u.col >= 3 : u.col <= 2);
 const has = (u, k) => !!u.st[k];
 const NAMES = { stun: "Stunned", slow: "Slowed", silence: "Silenced", root: "Rooted", taunt: "Taunting", dazzle: "Dazzled", mark: "Marked", weaken: "Weakened", haste: "Hasted", ward: "Warded", empower: "Empowered", soothe: "Soothed" };
 
-// Leading from the front is the risky job, so close-range leaders get a sturdier coat. The journey still ends if they fall.
-export const LEADER_HP = { Brandisher: .3, Flailer: .3, Poker: .3, Skulker: .3, Galloper: .25 };
-export const STAND_HP = .25;
+// Whoever stands furthest forward. Several relics, styles and callings look after this hero.
+export const frontOf = team => team.reduce((a, u) => !a || u.col > a.col ? u : a, null);
 export const GUARD = .8; // the Brandisher trait: heroes who stand in front take less damage
 export function makeUnit(id, side, def, col, row, style, o = {}) {
   const f = 1 + ((o.level ?? 1) - 1) * 0.08;
-  const hp = Math.round(def.hp * f * (1 + (o.isMain ? LEADER_HP[def.cls] ?? 0 : 0)));
+  const hp = Math.round(def.hp * f);
   return {
     id, key: o.key ?? null, side, name: def.name, cls: def.cls, role: def.role, face: def.face, sprite: !!def.sprite, color: def.color,
     boss: !!def.boss, immune: [...(def.immune ?? [])],
     maxHp: hp, hp: Math.max(1, Math.round(hp * (o.hpPct ?? 1))), power: def.power * f, speed: def.speed + (o.relics?.includes("boots") ? 1 : 0),
     col, row, charge: 35 + def.speed * 2, gauge: 0, st: {}, fresh: {}, tenacity: 0,
     attack: def.attack, skill: def.skill ?? null, ult: def.ult ?? null, turn: def.turn ?? null, scd: def.skill?.open ?? 0, ucd: def.ult?.open ?? 0,
-    move: style.move, home: style.home, prio: style.prio, variant: style.variant ?? "a", isMain: !!o.isMain,
+    move: style.move, home: style.home, prio: style.prio, variant: style.variant ?? "a",
     nightSight: !!def.nightSight, alive: true, lastHitBy: null, dealt: 0, taken: 0, hitBy: {},
   };
 }
@@ -48,7 +47,7 @@ function callingTargets(ctx,u,who) {
     case "team":return team;
     case "others":return others;
     case "self":return [u];
-    case "leader":return team.filter(a=>a.isMain);
+    case "front":return team.length?[frontOf(team)]:[];
     case "weak":return best(team,a=>a.hp/a.maxHp);
     case "poor":return best(team,a=>a.gauge);
     case "striker":return best(team,a=>-a.power);
@@ -217,29 +216,33 @@ function invokeCalling(ctx,u,kind){
 }
 
 
-// party: [{key,col,row,styleIndex,level,hpPct,isMain}] ; foes: [foeId], opts: {lvl}
+// party: [{key,col,row,styleIndex,level,hpPct}] ; foes: [foeId], opts: {lvl}
 // Foes are this much tougher than their sheet says, to stand up to full-strength ultimates.
 // Bosses keep their sheet: turning the tables at half HP is what makes them last.
 const GRIT = 1.15;
 // Every foe, bosses too, hits this much harder than its sheet: it pays for the heroes' stronger kits without longer battles.
 export const BITE = 1.08;
+// The strongest of a pack leads it at the end of a small stage: more health than the rest, and drawn bigger.
+export const CHIEF = 1.6;
 export function buildSetup(party, foeIds, opts = {}) {
   const units = [];
   party.forEach((p, i) => {
     const d = CHARACTERS[p.key], s = d.styles[p.styleIndex ?? 0];
-    const unit = makeUnit("p" + i, 0, d, p.col ?? s.home[0], p.row ?? s.home[1], s, { key: p.key, level: p.level, hpPct: p.hpPct, isMain: p.isMain, relics: opts.relics});
+    const unit = makeUnit("p" + i, 0, d, p.col ?? s.home[0], p.row ?? s.home[1], s, { key: p.key, level: p.level, hpPct: p.hpPct, relics: opts.relics});
     unit.gauge=30+(p.level>=VETERAN ? VETERAN_GAUGE : 0); // so that most fights see at least one ultimate
     if(p.level>=LEGEND) unit.legend=true;
     const branch=branchOf(p.key,d.cls,p.branch);
     if(branch) Object.assign(unit,{branch,branchIndex:p.branch,gauge:unit.gauge+branch.gauge});
     units.push(unit);
   });
+  const front = frontOf(units); if (front) front.front = true;
   const used = new Set();
   foeIds.forEach((k, i) => {
     const d = FOES[k]; let [c, r] = d.home, guard = 0;
     while (used.has(c + "," + r) && guard++ < 20) { r = (r + 1) % ROWS; if (r === 0) c = c === 5 ? 3 : c + 1; }
     used.add(c + "," + r);
-    units.push(makeUnit("e" + i, 1, { ...d, power: d.power * BITE, hp: Math.round(d.hp * (d.turn ? 1 : GRIT) * (opts.foeHp ?? 1)) }, c, r, { move: d.move, home: [c, r], prio: d.prio, variant: "a" }, { key: k, level: opts.lvl ?? 1 }));
+    units.push(makeUnit("e" + i, 1, { ...d, power: d.power * BITE, hp: Math.round(d.hp * (d.turn ? 1 : GRIT) * (opts.foeHp ?? 1) * (opts.chief && !i ? CHIEF : 1)) }, c, r, { move: d.move, home: [c, r], prio: d.prio, variant: "a" }, { key: k, level: (opts.lvl ?? 1) + (opts.might ?? 0) }));
+    if (opts.chief && !i) units.at(-1).chief = true;
   });
   // Two guardians at one table sit at opposite ends, so neither hides the other.
   const heads = units.filter(u => u.side && u.boss);
@@ -290,7 +293,7 @@ function key(units, u, cand, k) {
     case "isolated": return foesOf(units, u).some(x => x !== f && md(x, f) === 1) ? 1 : 0;
     case "unmarked": return has(f, "mark") ? 1 : 0; case "healthiest": return -f.hp; case "richest": return -f.gauge;
     case "afflicted": return -harm(f); case "clustered": return -foesOf(units, u).filter(x => x !== f && md(x, f) === 1).length;
-    case "byLeader": { const l = units.find(x => x.alive && x.side === u.side && x.isMain) ?? u; return md(l, f); } default: return 0;
+    case "byFront": return md(frontOf(units.filter(x => x.alive && x.side === u.side)) ?? u, f); default: return 0;
   }
 }
 export function pickTarget(units, u, cands) {
@@ -301,7 +304,7 @@ export function pickTarget(units, u, cands) {
     let x, y; if (k === "dist") { x = md(a.primary, u); y = md(b.primary, u); } else if (k === "row") { x = a.primary.row; y = b.primary.row; } else if (k === "id") { x = a.primary.id; y = b.primary.id; } else { x = key(units, u, a, k); y = key(units, u, b, k); }
     if (x !== y) return x < y ? -1 : 1; } return 0; })[0];
 }
-const WHY = { nearest: "nearest", sameRow: "same row", frontMost: "front-most", backMost: "back-most", lowestHp: "lowest HP", lowestHpPct: "lowest share of HP", marked: "marked", highestPower: "strongest", acting: "acting soonest", lastAttacker: "last attacker", isolated: "isolated", healthiest: "most HP", richest: "fullest gauge", afflicted: "most harmful effects", clustered: "in a group", byLeader: "nearest the leader", unmarked: "unmarked" };
+const WHY = { nearest: "nearest", sameRow: "same row", frontMost: "front-most", backMost: "back-most", lowestHp: "lowest HP", lowestHpPct: "lowest share of HP", marked: "marked", highestPower: "strongest", acting: "acting soonest", lastAttacker: "last attacker", isolated: "isolated", healthiest: "most HP", richest: "fullest gauge", afflicted: "most harmful effects", clustered: "in a group", byFront: "nearest your front-most hero", unmarked: "unmarked" };
 const why = u => WHY[u.prio[0]] ?? u.prio[0];
 
 // ---------- statuses ----------
@@ -411,16 +414,16 @@ function wound(ctx, u, t, d) {
   u.dealt += real; t.taken += real; t.hitBy[u.id] = (t.hitBy[u.id] ?? 0) + real;
   t.hp -= d; ctx.pop(t, "-" + d, "dmg"); ctx.hurt.add(t.id);
   if (t.hp > 0) return shaken(ctx, t);
-  // A leader with a friend still standing gets one second wind per battle.
-  if (t.isMain && !t.stood && alliesOf(ctx.units, t).some(x => x !== t)) {
-    t.stood = true; t.hp = Math.max(1, Math.round(t.maxHp * (ctx.opts.stand ?? STAND_HP))); t.gauge += 25;
+  // The visitor's watch: once per battle, the first hero to fall gets up again while a friend is still standing.
+  if (ctx.opts.stand && t.side === 0 && !ctx.stood && alliesOf(ctx.units, t).some(x => x !== t)) {
+    ctx.stood = true; t.hp = Math.max(1, Math.round(t.maxHp * ctx.opts.stand)); t.gauge += 25;
     ctx.pop(t, "Second wind!", "heal"); ctx.log(`${t.name} gets a second wind.`); applyStatus(ctx, null, t, "ward"); return;
   }
   if (owns(ctx, t, "candle") && !ctx.candle) {
     ctx.candle = true; t.hp = Math.max(1, Math.round(t.maxHp * .4)); t.gauge = 100; ctx.pop(t, "Still standing!", "heal"); ctx.log(`${t.name} refuses to fall.`); spark(ctx, "candle", t); return;
   }
   t.hp = 0; t.alive = false;
-  const fell = t.side === 1 ? "is Flustered" : ctx.lethal ? (t.isMain ? "dies" : "is Fallen") : "is Humiliated";
+  const fell = t.side === 1 ? "is Flustered" : "is Fallen";
   ctx.log(`${t.name} ${fell} and leaves the field.`); ctx.died.push(t.id);
   if (t.side !== 1) return;
   if (t.trait === "vengeful") for (const x of live(ctx.units, x => x.side === 1)) { ctx.pop(x, "Payback", "trait"); applyStatus(ctx, null, x, "empower"); applyStatus(ctx, null, x, "haste"); }
@@ -593,20 +596,21 @@ export function simulate(setup, o = {}) {
   const frames = []; let cur = null, tick = 0, order = 0;
   const reset = () => (cur = { log: [], fx: [], pops: [], hurt: new Set(), sparks: [] });
   reset();
-  const ctx = { units, opts, seed: opts.seed ?? 1, rolls: 0, jar: 0, beats: 0, deaf: 0, lethal: !!opts.lethal, died: [], turning: [], get fx() { return cur.fx; }, get sparks() { return cur.sparks; }, log: m => cur.log.push(m), pop: (u, text, kind = "") => cur.pops.push({ id: u.id, text, kind }), get hurt() { return cur.hurt; } };
+  const ctx = { units, opts, seed: opts.seed ?? 1, rolls: 0, jar: 0, beats: 0, deaf: 0, died: [], turning: [], get fx() { return cur.fx; }, get sparks() { return cur.sparks; }, log: m => cur.log.push(m), pop: (u, text, kind = "") => cur.pops.push({ id: u.id, text, kind }), get hurt() { return cur.hurt; } };
   const flush = (actor, kind, extra = {}) => { frames.push({ tick, actor: actor?.id ?? null, kind, units: units.map(snapUnit), log: cur.log, fx: cur.fx, pops: cur.pops, hurt: [...cur.hurt], ...(cur.sparks.length && { sparks: cur.sparks }), ...extra }); reset(); };
   frames.push({ tick: 0, actor: null, kind: "start", units: units.map(snapUnit), log: [], fx: [], pops: [], hurt: [] });
   // start-of-battle: head start, prep, relics, cleanse
   if (opts.headStart) units.forEach(u => (u.charge += opts.headStart[u.side] ?? 0));
-  if (opts.storyGauge) { const main=units.find(u=>u.isMain); if(main) main.gauge+=25; }
-  if (opts.prep) { const u = units.find(x => x.side === 0); if (u) u.gauge += 25; }
+  if (opts.prep) for (const u of units) if (u.side === 0) u.gauge += opts.prep;
+  // What a finished personal story left with its hero: 0 a head start on the ultimate, 1 a shield.
+  for (const u of units) if (u.side === 0) for (const g of opts.gifts?.[u.key] ?? []) if (g) applyStatus(ctx, null, u, "ward"); else u.gauge += 25;
   for (const u of units) {
-    if (owns(ctx, u, "bell")) { u.gauge = u.isMain ? Math.max(100, u.gauge) : u.gauge + 35; if (u.isMain) spark(ctx, "bell", u); }
+    if (owns(ctx, u, "bell")) { u.gauge = u.front ? Math.max(100, u.gauge) : u.gauge + 35; if (u.front) spark(ctx, "bell", u); }
     if (owns(ctx, u, "lantern")) u.lantern = true;
     if (u.side === 1 && opts.relics?.includes("lantern")) { applyStatus(ctx, null, u, "dazzle"); spark(ctx, "lantern", u); }
     if (owns(ctx, u, "umbrella")) { applyStatus(ctx, null, u, "ward"); spark(ctx, "umbrella", u); }
-    if (u.isMain && owns(ctx, u, "kettle")) applyStatus(ctx, null, u, "haste");
-    if (u.isMain && !u.st.ward && (owns(ctx, u, "needles") || owns(ctx, u, "receipt"))) applyStatus(ctx, null, u, "ward");
+    if (u.front && owns(ctx, u, "kettle")) applyStatus(ctx, null, u, "haste");
+    if (u.front && !u.st.ward && (owns(ctx, u, "needles") || owns(ctx, u, "receipt"))) applyStatus(ctx, null, u, "ward");
     if (owns(ctx, u, "drum")) { applyStatus(ctx, null, u, "haste"); spark(ctx, "drum", u); }
   }
   const marked = units.filter(u => u.trait);
@@ -618,7 +622,7 @@ export function simulate(setup, o = {}) {
     if (x && y && md(x, y) === 1) { for (const u of [x, y]) { u.charge += h.close ? 35 : 20; ctx.pop(u, "Side by side"); } ctx.log(`${x.name} and ${y.name} start side by side.`); }
   }
   if (cur.pops.length || cur.sparks.length) flush(null, "note");
-  const fastest = Math.max(...units.map(u => u.speed)), mainDead = () => units.some(u => u.isMain && !u.alive);
+  const fastest = Math.max(...units.map(u => u.speed));
   let ended = null;
   while (!ended) {
     if (!units.some(u => u.side === 0 && u.alive)) { ended = "defeat"; break; }
@@ -684,17 +688,15 @@ export function simulate(setup, o = {}) {
       if (owns(ctx, u, "drum") && ++ctx.beats % 4 === 0) for (const x of A(ctx, u)) { x.charge += 25; spark(ctx, "drum", x); }
       tick1(u);
       flush(u, kind, { ...(ctx.ultInfo && { ult: ctx.ultInfo }), ...(u.turned && { attack: u.attack.name }) }); ctx.ultInfo = null;
-      if (ctx.lethal && mainDead()) { ended = "mainDied"; break; }
       if (!units.some(x => x.side === 0 && x.alive) || !units.some(x => x.side === 1 && x.alive)) break;
       for (const b of ctx.turning.splice(0)) if (b.alive) {
         turnTables(ctx, b); const { name, text, vi, quote } = b.turn;
         flush(b, "turn", { turn: { name, text, vi, quote, key: b.key, side: b.side, who: b.name } });
       }
-      if (ctx.lethal && mainDead()) { ended = "mainDied"; break; }
       if (!units.some(x => x.side === 0 && x.alive)) break;
     }
   }
-  const text = { victory: "The foes are Flustered. Victory!", defeat: ctx.lethal ? "The party falls." : "The party is Humiliated. Nobody is dead; they are just embarrassed.", standoff: "Time runs out. It is a Standoff.", mainDied: "The Main has fallen. The Journey ends." }[ended];
+  const text = { victory: "The foes are Flustered. Victory!", defeat: "The party falls.", standoff: "Time runs out. It is a Standoff." }[ended];
   cur.log.push(text); flush(null, "end");
   return { frames, result: ended, ticks: tick, units, died: ctx.died };
 }

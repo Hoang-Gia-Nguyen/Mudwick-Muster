@@ -1,8 +1,8 @@
 // The Moat Cup. state.cup is the number of matches won, kept between journeys. Daily journeys have no cup and no help from it.
 import { CUP, PARTNERS, RULES } from "../content/story/cup.js";
-import { FORMATIONS, RELICS } from "../data.js";
-import { MAX_RELICS } from "../content/relics.js";
-import { ARENA_LEVEL, advanced, evenMatch, levelAt } from "./levels.js";
+import { FORMATIONS } from "../data.js";
+import { ARENA_LEVEL } from "./levels.js";
+import { draw, gainRelic } from "./collection.js";
 
 export const cupWins=state=>Math.max(0,Math.min(CUP.length,Math.floor(state.cup)||0));
 export const nextMatch=state=>state.J?.daily ? null : CUP[cupWins(state)] ?? null;
@@ -13,18 +13,13 @@ export const arenaLevel=state=>state.J?.daily ? ARENA_LEVEL : CUP.slice(0,cupWin
 export const matchXp=match=>40+match.level*4;
 
 // The visitors prepare for whoever comes. A relic is worth about four foe levels in a cup match, so each one carried adds three: still a help, never a free win.
-// Levels past the suggested one and Advances count only when foes match the party ("Quái ngang sức"), as on the road.
-export const CUP_RELIC=3, CUP_LEVEL=1.5, CUP_ADVANCED=3;
-export function cupUp(state,match=nextMatch(state)) {
-  const level=levelAt(state.J?.xp?.[state.J.main]), even=!!match && evenMatch(state,level);
-  return {relics:match ? CUP_RELIC*(state.J?.relics?.length??0) : 0,
-    party:even ? Math.floor(CUP_LEVEL*Math.max(0,level-match.level))+CUP_ADVANCED*advanced(state) : 0};
-}
+export const CUP_RELIC=3;
+export const cupUp=state=>CUP_RELIC*(state.J?.relics?.length??0);
 export function cupBattle(state) {
   const match=nextMatch(state); if(!match) return null;
   const {headStart,dark,foeHp}=RULES[match.rule] ?? {};
-  const up=cupUp(state,match);
-  return {foes:[...match.foes],lvl:match.lvl+up.relics+up.party,cup:cupWins(state),xp:matchXp(match),...(headStart?{headStart:{0:0,1:headStart}}:{}),...(dark?{dark}:{}),...(foeHp?{foeHp}:{})};
+  
+  return {foes:[...match.foes],lvl:match.lvl+cupUp(state),cup:cupWins(state),xp:matchXp(match),...(headStart?{headStart:{0:0,1:headStart}}:{}),...(dark?{dark}:{}),...(foeHp?{foeHp}:{})};
 }
 // The first day always meets the same two, so new players learn on a known fight. Partners keep one level below the leader.
 export function practice(state,level) {
@@ -36,8 +31,7 @@ export function practice(state,level) {
 export function winMatch(state,at,roll) {
   if(state.J.daily || at!==cupWins(state) || !CUP[at]) return null;
   state.cup=at+1;
-  const j=state.J, pool=Object.keys(RELICS).filter(k=>!j.relics.includes(k));
-  const relic=CUP[at].prize==="relic" && j.relics.length<MAX_RELICS && pool.length ? pool[roll%pool.length] : null;
-  if(relic) j.relics.push(relic);
+  const relic=CUP[at].prize==="relic" ? draw(state,1,()=>roll)[0] ?? null : null;
+  if(relic) gainRelic(state,relic);
   return {relic,teaches:CUP[at].teaches??null,last:at===CUP.length-1};
 }

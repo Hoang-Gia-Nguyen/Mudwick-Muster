@@ -2,16 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {load} from "../proto/engine/save.js";
 import {pack,unpack,replaceSave,bringBack,summary,KEPT} from "../proto/engine/transfer.js";
-import {enter,genMap} from "../proto/path.js";
-import {readFileSync} from "node:fs";
+import {enter} from "../proto/path.js";
+import {stageMap} from "../proto/engine/areas.js";
 
 const store=(o={})=>({o,getItem:k=>o[k]??null,setItem(k,v){o[k]=String(v)},removeItem(k){delete o[k]}});
 const played=()=>{
   const s=load(store()); s.seed=5;
-  s.J={seed:71,watch:3,main:"reginald",party:["griselda"],bench:[],cands:[{key:"hilda",at:"ferry"}],deceased:[],relics:["pen"],xp:{reginald:140},hp:{reginald:.4},done:{},loc:"delve",node:"tavern",curve:2,stories:{},
-    delve:enter({region:"marsh",floor:1,fallen:[],restored:{},log:["Cửa sắt mở ra. ✦"]},genMap(71,1,{pool:["toad","netter"]})),retreat:JSON.parse(readFileSync(new URL("./fixtures/maze.json",import.meta.url)))};
+  s.relics=["pen"]; s.stages={reeds:[3],lotus:[2]}; s.offers=[{area:"marsh",tier:0,keys:["nell","finn","paws"]}];
+  Object.assign(s.J,{seed:71,watch:3,main:"reginald",party:["griselda","hilda"],relics:["pen"],xp:{reginald:140},hp:{reginald:.4},loc:"delve",
+    delve:enter({region:"mill",tier:0,level:3,might:-3,fallen:[],log:["Cửa sắt mở ra. ✦"]},stageMap(s,"mill",0,i=>i*5+1))});
   s.bonds={"griselda+reginald":{wins:4,habit:"cover"}}; s.saga={at:1,step:2,picks:[0],clips:3};
-  return JSON.parse(JSON.stringify(s));
+  return load(store({dm2:JSON.stringify(s)}));
 };
 const altered=async change=>{const s=played();change(s);return pack(s);};
 
@@ -32,7 +33,7 @@ test("A cut, edited or unrelated text is refused",async()=>{
     await assert.rejects(unpack(bad),/damaged/);
 });
 test("Content this version does not have is refused before anything is replaced",async()=>{
-  for(const change of [s=>s.unlocked.push("nobody"),s=>s.J.main="nobody",s=>s.J.relics.push("nothing"),s=>s.J.delve.region="moon",s=>s.J.delve.map.nodes[1].foes.push("unheard"),s=>s.J.retreat.F.monsters.push({type:"unheard"}),s=>s.version=9,s=>{delete s.history}])
+  for(const change of [s=>s.unlocked.push("nobody"),s=>s.J.main="nobody",s=>s.J.relics.push("nothing"),s=>s.J.delve.region="moon",s=>s.J.delve.map.nodes[1].foes.push("unheard"),s=>s.offers[0].keys.push("nobody"),s=>{s.stages.moon=[1]},s=>s.relics.push("nothing"),s=>s.version=9,s=>{delete s.history}])
     await assert.rejects(unpack(await altered(change)),/newer/);
   await assert.rejects(unpack(await altered(s=>s.J.xp.reginald="lots")),/damaged/);
 });
@@ -50,5 +51,5 @@ test("The replaced save is kept and can be brought back",()=>{
   assert.throws(()=>replaceSave({a:1},full)); assert.equal(full.o.dm2,"mine");
 });
 test("The summary names what matters",()=>{
-  assert.deepEqual(summary(played()),{heroes:5,journeys:0,chapter:2,told:false,leader:"reginald",day:2});
+  assert.deepEqual(summary(played()),{heroes:5,stages:2,chapter:2,told:false,team:["reginald","griselda","hilda"],level:3});
 });

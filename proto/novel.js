@@ -1,7 +1,6 @@
 import { CHARACTERS, KEYWORDS, STATUS, TRAITS } from "./data.js";
-import { chronicles, places, sites, trace } from "./engine/chronicle.js";
+import { chronicles, places } from "./engine/chronicle.js";
 import { token } from "./stage.js";
-import { splash } from "./ultimate.js";
 import { kw, label } from "./kw.js";
 
 export function attackText(c,tr) {
@@ -17,7 +16,7 @@ export function attackText(c,tr) {
   const more=rider ? [` and causes [[${STATUS[rider].name}]]`,` và gây [[${STATUS[rider].name}]]`] : c.attack.push ? [" and pushes the foe back one tile"," và đẩy lùi một ô"] : ["",""];
   return tr(en+more[0]+".",vi+more[1]+".");
 }
-function techniques(c,tr) {
+export function techniques(c,tr) {
   const trait=TRAITS[c.cls];
   return `<div class="moves">
     <p><b>${tr("Class","Nghề")} · ${label(c.cls)} · ${label(trait)}</b>${tr(KEYWORDS[trait].en,KEYWORDS[trait].vi)}</p>
@@ -28,48 +27,34 @@ function techniques(c,tr) {
   </div>`;
 }
 
-export function dossier(id,tr){
-  const c=CHARACTERS[id], story=chronicles[id];
-  return `<section class="dossier">
-    <div class="profile"><img src="${splash(id)}" alt=""><div><h2>${c.name}</h2>
-    <b>${label(c.cls)} · ${label(c.role)}</b>
-    <div class="stats"><span>${tr("HP","Máu")} ${c.hp}</span><span>${tr("Power","Sức mạnh")} ${c.power}</span><span>${tr("Speed","Tốc độ")} ${c.speed}</span></div></div></div>
-    <h3>${tr("Their story","Câu chuyện riêng")} · ${tr(...story.title)}</h3>
-    <p class="tip">${tr(...story.bio)}</p><blockquote>“${tr(...story.motive)}”</blockquote>
-    ${techniques(c,tr)}
-    <div class="story-buttons"><button data-act="closedlg">${tr("Back","Quay lại")}</button>
-    <button class="primary" data-act="main" data-k="${id}">${tr("Lead with","Chọn")} ${c.name}</button></div></section>`;
-}
-
 export function tracker(j,tr) {
   const q=j.personal;
   if(!q)return "";
-  const story=chronicles[j.main], person=CHARACTERS[story.witness].name;
-  const site=tr(...sites[trace(j)?.site??story.site]);
+  const story=chronicles[j.follow], person=CHARACTERS[story.witness].name;
   const goal=[
-    j.delve ? tr("Return to town · "+person,"Về thị trấn · "+person) : tr(`Meet ${person} · ${tr(...places[story.place])}`,`Gặp ${person} · ${tr(...places[story.place])}`),
-    tr(`Any expedition · Find the ${site} ✦`,`Chuyến đi bất kỳ · Tìm ${site} ✦`),
+    tr(`Meet ${person} · ${tr(...places[story.place])}`,`Gặp ${person} · ${tr(...places[story.place])}`),
+    tr("Look for the ✦ in any stage","Tìm dấu ✦ trong một màn bất kỳ"),
     tr("Examine the clue and decide","Xem manh mối và lựa chọn"),
-    tr("Defeat the guardian at the end","Hạ trùm ở cuối đường"),
+    tr("Beat the boss of a stage","Hạ trùm của một màn"),
     tr("Read the ending","Đọc kết cục")
   ][q.stage];
   const steps=[tr("Meet","Gặp"),tr("Search","Tìm"),tr("Decide","Chọn"),tr("Boss","Trùm"),tr("Ending","Kết")];
   return `<button class="storyline" data-act="personal">
-    <span class="seal">✦</span><span><small>${tr("Leader’s story","Chuyện của đội trưởng")} · ${q.stage+1}/5</small>
+    <span class="seal">✦</span><span><small>${tr(`${CHARACTERS[j.follow].name}’s story`,`Chuyện của ${CHARACTERS[j.follow].name}`)} · ${q.stage+1}/5</small>
     <b>${tr(...story.title)}</b></span><span>${tr("Next","Việc tiếp theo")}: ${goal} ›</span>
     <span class="steps">${steps.map((s,i)=>`<i class="${i<q.stage?"done":i===q.stage?"now":""}">${i<q.stage?"✓ ":""}${s}</i>`).join("")}</span></button>`;
 }
 
-const boon=(i,tr)=>i===0?tr("Leader begins fights with +25 ultimate gauge","Đội trưởng vào trận với sẵn 25 điểm tuyệt chiêu"):tr("See 1 stop farther","Nhìn trước thêm 1 chặng");
+const boon=(i,name,tr)=>i===0?tr(`${name} starts every fight with 25 more ultimate gauge.`,`Đầu mỗi trận, ${name} có thêm 25 điểm tuyệt chiêu.`):tr(`${name} starts every fight with a shield.`,`Đầu mỗi trận, ${name} có sẵn một lớp khiên.`);
 export function lines(id,stage,tr,choice){
-  const c=chronicles[id], w=c.witness, site=tr(...sites[c.site]);
+  const c=chronicles[id], w=c.witness;
   const first=[id,tr(...c.motive)], secret=[id,tr(...c.secret)];
   if(stage===0)return [first,[w,tr(...c.question)],secret,
-    [w,tr(`Look for a ✦ on your next expedition, at a ${site}.`,`Chuyến tới, hãy đi về phía dấu ✦. Thường là ở ${site}.`)]];
-  if(stage===1)return [first,[w,tr(`Follow the ✦ on the map, at a ${site}. Take another road and it moves to a stop ahead of you.`,`Đi theo dấu ✦ trên bản đồ, thường ở ${site}. Lỡ rẽ đường khác, dấu ✦ sẽ chuyển sang chặng phía trước.`)]];
+    [w,tr("Look for a ✦ on the road in the next stage you enter. That is where it will be.","Màn tới, bạn để ý dấu ✦ trên đường đi. Thứ cần tìm nằm ở đó.")]];
+  if(stage===1)return [first,[w,tr("Enter any stage and walk to the ✦. That is where you will find it.","Bạn vào một màn bất kỳ rồi đi tới dấu ✦. Thứ cần tìm nằm ở đó.")]];
   if(stage===2)return [[id,tr(...c.clue)],[w,tr("Now that you know, what will you do?","Biết chuyện rồi, bạn định làm gì?")]];
   const path=c.choices[choice];
-  if(stage===3)return [[id,tr(...path.label)+"."],[w,tr("Defeat the guardian on the last floor.","Hạ trùm ở tầng cuối là xong.")]];
+  if(stage===3)return [[id,tr(...path.label)+"."],[w,tr("Then there is only the boss of this stage left.","Vậy giờ chỉ còn con trùm của màn này thôi.")]];
   return [first,[id,tr(...c.clue)],[id,tr(...path.ending)]];
 }
 
@@ -90,9 +75,9 @@ export function visualNovel(id,stage,line,tr,choice) {
     <div class="textbox">
       <div class="speaker"><b>${CHARACTERS[speaker].name}</b><small>${line+1} / ${script.length}</small></div>
       <div class="spoken" aria-live="polite">${text}</div>
-      ${stage===3 && last?`<small class="boon">✦ ${boon(choice,tr)}</small>`:""}
+      ${stage===3 && last?`<small class="boon">✦ ${boon(choice,CHARACTERS[id].name,tr)}</small>`:""}
       <div class="story-buttons">
       ${line>0?`<button data-act="prevline" aria-label="${tr("Previous","Câu trước")}">‹</button>`:""}
-      ${decisions?arc.choices.map((branch,i)=>`<button class="decision" data-act="branch" data-i="${i}"><b>${tr(...branch.label)}</b><small>${boon(i,tr)}</small></button>`).join(""):`<button class="primary" data-act="${action}">${label} ›</button>`}</div>
+      ${decisions?arc.choices.map((branch,i)=>`<button class="decision" data-act="branch" data-i="${i}"><b>${tr(...branch.label)}</b><small>${boon(i,CHARACTERS[id].name,tr)}</small></button>`).join(""):`<button class="primary" data-act="${action}">${label} ›</button>`}</div>
     </div></section>`;
 }

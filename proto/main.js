@@ -10,7 +10,7 @@ import { accept, notify, placeOf } from "./engine/petition.js";
 import { decide } from "./engine/stories.js";
 import { areaScreen, focusOf, sceneFor, placeName } from "./area-ui.js";
 import { heroesScreen, heroSheet, joinedSheet, offerButton, offerSheet, relicSheet } from "./heroes-ui.js";
-import { AREAS, ORDER, areaOf, bossOf, cleared, dailyStage, fightXp, mightOf, nextFinal, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, starsOf, tierOpen } from "./engine/areas.js";
+import { AREAS, ORDER, areaOf, bossOf, cleared, dailyStage, fightXp, lawOf, mightOf, nextFinal, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, starsOf, tierOpen } from "./engine/areas.js";
 import { chooseHero, draw, field, gainRelic, offerOf, promise, wear, HEROES, waiting } from "./engine/collection.js";
 import { squad, teamOf, topLevel } from "./engine/squad.js";
 import { afterFight, beforeBoss, extraXp, giftsOf, openStage, promised } from "./engine/perks.js";
@@ -22,6 +22,7 @@ import { enter, step, nexts, nodeOf } from "./path.js";
 import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
 import { TRAITS } from "./content/traits.js";
+import { LAWS } from "./content/laws.js";
 import { REGIONS, regionOf } from "./engine/regions.js";
 import { fireIdeas, byTheFire, GUARD, LIGHT, NIBBLE, HARD, SNARE } from "./engine/fire.js";
 import { CAMPFIRE, FIRESIDES } from "./content/story/fire.js";
@@ -467,17 +468,17 @@ function startSetup(b) {
 }
 function startStopBattle(n) {
   const d=J().delve, chief=n.kind==="end" && !!n.elite;
-  startSetup({ foes:[...n.foes], lvl:d.level, might:d.might, kind:"delve", at:n.id, ...(chief?{chief:true,trait:n.trait}:{}), headStart:{0:0,1:0}, start:"A normal start." });
+  startSetup({ foes:[...n.foes], lvl:d.level, might:d.might, kind:"delve", at:n.id, ...(chief?{chief:true,trait:n.trait}:{}), ...(lawOf(d.region,d.tier)&&!J().daily?{law:lawOf(d.region,d.tier)}:{}), headStart:{0:0,1:0}, start:"A normal start." });
 }
-function curSetup(party = ui.battle.party, b = ui.battle) { const s = buildSetup(party, b.foes, { lvl: b.lvl, might: b.might, chief: b.chief, relics: J().relics, trait: b.trait, foeHp: (J().daily ? 1.2 : 1) * (b.kind === "delve" ? J().snare ?? 1 : 1) * (b.foeHp ?? 1) });
+function curSetup(party = ui.battle.party, b = ui.battle) { const s = buildSetup(party, b.foes, { lvl: b.lvl, might: b.might, chief: b.chief, relics: J().relics, trait: b.trait, law: b.law, foeHp: (J().daily ? 1.2 : 1) * (b.kind === "delve" ? J().snare ?? 1 : 1) * (b.foeHp ?? 1) });
   for (const u of s.units) if (u.side) u.name = t(u.name);
   return s; }
 // Rehearses the boss of a stage with other heroes in the team, then shows who would help. A closed sheet stops the work.
 async function openScout(id,tier) {
   const j=J(), team=teamOf(j), pool=HEROES.filter(k=>S.unlocked.includes(k)), run=ui.scouting={}, varied=!!REGIONS[id].invited, level=k=>team.includes(k)?lvl(k):joinLevel(j,k);
   const guests=Array.from({length:varied?5:1},(_,n)=>bossOf(id,tier,i=>i*5+id.length+n*3));
-  const play=(keys,runs)=>{ let n=0; const party=lineUp(keys,level), fight=b=>({foes:b.foes,lvl:stageLevel(id,tier),might:mightOf(id,tier),kind:"delve",lethal:true,node:"scout:"+id,chief:!!b.elite,trait:b.trait,party}); return rehearse(()=>curSetup(party,fight(guests[n++%guests.length])),battleOpts(fight(guests[0])),runs); };
-  const show=found=>showBoard(scoutSheet({id,open:stageOpen(S,id,tier),team,boss:guests[0].foes,varied,found,branch:k=>level(k)>=10?S.advances?.[k]:undefined},tr));
+  const play=(keys,runs)=>{ let n=0; const party=lineUp(keys,level), fight=b=>({foes:b.foes,lvl:stageLevel(id,tier),might:mightOf(id,tier),kind:"delve",lethal:true,node:"scout:"+id,chief:!!b.elite,trait:b.trait,law:lawOf(id,tier),party}); return rehearse(()=>curSetup(party,fight(guests[n++%guests.length])),battleOpts(fight(guests[0])),runs); };
+  const show=found=>showBoard(scoutSheet({id,open:stageOpen(S,id,tier),team,boss:guests[0].foes,varied,found,law:lawOf(id,tier),branch:k=>level(k)>=10?S.advances?.[k]:undefined},tr));
   show(null); const alive=()=>ui.scouting===run && dlg.open && !!$("#dlg .scout"), pause=()=>new Promise(r=>setTimeout(r,0));
   await new Promise(r=>setTimeout(r,60)); if(!alive()) return;
   const found=await scout({team,pool,play,pause,alive}); if(found && alive()) show(found);
@@ -518,6 +519,7 @@ function setup() {
   const start = b.kind === "delve" && b.start && b.start !== "A normal start." ? t(b.start) : "";
   app.innerHTML = `<section class="muster"><h2>${head} <small class="dim">${b.cup>=0 ? tr(`Match ${b.cup+1} of 10`,`Trận ${b.cup+1}/10`) : `${tr("Foes level","Địch cấp")} ${b.lvl}`}</small></h2>${b.kind==="delve"?trail(j,tr,face):""}
   <div class="foes">${foes}</div>
+  ${LAWS[b.law]?`<details class="heads law" ${ui.peek?.has("law")?"open":""}><summary data-act="peek" data-id="law"><b class="law-name">${LAWS[b.law].mark} ${tr("Law here","Luật ở đây")}: ${tr(...LAWS[b.law].name)}</b></summary>${kw(tr(...LAWS[b.law].text))}</details>`:""}
   ${TRAITS[b.trait]?`<p class="heads trait"><b class="trait-name">${TRAITS[b.trait].mark} ${tr(...TRAITS[b.trait].name)}</b> ${kw(tr(...TRAITS[b.trait].text))}</p>`:""}
   ${[start, b.cup>=0 && houseRule(b.cup,tr), (isNight() || edict(j.daily)==="fog") && tr("Night: skills hit 30% less often.","Ban đêm: kỹ năng dễ trượt hơn 30%."), j.daily && edictText(j.daily)].filter(Boolean).map(x=>`<p class="heads">${x}</p>`).join("")}
   <div class="setup-field">${advice?`<p class="heads hot">⚠ ${advice}</p>`:""}${stageHtml(s.units, { tiles: tilesSvg(new Set(), drop, rng2) + aimsSvg(s.units, aims) })}
@@ -576,7 +578,7 @@ function battleScreen() {
   app.innerHTML = `${stageHtml(s.units, { tiles: tilesSvg() })}
   ${J().relics.length?`<div class="relicbar" aria-label="${tr("Relics","Cổ vật")}">${J().relics.map(r=>`<span data-relic="${r}" title="${t(RELICS[r].name)}">${relicArt(r,"44px")}<small>${t(RELICS[r].name)}</small></span>`).join("")}</div>`:""}
   <div class="statusbar"><span class="tag">${tr("Speed","Tốc độ")}</span><button class="small" data-act="spd" aria-pressed="${set.speed!==2}" data-v="1">1×</button><button class="small" data-act="spd" aria-pressed="${set.speed===2}" data-v="2">2×</button><button class="small" data-act="pause">⏸ ${tr("Pause","Tạm dừng")}</button><button class="small" data-act="stopb">${tr("Skip battle","Xem kết quả luôn")}</button>
-  <span class="tip" id="tick"></span></div><details class="viewing"><summary>⚙ ${tr("Viewing options","Cách xem trận")}</summary><div class="statusbar">${presentationSettings(set)}</div></details>
+  ${LAWS[b.law]?`<span class="law-chip">${LAWS[b.law].mark} ${tr(...LAWS[b.law].name)}</span>`:""}<span class="tip" id="tick"></span></div><details class="viewing"><summary>⚙ ${tr("Viewing options","Cách xem trận")}</summary><div class="statusbar">${presentationSettings(set)}</div></details>
   <div id="status-list"></div><div class="log card" id="log" aria-live="polite"></div><div id="after"></div>`;
   fitStage($("#stagebox")); if(innerHeight<500) $("#stagebox").scrollIntoView({block:"nearest"});
   const opts = battleOpts(b);

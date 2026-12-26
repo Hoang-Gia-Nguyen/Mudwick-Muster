@@ -1,5 +1,14 @@
 # Agent handoff and project status
 
+## 2026-12-27: every area has a law from Hard on, released
+
+Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+
+- Harder difficulties only raised numbers, so the same team worked everywhere. From Hard on each area now has a law for both sides: the marsh slows whoever walks, the coast favours hits from the next tile, the crypt halves healing but feeds whoever takes someone down, the library doubles how fast skills and ultimates return, and in the clockworks everyone has the same speed.
+- Laws live in `proto/content/laws.js`, their effects in `proto/sim.js` (`opts.law`), and `lawOf` in `engine/areas.js` says where they hold. They are shown on the stage card, in the hero suggestions, before the fight and during it. Rehearsals and hero suggestions obey them. The daily challenge and the cup have none.
+- Balance, 100 random level-matched runs per stage: average wins were 92, 82 and 67 percent on Hard, Very hard and Mad (60 runs) and are now 92, 80 and 65, after a small correction per area (`TILT`).
+- Evidence: 150 Node tests and 39 browser suites pass on the bundle; new are `tests/laws.test.mjs` and `tests/laws-browser.mjs`. LIVE_CHECKS Unverified: real phones.
+
 ## 2026-12-27: who can be met next, and where, released
 
 Live as Worker version `21be0ee2-c018-4bf9-8195-8184adfbf899` (commit f521706).

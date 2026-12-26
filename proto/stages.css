@@ -185,3 +185,9 @@ body button.guild-row{display:flex;align-items:center;gap:10px;width:100%;margin
 .faces button{display:grid;justify-items:center;align-content:start;margin:0;padding:3px 2px 5px;line-height:1.1}.faces .token{margin:0}.faces b{font-size:14px;overflow-wrap:anywhere}
 body .heroes button.todo:not(.guild-row){display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;text-align:left;line-height:1.2}
 body .heroes .guild-row .token{width:48px!important;height:48px!important}body .heroes .peeks .token{width:40px!important;height:40px!important}
+
+/* The law of an area, from the Hard difficulty on. */
+.law-name{color:#a8e6ff}.pop.law{color:#a8e6ff;font-size:18px;white-space:nowrap}
+.stage-panel .law,.heads.law{margin:8px 0;padding:6px 10px;border-left:3px solid #7fd2f5;border-radius:0 8px 8px 0;background:#123a4c99;font-size:15px;line-height:1.3}
+.law-chip{color:#a8e6ff;font-size:15px;white-space:nowrap}
+.muster .heads.law{margin:3px 0 5px;padding:3px 10px}.muster .heads.law summary{margin:0;padding:2px 0;cursor:pointer}

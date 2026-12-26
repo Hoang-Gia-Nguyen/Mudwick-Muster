@@ -1,0 +1,10 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { LAWS, WIND } from "../proto/content/laws.js"; import { AREAS, lawOf } from "../proto/engine/areas.js"; import { buildSetup, simulate } from "../proto/sim.js"; import { WORDS, translateLog } from "../proto/content/vi/words.js";
+const T=[["reginald","griselda","hilda"],["chester","bardolph","nell"],["finn","forge","wing"]], F=[["brute","netter","slinger"],["troll","toad","clerk"]];
+const runs=law=>T.flatMap(t=>F.flatMap(f=>[1,2,3].map(seed=>simulate(buildSetup(t.map(key=>({key,level:8})),f,{lvl:7,law}),{seed,lethal:true}))));
+test("every area has its own law from Hard on, and none on Normal",()=>{ for(const a of AREAS) for(const id of a.stages) { assert.equal(lawOf(id,0),undefined); for(const t of [1,2,3]) assert.equal(lawOf(id,t),a.id); assert(LAWS[a.id].name.every(Boolean) && LAWS[a.id].text.every(Boolean)); } });
+test("every law changes fights, binds both sides and is told in both languages",()=>{ const plain=JSON.stringify(runs().map(r=>r.units.map(u=>u.hp)));
+  for(const [id,l] of Object.entries(LAWS)) { const got=runs(id); assert.notEqual(JSON.stringify(got.map(r=>r.units.map(u=>u.hp))),plain,id); assert.ok(WORDS[l.name[0]],id); for(const r of got) { assert.ok(["victory","defeat","standoff"].includes(r.result)); assert.ok(r.frames.some(f=>f.log.some(x=>x.startsWith("Law of the area")))); } }
+  for(const [id,line,shown] of [["marsh",null,"Mud"],["crypt","The souls give",null]]) { const l=runs(id); if(shown) { const who=l.flatMap(r=>r.frames.filter(f=>JSON.stringify(f.pops).includes(`"${shown}"`)).map(f=>f.actor[0])); assert.ok(who.includes("p") && who.includes("e"),id); } if(line) assert.ok(l.some(r=>r.frames.some(f=>f.log.some(x=>x.startsWith(line))))); }
+  for(const x of ["Law of the area · Deep mud.","The souls give Hilda new strength."]) assert.notEqual(translateLog(x),x);
+});
+test("one beat makes everyone equally fast, and the wind favours the next tile",()=>{ for(const r of runs("clockwork")) assert.equal(new Set(r.units.map(u=>u.speed)).size,1); assert.ok(WIND.near>1 && WIND.far<1); });

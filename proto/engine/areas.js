@@ -36,7 +36,12 @@ const MIGHT=[
 const MIGHT_HARD=[
   [39,38,34,45,31,35,39],[16,19,40,23,23,42,21],[43,32,22,23,35,45,21],[26,20,33,22,21,41,19],[35,24,31,20,31,30,14]
 ].flat();
-export const mightOf=(id,tier=0)=>{ const n=ORDER.indexOf(id), h=MIGHT_HARD[n]; return [MIGHT[n],Math.round(h*.55),h-2,h+8][tier]??0; };
+// The law of an area makes its fights a little harder or easier for mixed parties; this evens that out.
+const TILT=[-2,0,-2,3,-2];
+export const mightOf=(id,tier=0)=>{ const n=ORDER.indexOf(id), h=MIGHT_HARD[n], tilt=TILT[Math.floor(n/7)]; return [MIGHT[n],Math.round(h*.55)+tilt,h-2+tilt,h+8+tilt][tier]??0; };
+
+// Which law holds on a stage: none on Normal, the area's own from Hard on.
+export const lawOf=(id,tier=0)=>tier && areaOf(id) ? areaOf(id).id : undefined;
 
 export const starsOf=(state,id,tier=0)=>state.stages?.[id]?.[tier]??0;
 export const cleared=(state,id,tier=0)=>starsOf(state,id,tier)>0;

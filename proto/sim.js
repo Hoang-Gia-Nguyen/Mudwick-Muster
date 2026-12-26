@@ -1,5 +1,6 @@
 // Deterministic auto-battle: 6x3 field, shapes with ranges, 12 statuses, cooldowns, ultimate gauge, Scuffle, Idle/Hurry rules.
 // A pure function of its inputs (no Math.random). Hit rolls come from a seeded hash.
+import { LAWS, SOULS, WIND } from "./content/laws.js";
 import { VETERAN, LEGEND, VETERAN_GAUGE, LEGEND_GAUGE } from "./engine/levels.js";
 import { CHARACTERS, FOES, STATUS, OPPOSITE, SHAPES, DOSE, DOOM, AMBUSH } from "./data.js";
 import { FORTES } from "./content/fortes.js";
@@ -395,6 +396,7 @@ function damage(ctx, u, t, mult, o = {}) {
   if (u.cls === "Flailer") m *= 1 + (1 - u.hp / u.maxHp) * 0.6;
   if (u.cls === "Skulker" && (behind(u, t) || has(t, "silence") || has(t, "root"))) m *= 1.3;
   if (t.side === 0 && t.cls === "Brandisher") m *= GUARD;
+  if (ctx.opts.law === "coast") m *= md(u, t) <= 1 ? WIND.near : WIND.far;
   if (has(u, "veil")) { m *= AMBUSH; u.seen = true; }
   if (u.forte?.stride && md(u, t) > 1) { m *= 1 + u.forte.stride * (md(u, t) - 1); boast(ctx, u, 3); }
   if (t.forte?.front && !behind(u, t)) { m *= t.forte.front; boast(ctx, t, 3); }
@@ -448,7 +450,7 @@ function shaken(ctx, t) { // the first time someone drops below half HP
   habit(ctx, t, "cover", (mate, close) => { ctx.log(`${mate.name} covers ${t.name}.`); applyStatus(ctx, null, t, "ward"); if (close) heal(ctx, t, Math.round(t.maxHp * .05)); });
   habit(ctx, t, "avenge", (mate, close) => { ctx.log(`${mate.name} wants payback for ${t.name}.`); applyStatus(ctx, null, mate, "empower"); if (close) applyStatus(ctx, null, mate, "haste"); });
 }
-function heal(ctx, u, n) { const h = Math.min(u.maxHp - u.hp, n); if (h > 0) { u.hp += h; ctx.pop(u, "+" + h, "heal"); } }
+function heal(ctx, u, n) { if (ctx.opts.law === "crypt") n = Math.max(1, Math.round(n * SOULS.heal)); const h = Math.min(u.maxHp - u.hp, n); if (h > 0) { u.hp += h; ctx.pop(u, "+" + h, "heal"); } }
 // Takes HP away, keeps the tally behind the "why" line, and settles who falls.
 function wound(ctx, u, t, d, kind = "dmg") {
   const real = Math.min(d, t.hp);
@@ -469,6 +471,7 @@ function wound(ctx, u, t, d, kind = "dmg") {
   t.hp = 0; t.alive = false;
   const fell = t.side === 1 ? "is Flustered" : "is Fallen";
   ctx.log(`${t.name} ${fell} and leaves the field.`); ctx.died.push(t.id);
+  if (ctx.opts.law === "crypt" && u?.alive && u.side !== t.side) { ctx.log(`The souls give ${u.name} new strength.`); ctx.pop(u, "Souls", "law"); heal(ctx, u, Math.round(u.maxHp * SOULS.feast / SOULS.heal)); }
   stir(ctx, "fall", u, t);
   if (t.side !== 1) return;
   if (t.trait === "vengeful") for (const x of live(ctx.units, x => x.side === 1)) { ctx.pop(x, "Payback", "trait"); applyStatus(ctx, null, x, "empower"); applyStatus(ctx, null, x, "haste"); }
@@ -699,6 +702,7 @@ export function simulate(setup, o = {}) {
     if (u.front && !u.st.ward && (owns(ctx, u, "needles") || owns(ctx, u, "receipt"))) applyStatus(ctx, null, u, "ward");
     if (owns(ctx, u, "drum")) { applyStatus(ctx, null, u, "haste"); spark(ctx, "drum", u); }
   }
+  if (LAWS[opts.law]) ctx.log(`Law of the area · ${LAWS[opts.law].name[0]}.`);
   const marked = units.filter(u => u.trait);
   if (marked.length) ctx.log(`Trait · ${TRAITS[marked[0].trait].name[0]}.`);
   for (const u of marked) { ctx.pop(u, TRAITS[u.trait].name[0], "trait"); if (u.trait === "bulwark") applyStatus(ctx, null, u, "ward"); }
@@ -721,6 +725,7 @@ export function simulate(setup, o = {}) {
   };
   for (const u of units) if (u.forte?.start) { ctx.depth = 0; perform(ctx, flush, u, u.forte.start, { foe: null, pal: null }, 0, true); }
   settle();
+  if (opts.law === "clockwork") { const beat = Math.round(units.reduce((n, u) => n + u.speed, 0) / units.length); for (const u of units) u.speed = beat; }
   const fastest = Math.max(...units.map(u => u.speed));
   let ended = null;
   while (!ended) {
@@ -737,7 +742,7 @@ export function simulate(setup, o = {}) {
       if (u.charge < 100) continue;
       u.charge -= 100;
       // --- an action ---
-      if (has(u, "soothe")) { const h = Math.round(u.maxHp * 0.05); u.hp = Math.min(u.maxHp, u.hp + h); ctx.pop(u, "+" + h, "heal"); }
+      if (has(u, "soothe")) { const h = Math.round(u.maxHp * 0.05 * (opts.law === "crypt" ? SOULS.heal : 1)); u.hp = Math.min(u.maxHp, u.hp + h); ctx.pop(u, "+" + h, "heal"); }
       if (u.trait === "regrow") heal(ctx, u, Math.round(u.maxHp * .06));
       if (u.tenacity > 0) u.tenacity--;
       if (has(u, "poison")) { const { by, pow, n } = u.st.poison; wound(ctx, by ?? u, u, Math.max(1, Math.round(pow * DOSE * n)), "venom"); if (!u.alive) { flush(u, "skip", { venom: true }); settle(); if (over()) break; continue; } }
@@ -789,7 +794,7 @@ export function simulate(setup, o = {}) {
       invokeCalling(ctx,u,kind);
       if (owns(ctx, u, "drum") && ++ctx.beats % 4 === 0) for (const x of A(ctx, u)) { x.charge += 25; spark(ctx, "drum", x); }
       stir(ctx, "turn", u, null); stir(ctx, "act", u, null); if (kind === "skill") stir(ctx, "skill", u, null); if (kind === "ult") stir(ctx, "ult", u, null);
-      reveal(u); tick1(ctx, u);
+      reveal(u); tick1(ctx, u); if (u.alive) obey(ctx, u, kind);
       flush(u, kind, { ...(ctx.ultInfo && { ult: ctx.ultInfo }), ...(u.turned && { attack: u.attack.name }) }); ctx.ultInfo = null;
       settle();
       if (over()) break;
@@ -798,6 +803,12 @@ export function simulate(setup, o = {}) {
   const text = { victory: "The foes are Flustered. Victory!", defeat: "The party falls.", standoff: "Time runs out. It is a Standoff." }[ended];
   cur.log.push(text); flush(null, "end");
   return { frames, result: ended, ticks: tick, units, died: ctx.died };
+}
+// The law of the area (content/laws.js) after a turn. What it does to damage and healing is said where those are worked out.
+function obey(ctx, u, kind) {
+  const law = ctx.opts.law;
+  if (law === "marsh" && kind === "move") { ctx.pop(u, "Mud", "law"); applyStatus(ctx, null, u, "slow", 1); }
+  if (law === "library") { if (u.scd > 0) u.scd--; if (u.ucd > 0) u.ucd--; }
 }
 function tick1(ctx, u) {
   const { doom } = u.st; tick(u);

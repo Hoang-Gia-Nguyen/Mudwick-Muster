@@ -42,6 +42,7 @@ export const WORDS={
   Status:"Trạng thái",Range:"Tầm đánh",Battle:"Trong trận",Class:"Riêng từng nghề",Term:"Luật chơi",
   // pops
   "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Sent back":"Hất trả","Not heard":"Không ai nghe","Legend":"Huyền thoại","Shield wall":"Tường khiên","Quick feet":"Nhanh chân",Payback:"Báo thù","Quick healers":"Mau lành",Prickly:"Gai góc","Well drilled":"Thuộc bài","Side by side":"Kề vai","Passed on":"Tiếp sức",
+  Mud:"Lún bùn",Souls:"Hồn tiếp sức","Deep mud":"Bùn lún","Sea wind":"Gió biển","Hungry souls":"Hồn đói","Open books":"Sách mở","One beat":"Chung một nhịp",
   Miss:"Trượt",Poison:"Độc",Doom:"Điềm gở",Veil:"Ẩn mình",Specialty:"Sở trường",Stronger:"Mạnh thêm",Faster:"Nhanh thêm","Back on their feet!":"Đứng dậy rồi!","It came true!":"Điềm gở ứng nghiệm!",Immune:"Miễn nhiễm","Warded!":"Khiên đỡ!",Pushed:"Bị đẩy",Stunned:"Choáng",Stun:"Choáng",Slow:"Chậm",Silence:"Câm lặng",Root:"Trói",Taunt:"Khiêu khích",Dazzle:"Chói mắt",Mark:"Đánh dấu",Weaken:"Suy yếu",Haste:"Tăng tốc",Ward:"Khiên",Empower:"Cường hóa",Soothe:"Xoa dịu",Tenacity:"Kiên cường",
   Touch:"Kề bên",Pole:"Đâm thẳng",Line:"Bắn thẳng",Arc:"Vòng cung",Burst:"Nổ",Sweep:"Quét",Kite:"Giữ khoảng cách",Rush:"Lao vào",Flank:"Đánh úp",Cooldown:"Hồi chiêu",Gauge:"Thanh tuyệt chiêu",Ultimate:"Tuyệt chiêu",Scuffle:"Xô xát",Exposed:"Hở sườn",Standoff:"Hòa",Fallen:"Gục",
   Move:"Di chuyển",Wait:"Chờ"
@@ -100,6 +101,8 @@ const LOG=[
   [/^Specialty · (.+)\.$/,a=>`${a} phát huy sở trường.`],
   [/^(.+) gets up again\.$/,a=>`${a} lại đứng dậy.`],
   [/^The omen catches up with (.+)\.$/,a=>`Điềm gở ứng nghiệm với ${a}.`],
+  [/^Law of the area · (.+)\.$/,a=>`Luật của khu vực · ${WORDS[a]??a}.`],
+  [/^The souls give (.+) new strength\.$/,a=>`Hồn ma tiếp thêm sức cho ${a}.`],
   [/^Trait · (.+)\.$/,a=>`Đặc tính của địch · ${WORDS[a]??a}.`],
   [/^Relic · (.+)\.$/,a=>`Cổ vật · ${WORDS[a]??a}.`],
   [/^The party falls\.$/,()=>"Cả đội gục ngã."],

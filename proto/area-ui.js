@@ -1,12 +1,14 @@
 // The area screen: seven stages on a winding road, and everything worth knowing about the chosen one within reach of a thumb.
 import { CHARACTERS, FOES } from "./data.js";
 import { ERRANDS } from "./content/story/errands.js";
-import { AREAS, MAX_STARS, ORDER, TIERS, areaOf, areaOpen, areaStars, bossOf, cleared, extraOf, nextStage, stageLevel, stageNo, stageOpen, starsOf, tierOpen } from "./engine/areas.js";
+import { AREAS, MAX_STARS, ORDER, TIERS, areaOf, areaOpen, areaStars, bossOf, cleared, extraOf, lawOf, nextStage, stageLevel, stageNo, stageOpen, starsOf, tierOpen } from "./engine/areas.js";
 import { REGIONS } from "./engine/regions.js";
 import { finished } from "./engine/errands.js";
 import { teamOf, topLevel } from "./engine/squad.js";
 import { chapter, saga } from "./engine/saga.js";
 import { TRAITS } from "./content/traits.js";
+import { LAWS } from "./content/laws.js";
+import { kw } from "./kw.js";
 import { token } from "./stage.js";
 import { foeName } from "./crawl.js";
 import { icon } from "./icons.js";
@@ -45,13 +47,14 @@ export function areaScreen(state,view,tr,{daily}={}) {
   </section>`;
 }
 function stagePanel(state,id,tier,tr) {
-  const r=REGIONS[id], open=stageOpen(state,id,tier), boss=bossOf(id,tier,i=>i*5+id.length), n=starsOf(state,id,tier), level=stageLevel(id,tier), mine=topLevel(state.J);
+  const law=LAWS[lawOf(id,tier)], r=REGIONS[id], open=stageOpen(state,id,tier), boss=bossOf(id,tier,i=>i*5+id.length), n=starsOf(state,id,tier), level=stageLevel(id,tier), mine=topLevel(state.J);
   const site=ERRANDS.flatMap(e=>Object.entries(e.sites)).find(([k])=>k===id)?.[1], extra=extraOf(state,id,tier), final=areaOf(id).final===id, faces=final && !n ? waitingAt(state,areaOf(id).id,tier) : [];
   const prizes=[!n && final && tr("one of three new heroes","chọn 1 trong 3 tướng mới"),!n && final && tr("a relic","một cổ vật"),(extra==="chest"||extra==="vault") && tr("a relic on the way","một cổ vật dọc đường"),extra==="event" && tr("a meeting on the road","một chuyện dọc đường")].filter(Boolean);
   return `<section class="stage-panel card" aria-live="polite">
     <div class="stage-title"><h2><small>${stageNo(id)}</small> ${placeName(id,tr)}</h2>${n?stars(n,tr):""}</div>
     <div class="stage-facts"><span class="boss-chip">${boss.foes.map(k=>token(k,"38px")).join("")}<span><b><small>${tr("Boss","Trùm")}</small> ${r.invited?tr("Different guests each time","Mỗi lần một nhóm khác"):foeName(boss.foes[0],tr)}</b>${boss.trait?`<em>${TRAITS[boss.trait].mark} ${tr(...TRAITS[boss.trait].name)}</em>`:""}</span></span>
       <span class="${mine<level?"hard":""}"><b><small>${tr("Suggested level","Nên đạt cấp")}</small> ${level}</b><em>${tr(`Yours is ${mine}`,`Bạn đang cấp ${mine}`)}</em></span></div>
+    ${law?`<p class="law"><b class="law-name">${law.mark} ${tr("Law here","Luật ở đây")}: ${tr(...law.name)}.</b> ${kw(tr(...law.text))}</p>`:""}
     <p class="ask">${tr(...(site?(cleared(state,id)?site.done:site.ask):r.text))}</p>
     ${prizes.length?`<p class="prizes">✦ ${tr("First win","Thắng lần đầu")}: ${prizes.join(", ")}.</p>${faces.length?`<div class="faces">${faces.map(k=>`<button data-act="hero" data-k="${k}">${token(k,"44px")}<b>${CHARACTERS[k].name}</b></button>`).join("")}</div>`:""}`:""}
     <div class="go-row"><button class="lineup" data-act="scout" data-k="${id}" aria-label="${tr("Change the team","Đổi đội hình")}">${teamOf(state.J).map(k=>token(k,"38px")).join("")}<small>${tr("Change","Đổi")}</small></button>

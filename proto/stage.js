@@ -1,6 +1,6 @@
 import { flourish, shapes, signatures, signatureOf, splash, lookOf, advancedArt, cutout } from "./ultimate.js";
 import { icon } from "./icons.js";
-import { pacing } from "./engine/pace.js";
+import { pacing, HURRY } from "./engine/pace.js";
 // 2.5D battle stage: projected 6x3 field, chibi sprites, turn camera, banner, ultimate cut-ins, replay of the sim's event log.
 import { CLASSES, STATUS, CHARACTERS, FOES } from "./data.js";
 import { TRAITS } from "./content/traits.js";
@@ -314,10 +314,10 @@ export class Replay {
     const pace=pacing(frames,units), stage=field.closest(".stagebox"), note=stage?.querySelector(".hurry"); if(note) note.textContent=vi?"⏩ Dọn nốt":"⏩ Mopping up";
     for (const [at,fr] of frames.entries()) {
       if (this.cancel) return;
-      this.hurry=this.settings.mopup===false ? 1 : pace[at]; stage?.classList.toggle("mopup",this.hurry>1 && this.speed>0);
+      this.hurry=this.settings.mopup===false ? 1 : pace[at]; stage?.classList.toggle("mopup",this.hurry>=HURRY && this.speed>0);
       await this.waitUnpaused();
       const skip = this.speed === 0, actor = fr.actor && byId[fr.actor];
-      const normal=this.speed===1;
+      const normal=this.chosen===1 && this.hurry<HURRY; // pauses shrink with a long battle, they do not vanish
       turn++;
       if(!skip && fr.kind==="start") {
         const foes=units.filter(u=>u.side), boss=foes.find(u=>u.boss);
@@ -329,7 +329,7 @@ export class Replay {
         banner.className = "banner on " + (actor.side ? "red" : "teal"); const action=fr.ult?.name ?? fr.turn?.name ?? (fr.kind==="attack"?fr.attack:null) ?? actor[fr.kind]?.name ?? word(({move:"Move",skip:"Stunned",wait:"Wait"})[fr.kind]);
         banner.textContent=actor.name+" · "+action;
         document.getElementById("u-" + actor.id)?.classList.add("acting");
-        if(fr.kind!=="move") this.setCam(1.2, p.x, p.y - 50); await sleep(normal?PACE[fr.kind][0]:150/this.hurry); await this.waitUnpaused(); }
+        if(fr.kind!=="move") this.setCam(1.2, p.x, p.y - 50); await sleep(normal?PACE[fr.kind][0]/this.hurry:150/this.hurry); await this.waitUnpaused(); }
       if (fr.turn && !skip) sfx("alarm");
       if ((fr.ult ?? fr.turn) && this.speed) { await this.cutIn(fr.ult ?? fr.turn, this.settings.cutin); }
       if (fr.turn && this.speed) this.quake(document.getElementById("stage"));
@@ -393,7 +393,7 @@ export class Replay {
       } else hit();
       if(this.speed && this.relicPause) await sleep(this.relicPause/this.speed);
       this.relicPause=0;
-      if(this.speed && fr.kind!=="start") await sleep(this.speed===1?PACE[fr.kind]?.[1]??630:130/this.hurry);
+      if(this.speed && fr.kind!=="start") await sleep(normal?(PACE[fr.kind]?.[1]??630)/this.hurry:130/this.hurry);
       this.setCam(1,SW/2,SH/2);
       banner.className="banner";
       document.querySelectorAll(".u.acting").forEach(e=>e.classList.remove("acting"));

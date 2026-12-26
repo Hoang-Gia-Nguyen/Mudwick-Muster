@@ -658,7 +658,7 @@ hooks(() => { if (replay && ui.screen === "battle") { replay.paused = true; } },
 function presentationSettings(set,suffix="") {
   const labels={full:tr("Full","Đầy đủ"),short:tr("Short","Ngắn"),first:tr("First time","Lần đầu"),off:tr("Off","Tắt")};
   return `<label class="tip">${tr("Turn camera","Máy quay theo người đang đánh")} <input type="checkbox" id="camopt${suffix}" ${set.camera?"checked":""}></label>
-    <label class="tip">${tr("Speed up when one foe is left","Tua nhanh khi địch chỉ còn một tên")} <input type="checkbox" id="mopopt${suffix}" ${set.mopup===false?"":"checked"}></label>
+    <label class="tip">${tr("Pick up the pace in long or decided battles","Tăng nhịp khi trận kéo dài hoặc sắp xong")} <input type="checkbox" id="mopopt${suffix}" ${set.mopup===false?"":"checked"}></label>
     <label class="tip">${tr("Cut-ins","Tranh khi tung tuyệt chiêu")} <select id="cutopt${suffix}">${Object.entries(labels).map(([v,label])=>`<option value="${v}" ${set.cutin===v?"selected":""}>${label}</option>`).join("")}</select></label>`;
 }
 function motionSetting() {

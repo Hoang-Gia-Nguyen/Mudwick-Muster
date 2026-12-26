@@ -2,11 +2,11 @@
 
 ## 2026-12-27: every fighter strikes in its own way, released
 
-Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+Live as Worker version `aaba7c2d-1d7d-4cde-97fd-cfc4c2092ad9` (commit 11515a8).
 
 - Asked by the player: battles were not impressive, everyone just threw a lump of something. Now bodies travel: they lunge, leap, spin, appear behind the target, charge through, dive from the sky or tunnel. All 56 heroes have their own prop and blow for the attack, the skill and the specialty; foes and bosses have theirs too. See "How a blow looks" in the [v2 guide](../proto/README.md). No rule changed and no image was made.
 - Fixed: the call over a head when a specialty works had the dark box of the card on hero pages behind it.
-- Evidence: 142 Node tests and 35 browser suites pass on the bundle. LIVE_CHECKS Unverified: real players and a real phone.
+- Evidence: 142 Node tests and 35 browser suites pass on the bundle. On the public address all 434 files match the build, and the moves, firststeps, fortes and looks suites pass. Unverified: real players and a real phone.
 - All five requests of 26 December are done.
 
 ## 2026-12-27: a specialty for every hero, released

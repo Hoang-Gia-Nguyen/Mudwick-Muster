@@ -2,12 +2,12 @@
 
 ## 2026-12-26: the world map leads with the place that matters now, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `7db37f44-94f8-4b9f-9851-7fef107c21ce` (commit a9aa31e).
 
 - On a phone, the chapter's destination sat below the marsh, past the first screen. `mapOrder` in `engine/saga.js` now puts one place first and says why: a floor left behind, the main story, somewhere not cleared yet, or the best fit for the leader's level. Other open places follow, locked ones come last. Nothing was removed.
 - Harder trips fold into one line under each cleared place, with the seals won so far. The warning is shorter, and on phones only the chosen foe strength shows its explanation.
 - New checks: `tests/maporder.test.mjs` and `tests/worldmap-browser.mjs` (chapters I to III and after the story, at 390, 320 and 1280 px). `dares-browser.mjs` opens the fold first.
-- Evidence: 141 Node tests and 33 browser suites pass on the bundle. @@LIVE@@
+- Evidence: 141 Node tests and 33 browser suites pass on the bundle. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: Advance is called at the top of town, the guild list introduces everyone, released

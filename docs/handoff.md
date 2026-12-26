@@ -1,5 +1,17 @@
 # Agent handoff and project status
 
+## 2026-12-26: a fallen leader comes back upset, and waits in town, released
+
+After a lost journey the hero who fell was left out until the player found a small "Make amends" button in the character book. Pressing it did everything at once, with no scene and no choice, and nothing in town mentioned it.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- Every Wary hero now waits at a fixed place in town, with a heart on the map (another mark can cover it when two people wait at one place). The leader pick and the end screen say where. Each trade has its own complaint and its own reply.
+- Two ways: say sorry (a Charm roll, needs 5; free if it works, one watch if not) or buy dinner (always one watch, and the hero grows closer to the leader). Both always end the quarrel. The hero then joins the party, or the bench if it is full. Rules in `engine/amends.js`, words in `content/story/amends.js`.
+- The old button remains only when fewer than three heroes are ready, so a new journey can always start. Daily journeys show no quarrels.
+- Evidence: 126 Node tests, 25 browser suites on the bundle, one of them new (`amends-browser.mjs`, 390 and 320 px). @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: a third idea after every ordinary win, released
 
 Every ordinary win ended with the same two choices, heal 35% or a little XP, and the party's health always gave the answer.

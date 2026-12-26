@@ -34,7 +34,7 @@ function purposes(j,tr) {
     brawl:[tr("Train · XP","Luyện lấy XP"),tr("Earn XP in a practice fight. No deaths. Costs one watch.","Đấu tập lấy XP, không ai tử trận. Tốn một buổi.")]
   };
 }
-export function townMap(j,sel,tr,lead,saga) {
+export function townMap(j,sel,tr,lead,saga,sore=[]) {
   const actions=purposes(j,tr);
   const markers=Object.entries(landmarks).map(([id,[x,y,points]])=>{
     const here=id===j.node, active=id===sel, visited=j.done[id];
@@ -44,7 +44,7 @@ export function townMap(j,sel,tr,lead,saga) {
       aria-label="${label} · ${purpose}" aria-describedby="tip-${id}" ${here?'aria-current="location"':""} ${id!=="guild"?`aria-pressed="${active}" aria-controls="place"`:""}
       style="--x:${x}%;--y:${y}%;--mx:${x}cqw;--my:${y*2/3}cqw">
       <svg viewBox="0 0 1536 1024" class="outline" aria-hidden="true"><polygon points="${points}"/></svg>
-      <span class="pin">${saga===id?'<i class="lead-star story">★</i>':j.personal?.stage===0 && chronicles[j.main].place===id?'<i class="lead-star">✦</i>':lead===id?'<i class="lead-star">◆</i>':""}${icon(id)}<span>${label}<small>${purpose}</small></span></span>
+      <span class="pin">${saga===id?'<i class="lead-star story">★</i>':j.personal?.stage===0 && chronicles[j.main].place===id?'<i class="lead-star">✦</i>':lead===id?'<i class="lead-star">◆</i>':sore.includes(id)?'<i class="lead-star">♡</i>':""}${icon(id)}<span>${label}<small>${purpose}</small></span></span>
       <span class="landmark-tip" id="tip-${id}" role="tooltip">${hint}</span>
     </button>`;
   }).join("");

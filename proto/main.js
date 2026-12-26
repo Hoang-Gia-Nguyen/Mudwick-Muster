@@ -1,5 +1,5 @@
 import { beginChronicle, chronicles, progress } from "./engine/chronicle.js";
-import { dossier, lines, tracker, visualNovel } from "./novel.js";
+import { actors, dossier, lines, tracker, visualNovel } from "./novel.js";
 import { splash, setDouble } from "./ultimate.js";
 import { icon } from "./icons.js";
 import { townMap, placeNames } from "./town-map.js";
@@ -18,6 +18,8 @@ import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloa
 import { kw, hooks, setLang, label } from "./kw.js";
 import { TRAITS } from "./content/traits.js";
 import { REGIONS, lastFloor, regionOf, mixed, hosts } from "./engine/regions.js";
+import { sulking, spotOf, makeAmends, ready, SORRY } from "./engine/amends.js";
+import { GRUDGES } from "./content/story/amends.js";
 import { campIdea, useCamp, NURSE, NAP, TUTOR } from "./engine/camp.js";
 import { worldMap, sceneArt, triumph, crossroads, ascended, lastPicture, canAdvance, rank, ahead, guardianName } from "./screens.js";
 import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
@@ -230,16 +232,26 @@ function resume() {
   ui.sel = null; ui.notice = "";
   render();
 }
+const placeOfHero=k=>tr(TOWN[spotOf(k)].name,placeNames[spotOf(k)][1]);
+// The quarrel, face to face, and then how it ended.
+function sulkScene(k,done) {
+  const say=GRUDGES[C(k).cls], where=placeOfHero(k), end=done?.check ? done.check.ok ? tr("The words come out right the first time.","Lời xin lỗi nói ra trúng ngay lần đầu.") : tr("The words come out wrong. You sit and listen for a whole watch, and that turns out to be what was needed.","Lời xin lỗi nói ra lộn xộn. Bạn ngồi nghe mắng cả buổi, hóa ra họ chỉ cần có thế.") : tr("Two bowls of stew, one long silence, then a joke. It works.","Hai bát thịt hầm, một hồi im lặng, rồi một câu đùa. Thế là xong.");
+  return `<section class="sulk"><p class="tip">${where}</p><h2>${done?tr("Friends again","Làm hòa rồi"):tr(`${C(k).name} is still upset`,`${C(k).name} vẫn còn giận`)}</h2>${actors(J().main,k,k)}
+    ${done?.check?checkSum(done.check,tr):""}${done?`<p>${end}</p>`:""}<blockquote>“${tr(...(done?say.warm:say.hurt))}”</blockquote>
+    ${done?`<p class="goal">${done.joined?tr(`${C(k).name} joins your party.`,`${C(k).name} vào đội luôn.`):tr(`${C(k).name} is on the bench. Swap them in at the tavern or the ferry.`,`${C(k).name} đang chờ ở ghế dự bị. Tới quán rượu hoặc bến phà để đổi người.`)}</p><button class="primary" data-act="closedlg">${tr("Good to have you back","Mừng bạn trở lại")}</button>`
+    :`${checkOption(tr("Say sorry. If it goes well, it takes no time. If not, 1 watch.","Nói lời xin lỗi. Suôn sẻ thì không tốn buổi nào, không thì tốn 1 buổi."),{skill:"charm",need:SORRY,allowed:true,testers:testers(J(),"charm",SORRY)},"sorry",0,tr,"",k)}
+    <button class="opt" data-act="dinner" data-id="${k}">${tr("Buy them dinner","Mời một bữa tối")}<small>${tr(`Always works. Takes 1 watch, and brings them closer to ${C(J().main).name}.`,`Chắc chắn được. Tốn 1 buổi, và họ thân với ${C(J().main).name} hơn.`)}</small></button>`}</section>`;
+}
 function muster() { // Muster Book: unlocked, locked silhouettes, Wary
   const locked = Object.keys(UNLOCK_HINT).filter(k => !S.unlocked.includes(k));
   return `<div class="card left"><h3>${tr("Muster book","Sổ nhân vật")} <span class="tip">${S.unlocked.length} ${tr("unlocked · Journeys","đã mở khóa · Hành trình")}: ${S.journeys}</span></h3>
-  <div class="roster">${S.unlocked.map(k => `<div class="pc ${S.wary.includes(k) ? "wary" : ""}">${face(k)}<b>${C(k).name}</b><br>${chip(k)}${[0,1].filter(i=>S.readEndings?.[k]&(1<<i)).map(i=>`<button class="small" data-act="revisit" data-k="${k}" data-i="${i}">✦ ${tr("Ending","Kết cục")} ${i+1}</button>`).join("")}${S.wary.includes(k) ? `<br><span class="tag">${tr("Wary","Đang dè chừng")}</span> <button class="small" data-act="amends" data-k="${k}">${tr("Make amends","Làm hòa")}</button>` : ""}</div>`).join("")}
+  <div class="roster">${S.unlocked.map(k => `<div class="pc ${S.wary.includes(k) ? "wary" : ""}">${face(k)}<b>${C(k).name}</b><br>${chip(k)}${[0,1].filter(i=>S.readEndings?.[k]&(1<<i)).map(i=>`<button class="small" data-act="revisit" data-k="${k}" data-i="${i}">✦ ${tr("Ending","Kết cục")} ${i+1}</button>`).join("")}${S.wary.includes(k) ? `<br><span class="tag">${tr("Wary","Đang dè chừng")}</span> ${ready(S)<3 ? `<button class="small" data-act="amends" data-k="${k}">${tr("Make amends","Làm hòa")}</button>` : `<br><span class="tip">${tr("Waits in town:","Đợi bạn trong thị trấn:")} ${placeOfHero(k)}</span>`}` : ""}</div>`).join("")}
   ${locked.length ? `<details><summary>${tr("Find new heroes in town under Guild quests","Tìm nhân vật mới ở mục Nhiệm vụ hội trong thị trấn")} · ${locked.length}</summary>`:""}
   ${locked.map(k => `<div class="pc locked"><b>${C(k).name}</b><br><span class="chip">${CLASSES[C(k).cls].glyph} ${label(C(k).cls)}</span><br><span class="tip">${UNLOCK_HINT[k]}</span></div>`).join("")}${locked.length?"</details>":""}</div></div>`;
 }
 function pick() {
   const j = J(), re = j.reissued ?? [];
-  app.innerHTML = `${re.length ? `<div class="card paper"><h3>${tr("The Daily Misfortune · Corrections","Vận Rủi Hằng Ngày · Đính chính")}</h3>${re.map(k => `<p>${tr(`We regret to report that the death of ${C(k).name} was premature. They have been reissued, and are wary of you.`,`Tòa soạn xin đính chính: ${C(k).name} chưa chết. Họ đã trở lại, nhưng còn dè chừng bạn.`)}</p>`).join("")}</div>` : ""}
+  app.innerHTML = `${re.length ? `<div class="card paper"><h3>${tr("The Daily Misfortune · Corrections","Vận Rủi Hằng Ngày · Đính chính")}</h3>${re.map(k => `<p>${tr(`We regret to report that the death of ${C(k).name} was premature. They are back, still upset with you, and waiting here: ${placeOfHero(k)}.`,`Tòa soạn xin đính chính: ${C(k).name} chưa chết. Họ đã trở lại, còn giận bạn, và đang đợi ở ${placeOfHero(k)}.`)}</p>`).join("")}</div>` : ""}
   ${frontPage(S,tr)}<h2>${j.daily?`${tr("Daily","Thử thách ngày")} · ${tr("+20% enemy HP","Địch thêm 20% máu")} · `:""}${tr("Choose your leader","Chọn đội trưởng")}</h2>
   <p>${tr("Select a portrait to hear their story and review their abilities before choosing.","Chạm vào chân dung để nghe câu chuyện và xem kỹ năng trước khi chọn.")} ${j.daily?edictText(j.daily):""}</p>
   <div class="mains">${j.offers.map(k=>`<button class="card candidate" data-act="inspect" data-k="${k}">
@@ -257,7 +269,7 @@ function townScreen() {
   const hiring=j.party.length<2;
   app.innerHTML=`<div class="town-title"><h2>Mudwick</h2><span>${hiring?tr("Recruit companions","Tuyển đồng đội"):tr("Party ready","Đội đã đủ")} · ${live().length}/3</span>
     ${j.daily?"":ledgerButton(S,tr)}</div>
-    <div class="goals">${sagaBanner(S,tr,{focus:!hiring,level:lvl(j.main),after:j.daily?"":nextUp(S,tr)})}${tracker(j,tr)}${sideLog(S,tr)}</div><div class="borough">${townMap(j,sel,tr,S.petition && placeOf(S,S.petition),meeting(S)?.place ?? (saga(S).step===2?"marsh":null))}
+    <div class="goals">${sagaBanner(S,tr,{focus:!hiring,level:lvl(j.main),after:j.daily?"":nextUp(S,tr)})}${tracker(j,tr)}${sideLog(S,tr)}</div><div class="borough">${townMap(j,sel,tr,S.petition && placeOf(S,S.petition),meeting(S)?.place ?? (saga(S).step===2?"marsh":null),sulking(S).map(spotOf))}
       <aside id="place" aria-live="polite">${townPanel(sel)}</aside>
       <div class="company">${partyPanel()}
       ${j.charge || j.sight ? `<p class="tip">${[j.sight && tr("+1 sight next floor","Tầng tới nhìn trước thêm 1 chặng"),j.charge && tr("+25 starting charge next battle","Trận tới được ra tay sớm hơn")].filter(Boolean).join(" · ")}</p>`:""}
@@ -290,7 +302,8 @@ function townPanel(id) {
   if(meeting(S)?.place===id) calls.push(["saga",token(personFor(S,meeting(S).who),"52px"),`★ ${sagaGoal(S,tr).split(" · ")[0]}`,tr("Main story","Cốt truyện chính")]);
   if(j.personal?.stage===0 && arc.place===id) calls.push(["personal",token(arc.witness,"52px"),`✦ ${tr("Talk to","Gặp")} ${C(arc.witness).name}`,tr("Your leader’s story","Chuyện của đội trưởng")]);
   if(S.petition && placeOf(S,S.petition)===id) calls.push(["petition",token(S.petition,"52px"),`◆ ${tr("Talk to","Gặp")} ${C(S.petition).name}`,tr("Guild quest","Nhiệm vụ hội"),tr("1 watch","tốn 1 buổi")]);
-  body+=calls.map(([act,who,name,kind,cost=free],i)=>`<button class="talk caller ${i?"":"primary"}" data-act="${act}">${who}<span><b>${name}</b><small>${kind} · ${cost}</small></span></button>`).join("");
+  for(const k of sulking(S).filter(k=>spotOf(k)===id)) calls.push(["sulk",token(k,"52px"),`♡ ${tr("Make amends with","Làm hòa với")} ${C(k).name}`,tr("Still upset about last time","Còn giận chuyện chuyến trước"),tr("1 watch at most","tốn nhiều nhất 1 buổi"),k]);
+  body+=calls.map(([act,who,name,kind,cost=free,k=""],i)=>`<button class="talk caller ${i?"":"primary"}" data-act="${act}" data-k="${k}">${who}<span><b>${name}</b><small>${kind} · ${cost}</small></span></button>`).join("");
   if(n.type==="battle")body+=`<div class="opponents">${practice(S,lvl(j.main)).foes.map(f=>`<span>${token(f,"64px")}${t(FOES[f].name)}</span>`).join("")}</div>`;
   if(id==="marsh")body+=`<p class="warn">${tr("If your leader falls, the journey ends.","Hành trình kết thúc nếu đội trưởng gục ngã.")}</p>`;
   if(done)body+=`<span class="tag">${tr("Done today","Đã xong hôm nay")}</span>`;
@@ -692,7 +705,7 @@ function endScreen() {
   ${j.personal?.stage===4 ? `<div class="finale"><h3>✦ ${tr(...chronicles[j.main].title)}</h3><button data-act="personal">${tr("Read your ending","Đọc kết cục của bạn")}</button></div>`:""}
   ${saga(S).step===3?`<div class="finale"><h3>★ ${tr("Main story","Cốt truyện chính")} · ${tr(...sagaChapter(S).title)}</h3><button class="primary" data-act="saga">${tr("Decide what happens next","Quyết định chuyện tiếp theo")}</button></div>`:""}
   ${fallCard(S,tr)}<p>${o.how}</p>${errandLetter(S,tr)}${o.why?whyBox(o.why,tr("What went wrong","Vì sao thua")):""}<div class="run-tally">${[["★ "+score(j),tr("score","điểm")],[j.kills||0,tr("foes beaten","địch đã hạ")],[j.steps||0,tr("stops walked","chặng đã đi")],[j.relics.length,tr("relics","cổ vật")]].map(([n,name])=>`<span><b>${n}</b><small>${name}</small></span>`).join("")}</div>${!o.win ? `<p><i>${tr("Epitaph","Văn bia")}:</i> ${o.epitaph ? o.epitaph : tr("choose how your leader is remembered:","chọn cách đội trưởng được nhớ tới:")}</p>${o.epitaph ? "" : [tr("Brave, mostly.","Dũng cảm, gần như vậy."), tr("Late, as usual.","Tới muộn, như mọi khi."), tr("Owed an apology.","Đáng được xin lỗi.")].map(e => `<button class="small" data-act="epitaph" data-e="${e}">${e}</button>`).join(" ")}` : ""}
-  ${S.wary.length ? `<h3>${tr("Corrections (next journey)","Đính chính (hành trình sau)")}</h3>${(S.pendingReissue ?? []).map(k => `<p class="tip">${C(k).name} ${tr("will be reissued by the Guild (Form 7-B) and is Wary: make amends before they join you again.","sẽ trở lại ở hành trình sau nhưng còn dè chừng. Hãy làm hòa trước khi rủ họ đi tiếp.")}</p>`).join("")}` : ""}
+  ${S.wary.length ? `<h3>${tr("Corrections (next journey)","Đính chính (hành trình sau)")}</h3>${(S.pendingReissue ?? []).map(k => `<p class="tip">${C(k).name} ${tr("will be back next time, but upset. Find them in town and make amends before they join you again.","sẽ trở lại ở hành trình sau nhưng còn giận. Tìm họ trong thị trấn và làm hòa thì họ mới đi cùng.")}</p>`).join("")}` : ""}
   <div class="what-next">${o.win && !j.daily?`<button class="primary" data-act="onward"><b>${tr("Carry on with this party","Đi tiếp với đội này")}</b><small>${tr("Keep your levels, relics and items. Everyone is healed. The leader can still fall next time.","Giữ nguyên cấp độ, cổ vật và vật phẩm, cả đội hồi đầy máu. Đội trưởng vẫn có thể gục ở chuyến sau.")}</small></button>`:""}
     <button class="${o.win && !j.daily?"":"primary"}" data-act="newjourney"><b>${tr("Start a new Journey","Hành trình mới")}</b><small>${tr(`A new party from level 1, without relics. Your ${S.unlocked.length} heroes, their callings, the story and your scores stay.`,`Đội mới bắt đầu từ cấp 1, chưa có cổ vật. ${S.unlocked.length} nhân vật đã mở, nhánh thăng tiến, cốt truyện và điểm số vẫn còn.`)}</small></button></div></div>${muster()}`;
 }
@@ -938,7 +951,17 @@ document.addEventListener("click", e => {
         else {render();openNovel();}
       }
       break;
-    case "amends": dlg.close(); S.wary = S.wary.filter(k => k !== el.dataset.k); save(); render(); break;
+    case "sulk": {
+      const k=el.dataset.k;
+      if(!sulking(S).includes(k) || j.encounter) break;
+      j.prev=j.node; j.node=spotOf(k); ui.sel=j.node; save(); render(); showBoard(sulkScene(k)); break;
+    }
+    case "sorry": case "dinner": {
+      const k=el.dataset.id, done=makeAmends(S,k,a,(hash(`${j.seed}:sorry:${k}`)%6)+1,el.dataset.who);
+      if(!done) break;
+      save(); nav(); render(); showBoard(sulkScene(k,done)); if(done.check) tumble(dlgbody,reduced); sfx("heal"); break;
+    }
+    case "amends": if(ready(S)>=3) break; dlg.close(); S.wary = S.wary.filter(k => k !== el.dataset.k); save(); render(); break;
     case "sel": ui.sel = el.dataset.id; ui.notice = ""; render(); document.querySelector(`.landmark[data-id="${ui.sel}"]`)?.focus({preventScroll:true}); if($("#place").getBoundingClientRect().top>innerHeight-180) $("#place").scrollIntoView({block:"nearest"}); break;
     case "go": goTown(el.dataset.id); break;
     case "ledger": if(ui.screen==="town" && !j.daily) showBoard(ledgerPage(S,tr)); break;

@@ -11,6 +11,8 @@ import { biography, canAdvance } from "./screens.js";
 import { teamOf } from "./engine/squad.js";
 import { joinLevel } from "./engine/levels.js";
 import { splash } from "./ultimate.js";
+import { stageNo } from "./engine/areas.js";
+import { FULL } from "./engine/scout.js";
 
 export const groups=[...new Set(Object.values(STORIES).map(s=>s.guild))];
 const cards=Object.entries(STORIES);
@@ -54,15 +56,24 @@ export function sideLog(state,tr) {
         tr(`${count}/${cards.length} unlocked · side quests, optional`,`Đã mở ${count}/${cards.length} · nhiệm vụ phụ, không bắt buộc`))}
   </div>`;
 }
-export function board(state, group, tr) {
+// Who would help at the next stage. The dots stand until the rehearsals are done.
+export function fitRow(state,fit,tr) {
+  const no=stageNo(fit.stage), found=fit.found;
+  if(!found) return `<p>${tr(`Looking for someone to help with stage ${no}…`,`Đang tìm người giúp được bạn ở màn ${no}…`)}</p><div class="scout-wait" aria-hidden="true"><i></i><i></i><i></i></div>`;
+  const picks=found.picks.slice(0,3);
+  if(!picks.length) return `<p>${found.base>=FULL/2?tr(`Your team can already win stage ${no}, so pick whoever you like.`,`Đội của bạn đủ sức qua màn ${no} rồi, nên bạn cứ chọn người mình thích.`):tr(`Nobody would settle stage ${no} alone, so pick whoever you like.`,`Chưa ai một mình giúp bạn qua được màn ${no}, nên bạn cứ chọn người mình thích.`)}</p>`;
+  return `<p><b>${tr(`They would help you most at stage ${no}`,`Những người giúp bạn nhiều nhất ở màn ${no}`)}</b></p><div class="fit-row">${picks.map(p=>`<button data-act="story" data-k="${p.key}">${token(p.key,"62px")}<b>${CHARACTERS[p.key].name}</b>${forteTag(p.key,tr)}</button>`).join("")}</div>`;
+}
+export function board(state, group, tr, fit) {
   const guild=groups[group] ?? groups[0];
   const count=cards.filter(([id])=>state.unlocked.includes(id)).length;
   const list=cards.filter(([,arc])=>arc.guild===guild);
   return `<div class="board">
-    <div class="boardhead"><h2>${tr("Guild · Unlocked","Hội · Đã mở khóa")} ${count}/${cards.length}</h2>
+    <div class="boardhead"><h2>${tr("Guild","Hội")} <small>${count}/${cards.length} ${tr("heroes","tướng")}</small></h2>
     <button data-act="closedlg">${tr("Back to town","Về thị trấn")}</button></div>
-    <p class="howto">${tr("Pick someone, meet them, prove yourself, then hear how their story ends. They join your collection for good.","Chọn một người, gặp họ, lập một chiến công rồi nghe hết câu chuyện. Từ đó họ là tướng của bạn mãi mãi.")}
-      <small>${tr("You follow one person at a time. If you switch, your progress with the others is kept.","Mỗi lúc bạn chỉ theo một người. Nếu đổi sang người khác, tiến độ cũ vẫn được giữ.")}</small></p>
+    <details class="howto"><summary>${tr("How do I recruit someone?","Chiêu mộ thế nào?")}</summary><p>${tr("Pick someone, meet them, prove yourself, then hear how their story ends. They join your collection for good.","Chọn một người, gặp họ, lập một chiến công rồi nghe hết câu chuyện. Từ đó họ là tướng của bạn mãi mãi.")}
+      <small>${tr("You follow one person at a time. If you switch, your progress with the others is kept.","Mỗi lúc bạn chỉ theo một người. Nếu đổi sang người khác, tiến độ cũ vẫn được giữ.")}</small></p></details>
+    ${fit?`<div id="fit" aria-live="polite">${fitRow(state,fit,tr)}</div>`:""}
     <div class="guilds">${groups.map((name,i)=>`<button aria-pressed="${guild===name}" data-act="board" data-group="${i}">${word(name)} <small>${cards.filter(([id,arc])=>arc.guild===name && state.unlocked.includes(id)).length}/${cards.filter(([,arc])=>arc.guild===name).length}</small></button>`).join("")}</div>
     ${new Set(list.map(([id])=>line(id).meet)).size===1?`<p class="tip starts">${tr(`These stories start at the ${places[line(list[0][0]).meet][0]}.`,`Các câu chuyện này bắt đầu ở ${places[line(list[0][0]).meet][1]}.`)}</p>`:""}
     <div class="postings">${list.map(([id])=>{
@@ -108,11 +119,11 @@ export function chapter(state,id,tr,receipt) {
     const here=at!==1 && tracked && j.node===(at===0?line(id).meet:line(id).final);
     const prior=view.prior?`<blockquote>${events[view.step-1].choices[current.at(-1)].result}</blockquote>`:"";
     if (!tracked) body=`<h2>${title}</h2>${at===0?`<p>${text}</p>`:""}${stepList(state,id,tr)}
-      <button class="primary" data-act="accept-petition" data-k="${id}">${current.length?tr("Track this quest","Theo tiếp nhiệm vụ này"):tr("Accept quest","Nhận nhiệm vụ")}</button>`;
+      <div class="sheet-foot"><button class="primary" data-act="accept-petition" data-k="${id}">${current.length?tr("Track this quest","Theo tiếp nhiệm vụ này"):tr("Accept quest","Nhận nhiệm vụ")}</button></div>`;
     else if (here) body=`${prior}<h2>${title}</h2><p>${text}</p>
       ${view.options.map((option,i)=>`<button class="opt" data-act="decide" data-k="${id}" data-step="${view.step}" data-i="${i}">${choices[i].label}<small>${t(option.reward)} · ${tr("1 watch","tốn 1 buổi")}</small></button>`).join("")}${stepList(state,id,tr)}`;
     else body=`${prior}<h2>${tr("Next step","Việc tiếp theo")}</h2>${stepList(state,id,tr)}
-      ${at===1?`<div class="deed-go">${[...new Set(line(id).goals.map(g=>grounds[g]))].map((p,i)=>`<button class="${i?"":"primary"}" data-act="deedgo" data-id="${p}">${tr("Go to the ","Đi tới ")}${tr(...(places[p]??["stages","chỗ chọn màn"]))}</button>`).join("")}</div>`:`<button class="primary" data-act="petition">${tr("Go to the ","Đi tới ")}${tr(...places[at===0?line(id).meet:line(id).final])}</button>`}`;
+      <div class="sheet-foot">${at===1?`<div class="deed-go">${[...new Set(line(id).goals.map(g=>grounds[g]))].map((p,i)=>`<button class="${i?"":"primary"}" data-act="deedgo" data-id="${p}">${tr("Go to the ","Đi tới ")}${tr(...(places[p]??["stages","chỗ chọn màn"]))}</button>`).join("")}</div>`:`<button class="primary" data-act="petition">${tr("Go to the ","Đi tới ")}${tr(...places[at===0?line(id).meet:line(id).final])}</button>`}</div>`;
   } else {
     const join=teamOf(j).includes(id) ? `<p>${tr("On the team","Đang trong đội")}</p>` : `<button class="primary" data-act="hero" data-k="${id}">${tr("Open their page","Xem trang của tướng này")}</button>`;
     body=`<h2>${tr(`✓ ${hero.name} unlocked!`,`✓ Đã mở khóa ${hero.name}!`)}</h2>

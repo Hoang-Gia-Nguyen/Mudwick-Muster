@@ -6,7 +6,7 @@ try { for(const [width,height,lang] of [[375,667,"vi"],[320,640,"en"],[390,844,"
   await click("heroes"); await click("shelf"); assert.equal(await count(".worn-row .tile.worn"),3); assert.equal(await count(".relic-grid .tile"),9); assert.equal(await count('.relic-grid [disabled]'),0);
   if(height>800) assert(await p.evaluate(()=>{const d=document.querySelector("dialog"); return d.scrollHeight<=d.clientHeight+1;}),"nine relics need no scrolling");
   await look("shelf"); await click("shelf",`[data-k="${all[5]}"]`); assert.equal(await count(".swaps button"),3); await look("shelf-swap");
-  const foot=await p.evaluate(()=>[...document.querySelectorAll(".sheet-foot>button,.sheet-foot .swaps button")].map(e=>{const r=e.getBoundingClientRect(); return [e.textContent,Math.round(r.bottom),Math.round(r.height)];})); assert(foot.every(([,end,tall])=>end<=height && tall>=44),`${width} ${JSON.stringify(foot)}`);
+  await p.evaluate(()=>Promise.all(document.querySelector("dialog").getAnimations().map(a=>a.finished.catch(()=>0)))); const foot=await p.evaluate(()=>[...document.querySelectorAll(".sheet-foot>button,.sheet-foot .swaps button")].map(e=>{const r=e.getBoundingClientRect(); return [e.textContent,Math.round(r.bottom),Math.round(r.height)];})); assert(foot.every(([,end,tall])=>end<=height && tall>=44),`${width} ${JSON.stringify(foot)}`);
   await p.locator('.swaps [data-i="1"]').click(); assert.deepEqual((await J()).relics,[all[0],all[5],all[2]]); await look("shelf-done");
   await click("wear"); assert.deepEqual((await J()).relics,[all[0],all[2]]); assert.equal(await count(".tile.none"),1);
   await click("shelf",`[data-k="${all[7]}"]`); await click("wear"); assert.deepEqual((await J()).relics,[all[0],all[2],all[7]]); await click("closedlg");

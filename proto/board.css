@@ -53,3 +53,19 @@ body .questlog button.todo.quick{order:-1;background:linear-gradient(100deg,#7a2
 body .questlog button.todo.rise{order:-2;background:linear-gradient(100deg,#8a5a12,#3d2a4f)}
 body .questlog button.todo.rise small{color:#ffe9b8}
 @media(max-width:400px){body button.advance-call{padding-inline:4px;font-size:15px}}
+
+/* The board on a phone: guilds in one row, faces three to a line, and the button to accept always in reach. */
+.boardhead h2 small{font-size:.68em;color:var(--dim);white-space:nowrap}
+.howto summary{font-size:16px;margin:0;color:var(--dim);min-height:32px;display:flex;align-items:center}.howto summary:before{content:"?";display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:#2c5a67;color:#fff;font-size:14px;font-weight:800}.howto p{margin:4px 0 8px}
+#fit{margin:8px 0 0;padding:9px 10px;border:1px solid #c79a4b;border-radius:10px;background:#3a34205c}#fit p{margin:0 0 6px;font-size:16px;line-height:1.3}#fit p:last-child{margin:0}#fit .scout-wait{padding:8px}
+.fit-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+body .fit-row button{display:grid;justify-items:center;align-content:start;gap:2px;margin:0;padding:6px 4px;text-align:center;line-height:1.15}.fit-row .token{height:62px!important;max-width:100%;object-fit:contain;float:none!important;margin:0!important}.fit-row b{font-size:15px}
+.deed-go{flex:1 1 100%}
+dialog:has(.boardhead) .sheet-foot{bottom:-12px}
+@media(max-width:630px){
+  .guilds:has([data-group]){flex-wrap:nowrap;overflow-x:auto;margin:10px -12px;padding:2px 12px 6px;scrollbar-width:none}.guilds [data-group]{flex:none;margin:0;min-height:44px;white-space:nowrap}
+  .postings{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  body .postings button:not(.landmark){flex-direction:column;align-items:center;justify-content:start;gap:3px;margin:0;padding:7px 4px;text-align:center!important;line-height:1.15;background:linear-gradient(#3c5c54,#102e3c 65%)}
+  .postings img{height:70px!important;width:auto;max-width:100%;object-fit:contain;float:none!important;margin:0!important}.postings b{font-size:15px}.postings small{font-size:14px}
+  .postings button.locked em{display:none}.postings button em{font-size:14px}
+}

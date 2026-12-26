@@ -4,17 +4,17 @@ import { setDouble } from "./ultimate.js";
 import { icon } from "./icons.js";
 import { townMap, placeNames } from "./town-map.js";
 import { previewTownEvent, settleTownEvent } from "./engine/town.js";
-import { board, chapter, sideLog } from "./board.js";
+import { board, chapter, fitRow, sideLog } from "./board.js";
 import { confetti } from "./scene.js";
 import { accept, notify, placeOf } from "./engine/petition.js";
 import { decide } from "./engine/stories.js";
 import { areaScreen, focusOf, sceneFor, placeName } from "./area-ui.js";
 import { heroesScreen, heroSheet, joinedSheet, offerButton, offerSheet, relicSheet } from "./heroes-ui.js";
-import { AREAS, ORDER, areaOf, bossOf, cleared, dailyStage, fightXp, lawOf, mightOf, nextFinal, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, starsOf, tierOpen } from "./engine/areas.js";
+import { AREAS, ORDER, areaOf, bossOf, cleared, dailyStage, fightXp, lawOf, mightOf, nextFinal, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, starsOf, nextStage, tierOpen } from "./engine/areas.js";
 import { chooseHero, draw, field, gainRelic, offerOf, promise, wear, HEROES, waiting } from "./engine/collection.js";
 import { squad, teamOf, topLevel } from "./engine/squad.js";
 import { afterFight, beforeBoss, extraXp, giftsOf, openStage, promised } from "./engine/perks.js";
-import { CHARACTERS, CLASSES, ROLES, FOES, FORMATIONS, TOWN, ITEMS, RELICS, MAX_RELICS, matches } from "./data.js";
+import { CHARACTERS, CLASSES, ROLES, STORIES, FOES, FORMATIONS, TOWN, ITEMS, RELICS, MAX_RELICS, matches } from "./data.js";
 import { buildSetup, simulate, firstTargets, foeAims, rangeTiles, describeShape, attackRange } from "./sim.js";
 import { encounterIntro, animateWalk, foeName, stopName, stopText, trail } from "./crawl.js";
 import { relicArt } from "./relic-art.js";
@@ -481,14 +481,32 @@ function curSetup(party = ui.battle.party, b = ui.battle) { const s = buildSetup
   for (const u of s.units) if (u.side) u.name = t(u.name);
   return s; }
 // Rehearses the boss of a stage with other heroes in the team, then shows who would help. A closed sheet stops the work.
-async function openScout(id,tier) {
-  const j=J(), team=teamOf(j), pool=HEROES.filter(k=>S.unlocked.includes(k)), run=ui.scouting={}, varied=!!REGIONS[id].invited, level=k=>team.includes(k)?lvl(k):joinLevel(j,k);
+function bossTrial(id,tier) {
+  const j=J(), team=teamOf(j), varied=!!REGIONS[id].invited, level=k=>team.includes(k)?lvl(k):joinLevel(j,k);
   const guests=Array.from({length:varied?5:1},(_,n)=>bossOf(id,tier,i=>i*5+id.length+n*3));
   const play=(keys,runs)=>{ let n=0; const party=lineUp(keys,level), fight=b=>({foes:b.foes,lvl:stageLevel(id,tier),might:mightOf(id,tier),kind:"delve",lethal:true,node:"scout:"+id,chief:!!b.elite,trait:b.trait,law:lawOf(id,tier),party}); return rehearse(()=>curSetup(party,fight(guests[n++%guests.length])),battleOpts(fight(guests[0])),runs); };
+  return {team,varied,level,guests,play};
+}
+async function openScout(id,tier) {
+  const {team,varied,level,guests,play}=bossTrial(id,tier), pool=HEROES.filter(k=>S.unlocked.includes(k)), run=ui.scouting={};
   const show=found=>showBoard(scoutSheet({id,open:stageOpen(S,id,tier),team,boss:guests[0].foes,varied,found,law:lawOf(id,tier),branch:k=>level(k)>=10?S.advances?.[k]:undefined},tr));
   show(null); const alive=()=>ui.scouting===run && dlg.open && !!$("#dlg .scout"), pause=()=>new Promise(r=>setTimeout(r,0));
   await new Promise(r=>setTimeout(r,60)); if(!alive()) return;
   const found=await scout({team,pool,play,pause,alive}); if(found && alive()) show(found);
+}
+// The guild board: everyone to recruit, and who among them would help most at the next stage. That part arrives when it is ready.
+function openBoard(group) {
+  ui.group=group; const next=nextStage(S), left=Object.keys(STORIES).filter(k=>!S.unlocked.includes(k));
+  if(!next || !left.length) return showBoard(board(S,group,tr));
+  const key=JSON.stringify([next.id,next.tier,left.length,teamOf(J()).map(k=>[k,lvl(k)]),J().relics]), fit=ui.fit?.key===key?ui.fit:ui.fit={key,stage:next.id};
+  showBoard(board(S,group,tr,fit)); const tab=$('.guilds [aria-pressed="true"]'); tab?.parentElement.scrollTo({left:tab.offsetLeft-60});
+  if(!fit.found && !fit.busy) findRecruits(fit,next,left).catch(console.error);
+}
+async function findRecruits(fit,{id,tier},pool) {
+  fit.busy=true; const {team,play}=bossTrial(id,tier), alive=()=>ui.fit===fit && dlg.open && !!$("#dlg #fit"), pause=()=>new Promise(r=>setTimeout(r,0));
+  await new Promise(r=>setTimeout(r,60));
+  const found=alive() && await scout({team,pool,play,pause,alive}); fit.busy=false; if(!found) return;
+  fit.found=found; if(alive()) $("#fit").innerHTML=fitRow(S,fit,tr);
 }
 const miniFoe=u=>`<span class="foechip">${token(u.key,"30px")}${u.name}</span>`;
 // How this line-up does against these foes, and whether the last change helped.
@@ -705,7 +723,7 @@ function followSaga() {
   if(sagaChapter(S) && s.step===2) return goAreas(sagaChapter(S).region);
   // Chapter III asks for witnesses, who come from the guild. After the story the ledger takes over.
   if(!sagaChapter(S)) return showBoard(ledgerPage(S,tr));
-  ui.group??=0; showBoard(board(S,ui.group,tr));
+  openBoard(ui.group??0);
 }
 function finishTale(result,tale) {
   if(!result) return;
@@ -786,8 +804,7 @@ document.addEventListener("click", e => {
   if (ui.screen === "setup" && ["unit", "tile", "peek"].includes(a)) { setupClick(e); return; }
   switch (a) {
     case "board":
-      ui.group=Number(el.dataset.group??ui.group??0);
-      showBoard(board(S,ui.group,tr));
+      openBoard(Number(el.dataset.group??ui.group??0));
       break;
     case "accept-petition":
       if(accept(S,el.dataset.k)){ save(); render(); showBoard(chapter(S,el.dataset.k,tr)); }

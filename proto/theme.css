@@ -155,3 +155,19 @@ nav button{font-size:14px}
 body .menu .still-note button{min-width:0;min-height:44px;margin:6px auto 0;padding:4px 16px;font-size:16px}
 /* Fingers need a taller fold line than a mouse does. */
 @media(pointer:coarse){summary{padding-block:8px}body select{min-height:40px}}
+
+/* On a phone the chosen place rises from the dock and the map stays in sight above it. */
+#place .shut{display:none}
+.landmark.chosen .landmark-tip{visibility:hidden!important}
+@media(max-width:640px){
+  #place{display:none}
+  #place.open{display:block;position:fixed;inset:auto 0 calc(var(--dock,0px) + var(--safe,0px));z-index:60;max-height:46dvh;overflow:auto;overscroll-behavior:contain;border-top:2px solid var(--gold);border-radius:16px 16px 0 0;background:#0b2532;box-shadow:0 -10px 28px #000a;animation:rise .22s ease-out}
+  #place.open>.card{margin:0;border:0;border-radius:0;box-shadow:none;padding:12px 14px}
+  #place.open h2{margin:0 46px 4px 0}#place.open p{margin:6px 0}
+  #place .shut{display:grid;place-items:center;position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;min-height:44px;margin:-4px -4px 0 0;padding:0;font-size:24px}
+  .atlas{scroll-margin-top:62px}
+  body.docked main:has(#place.open){padding-bottom:calc(46dvh + var(--dock) + var(--safe) + 18px)}
+}
+@keyframes rise{from{translate:0 40px;opacity:.4}}
+@media(prefers-reduced-motion:reduce){#place.open{animation:none}}
+@media(max-width:640px){.landmark .landmark-tip{display:none}}

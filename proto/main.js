@@ -286,7 +286,7 @@ function townScreen() {
   const j=J(), sel=ui.sel??j.node, waiting=meeting(S)?.place ?? (saga(S).step===2?"marsh":null);
   app.innerHTML=`<div class="town-title"><h2>Mudwick</h2></div>
     <div class="goals">${offerButton(S,tr)}${sagaBanner(S,tr,{focus:!offerOf(S),level:topLevel(j),after:nextUp(S,tr)})}${tracker(j,tr)}${sideLog(S,tr)}</div><div class="borough">${townMap(j,sel,tr,S.petition && placeOf(S,S.petition),waiting)}
-      <aside id="place" aria-live="polite">${townPanel(sel)}</aside>
+      <aside id="place" class="${ui.sel?"open":""}" aria-live="polite">${townPanel(sel)}</aside>
       <div class="company">
       ${j.charge || j.prep ? `<p class="tip">${[j.prep && tr(`The party has ${j.prep} ultimate gauge ready for the next fight.`,`Trận tới cả đội có sẵn ${j.prep} điểm tuyệt chiêu.`),j.charge && tr("Your party moves sooner in the next fight.","Trận tới phe mình được ra tay sớm hơn.")].filter(Boolean).join(" ")}</p>`:""}
       ${j.items.length?`<p class="tip">${tr("Items","Vật phẩm")}: ${j.items.map(i=>t(ITEMS[i])).join(", ")}</p>`:""}
@@ -320,7 +320,13 @@ function townPanel(id) {
   body += `<p>${id !== "ferry" ? `<button class="${calls.length?"":"primary"}" data-act="go" data-id="${id}" ${done && n.type !== "inn" ? "disabled" : ""}>${act}</button>` : ""}</p>`;
   if(n.type==="battle") body+=cupCard(S,topLevel(j),done,t,tr);
 
-  return `<div class="card">${body}</div>`;
+  return `<div class="card"><button class="shut" data-act="unsel" aria-label="${tr("Close","Đóng")}">×</button>${body}</div>`;
+}
+// On a phone the place is a sheet over the lower half, so the map moves up to stay in sight. Elsewhere the panel itself is brought into view.
+function showPlace() {
+  const place=$("#place"); if(!place) return;
+  if(getComputedStyle(place).position==="fixed") $(".atlas").scrollIntoView({block:"start"});
+  else if(place.getBoundingClientRect().top>innerHeight-180) place.scrollIntoView({block:"nearest"});
 }
 function classifieds() {
   const j = J(), b = [tr("KNIGHT seeks gentle employment that does not involve dragons. Please apply at The Leaky Tankard.","HIỆP SĨ tìm việc nhẹ nhàng, không dính tới rồng. Xin liên hệ quán Cốc Rò."), tr("WANTED: anyone who has seen a goblin named Wick. He was last seen tangled in a net.","TÌM NGƯỜI: ai thấy yêu tinh tên Wick xin báo giúp. Lần cuối có người gặp, cậu ta đang mắc trong lưới."), tr("LIBRARY NOTICE: fines from 1204 must still be paid. Please come in person and use the stairs down.","THÔNG BÁO CỦA THƯ VIỆN: tiền phạt từ năm 1204 vẫn phải nộp. Xin tới nộp trực tiếp dưới tầng hầm.")];
@@ -802,7 +808,7 @@ document.addEventListener("click", e => {
       break;
     }
     // Shows the place where the task is done. Going in is still the player's own step.
-    case "deedgo": dlg.close(); ui.sel=el.dataset.id; render(); $("#place")?.scrollIntoView({block:"center"}); break;
+    case "deedgo": dlg.close(); ui.sel=el.dataset.id; render(); showPlace(); break;
     case "home": ui.screen="title"; ui.notice=""; render(); break;
     case "guide": guide(); break;
     case "book": info(`<h2>${tr("Records","Kỷ lục")}</h2>`+cupRecord(S,tr)+beastLink(S,tr)+`<h3>${tr("Areas","Khu vực")}</h3>${AREAS.map(a=>`<p>${cleared(S,a.final)?"★":"☆"} ${tr(...a.name)} · ${a.stages.filter(id=>cleared(S,id)).length}/${a.stages.length} ${tr("stages","màn")}</p>`).join("")}`+scrapbook(S,tr)); break;
@@ -892,7 +898,8 @@ document.addEventListener("click", e => {
         render(); openNovel();
       }
       break;
-    case "sel": ui.sel = el.dataset.id; ui.notice = ""; render(); document.querySelector(`.landmark[data-id="${ui.sel}"]`)?.focus({preventScroll:true}); if($("#place").getBoundingClientRect().top>innerHeight-180) $("#place").scrollIntoView({block:"nearest"}); break;
+    case "sel": ui.sel = el.dataset.id; ui.notice = ""; render(); document.querySelector(`.landmark[data-id="${ui.sel}"]`)?.focus({preventScroll:true}); showPlace(); break;
+    case "unsel": { const id=ui.sel; ui.sel=null; render(); $(`.landmark[data-id="${id}"]`)?.focus({preventScroll:true}); break; }
     case "go": goTown(el.dataset.id); break;
     case "ledger": showBoard(ledgerPage(S,tr)); break;
     case "cup": {

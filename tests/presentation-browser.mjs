@@ -31,7 +31,7 @@ try {
     assert.equal(await p.locator(".landmark").count(),10);
     assert.equal(await p.locator(".landmark .pin small").count(),10);
     await p.locator(".landmark[data-id=marsh]").hover();
-    await p.locator("#tip-marsh").waitFor({state:"visible"});
+    await p.locator("#tip-marsh").waitFor({state:width<641?"hidden":"visible"}); // a phone opens the sheet instead
     for(const id of ["inn","ferry","customs","marsh","tavern"]){
       await click("sel",`[data-id="${id}"]`);
       assert.equal(await p.locator(".landmark.chosen").getAttribute("data-id"),id);

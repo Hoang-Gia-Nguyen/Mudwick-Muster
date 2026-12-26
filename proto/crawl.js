@@ -28,18 +28,18 @@ export function stopText(d,n,tr,level) {
   const face=faceOf(d,n);
   if(shows(d,n)) {
     const lead=face==="guardian" ? "" : n.nap ? tr("They are dozing: your party starts first. ","Chúng đang ngủ gật: phe mình được ra tay trước. ") : "";
-    return `${n.foes.map(k=>`<span class="foechip">${token(k,"34px")}${foeName(k,tr)}</span>`).join("")}<small>${tr("Level","Cấp")} ${level+(face==="elite"?1:0)} · ${lead}${face==="elite"&&TRAITS[n.trait]?`<b class="trait-name">${TRAITS[n.trait].mark} ${tr(...TRAITS[n.trait].name)}</b>: ${tr(...TRAITS[n.trait].text)} `:""}${face==="elite"?tr("Harder to beat. A win gives a relic, 50% more XP and heals 20%.","Khó hơn. Thắng được một cổ vật, thêm 50% XP và hồi 20% máu."):face==="guardian"?(d.floor<(REGIONS[d.region]?.floors??1)?tr("Beat it to reach the next room.","Hạ xong thì sang phòng tiếp theo."):tr("Beat it to finish.","Hạ xong là về đích.")):`${spoilOf(n)[0]} ${tr(...spoilOf(n).slice(1))}.`}</small>`;
+    return `${n.foes.map(k=>`<span class="foechip">${token(k,"34px")}${foeName(k,tr)}</span>`).join("")}<small>${tr("Level","Cấp")} ${level+(face==="elite"?1:0)} · ${lead}${face==="elite"&&TRAITS[n.trait]?`<b class="trait-name">${TRAITS[n.trait].mark} ${tr(...TRAITS[n.trait].name)}</b>: ${tr(...TRAITS[n.trait].text)} `:""}${face==="elite"?tr("This one is harder to beat. A win gives a relic and 50% more XP, and heals 20%.","Trận này khó hơn. Nếu thắng, bạn được một cổ vật, thêm 50% XP và hồi 20% máu."):face==="guardian"?(d.floor<(REGIONS[d.region]?.floors??1)?tr("Beat it to reach the next room.","Hạ xong thì sang phòng tiếp theo."):tr("Beat it to finish.","Hạ xong là về đích.")):`${spoilOf(n)[0]} ${tr(...spoilOf(n).slice(1))}.`}</small>`;
   }
   return `<small>${{
-    stairs:tr("Down to the next floor. Everyone heals 15%.","Xuống tầng tiếp theo. Cả đội hồi 15% máu."),
-    event:tr("Somebody or something is waiting. You choose what to do. Now and then it is a trap.","Có ai đó hoặc thứ gì đó đang đợi. Bạn chọn cách xử lý. Thỉnh thoảng là bẫy."),
+    stairs:tr("The stairs lead down to the next floor. Everyone heals 15%.","Cầu thang dẫn xuống tầng tiếp theo. Cả đội hồi 15% máu."),
+    event:tr("Somebody or something is waiting. You choose what to do. Now and then it is a trap.","Có ai đó hoặc thứ gì đó đang đợi. Bạn chọn cách xử lý. Thỉnh thoảng đó là một cái bẫy."),
     rest:tr("Rest, train, or bring back a fallen friend. You can also leave the expedition from here.","Nghỉ hồi máu, tập luyện hoặc gọi đồng đội đã gục dậy. Cũng có thể rút lui từ đây."),
-    chest:tr("Pick one of two relics, no fight needed. Some chests bite.","Chọn một trong hai cổ vật, không cần đánh. Vài chiếc rương biết cắn."),
-    vault:tr("Three relics behind a lock. Hilda or a permit opens it; anyone else has to force it.","Ba cổ vật sau ổ khóa. Có Hilda hoặc giấy phép là mở được, không thì phải phá cửa."),
-    trader:tr("Trade one relic for another, or pay with health. No fight.","Đổi cổ vật này lấy cổ vật khác, hoặc trả bằng máu. Không phải đánh."),
+    chest:tr("You pick one of two relics without a fight. Be careful, because some chests bite.","Bạn được chọn một trong hai cổ vật mà không phải đánh. Nhưng cẩn thận, vài chiếc rương biết cắn."),
+    vault:tr("Three relics wait behind a lock. Hilda or a permit can open it. Anyone else has to force the door.","Ba cổ vật nằm sau ổ khóa. Có Hilda hoặc giấy phép thì mở được, không thì phải phá cửa."),
+    trader:tr("You can trade one relic for another or pay with health. There is no fight.","Bạn đổi cổ vật này lấy cổ vật khác, hoặc trả bằng máu. Ở đây không phải đánh."),
     captive:tr("Someone is tangled in a net and could use your help.","Có người mắc trong lưới, đang cần bạn giúp."),
-    hidden:tr("Get closer to see what is there. Night shortens your sight.","Lại gần hơn mới biết là gì. Ban đêm nhìn được gần hơn."),
-    start:tr("The way in, and the way out.","Lối vào, cũng là lối ra.")
+    hidden:tr("Get closer to see what is there. Night shortens your sight.","Phải lại gần hơn mới biết ở đó có gì. Ban đêm bạn nhìn trước được ít chặng hơn."),
+    start:tr("This is the way in, and also the way out.","Đây là lối vào, cũng là lối ra.")
   }[face]}</small>`;
 }
 

@@ -23,7 +23,7 @@ export function sideTrips(state,level,tr) {
   const open=errandOf(paused) ?? ERRANDS.find(e=>!finished(state,e));
   return `<details class="side-trips" ${errandOf(paused)?"open":""}>
     <summary>${tr("Side expeditions","Thám hiểm phụ")} · ${ERRANDS.reduce((n,e)=>n+doneSites(state,e).length,0)}/${total}</summary>
-    <p>${tr("Five people need a hand, six places each. One floor per place: defeat its boss and exit to end this journey.","Năm người đang cần giúp, mỗi người sáu nơi. Mỗi nơi một tầng: hạ trùm rồi ra cửa là kết thúc hành trình.")}</p>
+    <p>${tr("Five people need a hand, six places each. Each place is a single floor. Once you beat its boss and walk out, the journey ends.","Năm người đang cần giúp, mỗi người sáu nơi. Mỗi nơi chỉ có một tầng. Hạ trùm rồi đi ra là hành trình kết thúc.")}</p>
     <p>${bookButton(state,tr)}</p>
     ${ERRANDS.map(e=>{
       const done=doneSites(state,e).length, all=Object.keys(e.sites).length;
@@ -36,7 +36,7 @@ export function sideTrips(state,level,tr) {
             <span class="say"><b>${clear?"✓ ":""}${tr(...r.name)}</b><small>${tr(...(clear?site.done:site.ask))}</small>
             <span class="locals" aria-hidden="true">${r.monsters[1].map(k=>`<i class="${seen[k]?"":"unmet"}">${later(token(k,"38px"))}</i>`).join("")}</span>
             <small class="facts">${tr("Suggested level","Nên đạt cấp")} ${r.advice} · ${tr("foes level","quái cấp")} ${r.foeLevel+1+(paused===id ? state.J.retreat.up??0 : evenLevels(state,level,r))} · ${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
-            ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. Expect trouble.`,`Đội trưởng đang cấp ${level}. Sẽ vất vả đấy.`)}</small>`:""}
+            ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. This will be hard.`,`Đội trưởng mới cấp ${level} nên sẽ rất vất vả.`)}</small>`:""}
             ${paused===id?`<small>↩ ${tr("Continue","Đi tiếp")}</small>`:""}</span></button>`;}).join("")}</div></details>`;}).join("")}</details>`;
 }
 

@@ -31,7 +31,7 @@ function step(state,r,tr) {
     }
     case "leaders": return r.who ? tr(`${CHARACTERS[r.who].name}: ${chronicles[r.who].title[0]}`,`${CHARACTERS[r.who].name}: ${chronicles[r.who].title[1]}`)
       : tr("This leader’s story is told. Start a journey with someone new.","Chuyện của đội trưởng này đã kể xong. Hãy đi hành trình mới với người khác.");
-    case "guild": return r.who ? `${CHARACTERS[r.who].name}: ${nextStep(state,r.who,tr) ?? tr("unlocked, pick someone new","đã mở khóa, chọn người mới nhé")}` : tr("Pick a hero to recruit","Chọn một người để chiêu mộ");
+    case "guild": return r.who ? `${CHARACTERS[r.who].name}: ${nextStep(state,r.who,tr) ?? tr("is unlocked, so pick someone new","đã mở khóa, chọn người mới nhé")}` : tr("Pick a hero to recruit","Chọn một người để chiêu mộ");
     case "cup": { const m=CUP[cupWins(state)]; return tr(`Next: ${m.team[0]}, suggested level ${m.level}`,`Trận tới: ${m.team[1]}, nên đạt cấp ${m.level}`); }
     case "errands": { const e=ERRANDS.find(x=>x.id===r.errand); return `${CHARACTERS[e.patron].name}: ${tr(...e.title)}`; }
     case "bonds": return r.pair ? tr(`${r.pair.split("+").map(k=>CHARACTERS[k].name).join(" and ")} want to talk`,`${r.pair.split("+").map(k=>CHARACTERS[k].name).join(" và ")} có chuyện muốn nói`)

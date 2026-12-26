@@ -15,7 +15,7 @@ export function bondStrip(state,keys,tr) {
   return `${waiting.map(p=>`<button class="talk bond" data-act="bond" data-k="${p}">♥ ${both(p,tr)} ${tr("have something to say","có chuyện muốn nói")}</button>`).join("")}
     <details class="bonds"><summary>♥ ${tr("Friendships","Tình đồng đội")} · ${pairs.map(p=>heartLine(bondOf(state,p),tr)).join(" ")}</summary>
     ${pairs.map(p=>{ const b=bondOf(state,p), left=(hearts(b)?CLOSE_AT:TALK_AT)-b.wins, h=HABITS[b.habit];
-      return `<p class="tip"><b>${both(p,tr)}</b> ${heartLine(b,tr)}<br>${h?`${h.icon} ${tr(...h.name)}: ${effect(b.habit,hearts(b)===2,tr)} <button class="small" data-act="bond" data-k="${p}">${tr("Talk again","Nói lại chuyện này")}</button><br>`:""}${left>0?tr(`Win ${left} more together for the next heart.`,`Thắng cùng nhau thêm ${left} trận để được tim tiếp theo.`):""}</p>`; }).join("")}
+      return `<p class="tip"><b>${both(p,tr)}</b> ${heartLine(b,tr)}<br>${h?`${h.icon} ${tr(...h.name)}: ${effect(b.habit,hearts(b)===2,tr)} <button class="small" data-act="bond" data-k="${p}">${tr("Talk again","Nói lại chuyện này")}</button><br>`:""}${left>0?tr(`Win ${left} more fights together to earn the next heart.`,`Thắng cùng nhau thêm ${left} trận nữa để nhận trái tim tiếp theo.`):""}</p>`; }).join("")}
     ${state.J?.daily?`<p class="tip">${tr("Habits rest during the daily challenge.","Thói quen phối hợp không có tác dụng trong thử thách ngày.")}</p>`:""}</details>`;
 }
 export function bondScene(state,pair,at,tr) {
@@ -36,7 +36,7 @@ export function habitResult(state,pair,tr) {
   const b=bondOf(state,pair), h=HABITS[b.habit], close=hearts(b)===2;
   return `<section class="turning bond-made"><div class="duo">${pair.split("+").map(k=>token(k,"110px")).join(`<span class="hearts">♥</span>`)}</div>
     <h2>${h.icon} ${tr(...h.name)}</h2><p class="goal">${effect(b.habit,close,tr)}</p>
-    <p>${close?tr("They will do it without thinking now.","Giờ hai người làm việc này không cần nghĩ nữa."):`${tr(`At ${CLOSE_AT} wins together:`,`Khi đủ ${CLOSE_AT} trận thắng cùng nhau:`)} ${kw(tr(...h.more))}`}</p>
+    <p>${close?tr("They will do it without thinking now.","Giờ hai người làm việc này không cần nghĩ nữa."):`${tr(`After ${CLOSE_AT} wins together:`,`Khi đủ ${CLOSE_AT} trận thắng cùng nhau:`)} ${kw(tr(...h.more))}`}</p>
     <p class="tip">${tr("Friendships stay with them in every journey. Talk again to change the habit.","Tình đồng đội được giữ qua mọi hành trình. Muốn đổi thói quen thì cho họ nói chuyện lại.")}</p>
     <button class="primary" data-act="closedlg">${tr("Carry on","Tiếp tục")}</button></section>`;
 }

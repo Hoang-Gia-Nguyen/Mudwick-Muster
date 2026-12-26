@@ -58,28 +58,28 @@ function calling(name,trigger,motion,symbol,rules,vow){
 
 export const HERO_BRANCHES={
   reginald:[
-    calling(["The Prudent","Người Cẩn Trọng"], "skill", "orbit", "shield", [["weak","swap","ward"],["self","taunt"]], ["Afraid, and still standing here. Put that on the shield.","Sợ, và vẫn đứng đây. Khắc câu đó lên khiên đi."]),
-    calling(["The Reckless Paladin","Hiệp Sĩ Liều Lĩnh"], "second", "slash", "blade", [["self","leap","empower"],["near","push"]], ["I have been careful for forty years. It was very quiet.","Ta cẩn thận suốt bốn mươi năm. Yên tĩnh lắm."]),
+    calling(["The Prudent","Người Cẩn Trọng"], "skill", "orbit", "shield", [["weak","swap","ward"],["self","taunt"]], ["I am afraid, and I am still standing here. Put that on the shield.","Ta sợ, nhưng ta vẫn đứng đây. Hãy khắc câu đó lên khiên."]),
+    calling(["The Reckless Paladin","Hiệp Sĩ Liều Lĩnh"], "second", "slash", "blade", [["self","leap","empower"],["near","push"]], ["I have been careful for forty years. It was very quiet.","Ta đã cẩn thận suốt bốn mươi năm, và cuộc đời yên tĩnh quá."]),
   ],
   griselda:[
-    calling(["The Proofreader","Người Hiệu Đính"], "skill", "wave", "letter", [["weak","clean","focus"],["self","haste"]], ["Every spell in this book is now spelled correctly. The duck checked.","Mọi câu thần chú giờ đã đúng chính tả. Con vịt kiểm tra rồi."]),
-    calling(["The Madness","Cơn Điên"], "third", "vortex", "rune", [["enemies","scramble","dazzle"],["self","focus"]], ["I stopped correcting the typos. They have started correcting me.","Ta thôi sửa lỗi chính tả. Giờ chúng quay sang sửa ta."]),
+    calling(["The Proofreader","Người Hiệu Đính"], "skill", "wave", "letter", [["weak","clean","focus"],["self","haste"]], ["Every spell in this book is now spelled correctly. The duck checked.","Mọi câu thần chú giờ đã đúng chính tả. Con vịt đã kiểm tra rồi."]),
+    calling(["The Madness","Cơn Điên"], "third", "vortex", "rune", [["enemies","scramble","dazzle"],["self","focus"]], ["I stopped correcting the typos. They have started correcting me.","Ta không sửa lỗi chính tả nữa. Giờ đến lượt chúng sửa ta."]),
   ],
   bardolph:[
-    calling(["Honest Troubadour","Người Hát Rong Thật Thà"], "third", "wave", "note", [["weak","heal"],["slowest","boost"]], ["This one is true. That is why it is short.","Bài này có thật. Nên nó mới ngắn."]),
-    calling(["Legend in His Own Mind","Huyền Thoại Tự Phong"], "ult", "flare", "star", [["others","inspire","haste","empower","ward"],["self","encore"]], ["In verse four I defeat death. Death has not objected.","Khổ thơ thứ tư ta đánh bại thần chết. Thần chết chưa phản đối."]),
+    calling(["Honest Troubadour","Người Hát Rong Thật Thà"], "third", "wave", "note", [["weak","heal"],["slowest","boost"]], ["This one is true. That is why it is short.","Chuyện trong bài này có thật, nên nó mới ngắn."]),
+    calling(["Legend in His Own Mind","Huyền Thoại Tự Phong"], "ult", "flare", "star", [["others","inspire","haste","empower","ward"],["self","encore"]], ["In verse four I defeat death. Death has not objected.","Ở khổ thơ thứ tư, ta đánh bại thần chết. Thần chết chưa phản đối."]),
   ],
   chester:[
     calling(["A Person at Last","Cuối Cùng Cũng Là Người"], "skill", "orbit", "heart", [["weak","swap","heal"],["self","ward"]], ["I would like a coat, a name day, and an opinion about soup.","Tôi muốn một cái áo khoác, một ngày sinh nhật và một ý kiến về món súp."]),
-    calling(["Pure Treasure","Kho Báu Thuần Khiết"], "second", "storm", "coin", [["self","taunt","soothe"],["near","steal","mark"]], ["Everyone wants what is inside. Fine. Come and see.","Ai cũng muốn thứ bên trong. Được thôi. Lại đây mà xem."]),
+    calling(["Pure Treasure","Kho Báu Thuần Khiết"], "second", "storm", "coin", [["self","taunt","soothe"],["near","steal","mark"]], ["Everyone wants what is inside me. Fine, come and see.","Ai cũng muốn thứ ở bên trong tôi. Được thôi, lại đây mà xem."]),
   ],
   hilda:[
-    calling(["Mortgage","Thế Chấp"], "attack", "wave", "coin", [["rich","steal"],["weak","focus","soothe"]], ["The cardigan stays on. So does the interest.","Áo len vẫn mặc. Lãi suất vẫn tính."]),
-    calling(["Full Dragon","Rồng Toàn Phần"], "third", "flare", "flame", [["line","burn","push"],["self","leap"]], ["The cardigan was a kindness. To you.","Cái áo len là lòng tốt. Dành cho các người."]),
+    calling(["Mortgage","Thế Chấp"], "attack", "wave", "coin", [["rich","steal"],["weak","focus","soothe"]], ["I am keeping the cardigan on, and I am still charging interest.","Áo len ta vẫn mặc, còn tiền lãi thì ta vẫn tính."]),
+    calling(["Full Dragon","Rồng Toàn Phần"], "third", "flare", "flame", [["line","burn","push"],["self","leap"]], ["I only wore the cardigan as a kindness to you.","Bấy lâu ta mặc áo len là để nương tay với các người."]),
   ],
   wick:[
-    calling(["Employee of the Month","Nhân Viên Của Tháng"], "skill", "flare", "coin", [["leader","boost","empower"],["self","focus"]], ["They finally spelled my name right. On the wanted poster.","Cuối cùng họ cũng viết đúng tên tôi. Trên lệnh truy nã."]),
-    calling(["Self-Employed","Làm Riêng"], "second", "storm", "stone", [["far","echo"],["near","echo"]], ["No boss. No net. Many pebbles.","Không sếp. Không lưới. Rất nhiều sỏi."]),
+    calling(["Employee of the Month","Nhân Viên Của Tháng"], "skill", "flare", "coin", [["leader","boost","empower"],["self","focus"]], ["They finally spelled my name right, even if it was on the wanted poster.","Cuối cùng họ cũng viết đúng tên tôi, dù là trên lệnh truy nã."]),
+    calling(["Self-Employed","Làm Riêng"], "second", "storm", "stone", [["far","echo"],["near","echo"]], ["I have no boss, no net and a great many pebbles.","Tôi không còn sếp, không còn mắc lưới, và có rất nhiều sỏi."]),
   ],
   nell:[
     calling(["Captain of the Lifeboat","Thuyền Trưởng Cứu Hộ"], "second", "orbit", "anchor", [["weak","swap","clean"],["others","haste"]]),

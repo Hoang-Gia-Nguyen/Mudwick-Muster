@@ -20,8 +20,8 @@ export function foesHere(state,level,r,tr,up=evenLevels(state,level,r)) {
 function pace(state,level,tr) {
   if(state.J.daily || level<EVEN_FROM) return "";
   const on=evenMatch(state,level), pick=(v,name,text)=>`<button class="${on===v?"on":""}" aria-pressed="${on===v}" data-act="even" data-v="${v?1:0}"><b>${name}</b><small>${text}</small></button>`;
-  return `<div class="pace" role="group" aria-label="${tr("Foe strength","Sức của quái")}">${pick(false,tr("As written","Quái giữ nguyên cấp"),tr("Easier for you now, less XP.","Dễ hơn, nhưng ít XP."))}
-    ${pick(true,tr("Even match","Quái ngang sức"),tr("Foes match your levels, relics and Advances: far more XP and stars.","Quái mạnh theo cấp, cổ vật và Thăng tiến của đội, được nhiều XP và ★ hơn."))}</div>`;
+  return `<div class="pace" role="group" aria-label="${tr("Foe strength","Sức của quái")}">${pick(false,tr("As written","Quái giữ nguyên cấp"),tr("This is easier for you now, but it gives less XP.","Bạn đánh dễ hơn nhưng nhận được ít XP."))}
+    ${pick(true,tr("Even match","Quái ngang sức"),tr("Foes match your levels, relics and Advances. You get far more XP and ★.","Quái mạnh theo cấp, cổ vật và Thăng tiến của đội. Bạn nhận được nhiều XP và ★ hơn hẳn."))}</div>`;
 }
 
 // Under a cleared place: harder trips, each with a seal to win.
@@ -36,7 +36,7 @@ export function worldMap(state,level,tr) {
   const retreat=state.J.retreat, order=mapOrder(state,level), next=nextLand(state,level), want=next?.tier && next.level<=level && order.why!=="story" ? next.id : null;
   const reason={paused:tr("↩ Where you left off","↩ Đang đi dở"),story:tr("★ Main story","★ Cốt truyện chính"),new:tr("Not cleared yet","Chưa chinh phục"),fit:tr("Fits your level","Hợp với cấp của bạn")};
   return `<h2>${tr("Where to?","Đi đâu đây?")}</h2>
-    <p class="warn">${tr("If your leader falls, the journey ends. Rest stops revive allies and let you retreat.","Đội trưởng gục là hết hành trình. Tới trạm nghỉ mới gọi được đồng đội dậy hoặc rút lui.")}</p>
+    <p class="warn">${tr("If your leader falls, the journey ends. Rest stops revive allies and let you retreat.","Nếu đội trưởng gục ngã thì hành trình kết thúc. Tới trạm nghỉ mới gọi được đồng đội dậy hoặc rút lui.")}</p>
     ${pace(state,level,tr)}
     <div class="world mainland">${order.ids.map((id,i)=>{
       const r=REGIONS[id];
@@ -48,7 +48,7 @@ export function worldMap(state,level,tr) {
         <span class="say">${!i?`<span class="new">${reason[order.why]}</span>`:beaten(state,id)?"":`<span class="new">${reason.new}</span>`}
         <b>${tr(...r.name)}</b><small>${tr(...r.text)}</small>
         <small class="facts">${tr(`${r.floors} floors · suggested level ${r.advice}`,`${r.floors} tầng · nên đạt cấp ${r.advice}`)} · ${foesHere(paused?{J:{daily:1}}:state,level,paused?{...r,foeLevel:r.foeLevel+(retreat.up??0)}:r,tr)}${r.bonus?` · +${r.bonus} ★`:""}<br>${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
-        ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. Expect trouble.`,`Đội trưởng đang cấp ${level}. Sẽ vất vả đấy.`)}</small>`:""}
+        ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. This will be hard.`,`Đội trưởng mới cấp ${level} nên sẽ rất vất vả.`)}</small>`:""}
         ${paused?`<small>↩ ${tr(`Continue from floor ${retreat.floor}`,`Đi tiếp từ tầng ${retreat.floor}`)}</small>`:""}</span></button>${paused?"":dares(state,id,level,tr,id===want)}`;
     }).join("")}</div>
     ${sideTrips(state,level,tr)}
@@ -97,7 +97,7 @@ export function crossroads(k,tr,again=false) {
   const c=CHARACTERS[k];
   return `<section class="crossroads"><div class="hero-art"><img src="${splash(k)}" alt=""></div>
     <h2>${c.name} ${tr("reaches a crossroads","đứng trước ngã rẽ")}</h2>
-    <p>${tr("Level 10. Who are they, really? The choice is permanent and returns every time they reach level 10. They keep levelling after this, up to 20.","Cấp 10. Rốt cuộc họ là ai? Lựa chọn này là vĩnh viễn, và có hiệu lực mỗi lần họ đạt cấp 10. Sau đó họ vẫn lên cấp tiếp, tới cấp 20.")}</p>
+    <p>${tr(`${c.name} has reached level 10 and can now choose who to become. The choice is permanent, and it comes back every time they reach level 10. After this they keep levelling, up to 20.`,`${c.name} đã đạt cấp 10 và được chọn con đường của mình. Lựa chọn này là vĩnh viễn và có hiệu lực mỗi lần nhân vật đạt cấp 10. Sau đó nhân vật vẫn lên cấp tiếp, tới cấp 20.`)}</p>
     ${again?`<p class="tip">${tr("Every hero now has two callings of their own, so your earlier pick was set aside. Choose again.","Giờ mỗi nhân vật có hai nhánh riêng, nên lựa chọn cũ đã được gỡ ra. Mời bạn chọn lại.")}</p>`:""}
     <div class="paths">${branchesOf(k,c.cls).map((b,i)=>`<button data-act="ascend" data-k="${k}" data-i="${i}">${token(k,"92px",i)}<b>${tr(...b.name)}</b><i>${b.vow===TRIGGERS[b.trigger]?"":`“${tr(...b.vow)}”`}</i><small>${tr(...b.text)}</small></button>`).join("")}</div>
     <button data-act="closedlg">${tr("Think about it","Để nghĩ thêm")}</button></section>`;

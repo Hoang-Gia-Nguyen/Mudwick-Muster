@@ -4,13 +4,18 @@ import { token } from "./stage.js";
 import { splash } from "./ultimate.js";
 import { kw, label } from "./kw.js";
 
-const shapes={touch:"Cận chiến",arc:"Bắn vòng cung",line:"Bắn thẳng",pole:"Đâm thẳng",sweep:"Quét cột",burst:"Đánh lan"};
-const statusVI={mark:"đánh dấu",root:"trói",weaken:"làm yếu",dazzle:"chói mắt",silence:"câm lặng",slow:"làm chậm"};
 export function attackText(c,tr) {
-  const rider=c.attack.rider?.status, shape=c.attack.shape;
-  const range=({touch:"1",arc:"2–4",line:"1–3",pole:"1–2",sweep:"1",burst:"1–"+(c.attack.max??3)})[shape];
-  const attack=`${shapes[shape]} · ${range} ô${rider?" · "+(statusVI[rider]??STATUS[rider].name):c.attack.push?" · đẩy lùi":""}`;
-  return tr(c.attack.text,attack);
+  const rider=c.attack.rider?.status, far=c.attack.max??3;
+  const [en,vi]=({
+    touch:["Hits one foe on the next tile","Đánh một địch ở ô sát bên"],
+    arc:["Shoots over everyone at one foe 2 to 4 tiles away","Bắn qua đầu mọi người vào một địch cách 2–4 ô"],
+    line:["Shoots along the row and hits the first foe within 3 tiles","Bắn dọc theo hàng, trúng địch đầu tiên trong 3 ô"],
+    pole:["Thrusts straight ahead and hits the first foe within 2 tiles","Đâm thẳng tới trước, trúng địch đầu tiên trong 2 ô"],
+    sweep:["Hits every foe in the column right ahead","Quét trúng mọi địch ở cột ngay trước mặt"],
+    burst:[`Hits a foe within ${far} tiles and everyone beside it`,`Đánh một địch trong ${far} ô và lan sang những kẻ đứng cạnh`]
+  })[c.attack.shape];
+  const more=rider ? [` and causes [[${STATUS[rider].name}]]`,` và gây [[${STATUS[rider].name}]]`] : c.attack.push ? [" and pushes the foe back one tile"," và đẩy lùi một ô"] : ["",""];
+  return tr(en+more[0]+".",vi+more[1]+".");
 }
 function techniques(c,tr) {
   const trait=TRAITS[c.cls];

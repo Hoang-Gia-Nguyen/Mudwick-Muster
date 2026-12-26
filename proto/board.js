@@ -68,7 +68,7 @@ export function board(state, group, tr) {
     <div class="boardhead"><h2>${tr("Guild · Unlocked","Hội · Đã mở khóa")} ${count}/${cards.length}</h2>
     <button data-act="closedlg">${tr("Back to town","Về thị trấn")}</button></div>
     <p class="howto">${tr("Pick someone, meet them, prove yourself, then hear how their story ends. They join your reserves and stay for good.","Chọn một người, gặp họ, lập một chiến công rồi nghe hết câu chuyện. Họ sẽ vào đội dự bị và ở lại mãi mãi.")}
-      <small>${tr("You follow one at a time. Switching keeps your progress.","Mỗi lúc theo một người. Đổi sang người khác vẫn giữ tiến độ.")}</small></p>
+      <small>${tr("You follow one person at a time. If you switch, your progress with the others is kept.","Mỗi lúc bạn chỉ theo một người. Nếu đổi sang người khác, tiến độ cũ vẫn được giữ.")}</small></p>
     <div class="guilds">${groups.map((name,i)=>`<button aria-pressed="${guild===name}" data-act="board" data-group="${i}">${word(name)} <small>${cards.filter(([id,arc])=>arc.guild===name && state.unlocked.includes(id)).length}/${cards.filter(([,arc])=>arc.guild===name).length}</small></button>`).join("")}</div>
     ${new Set(list.map(([id])=>line(id).meet)).size===1?`<p class="tip starts">${tr(`These stories start at the ${places[line(list[0][0]).meet][0]}.`,`Các câu chuyện này bắt đầu ở ${places[line(list[0][0]).meet][1]}.`)}</p>`:""}
     <div class="postings">${list.map(([id])=>{
@@ -125,11 +125,11 @@ export function chapter(state,id,tr,receipt) {
     const ready=j.bench.includes(id);
     const join=ready && j.party.length<2 ? `<button class="primary" data-act="join" data-k="${id}">${tr("Join party","Vào đội")} · ${tr("Level","Cấp")} ${joinLevel(j,id)}</button>` :
       ready ? j.party.map(k=>`<button data-act="join" data-k="${id}" data-swap="${k}">${tr("Replace","Thay")} ${CHARACTERS[k].name}</button>`).join(" ") :
-      state.wary.includes(id)?tr("Wary · Make amends in Heroes & records.","Đang dè chừng. Hãy làm hòa trong sổ nhân vật."):
-      j.deceased.includes(id)?tr("Available next journey.","Có thể tuyển vào hành trình sau."):
+      state.wary.includes(id)?tr("They are still wary of you. Make amends in Heroes & records.","Họ còn dè chừng bạn. Hãy làm hòa trong mục Nhân vật và kỷ lục."):
+      j.deceased.includes(id)?tr("You can recruit them on your next journey.","Bạn có thể tuyển họ ở hành trình sau."):
       j.main===id || j.party.includes(id)?tr("In your party","Đã trong đội"):tr("Can appear as leader or companion in later journeys.","Có thể xuất hiện làm đội trưởng hoặc đồng đội ở hành trình sau.");
     body=`<h2>${tr(`✓ ${hero.name} unlocked!`,`✓ Đã mở khóa ${hero.name}!`)}</h2>
-      <p class="goal">${tr("Saved to your collection for later journeys.","Đã lưu vào bộ sưu tập cho các hành trình sau.")}
+      <p class="goal">${tr("They stay in your collection for later journeys.","Họ ở lại trong bộ sưu tập của bạn cho các hành trình sau.")}
       ${ready?tr("Right now they wait in your reserves. Add them below, or later at the Tavern, Inn or Ferry.","Hiện họ đang ở đội dự bị. Thêm vào đội ngay bên dưới, hoặc sau này ở Quán rượu, Nhà trọ hay Bến phà."):""}</p>
       ${current.length<events.length?"":events.map((event,i)=>`<p><b>${event.title}</b><br>${event.choices[current[i]]?.result??""}</p>`).join("")}
       <div class="guilds">${join}<button data-act="accept-petition" data-k="${id}">${tr("Play quest line again","Xem lại nhiệm vụ")}</button></div>`;

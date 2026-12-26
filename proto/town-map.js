@@ -24,14 +24,14 @@ function purposes(j,tr) {
   return {
     inn:[tr("Full heal","Hồi đầy máu"),tr("Sleep until dawn to heal everyone and reopen town events.","Ngủ đến sáng để hồi máu cả đội và mở lại sự kiện.")],
     guild:[tr("Unlock heroes","Mở nhân vật"),tr("Finish a hero’s story to recruit them. Each choice costs one watch.","Hoàn thành câu chuyện để tuyển nhân vật. Mỗi lựa chọn tốn một buổi.")],
-    marsh:[tr("Boss & relics","Trùm và cổ vật"),tr("The road out of town, to bosses and relics. New regions open with the main story. Your journey ends if your leader falls.","Đường ra khỏi trấn, tới chỗ trùm và cổ vật. Vùng mới mở theo cốt truyện chính. Đội trưởng gục ngã sẽ kết thúc hành trình.")],
+    marsh:[tr("Boss & relics","Trùm và cổ vật"),tr("This road leads out of town, to bosses and relics. New regions open as the main story moves on. If your leader falls, the journey ends.","Đường này dẫn ra khỏi trấn, tới chỗ có trùm và cổ vật. Vùng mới mở dần theo cốt truyện chính. Nếu đội trưởng gục ngã thì hành trình kết thúc.")],
     tavern:[tr("Hire & swap","Tuyển và đổi"),tr("Hire companions for free or swap them with your reserves.","Tuyển đồng đội miễn phí hoặc đổi với người dự bị.")],
-    customs:[tr("Get permit","Lấy giấy phép"),tr("Get a permit for the locked marsh gate. Costs one watch.","Lấy giấy phép mở cổng đầm lầy. Tốn một buổi.")],
-    ferry:ferry?[tr("New ally","Tuyển thêm"),tr("Meet another recruit on the pier. Travel is free.","Có một đồng đội mới đang chờ ở bến. Đi lại miễn phí.")]:[tr("Swap allies","Đổi đội hình"),tr("Switch companions at the dock for free.","Đổi đồng đội miễn phí ở bến phà.")],
-    library:[tr("Lore & rest","Tra cứu"),tr("Ada, old maps and books that bite. A new scene each day. Costs one watch.","Ada, bản đồ cũ và những cuốn sách biết cắn. Mỗi ngày một chuyện mới. Tốn một buổi.")],
-    square:[tr("Town talk","Chuyện phố"),tr("Speeches, wishes and second-hand luck. A new scene each day. Costs one watch.","Diễn thuyết, điều ước và vận may đã qua sử dụng. Mỗi ngày một chuyện mới. Tốn một buổi.")],
-    newsroom:[tr("Tomorrow’s news","Tin ngày mai"),tr("Where bad news is written before it happens. A new scene each day. Costs one watch.","Nơi tin xấu được viết trước khi xảy ra. Mỗi ngày một chuyện mới. Tốn một buổi.")],
-    brawl:[tr("Train · XP","Luyện lấy XP"),tr("Earn XP in a practice fight. No deaths. Costs one watch.","Đấu tập lấy XP, không ai tử trận. Tốn một buổi.")]
+    customs:[tr("Get permit","Lấy giấy phép"),tr("Get a permit for the iron door in the marsh. It costs one watch.","Lấy giấy phép để mở cửa sắt trong đầm lầy. Việc này tốn một buổi.")],
+    ferry:ferry?[tr("New ally","Tuyển thêm"),tr("Meet another recruit on the pier. Travel is free.","Có một đồng đội mới đang chờ ở bến phà. Tới đó không tốn gì.")]:[tr("Swap allies","Đổi đội hình"),tr("Switch companions at the dock for free.","Đổi đồng đội miễn phí ở bến phà.")],
+    library:[tr("Lore & rest","Tra cứu"),tr("Ada looks after old maps and books that bite. There is a new scene each day. A visit costs one watch.","Ada trông coi bản đồ cũ và những cuốn sách biết cắn. Mỗi ngày có một chuyện mới. Vào đây tốn một buổi.")],
+    square:[tr("Town talk","Chuyện phố"),tr("People come here for speeches, wishes and second-hand luck. There is a new scene each day. A visit costs one watch.","Người ta tới đây diễn thuyết, xin điều ước và mua vận may cũ. Mỗi ngày có một chuyện mới. Vào đây tốn một buổi.")],
+    newsroom:[tr("Tomorrow’s news","Tin ngày mai"),tr("This is where bad news is written before it happens. There is a new scene each day. A visit costs one watch.","Đây là nơi viết tin xấu trước khi nó xảy ra. Mỗi ngày có một chuyện mới. Vào đây tốn một buổi.")],
+    brawl:[tr("Train · XP","Luyện lấy XP"),tr("Earn XP in a practice fight where nobody dies. It costs one watch.","Đấu tập ở đây để lấy XP, không ai tử trận. Mỗi trận tốn một buổi.")]
   };
 }
 export function townMap(j,sel,tr,lead,saga,sore=[]) {

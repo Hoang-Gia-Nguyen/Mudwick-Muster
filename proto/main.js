@@ -77,7 +77,7 @@ catch {
 }
 const save=()=>{
   try { persist(S); }
-  catch { ui.notice=tr("Storage full or unavailable. Progress is only in memory.","Không thể lưu. Tiến trình chỉ còn trong bộ nhớ."); }
+  catch { ui.notice=tr("This browser could not save the game. Your progress will be lost when you close the page.","Trình duyệt này không lưu được. Nếu đóng trang, bạn sẽ mất tiến trình đang chơi."); }
 };
 setLang(S.settings.lang); localize(S.settings.lang);
 const tr = (en, vi) => (S.settings.lang === "vi" ? vi : en);
@@ -161,9 +161,9 @@ function render() {
 const edicts = ["fog","rush","festival"];
 const edict = date => date && edicts[Math.floor(Date.parse(date)/86400000)%edicts.length];
 const edictText = date => ({
-  fog:tr("Thick fog · sight −1, minimum 1","Sương dày · nhìn gần hơn 1 ô"),
-  rush:tr("Ambush · enemies start with +20 charge","Phục kích · địch được ra tay sớm hơn"),
-  festival:tr("Festival · party starts with +25 ultimate gauge","Lễ hội · cả đội vào trận với sẵn 25 điểm tuyệt chiêu")
+  fog:tr("Thick fog: you see one stop less far ahead.","Sương dày: bạn nhìn trước được ít hơn 1 chặng."),
+  rush:tr("Ambush: foes act sooner at the start of every fight.","Phục kích: đầu trận nào địch cũng được ra tay sớm hơn."),
+  festival:tr("Festival: the party starts every fight with 25 ultimate gauge.","Lễ hội: cả đội vào trận với sẵn 25 điểm tuyệt chiêu.")
 })[edict(date)];
 const today = () => new Date().toISOString().slice(0,10);
 const score = j => Math.max(0, (j.over?.win ? 1000 : 0) + (j.kills || 0)*80 + (j.route==="crypt" && j.over?.win ? 350 : 0) + (j.over?.win ? (REGIONS[j.route]?.bonus ?? 0) + (j.up ?? 0)*80 : 0) + dareStars(j) + (j.wins || 0)*500 + (j.rescued ? 250 : 0) - (j.steps || 0)*2 - j.watch*5);
@@ -174,7 +174,7 @@ function title() {
     <div class="sparks" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:-${i*.76}s;animation-duration:${6+i%7}s"></i>`).join("")}</div>
     <div class="menu"><div class="edition">✦　${tr("The Daily Misfortune","Vận Rủi Hằng Ngày")}　✦</div>
     <h2>Mudwick<br><span>Muster</span></h2>
-    <p>${tr("Three unlikely heroes. One unpaid toll.","Ba anh hùng bất đắc dĩ. Một món nợ qua cầu.")}</p>
+    <p>${tr("Three unlikely heroes and one unpaid toll.","Ba anh hùng bất đắc dĩ và một món nợ qua cầu.")}</p>
     <button class="primary" data-act="${active?"continue":"newjourney"}">${active?tr("Continue","Chơi tiếp"):tr("Start journey","Bắt đầu")}　◆</button>
     ${active?`<button data-act="newjourney">${tr("New journey","Hành trình mới")}</button>`:""}
     <button data-act="daily">${tr("Daily challenge","Thử thách ngày")} <small>${best || today().slice(5)}</small></button>
@@ -188,24 +188,24 @@ function info(html) {
 }
 function guide() {
   info(`<h2>${tr("Cross the marsh","Vượt đầm lầy")}</h2><ol>
-  <li>${tr("Pick a leader. Hire two free allies at the tavern. If the leader falls the journey ends. Once per battle the leader gets a second wind while a friend is still standing.","Chọn đội trưởng rồi tuyển hai đồng đội miễn phí ở quán rượu. Đội trưởng gục là hết hành trình. Mỗi trận đội trưởng được gượng dậy một lần, nếu còn đồng đội đứng vững.")}</li>
+  <li>${tr("Pick a leader, then hire two allies for free at the tavern. If the leader falls, the journey ends. Once per battle the leader gets a second wind while a friend is still standing.","Chọn đội trưởng rồi tuyển hai đồng đội miễn phí ở quán rượu. Nếu đội trưởng gục ngã thì hành trình kết thúc. Mỗi trận đội trưởng được gượng dậy một lần, nếu còn đồng đội đứng vững.")}</li>
   <li>${tr("★ is the main story: three chapters about a newspaper that prints bad news before it happens. It is kept even when a journey ends. Tap its banner and you go straight to the next step.","★ là cốt truyện chính: ba chương về tờ báo in tin xấu trước khi nó xảy ra. Tiến độ được giữ kể cả khi hành trình kết thúc. Chạm vào bảng ★ để tới thẳng việc tiếp theo.")}</li>
   <li>${tr("✦ is your leader’s own story, different for each leader. ◆ is a guild quest line in 3 steps: meet a hero, prove yourself, finish their story to unlock them for good. Finished friends also vouch for you in the main story. ☾ Losing opens a story of its own, with a gift for the next journey. ♥ Heroes who win together grow closer: let them talk, then pick a habit they use in battle.","✦ là chuyện riêng của đội trưởng, mỗi người một chuyện. ◆ là nhiệm vụ hội gồm 3 bước: gặp nhân vật, lập công, kết thúc câu chuyện để mở khóa họ vĩnh viễn. Những người bạn này còn làm chứng cho bạn trong cốt truyện chính. ☾ là chuyện chỉ mở ra khi bạn thua, kèm một món quà cho hành trình sau. ♥ Ai hay thắng trận cùng nhau sẽ thân nhau hơn: cho họ nói chuyện rồi chọn một thói quen phối hợp khi đánh.")}</li>
   <li>${tr(`🎲 In a dice check you choose who tries: trade and level both add to the roll. Practise in the Arena: nobody is lost there, and it teaches up to level ${arenaLevel(S)}. Pick a style, tap a hero then a tile to move. Red lines show who the enemy is aiming at. Battles play automatically. The inn heals everyone.`,`🎲 Khi phải tung xúc xắc, bạn chọn ai thử: nghề hợp và cấp cao sẽ được cộng điểm. Đấu thử ở Đấu trường: thua cũng không mất ai, luyện được tới cấp ${arenaLevel(S)}. Chọn lối đánh, chạm nhân vật rồi chạm ô để dời chỗ. Đường đỏ cho biết địch nhắm vào ai. Trận đấu tự diễn ra. Nhà trọ hồi máu cho cả đội.`)}</li>
   <li>${tr("An expedition is a map of forking paths. Tap a stop to see what waits there, tap again to go. You never turn back, so plan the road: fights give XP and prizes, tough ones give more, rest stops heal or bring back the fallen, chests hold relics. The guardian waits at the end.","Mỗi chuyến thám hiểm là một bản đồ rẽ nhánh. Chạm một chặng để xem ở đó có gì, chạm lần nữa để đi. Không quay đầu được nên hãy tính trước: đánh quái được XP và phần thưởng, quái mạnh cho nhiều hơn, trạm nghỉ để hồi máu hoặc gọi người đã gục dậy, rương có cổ vật. Trùm đợi ở cuối đường.")}</li>
   <li>${tr("Win fights to level up. At level 10 a hero Advances: choose one of two callings, for good. They go on to level 20, with a boost at 15 and 20. From level 4 the gate map can set foes to your own level for more XP. The gate also leads to the Crypt of Mild Regret, a harder three-floor region.","Thắng trận để lên cấp. Đạt cấp 10, nhân vật được Thăng tiến: chọn một trong hai con đường, vĩnh viễn. Sau đó vẫn lên tiếp tới cấp 20, cấp 15 và 20 được thêm sức mạnh. Từ cấp 4, bạn có thể chọn “Quái ngang sức” ở bản đồ cổng thành để được nhiều XP hơn. Từ cổng còn đi được tới Hầm Mộ Hối Tiếc Nhẹ, vùng ba tầng khó hơn.")}</li>
-  <li>${tr("Relics are rare: tough fights, guardians, chests, iron doors and a few meetings have them. Look for “Works well with”. You carry five, then you swap. Choose a route, beat its guardian. Daily mode repeats the same map until midnight UTC with tougher enemies.","Cổ vật hiếm: có ở trận quái mạnh, trùm, rương, cửa sắt và vài chuyện dọc đường. Để ý dòng “Hợp với” để ghép món hợp nhau. Mang tối đa 5 món, lấy thêm thì phải đổi. Chọn đường, hạ trùm là về đích. Thử thách ngày có địch mạnh hơn và đổi bản đồ lúc 7 giờ sáng giờ Việt Nam.")}</li></ol>
-  <p>★ ${tr("Clear 1,000 · Vault +350 · Rescue +250 · Enemy +80 · Stop −2 · Watch −5. Saves stay in this browser. Settings has a code to carry them to another device.","Về đích 1.000 · Hầm bạc +350 · Giải cứu +250 · Mỗi địch +80 · Mỗi chặng −2 · Mỗi buổi −5. Tiến độ được lưu ngay trên trình duyệt này. Muốn chơi tiếp ở máy khác, bạn lấy mã trong Cài đặt.")}</p>`);
+  <li>${tr("Relics are rare. You find them in tough fights, on guardians, in chests, behind iron doors and in a few meetings. “Works well with” shows which ones help each other. You can carry five, and after that you have to give one up to take another. Daily mode repeats the same map until midnight UTC with tougher enemies.","Cổ vật rất hiếm. Bạn tìm được chúng khi thắng quái mạnh và trùm, trong rương, sau cửa sắt và ở vài chuyện dọc đường. Dòng “Hợp với” cho biết những món nào hỗ trợ nhau. Bạn mang được tối đa 5 món, muốn lấy thêm thì phải bỏ lại một món. Thử thách ngày có địch mạnh hơn và đổi bản đồ lúc 7 giờ sáng giờ Việt Nam.")}</li></ol>
+  <p>★ ${tr("How ★ is counted: a cleared expedition gives 1,000, the guild vault 350, a rescue 250 and each foe 80. Every stop you walk costs 2 and every watch costs 5. Your save stays in this browser. To play on another device, get a code in Settings.","Cách tính điểm ★: về đích được 1.000, vào hầm bạc được 350, giải cứu được 250 và mỗi địch hạ được 80. Mỗi chặng đã đi trừ 2, mỗi buổi trôi qua trừ 5. Tiến độ được lưu ngay trên trình duyệt này. Muốn chơi tiếp ở máy khác, bạn lấy mã trong Cài đặt.")}</p>`);
 }
 // The third idea after an ordinary win: [mark, name, what it does, line for the log].
 function campCard({id,who}) {
   const name=who && !who.includes("+") ? C(who).name : "", pair=who?.includes("+") ? who.split("+").map(k=>C(k).name) : ["",""], pct=Math.round((J().hp[who]??1)*100);
   return ({
-    nurse:["✚",tr(`Look after ${name}`,`Chăm riêng ${name}`),tr(`At ${pct}% HP now. Heals ${NURSE*100}%, nobody else.`,`Đang còn ${pct}% máu. Hồi riêng người này ${NURSE*100}% máu.`),tr(`${name} is bandaged up.`,`${name} đã được băng bó.`)],
+    nurse:["✚",tr(`Look after ${name}`,`Chăm riêng ${name}`),tr(`They have ${pct}% HP left. This heals ${NURSE*100}%, but only for them.`,`${name} chỉ còn ${pct}% máu. Một mình ${name} được hồi ${NURSE*100}% máu.`),tr(`${name} is bandaged up.`,`${name} đã được băng bó.`)],
     spark:["⚡",tr("Warm up properly","Khởi động thật kỹ"),tr("Your party moves sooner in the next fight.","Trận tới phe mình được ra tay sớm hơn."),tr("Everyone is warmed up.","Cả đội đã nóng người.")],
-    scout:["◎",tr("Climb a tree","Trèo cây nhìn đường"),tr("See 1 stop farther for the rest of this floor.","Nhìn trước thêm 1 chặng tới hết tầng này."),tr("The road ahead is clearer.","Đường phía trước đã rõ hơn.")],
+    scout:["◎",tr("Climb a tree","Trèo cây nhìn đường"),tr("You see 1 stop farther until the end of this floor.","Nhìn trước thêm 1 chặng tới hết tầng này."),tr("The road ahead is clearer.","Đường phía trước đã rõ hơn.")],
     dawn:["☀",tr("Wait for morning","Đợi trời sáng"),tr(`Night turns to day and everyone heals ${NAP*100}%. Costs 1 watch.`,`Đêm chuyển thành ngày, cả đội hồi ${NAP*100}% máu. Tốn 1 buổi.`),tr("The sun is up.","Trời sáng rồi.")],
-    tutor:["✎",tr(`Teach ${name}`,`Kèm riêng ${name}`),tr(`+${TUTOR*J().reward.drill} XP for the one who is behind.`,`+${TUTOR*J().reward.drill} XP cho người đang kém cấp nhất.`),tr(`${name} took notes.`,`${name} đã chép bài đầy đủ.`)],
+    tutor:["✎",tr(`Teach ${name}`,`Kèm riêng ${name}`),tr(`The hero with the lowest level gains ${TUTOR*J().reward.drill} XP.`,`Người đang kém cấp nhất nhận ${TUTOR*J().reward.drill} XP.`),tr(`${name} took notes.`,`${name} đã chép bài đầy đủ.`)],
     tales:["♥",tr("Swap stories","Ngồi kể chuyện"),tr(`${pair[0]} and ${pair[1]} grow closer, as if they had won once more together.`,`${pair[0]} và ${pair[1]} thân nhau hơn, như vừa thắng chung thêm một trận.`),tr(`${pair[0]} and ${pair[1]} laughed for an hour.`,`${pair[0]} và ${pair[1]} cười suốt cả tiếng.`)]
   })[id];
 }
@@ -218,9 +218,9 @@ function reward() {
     ${j.relics.map(k => `<button class="opt relic-pick" data-act="prize" data-k="${ui.swap}" data-out="${k}">${relicArt(k,"64px")}<span><b>✕ ${t(RELICS[k].name)}</b><small>${kw(t(RELICS[k].text))}</small></span></button>`).join("")}
     <button class="opt" data-act="unswap">‹　${tr("Pick something else","Chọn món khác")}</button></section>`; return; }
   // Nobody needs supper at full health, so it goes last then.
-  const supper=`<button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${fit?tr("Everyone is already at full HP","Cả đội đang đầy máu rồi"):tr("+35% HP for everyone","Cả đội hồi 35% máu")}</small></button>`;
+  const supper=`<button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${fit?tr("Everyone is already at full HP.","Cả đội đang đầy máu rồi."):tr("Everyone heals 35% HP.","Cả đội hồi 35% máu.")}</small></button>`;
   app.innerHTML = `<section class="choice">${j.reward.loot ? `<h2>${j.reward.loot==="vault"?tr("The iron door swings open","Cánh cửa sắt mở ra"):tr("The chest opens","Chiếc rương mở ra")}</h2>` : triumph(S,live(),j.reward.xp,felled.length?tr("Boss beaten!","Hạ trùm rồi!"):tr("Victory!","Chiến thắng!"),`+${j.reward.xp} XP`,tr,felled)}
-  ${j.reward.fallen?.length?`<p class="warn">${tr("Fallen","Đã gục ngã")} · ${j.reward.fallen.map(k=>C(k).name).join(", ")}</p>`:""}${j.reward.loot?"":bondNews(S,j.reward.closer,tr)+newPages(j.reward.fresh,tr)}${j.reward.spoils==="feast"?`<p class="good">♥ ${tr("There was food. Everyone healed 25%.","Có đồ ăn. Cả đội hồi 25% máu.")}</p>`:j.reward.spoils==="spark"?`<p class="good">⚡ ${tr("In high spirits: your party moves sooner in the next fight.","Đang hăng: trận sau phe mình được ra tay sớm hơn.")}</p>`:j.reward.spoils==="lesson"?`<p class="good">▲ ${tr("A good lesson: 50% more XP included.","Bài học hay: đã tính thêm 50% XP.")}</p>`:""}${why}
+  ${j.reward.fallen?.length?`<p class="warn">${tr("Fallen","Đã gục ngã")} · ${j.reward.fallen.map(k=>C(k).name).join(", ")}</p>`:""}${j.reward.loot?"":bondNews(S,j.reward.closer,tr)+newPages(j.reward.fresh,tr)}${j.reward.spoils==="feast"?`<p class="good">♥ ${tr("There was food here, and everyone healed 25%.","Ở đây có đồ ăn, cả đội hồi 25% máu.")}</p>`:j.reward.spoils==="spark"?`<p class="good">⚡ ${tr("Everyone is in high spirits, so your party moves sooner in the next fight.","Cả đội đang hăng nên trận sau được ra tay sớm hơn.")}</p>`:j.reward.spoils==="lesson"?`<p class="good">▲ ${tr("A good lesson: 50% more XP included.","Trận này dạy được nhiều điều: đã cộng thêm 50% XP.")}</p>`:""}${why}
   <h3>${j.reward.options.length?tr("A relic! Choose one prize","Có cổ vật! Chọn một phần thưởng"):tr("Choose what to do next","Chọn việc làm tiếp theo")}${full&&j.reward.options.length?` <small>${tr("(relic shelf full: swap one)","(túi đầy: phải đổi một món)")}</small>`:""}</h3>
   ${j.reward.options.map(k=>{ const with_=matches(k,j.relics); return relic(k,"",with_.length?`<small class="fits">⇄ ${tr("Works well with","Hợp với")} ${with_.map(x=>t(RELICS[x].name)).join(", ")}</small>`:""); }).join("")}
   ${fit?"":supper}
@@ -229,9 +229,9 @@ function reward() {
   if(felled.length && !reduced && ui.cheered!==j.reward.xp+j.seed+j.kills) { ui.cheered=j.reward.xp+j.seed+j.kills; confetti($(".triumph")); }
 }
 function route() {
-  app.innerHTML = `<section class="choice"><h2>${tr("The bridge forks","Cầu rẽ hai ngả")}</h2><p>${tr("One way only. Choose your final floor.","Chỉ được chọn một đường, không quay lại được.")}</p>
-  <button class="opt" data-act="route" data-k="bridge">${token("troll","76px")}${tr("Toll bridge","Cầu thu phí")}<small>${tr("Heal 25%. Face the Toll Troll and marsh beasts.","Hồi 25% máu. Đối đầu Troll Thu Phí và thú đầm lầy.")}</small></button>
-  <button class="opt" data-act="route" data-k="crypt">${token("inspector","76px")}${tr("Guild vault","Hầm bạc")} · +350 ★<small>${tr("No rest. The Inspector and his clerks have 30% more HP.","Không hồi máu. Thanh tra và thuộc hạ có thêm 30% máu.")}</small></button></section>`;
+  app.innerHTML = `<section class="choice"><h2>${tr("The bridge forks","Cầu rẽ hai ngả")}</h2><p>${tr("You can only take one road, and there is no way back.","Bạn chỉ được chọn một đường và không quay lại được.")}</p>
+  <button class="opt" data-act="route" data-k="bridge">${token("troll","76px")}${tr("Toll bridge","Cầu thu phí")}<small>${tr("Everyone heals 25%. You will face the Toll Troll and the beasts of the marsh.","Cả đội hồi 25% máu. Bạn sẽ đối đầu Troll Thu Phí và thú đầm lầy.")}</small></button>
+  <button class="opt" data-act="route" data-k="crypt">${token("inspector","76px")}${tr("Guild vault","Hầm bạc")} · +350 ★<small>${tr("Nobody heals. The Inspector and her clerks have 30% more HP.","Cả đội không được hồi máu. Thanh Tra và thuộc hạ có thêm 30% máu.")}</small></button></section>`;
 }
 function heal(amount) {
   for (const k of live()) J().hp[k] = Math.min(1,hpOf(k)+amount);
@@ -253,8 +253,8 @@ function sulkScene(k,done) {
   return `<section class="sulk"><p class="tip">${where}</p><h2>${done?tr("Friends again","Làm hòa rồi"):tr(`${C(k).name} is still upset`,`${C(k).name} vẫn còn giận`)}</h2>${actors(J().main,k,k)}
     ${done?.check?checkSum(done.check,tr):""}${done?`<p>${end}</p>`:""}<blockquote>“${tr(...(done?say.warm:say.hurt))}”</blockquote>
     ${done?`<p class="goal">${done.joined?tr(`${C(k).name} joins your party.`,`${C(k).name} vào đội luôn.`):tr(`${C(k).name} is on the bench. Swap them in at the tavern or the ferry.`,`${C(k).name} đang chờ ở ghế dự bị. Tới quán rượu hoặc bến phà để đổi người.`)}</p><button class="primary" data-act="closedlg">${tr("Good to have you back","Mừng bạn trở lại")}</button>`
-    :`${checkOption(tr("Say sorry. If it goes well, it takes no time. If not, 1 watch.","Nói lời xin lỗi. Suôn sẻ thì không tốn buổi nào, không thì tốn 1 buổi."),{skill:"charm",need:SORRY,allowed:true,testers:testers(J(),"charm",SORRY)},"sorry",0,tr,"",k)}
-    <button class="opt" data-act="dinner" data-id="${k}">${tr("Buy them dinner","Mời một bữa tối")}<small>${tr(`Always works. Takes 1 watch, and brings them closer to ${C(J().main).name}.`,`Chắc chắn được. Tốn 1 buổi, và họ thân với ${C(J().main).name} hơn.`)}</small></button>`}</section>`;
+    :`${checkOption(tr("You say you are sorry. If it goes well, it takes no time. If it does not, it costs 1 watch.","Bạn nói lời xin lỗi. Nếu suôn sẻ thì không tốn buổi nào, nếu không thì tốn 1 buổi."),{skill:"charm",need:SORRY,allowed:true,testers:testers(J(),"charm",SORRY)},"sorry",0,tr,"",k)}
+    <button class="opt" data-act="dinner" data-id="${k}">${tr("Buy them dinner","Mời một bữa tối")}<small>${tr(`This always works. It costs 1 watch and brings them closer to ${C(J().main).name}.`,`Cách này chắc chắn thành công. Tốn 1 buổi, đổi lại họ sẽ thân với ${C(J().main).name} hơn.`)}</small></button>`}</section>`;
 }
 function muster() { // Muster Book: unlocked, locked silhouettes, Wary
   const locked = Object.keys(UNLOCK_HINT).filter(k => !S.unlocked.includes(k));
@@ -299,14 +299,14 @@ function partyPanel() {
 function townPanel(id) {
   const n = TOWN[id], j = J(), here = j.node === id, done = j.done[id], night = isNight();
   const descriptions={
-    tavern:tr("Hire two companions here for free. Swap them when you return.","Tuyển miễn phí hai đồng đội. Quay lại đây để đổi người."),
+    tavern:tr("Hire two companions here for free. You can come back any time to swap them.","Tuyển hai đồng đội ở đây, không tốn gì. Muốn đổi người thì bạn cứ quay lại."),
     inn:tr("Rest until dawn to restore all HP and reopen town encounters.","Nghỉ tới sáng để hồi đầy máu và mở lại sự kiện trong thị trấn."),
-    ferry:j.cands.some(c=>c.at==="ferry")?tr("A companion is waiting on the pier.","Một đồng đội đang chờ bên cầu tàu."):tr("Regroup and switch companions.","Tập hợp và đổi đồng đội."),
-    customs:night?tr("The guards are sleepy. Sneak in to get a permit.","Lính gác đang buồn ngủ. Lẻn vào lấy giấy phép."):tr("Secure a permit to open the iron door in the marsh.","Lấy giấy phép để mở cửa sắt trong đầm lầy."),
+    ferry:j.cands.some(c=>c.at==="ferry")?tr("A companion is waiting on the pier.","Một đồng đội đang chờ bên cầu tàu."):tr("You can change your companions here.","Bạn có thể đổi đồng đội ở đây."),
+    customs:night?tr("The guards are sleepy. Sneak in to get a permit.","Lính gác đang buồn ngủ. Lẻn vào lấy giấy phép."):tr("Get a permit here to open the iron door in the marsh.","Tới đây lấy giấy phép để mở cửa sắt trong đầm lầy."),
     library:tr("Half of it sank in 1204. Ada runs the other half.","Một nửa thư viện chìm từ năm 1204. Ada trông coi nửa còn lại."),
     square:tr("Everyone passes through. Some of them have been waiting for you.","Ai cũng đi ngang qua đây. Vài người trong số họ đang đợi bạn."),
     newsroom:tr("The Daily Misfortune. Tomorrow’s disasters, on sale today.","Tòa báo Vận Rủi Hằng Ngày. Tai họa ngày mai, bán ngay hôm nay."),
-    brawl:tr("Practice your formation and earn XP. A defeat here is never fatal.","Thử đội hình và nhận XP. Thua tại đây không mất nhân vật."),
+    brawl:tr("Practise your formation and earn XP. Nobody is lost if you are beaten here.","Đấu tập để thử đội hình và lấy XP. Thua ở đây cũng không mất ai."),
     marsh:tr("The road out of town. New places open as the main story moves on.","Đường ra khỏi thị trấn. Nơi mới sẽ mở dần theo cốt truyện chính.")
   };
   let body=`<h2>${icon(id)} ${tr(n.name,placeNames[id][1])}</h2><p>${descriptions[id]}</p>`;
@@ -319,7 +319,7 @@ function townPanel(id) {
   for(const k of sulking(S).filter(k=>spotOf(k)===id)) calls.push(["sulk",token(k,"52px"),`♡ ${tr("Make amends with","Làm hòa với")} ${C(k).name}`,tr("Still upset about last time","Còn giận chuyện chuyến trước"),tr("1 watch at most","tốn nhiều nhất 1 buổi"),k]);
   body+=calls.map(([act,who,name,kind,cost=free,k=""],i)=>`<button class="talk caller ${i?"":"primary"}" data-act="${act}" data-k="${k}">${who}<span><b>${name}</b><small>${kind} · ${cost}</small></span></button>`).join("");
   if(n.type==="battle")body+=`<div class="opponents">${practice(S,lvl(j.main)).foes.map(f=>`<span>${token(f,"64px")}${t(FOES[f].name)}</span>`).join("")}</div>`;
-  if(id==="marsh")body+=`<p class="warn">${tr("If your leader falls, the journey ends.","Hành trình kết thúc nếu đội trưởng gục ngã.")}</p>`;
+  if(id==="marsh")body+=`<p class="warn">${tr("If your leader falls, the journey ends.","Nếu đội trưởng gục ngã thì hành trình kết thúc.")}</p>`;
   if(done)body+=`<span class="tag">${tr("Done today","Đã xong hôm nay")}</span>`;
   const act = n.type === "inn" ? tr("Sleep until dawn","Nghỉ đến sáng") : n.type === "gate" ? tr("Choose a destination","Chọn điểm đến") : n.type === "battle" ? tr("Practise · 1 watch","Đấu tập · tốn 1 buổi") : ["event", "scene"].includes(n.type) ? calls.length ? tr("Look around instead · 1 watch","Dạo quanh xem có gì · tốn 1 buổi") : tr("Enter · 1 watch","Vào · tốn 1 buổi") : tr("Walk there","Đi tới");
   body += `<p>${!here || ["inn", "gate", "event", "battle", "scene"].includes(n.type) ? `<button class="${calls.length?"":"primary"}" data-act="go" data-id="${id}" ${done && n.type !== "inn" ? "disabled" : ""}>${here && ["rest", "landmark"].includes(n.type) ? "" : act}</button>` : ""}</p>`;
@@ -329,8 +329,8 @@ function townPanel(id) {
   return `<div class="card">${body}</div>`;
 }
 function classifieds() {
-  const j = J(), b = [tr("KNIGHT seeks gentle employment. No dragons. Apply at The Leaky Tankard.","HIỆP SĨ tìm việc nhẹ nhàng. Không rồng. Liên hệ quán Cốc Rò."), tr("WANTED: anyone who has seen a goblin named Wick. Last seen tangled.","TÌM NGƯỜI từng thấy yêu tinh tên Wick. Lần cuối: đang mắc lưới."), tr("LIBRARY NOTICE: all fines from 1204 are still payable, in person, downstairs.","THƯ VIỆN: tiền phạt từ năm 1204 vẫn phải nộp, trực tiếp, dưới tầng hầm.")];
-  if (!j.done.customs) b.push(tr("LEAD: Customs House has a Permit. Guards are laxer at night.","MÁCH NHỎ: Hải quan có giấy phép. Ban đêm lính gác lơ là hơn."));
+  const j = J(), b = [tr("KNIGHT seeks gentle employment that does not involve dragons. Please apply at The Leaky Tankard.","HIỆP SĨ tìm việc nhẹ nhàng, không dính tới rồng. Xin liên hệ quán Cốc Rò."), tr("WANTED: anyone who has seen a goblin named Wick. He was last seen tangled in a net.","TÌM NGƯỜI: ai thấy yêu tinh tên Wick xin báo giúp. Lần cuối có người gặp, cậu ta đang mắc trong lưới."), tr("LIBRARY NOTICE: fines from 1204 must still be paid. Please come in person and use the stairs down.","THÔNG BÁO CỦA THƯ VIỆN: tiền phạt từ năm 1204 vẫn phải nộp. Xin tới nộp trực tiếp dưới tầng hầm.")];
+  if (!j.done.customs) b.push(tr("TIP: the Customs House keeps a permit, and its guards are less careful at night.","MÁCH NHỎ: Hải quan có cất một tờ giấy phép, và ban đêm lính gác lơ là hơn."));
   if (isNight()) b.push(tr("NIGHT NOTICE: the tavern is lively; the market is closed.","TIN ĐÊM: quán rượu đông vui, chợ đã đóng."));
   return b.map(x => "• " + x).join("<br>");
 }
@@ -342,7 +342,7 @@ function musterPanel() {
     j.party.map(k => row(k, `<button class="small" data-act="bench" data-k="${k}">${tr("Send to bench","Cho nghỉ dự bị")}</button>`)).join("") +
     j.bench.map(k => row(k, `<button class="small" data-act="hire" data-k="${k}" ${full ? "disabled" : ""}>${tr("Re-hire","Tuyển lại")}</button>`)).join("") +
     hire.map(c => row(c.key, `<button class="small primary" data-act="hire" data-k="${c.key}" ${full ? "disabled" : ""}>${tr("Hire (free)","Tuyển miễn phí")}</button>`)).join("") +
-    (full ? `<p class="tip">${tr("Bench a companion to open a slot.","Cho một đồng đội dự bị để đổi người.")}</p>` : "") +
+    (full ? `<p class="tip">${tr("Bench a companion to open a slot.","Muốn có chỗ trống, hãy cho một đồng đội ra ghế dự bị.")}</p>` : "") +
     (lvl(j.main)>CATCH_UP+1 ? `<p class="tip">${tr(`Newcomers catch up on the way: they join at most ${CATCH_UP} levels below your leader.`,`Người mới được đội trưởng kèm cặp dọc đường: vào đội là chỉ kém đội trưởng nhiều nhất ${CATCH_UP} cấp.`)}</p>` : "");
 }
 function goTown(id) {
@@ -363,7 +363,7 @@ function openEvent(id) {
   if (!ev) return;
   const opts=ev.options.map((o,i)=>o.need ? checkOption(t(o.label),o,"opt",i,tr,o.easier?tr(" (easier at night)"," (ban đêm dễ hơn)"):"",id) : `<button class="opt" data-act="opt" data-id="${id}" data-i="${i}" ${o.allowed?"":"disabled"}>${t(o.label)}
     <small>${o.cls?tr("Class option. ","Cần đúng nghề. "):""}${tr("Sure thing.","Chắc chắn thành công.")} ${o.allowed?"":tr(`(needs a ${o.cls})`,`(cần có ${label(o.cls)} trong đội)`)}</small></button>`).join("");
-  dlgbody.innerHTML=`<h2>${t(ev.title)}</h2><p>${t(ev.text)}</p>${opts}${checkRule(tr)}<p class="tip">${tr("A preview spends nothing.","Xem trước không tốn gì.")}</p><button data-act="closedlg">${tr("Back","Quay lại")}</button>`;
+  dlgbody.innerHTML=`<h2>${t(ev.title)}</h2><p>${t(ev.text)}</p>${opts}${checkRule(tr)}<p class="tip">${tr("Looking around costs nothing.","Xem trước không tốn gì.")}</p><button data-act="closedlg">${tr("Back","Quay lại")}</button>`;
   dlg.showModal();
 }
 function chooseOption(id,index,who) {
@@ -504,11 +504,11 @@ function atEnd(n) {
   if(!n.foes) {
     d.open=false;
     if(regionOf(j)==="marsh") { j.fork=true; save(); return resume(); }
-    heal(.15); newFloor(d.floor+1); sfx("page"); dlogPush(tr(`Floor ${d.floor}. Deeper, and better organised. +15% HP.`,`Tầng ${d.floor}. Sâu hơn, và ngăn nắp hơn. +15% máu.`));
+    heal(.15); newFloor(d.floor+1); sfx("page"); dlogPush(tr(`Floor ${d.floor} is deeper and better organised. Everyone heals 15% HP.`,`Tầng ${d.floor} sâu hơn và ngăn nắp hơn. Cả đội hồi 15% máu.`));
     save(); return render();
   }
   if(d.floor<lastFloor(j)) {
-    heal(.3); newFloor(d.floor+1); sfx("page"); dlogPush(tr("The next room, the next course. +30% HP.","Phòng tiếp theo, món tiếp theo. +30% máu."));
+    heal(.3); newFloor(d.floor+1); sfx("page"); dlogPush(tr("The next course is served in the next room. Everyone heals 30% HP.","Món tiếp theo được dọn ở phòng tiếp theo. Cả đội hồi 30% máu."));
     save(); ui.screen="delve"; return render();
   }
   if(j.personal?.stage===2) { save(); render(); return openNovel(); }
@@ -529,7 +529,7 @@ function openVault() {
   showBoard(`<h2>${tr("The iron door","Cánh cửa sắt")}</h2><p>${tr("Behind the bars, three relics on velvet cushions. The lock clears its throat and asks for papers.","Sau song sắt là ba món cổ vật nằm trên đệm nhung. Ổ khóa hắng giọng đòi xem giấy tờ.")}</p>
     ${who?`<button class="opt" data-act="vault">${who} ${tr("opens it","mở được cửa")}<small>${tr("Sure thing.","Chắc chắn thành công.")}</small></button>`
       :checkOption(tr("Force the door","Phá cửa"),{skill:"force",need:6,allowed:true,testers:testers(J(),"force",6)},"vault",0,tr,tr(" · if it fails, the one who tried gets hurt"," · thất bại thì người thử bị thương"))}
-    <button class="opt" data-act="skipstop">${tr("Leave it","Bỏ qua")}<small>${tr("Walk on. Nothing lost.","Đi tiếp. Không mất gì.")}</small></button>`);
+    <button class="opt" data-act="skipstop">${tr("Leave it","Bỏ qua")}<small>${tr("Walk on without losing anything.","Đi tiếp mà không mất gì.")}</small></button>`);
 }
 // A stall without money: it takes a relic of yours, or a fifth of everyone's health.
 const TOLL=.2;
@@ -543,7 +543,7 @@ function openTrader() {
   showBoard(`<h2>${tr("The swap stall","Sạp đổi đồ")}</h2><p>${tr("“No coins, please. Coins have feelings.” The badger behind the stall takes relics, or a little of your health.","“Miễn trả tiền xu nhé. Tiền xu cũng biết buồn.” Con lửng sau sạp chỉ nhận cổ vật, hoặc một ít sức khỏe của bạn.")}</p>
     ${a?`<div class="card">${about(a)}<p class="tip">${j.relics.length?tr("Give one of yours for it:","Đưa một món của bạn để đổi:"):tr("You have no relic to give.","Bạn chưa có cổ vật để đổi.")}</p>${j.relics.map(k=>`<button class="opt relic-pick" data-act="swapstall" data-k="${k}">${relicArt(k,"48px")}<span><b>${t(RELICS[k].name)}</b><small>${kw(t(RELICS[k].text))}</small></span></button>`).join("")}</div>`:""}
     ${b?`<div class="card">${about(b)}<button class="opt" data-act="paystall" ${full?"disabled":""}>♥ ${tr("Pay with 20% of everyone’s HP","Trả bằng 20% máu của cả đội")}<small>${full?tr("Your relic shelf is full.","Túi cổ vật đã đầy."):tr("Nobody drops below 15%.","Không ai tụt xuống dưới 15%.")}</small></button></div>`:""}
-    <button class="opt" data-act="skipstop">${tr("Just looking","Chỉ xem thôi")}<small>${tr("Walk on. Nothing lost.","Đi tiếp. Không mất gì.")}</small></button>`);
+    <button class="opt" data-act="skipstop">${tr("Just looking","Chỉ xem thôi")}<small>${tr("Walk on without losing anything.","Đi tiếp mà không mất gì.")}</small></button>`);
 }
 const REST=.5, WAKE=.2;
 const drill=()=>battleXp(2,foeLevel());
@@ -553,10 +553,10 @@ function fireGain({trade,who}) {
   const pct=x=>Math.round(x*100), name=C(who).name, all=tr(`Everyone heals ${pct(LIGHT)}%.`,`Cả đội hồi ${pct(LIGHT)}% máu.`);
   return ({
     Brandisher:tr(`The others heal ${pct(GUARD)}%. ${name} heals nothing.`,`Những người khác hồi ${pct(GUARD)}% máu. ${name} không hồi.`),
-    Flailer:tr(`+${HARD*drill()} XP for ${name} alone, no healing.`,`Riêng ${name} nhận ${HARD*drill()} XP, không ai hồi máu.`),
-    Poker:tr(`Shows every stop on this floor. Everyone heals ${pct(NIBBLE)}%.`,`Hiện mọi chặng của tầng này. Cả đội hồi ${pct(NIBBLE)}% máu.`),
+    Flailer:tr(`Only ${name} gains ${HARD*drill()} XP, and nobody heals.`,`Chỉ ${name} nhận ${HARD*drill()} XP, không ai được hồi máu.`),
+    Poker:tr(`You see every stop on this floor. Everyone heals ${pct(NIBBLE)}%.`,`Bạn thấy hết mọi chặng của tầng này. Cả đội hồi ${pct(NIBBLE)}% máu.`),
     Muddler:all+" "+tr("Your party moves sooner in the next fight.","Trận tới phe mình được ra tay sớm hơn."),
-    Plinker:all+" "+tr(`See ${FAR} stops farther on this floor.`,`Nhìn trước thêm ${FAR} chặng ở tầng này.`),
+    Plinker:all+" "+tr(`You see ${FAR} stops farther on this floor.`,`Nhìn trước thêm ${FAR} chặng ở tầng này.`),
     Skulker:all+" "+tr("No time passes.","Không tốn buổi nào."),
     Galloper:all+" "+tr("All of you grow closer.","Cả đội thân nhau hơn.")
   })[trade];
@@ -567,20 +567,20 @@ function openRest() {
   showBoard(`<section class="fireside"><h2>${tr("Rest stop","Trạm nghỉ")}</h2><div class="hearth" aria-hidden="true">${live().map((k,i)=>`<span class="seat s${i} ${talker?.who===k?"talks":""}">${token(k)}</span>`).join("")}<i class="flame"></i></div>
     ${talker?`<blockquote><b>${C(talker.who).name}</b> “${tr(...CAMPFIRE[talker.trade].say)}”</blockquote>`:""}<p>${tr(...FIRESIDES[(mix>>>4)%FIRESIDES.length])}</p>
     <button class="opt" data-act="rest" data-k="sleep">♥　${tr("Sleep by the fire","Ngủ bên đống lửa")}<small>${tr("Everyone heals 50%.","Cả đội hồi 50% máu.")}</small></button>
-    <button class="opt" data-act="rest" data-k="train">▲　${tr("Train","Tập luyện")}<small>${tr(`+${drill()} XP for everyone, no healing.`,`Cả đội nhận ${drill()} XP, không hồi máu.`)}</small></button>
+    <button class="opt" data-act="rest" data-k="train">▲　${tr("Train","Tập luyện")}<small>${tr(`Everyone gains ${drill()} XP, but nobody heals.`,`Cả đội nhận ${drill()} XP nhưng không được hồi máu.`)}</small></button>
     ${ideas.map(x=>`<button class="opt fire-idea" data-act="rest" data-k="${x.trade}">${token(x.who,"44px")}<span>${named(CAMPFIRE[x.trade].name,x.who)}<small>${fireGain(x)}</small></span></button>`).join("")}
-    ${fall.map(f=>`<button class="opt" data-act="restore" data-k="${f.key}">☀　${tr("Bring back","Gọi dậy")} ${C(f.key).name}<small>${tr("Returns at half HP and the others heal 20%. Falling again on this expedition means gone for the journey.","Sống lại với nửa máu, những người khác hồi 20%. Gục lần nữa trong chuyến này là rời hẳn hành trình.")}</small></button>`).join("")}
-    <p class="tip">${ideas.some(x=>x.trade==="Skulker")?tr("Except for the shortcut, half a day passes: day turns to night and night to day.","Trừ khi đi đường tắt, nghỉ xong là hết một buổi: ngày thành đêm, đêm thành ngày."):tr("Whatever you choose, half a day passes: day turns to night and night to day.","Chọn gì thì cũng hết một buổi: ngày thành đêm, đêm thành ngày.")}</p></section>`);
+    ${fall.map(f=>`<button class="opt" data-act="restore" data-k="${f.key}">☀　${tr("Bring back","Gọi dậy")} ${C(f.key).name}<small>${tr("They return at half HP and the others heal 20%. If they fall again on this expedition, they are gone for the rest of the journey.","Người này đứng dậy với nửa máu, những người khác hồi 20%. Nếu gục lần nữa trong chuyến này, họ sẽ rời hẳn hành trình.")}</small></button>`).join("")}
+    <p class="tip">${ideas.some(x=>x.trade==="Skulker")?tr("Except for the shortcut, half a day passes: day turns to night and night to day.","Trừ khi đi đường tắt, nghỉ xong là hết một buổi: ngày chuyển sang đêm, đêm chuyển sang ngày."):tr("Whatever you choose, half a day passes: day turns to night and night to day.","Bạn chọn gì thì cũng hết một buổi: ngày chuyển sang đêm, đêm chuyển sang ngày.")}</p></section>`);
 }
 function endRest(line,time=true) { const j=J(); if(time) j.watch++; j.delve.open=false; dlogPush(line); updateSight(); dlg.close(); save(); render(); }
 function openCaptive() {
   dlgbody.innerHTML = `<h2>${tr("A captive","Có người mắc lưới")}</h2><p>${tr("A frog net, a muffled voice and a polite note: “Please do not leave me.” A goblin named Wick is tangled inside. Two frogs guard the knot.","Một tấm lưới ếch, một giọng nói nghẹt và mẩu giấy lịch sự: “Xin đừng bỏ tôi lại.” Yêu tinh Wick mắc kẹt bên trong. Hai con ếch đứng gác bên cạnh.")}</p>
   ${checkOption(tr("Slip the net loose quietly","Lặng lẽ gỡ lưới"),{skill:"nimble",need:6,allowed:true,testers:testers(J(),"nimble",6)},"rescue",0,tr,tr(" · if it fails, the captors wake"," · thất bại thì bọn ếch tỉnh dậy"))}
-  <button class="opt" data-act="rescue" data-how="fight">${tr("Fight the captors","Đánh bọn canh giữ")}<small>${tr("A real battle. Your leader can die.","Trận đấu thật. Đội trưởng có thể gục ngã.")}</small></button>`; dlg.showModal();
+  <button class="opt" data-act="rescue" data-how="fight">${tr("Fight the captors","Đánh bọn canh giữ")}<small>${tr("This is a real battle, and your leader can die.","Đây là trận đánh thật, đội trưởng có thể gục ngã.")}</small></button>`; dlg.showModal();
 }
 function freeWick() {
   const j = J(), d = j.delve; d.freed = true; j.rescued=true; if (!S.unlocked.includes("wick")) S.unlocked.push("wick");
-  sfx("level"); dlogPush(tr("Wick is free and unlocked! He joins you for the rest of the delve.","Wick được tự do và đã mở khóa! Cậu đi cùng bạn hết chuyến này.")); d.guest = "wick"; fillGuest();
+  sfx("level"); dlogPush(tr("Wick is free and unlocked! He joins you for the rest of this expedition.","Wick được tự do và đã mở khóa! Cậu đi cùng bạn hết chuyến này.")); d.guest = "wick"; fillGuest();
 }
 function fillGuest() { const j = J(), d = j.delve; if (d.guest && !d.fallen.some(f=>f.key===d.guest) && j.party.length < 2 && !j.party.includes(d.guest)) { j.party.push(d.guest); catchUp(j,d.guest); } }
 function leaveDelve(retreat = false) {
@@ -613,7 +613,7 @@ function rehearsal(b) {
   if(ui.tried?.key!==key) { const now=rehearse(curSetup,battleOpts(b)); ui.tried={key,fight,now,step:shift(now,ui.tried?.fight===fight?ui.tried.now:null)}; }
   const {now,step}=ui.tried, m=mood(now), fatal=b.lethal && now.falls;
   return `<div class="rehearsal m${m}" role="status"><b>${[tr("Looks safe","Khá an toàn"),tr("Looks good","Có lợi thế"),tr("Could go either way","Năm ăn năm thua"),tr("Dangerous","Rất nguy hiểm")][m]}${step?` <em class="${step>0?"up":"down"}">${step>0?"▲":"▼"}<span class="full"> ${step>0?tr("better","tốt hơn"):tr("worse","kém hơn")}</span></em>`:""}</b>
-    <i style="--win:${now.wins/now.runs*100}%"></i><small>${tr(`Wins ${now.wins} of ${now.runs} rehearsals`,`Diễn tập ${now.runs} lần, thắng ${now.wins}`)}${fatal?` · <span class="full">${tr(`leader falls in ${now.falls}`,`đội trưởng gục ${now.falls}`)}</span><span class="brief">${tr(`★ falls ${now.falls}`,`★ gục ${now.falls}`)}</span>`:""}</small></div>`;
+    <i style="--win:${now.wins/now.runs*100}%"></i><small>${tr(`Wins ${now.wins} of ${now.runs} rehearsals`,`Diễn tập ${now.runs} lần, thắng ${now.wins}`)}${fatal?` · <span class="full">${tr(`leader falls in ${now.falls}`,`đội trưởng gục ${now.falls} lần`)}</span><span class="brief">${tr(`★ falls ${now.falls}`,`★ gục ${now.falls}`)}</span>`:""}</small></div>`;
 }
 function setup() {
   const b = ui.battle, j = J(), s = curSetup(), tg = firstTargets(s), sel = b.sel ? s.units.find(u => u.id === b.sel) : null;
@@ -625,7 +625,7 @@ function setup() {
     return `<div class="card fighter ${b.sel === u.id ? "selc" : ""}" data-act="unit" data-id="${u.id}">
     <div class="who">${token(p.key,"44px",p.branch)}<div><b>${u.isMain ? "★ " : ""}${c.name}</b><small>${CLASSES[c.cls].glyph} ${label(c.cls)} · ${tr("Lv","Cấp")} ${p.level}${u.branch?` · ♛ ${tr(...u.branch.name)}`:""}</small></div><span class="hp ${low?"low":""}">${u.hp}/${u.maxHp}<i style="--hp:${u.hp/u.maxHp*100}%"></i></span></div>
     <div class="stylebtns">${c.styles.map((x, k) => `<button class="${k === p.styleIndex ? "on" : ""}" aria-pressed="${k === p.styleIndex}" data-act="style" data-k="${p.key}" data-i="${k}">${x.name}</button>`).join("")}</div>
-    <p class="aim">🎯 ${aim ? `${tr("Will hit","Sẽ đánh")} <b>${aim.name}</b> (${t(aim.why)})` : tr("No foe in reach yet, will walk first","Chưa với tới ai, sẽ tiến lên trước")}</p>
+    <p class="aim">🎯 ${aim ? `${tr("Will hit","Sẽ đánh")} <b>${aim.name}</b> (${t(aim.why)})` : tr("No foe is in reach yet, so they will walk up first","Chưa với tới ai nên sẽ tiến lên trước")}</p>
     ${threatLine(danger[u.id], tr)}
     <details><summary data-act="peek" data-id="${u.id}">${tr("Moves","Xem chiêu thức")}</summary>
     <p class="tip">${kw(t(st.note))} ${tr("Picks targets by","Chọn mục tiêu theo")}: ${st.prio.map(k=>tr(k,WORDS[k]??k)).join(" → ")}.</p>
@@ -647,8 +647,8 @@ function setup() {
   <div class="setup-field">${advice?`<p class="heads hot">⚠ ${advice}</p>`:""}${stageHtml(s.units, { tiles: tilesSvg(new Set(), drop, rng2) + aimsSvg(s.units, aims) })}
   <p class="howto-line ${sel||hint?"now":""}">${sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : hint ? `<b>${C(told.key).name} · ${hint.name}:</b> ${kw(t(hint.note))}` : tr("Tap a hero to move them.","Chạm nhân vật để dời chỗ.")+` <span class="aim-tip">${tr("Red lines show who each foe is after.","Đường đỏ cho biết địch đang nhắm vào ai.")}</span> <span class="quick-tip">${tr("⇄ changes how they fight.","Nút ⇄ đổi lối đánh.")}</span>`}</p></div>
   <div class="quick-styles" role="group" aria-label="${tr("Fighting styles","Lối đánh")}">${quick}</div>
-  ${bossCard(s.units,tr,kw)}${tricks?`<details class="foeplan" ${ui.peek?.has("foes")?"open":""}><summary data-act="peek" data-id="foes">${tr("What the foes can do","Địch có chiêu gì?")}</summary>${tricks}<p class="tip">${tr("The violet bar under a foe fills up as its skill gets ready, then shows a “!”. A Silenced foe cannot use it.","Vạch tím dưới chân địch đầy và hiện dấu “!” là sắp tung chiêu. Địch bị Câm lặng thì không tung được.")}</p></details>`:""}${habits?`<p class="heads habits">${habits}</p>`:""}<div class="cards">${cards}</div>
-  <div class="fightbar">${rehearsal(b)}${b.kind === "town" ? `<button data-act="cancelsetup">${tr("Back","Quay lại")}</button>` : `<small>${tr("If your leader falls, the journey ends.","Đội trưởng gục là hết hành trình.")}</small>`}<button class="primary" data-act="fight">${tr("Fight!","Khai chiến!")}</button></div></section>`;
+  ${bossCard(s.units,tr,kw)}${tricks?`<details class="foeplan" ${ui.peek?.has("foes")?"open":""}><summary data-act="peek" data-id="foes">${tr("What the foes can do","Địch có chiêu gì?")}</summary>${tricks}<p class="tip">${tr("The violet bar under a foe fills up as its skill gets ready, then shows a “!”. A Silenced foe cannot use it.","Khi vạch tím dưới chân địch đầy và hiện dấu “!”, nó sắp tung chiêu. Địch đang bị Câm lặng thì không tung chiêu được.")}</p></details>`:""}${habits?`<p class="heads habits">${habits}</p>`:""}<div class="cards">${cards}</div>
+  <div class="fightbar">${rehearsal(b)}${b.kind === "town" ? `<button data-act="cancelsetup">${tr("Back","Quay lại")}</button>` : `<small>${tr("If your leader falls, the journey ends.","Nếu đội trưởng gục ngã thì hành trình kết thúc.")}</small>`}<button class="primary" data-act="fight">${tr("Fight!","Khai chiến!")}</button></div></section>`;
   for (const id of ui.peek ?? []) { const d = document.querySelector(`.fighter[data-id="${id}"] details`); if (d) d.open = true; }
   fitStage($("#stagebox"));
 }
@@ -685,7 +685,7 @@ function soundSettings() {
     <label class="tip">${tr("Music","Nhạc nền")} <input type="checkbox" id="musicopt" ${set.music===false?"":"checked"}></label>
     <label class="tip">${tr("Sound effects","Hiệu ứng âm thanh")} <input type="checkbox" id="sfxopt" ${set.sfx===false?"":"checked"}></label>`;
 }
-const reachVI=a=>{const {min,max}=attackRange(a); return ({touch:"đánh kẻ kề bên",pole:`đâm thẳng ${min}–${max} ô, kẻ đầu tiên chặn đòn`,line:`bắn dọc hàng ${min}–${max} ô, kẻ đầu tiên chặn đòn`,arc:`ném vòng cung vào ô cách ${min}–${max}, bỏ qua vật chắn`,burst:`nổ hình dấu cộng cách ${min}–${max} ô`,sweep:"quét cả cột trước mặt"})[a.shape];};
+const reachVI=a=>{const {min,max}=attackRange(a); return ({touch:"đánh kẻ kề bên",pole:`đâm thẳng ${min}–${max} ô, trúng kẻ đứng đầu tiên`,line:`bắn dọc hàng ${min}–${max} ô, trúng kẻ đứng đầu tiên`,arc:`ném vòng qua đầu mọi người vào ô cách ${min}–${max} ô`,burst:`nổ lan theo hình dấu cộng, cách ${min}–${max} ô`,sweep:"quét cả cột trước mặt"})[a.shape];};
 // Everything besides the two teams that decides a fight. The rehearsal uses the same.
 function battleOpts(b) {
   const opts = { seed: hash(J().seed + ":" + (b.node ?? J().delve.floor + J().delve.at) + ":" + J().watch), night: isNight() || !!b.dark, lethal: b.lethal, headStart: b.headStart, relics: J().relics, stand: standOf(S), habits: habitsIn(S,b.party.map(p=>p.key)) };
@@ -715,7 +715,7 @@ function battleScreen() {
       const heavy=fr.kind==="ult";
       $("#stagebox").animate([{translate:"0"},{translate:heavy?"-7px 4px":"-2px 1px"},{translate:heavy?"5px -3px":"2px -1px"},{translate:"0"}],heavy?230:120);
     }
-    fr.log.forEach(l => { const p = document.createElement("p"); p.innerHTML = logHtml(l); log.appendChild(p); log.scrollTop = log.scrollHeight; }); const t = $("#tick"); if (t) t.textContent = tr(`tick ${fr.tick}`,`nhịp ${fr.tick}`); } })
+    fr.log.forEach(l => { const p = document.createElement("p"); p.innerHTML = logHtml(l); log.appendChild(p); log.scrollTop = log.scrollHeight; }); const t = $("#tick"); if (t) t.textContent = tr(`tick ${fr.tick}`,`Thời gian: ${fr.tick}`); } })
     // The result is already decided, so a fault in the drawing must never leave the player stuck.
     .catch(e => console.error(e)).then(() => { if (!replay.cancel) finishBattle(res); });
 }
@@ -725,7 +725,7 @@ function finishBattle(res) {
   const taught = res.result==="victory" ? "" : lessonLine(lesson(curSetup,b.party,battleOpts(b)), { name:k=>C(k).name, style:(k,i)=>C(k).styles[i].name }, tr);
   const why = recap(curSetup(), res, { taught, foeLevel: b.cup >= 0 ? CUP[b.cup].level : b.lvl, partyLevel: lvl(j.main), night: isNight() || !!b.dark }, tr);
   delete j.encounter; delete j.charge;
-  b.party.forEach((p, i) => { const u = party[i]; j.hp[p.key] = u.alive ? Math.max(0.05, u.hp / u.maxHp) : 0.3; if (!u.alive) { if (b.kind === "delve") { if (u.isMain) mainDied = true; else { const d = j.delve; const noRestore = !!d.restored[p.key]; d.fallen.push({ key: p.key, noRestore }); j.party = j.party.filter(k => k !== p.key); j.bench = j.bench.filter(k => k !== p.key); if (noRestore) { d.fallen[d.fallen.length - 1].gone = true; j.deceased.push(p.key); html += `<p>${C(p.key).name} ${tr("falls again: Deceased on the spot.","gục lần nữa: qua đời tại chỗ.")}</p>`; } else html += `<p>${kw("[[Fallen]]")}: ${C(p.key).name} ${tr("is out of the fight.","rời trận.")}</p>`; } } } });
+  b.party.forEach((p, i) => { const u = party[i]; j.hp[p.key] = u.alive ? Math.max(0.05, u.hp / u.maxHp) : 0.3; if (!u.alive) { if (b.kind === "delve") { if (u.isMain) mainDied = true; else { const d = j.delve; const noRestore = !!d.restored[p.key]; d.fallen.push({ key: p.key, noRestore }); j.party = j.party.filter(k => k !== p.key); j.bench = j.bench.filter(k => k !== p.key); if (noRestore) { d.fallen[d.fallen.length - 1].gone = true; j.deceased.push(p.key); html += `<p>${C(p.key).name} ${tr("falls again and is lost for the rest of this journey.","gục lần nữa và rời hẳn hành trình này.")}</p>`; } else html += `<p>${kw("[[Fallen]]")}: ${C(p.key).name} ${tr("is out of the fight.","không đánh tiếp được trận này.")}</p>`; } } } });
   if (mainDied) { sfx("lose"); return finishJourney(false, tr(`${C(j.main).name} fell in the ${region().name[0]} fighting `,`${C(j.main).name} gục ngã tại ${region().name[1]} khi đấu với `)+guardianName(b,t)+".",why); }
   if (res.result==="victory" ? !replay?.speed : true) sfx(res.result==="victory"?"win":"lose");
   if (res.result === "victory") { const xp = b.xp ?? Math.round(battleXp(b.foes.length, b.lvl) * (b.elite || b.spoils==="lesson" ? 1.5 : 1)), gain = Object.fromEntries(live().map(k => [k, b.kind === "town" && !(b.cup >= 0) ? arenaXp(j.xp[k], xp, arenaLevel(S)) : xp])); if(live().some(k=>levelAt((j.xp[k]??0)+gain[k])>lvl(k))) setTimeout(()=>sfx("level"),1500);
@@ -749,7 +749,7 @@ function finishBattle(res) {
     const cup=b.cup>=0 ? cupResult(b.cup,winMatch(S,b.cup,hash(j.seed+":cup:"+b.cup)),t,tr) : "";
     html = triumph(S,live(),gain,tr("Victory!","Chiến thắng!"),most ? cup ? `+${most} XP` : `+${most} XP · ${tr(`The Arena teaches up to level ${arenaLevel(S)}.`,`Đấu trường dạy được tới cấp ${arenaLevel(S)}.`)}` : tr(`Nothing left to learn here past level ${arenaLevel(S)}. Real fights are outside town.`,`Từ cấp ${arenaLevel(S)} ở đây không còn gì để học. Muốn lên cấp nữa phải ra ngoài thị trấn.`),tr)+cup+newPages(fresh,tr)+bondNews(S,closer,tr)+html; }
   else { if (b.kind === "delve" && nodeOf(j.delve).kind !== "end") j.delve.open = false; if (b.kind === "town") j.node = j.prev;
-    html = `<div class="card"><h3>${res.result === "defeat" ? tr("Humiliated","Muối mặt") : tr("A Standoff","Bất phân thắng bại")}</h3><p>${res.result === "defeat" ? tr("The party limps back to the last safe place, embarrassed but alive.","Cả đội tập tễnh về chỗ an toàn, xấu hổ nhưng còn sống.") : tr("Time ran out ([[Standoff]]). Both sides wander off.","Hết giờ ([[Standoff]]). Hai bên tản đi.")}</p></div>`.replace(/\[\[(.+?)\]\]/g, (_, w) => kw(`[[${w}]]`)); }
+    html = `<div class="card"><h3>${res.result === "defeat" ? tr("Humiliated","Muối mặt") : tr("A Standoff","Bất phân thắng bại")}</h3><p>${res.result === "defeat" ? tr("The party limps back to the last safe place, embarrassed but alive.","Cả đội tập tễnh về chỗ an toàn, xấu hổ nhưng còn sống.") : tr("Time ran out ([[Standoff]]). Both sides give up and wander off.","Đã hết giờ ([[Standoff]]), hai bên bỏ cuộc rồi ai về nhà nấy.")}</p></div>`.replace(/\[\[(.+?)\]\]/g, (_, w) => kw(`[[${w}]]`)); }
   $(".statusbar").hidden=true; $("#after").innerHTML = `${html}${whyBox(why, res.result==="victory"?tr("How it went","Trận vừa rồi"):tr("Why it was lost","Vì sao chưa thắng"))}<p><button class="primary" data-act="afterbattle">${tr("Continue","Tiếp tục")}</button></p>`; save(); $("#after").scrollIntoView({block:"nearest"});
 }
 
@@ -760,10 +760,10 @@ function endScreen() {
   ${lastPicture(S,o.at??(REGIONS[j.route]?j.route:"marsh"),o.foe,tr)}
   ${j.personal?.stage===4 ? `<div class="finale"><h3>✦ ${tr(...chronicles[j.main].title)}</h3><button data-act="personal">${tr("Read your ending","Đọc kết cục của bạn")}</button></div>`:""}
   ${saga(S).step===3?`<div class="finale"><h3>★ ${tr("Main story","Cốt truyện chính")} · ${tr(...sagaChapter(S).title)}</h3><button class="primary" data-act="saga">${tr("Decide what happens next","Quyết định chuyện tiếp theo")}</button></div>`:""}
-  ${o.win && j.dare?`<p class="seal-won d${j.dare.tier}">✦ ${o.seal?tr("New seal","Dấu mới"):tr("Won again","Thắng lần nữa")}: ${tr(...DARES[j.dare.tier-1].name)} · ${tr(...REGIONS[j.dare.at].name)}</p>`:""}${fallCard(S,tr)}<p>${o.how}</p>${errandLetter(S,tr)}${o.why?whyBox(o.why,tr("What went wrong","Vì sao thua")):""}<div class="run-tally">${[["★ "+score(j),tr("score","điểm")],[j.kills||0,tr("foes beaten","địch đã hạ")],[j.steps||0,tr("stops walked","chặng đã đi")],[j.relics.length,tr("relics","cổ vật")]].map(([n,name])=>`<span><b>${n}</b><small>${name}</small></span>`).join("")}</div>${!o.win ? `<p><i>${tr("Epitaph","Văn bia")}:</i> ${o.epitaph ? o.epitaph : tr("choose how your leader is remembered:","chọn cách đội trưởng được nhớ tới:")}</p>${o.epitaph ? "" : [tr("Brave, mostly.","Dũng cảm, gần như vậy."), tr("Late, as usual.","Tới muộn, như mọi khi."), tr("Owed an apology.","Đáng được xin lỗi.")].map(e => `<button class="small" data-act="epitaph" data-e="${e}">${e}</button>`).join(" ")}` : ""}
+  ${o.win && j.dare?`<p class="seal-won d${j.dare.tier}">✦ ${o.seal?tr("New seal","Dấu mới"):tr("Won again","Thắng lần nữa")}: ${tr(...DARES[j.dare.tier-1].name)} · ${tr(...REGIONS[j.dare.at].name)}</p>`:""}${fallCard(S,tr)}<p>${o.how}</p>${errandLetter(S,tr)}${o.why?whyBox(o.why,tr("What went wrong","Vì sao thua")):""}<div class="run-tally">${[["★ "+score(j),tr("score","điểm")],[j.kills||0,tr("foes beaten","địch đã hạ")],[j.steps||0,tr("stops walked","chặng đã đi")],[j.relics.length,tr("relics","cổ vật")]].map(([n,name])=>`<span><b>${n}</b><small>${name}</small></span>`).join("")}</div>${!o.win ? `<p><i>${tr("Epitaph","Văn bia")}:</i> ${o.epitaph ? o.epitaph : tr("choose how your leader is remembered:","chọn cách đội trưởng được nhớ tới:")}</p>${o.epitaph ? "" : [tr("They were brave, most of the time.","Người này dũng cảm, ít ra là phần lớn thời gian."), tr("They arrived late, as usual.","Người này lại tới muộn như mọi khi."), tr("Somebody still owes them an apology.","Vẫn còn người nợ họ một lời xin lỗi.")].map(e => `<button class="small" data-act="epitaph" data-e="${e}">${e}</button>`).join(" ")}` : ""}
   ${S.pendingReissue?.length ? `<h3>${tr("Corrections (next journey)","Đính chính (hành trình sau)")}</h3>${(S.pendingReissue ?? []).map(k => `<p class="tip">${C(k).name} ${tr("will be back next time, but upset. Find them in town and make amends before they join you again.","sẽ trở lại ở hành trình sau nhưng còn giận. Tìm họ trong thị trấn và làm hòa thì họ mới đi cùng.")}</p>`).join("")}` : ""}
   <div class="what-next ${o.win?"":"again"}">${o.win && !j.daily?`<button class="primary" data-act="onward"><b>${tr("Carry on with this party","Đi tiếp với đội này")}</b><small>${tr("Keep your levels, relics and items. Everyone is healed. The leader can still fall next time.","Giữ nguyên cấp độ, cổ vật và vật phẩm, cả đội hồi đầy máu. Đội trưởng vẫn có thể gục ở chuyến sau.")}</small></button>`:""}
-    <button class="${o.win && !j.daily?"":"primary"}" data-act="newjourney"><b>${tr("Start a new Journey","Hành trình mới")}</b><small>${!o.win?tr(`You keep ${S.unlocked.length} heroes, their callings, the story and your scores. Levels and relics start over.`,`Giữ lại ${S.unlocked.length} nhân vật, nhánh thăng tiến, cốt truyện và điểm. Cấp độ và cổ vật làm lại từ đầu.`):tr(`A new party from level 1, without relics. Your ${S.unlocked.length} heroes, their callings, the story and your scores stay.`,`Đội mới bắt đầu từ cấp 1, chưa có cổ vật. ${S.unlocked.length} nhân vật đã mở, nhánh thăng tiến, cốt truyện và điểm số vẫn còn.`)}</small></button></div></div>${muster()}`;
+    <button class="${o.win && !j.daily?"":"primary"}" data-act="newjourney"><b>${tr("Start a new Journey","Hành trình mới")}</b><small>${!o.win?tr(`You keep ${S.unlocked.length} heroes, their callings, the story and your scores. Levels and relics start over.`,`Bạn giữ lại ${S.unlocked.length} nhân vật, nhánh thăng tiến, cốt truyện và điểm. Cấp độ và cổ vật thì bắt đầu lại.`):tr(`You start a new party at level 1 without relics. Your ${S.unlocked.length} heroes, their callings, the story and your scores stay.`,`Bạn lập đội mới từ cấp 1 và chưa có cổ vật. ${S.unlocked.length} nhân vật đã mở, nhánh thăng tiến, cốt truyện và điểm số vẫn còn.`)}</small></button></div></div>${muster()}`;
 }
 
 function showBoard(html) {
@@ -813,7 +813,7 @@ function onward() {
   if(!j.over?.win || j.daily) return;
   j.wins=(j.wins||0)+1; j.over=null; j.hp={}; j.done={}; j.watch+=j.watch%2===1?1:2;
   j.loc="town"; j.node=j.prev="tavern"; j.route=undefined; delete j.retreat;
-  ui.screen="town"; ui.sel=null; ui.notice=tr("A night of pancakes and exaggeration. Everyone is healed.","Một đêm bánh kếp và chém gió. Cả đội hồi đầy máu.");
+  ui.screen="town"; ui.sel=null; ui.notice=tr("You spend the night on pancakes and tall stories. Everyone is healed.","Cả đội ăn bánh kếp, kể chuyện chém gió suốt đêm và hồi đầy máu.");
   save(); render();
 }
 function finishTale(result,tale) {
@@ -870,7 +870,7 @@ async function copyCode() {
   // Plain http pages have no clipboard, so fall back to copying the selected text.
   try { await navigator.clipboard.writeText(box.value); ok=true; }
   catch { box.focus(); box.select(); try { ok=document.execCommand("copy"); } catch {} }
-  const note=$("#copied"); if(note) note.textContent=ok ? tr("Copied. Paste it on the other device.","Đã chép. Giờ bạn dán mã trên máy kia.") : tr("Press and hold the code to copy it.","Bạn nhấn giữ vào mã để chép.");
+  const note=$("#copied"); if(note) note.textContent=ok ? tr("The code is copied. Now paste it on the other device.","Đã chép mã. Giờ bạn dán mã đó trên máy kia.") : tr("Press and hold the code to copy it.","Bạn nhấn giữ vào mã để chép.");
 }
 function fileCode() {
   const link=document.createElement("a"), url=URL.createObjectURL(new Blob([$("#mycode").value],{type:"text/plain"}));
@@ -883,7 +883,7 @@ async function readCode(text) {
 function swapSave(change) {
   let done=false;
   try { sessionStorage.setItem(TRIAL,"1"); done=change(); }
-  catch { sessionStorage.removeItem(TRIAL); info(`<p class="warn">${tr("Storage full or unavailable. Nothing was changed.","Bộ nhớ đã đầy hoặc không dùng được. Chưa có gì thay đổi.")}</p>`); }
+  catch { sessionStorage.removeItem(TRIAL); info(`<p class="warn">${tr("This browser could not save the game, so nothing was changed.","Trình duyệt này không lưu được nên chưa có gì thay đổi.")}</p>`); }
   if(done) location.reload();
 }
 
@@ -931,7 +931,7 @@ document.addEventListener("click", e => {
       if (!j.fork) break;
       j.route=el.dataset.k; j.fork=false;
       if(j.route==="bridge") heal(.25);
-      newFloor(2); dlogPush(tr("A new floor. The guardian waits at the end.","Tầng mới. Trùm đợi ở cuối đường.")); save(); resume(); break;
+      newFloor(2); dlogPush(tr("This is a new floor, and the guardian waits at the end.","Bạn đã sang tầng mới. Trùm đang đợi ở cuối đường.")); save(); resume(); break;
     case "unswap": ui.swap=null; render(); break;
     case "prize": {
       const k=el.dataset.k;
@@ -1057,7 +1057,7 @@ document.addEventListener("click", e => {
     case "readcode": readCode($("#theircode").value); break;
     case "usecode": if(ui.incoming) swapSave(()=>{ replaceSave({...ui.incoming,settings:{...S.settings}}); return true; }); break;
     case "oldsave": swapSave(bringBack); break;
-    case "settings": dlgbody.innerHTML = `<h2>${tr("Settings","Cài đặt")}</h2><p class="tip">${tr("Sound and battle display. They never change a result.","Chỉnh âm thanh và cách xem trận đấu. Không làm thay đổi thắng thua.")}</p>${soundSettings()}${motionSetting()}${presentationSettings(S.settings,"2")}<p><button data-act="transfer">⇄ ${tr("Play on another device","Chơi tiếp trên máy khác")}</button></p><p><button class="primary" data-act="closedlg">${tr("Done","Xong")}</button></p>`; dlg.showModal(); break;
+    case "settings": dlgbody.innerHTML = `<h2>${tr("Settings","Cài đặt")}</h2><p class="tip">${tr("These change the sound and how battles look. They never change who wins.","Chỉnh âm thanh và cách xem trận đấu. Không làm thay đổi thắng thua.")}</p>${soundSettings()}${motionSetting()}${presentationSettings(S.settings,"2")}<p><button data-act="transfer">⇄ ${tr("Play on another device","Chơi tiếp trên máy khác")}</button></p><p><button class="primary" data-act="closedlg">${tr("Done","Xong")}</button></p>`; dlg.showModal(); break;
     case "stop": if(ui.screen==="delve") chooseStop(el.dataset.id); break;
     case "walk": if(ui.stop) walkTo(ui.stop); break;
     case "visit": if(ui.screen==="delve") arrive(); break;
@@ -1076,13 +1076,13 @@ document.addEventListener("click", e => {
       const [give,sell]=stock(), swap=a==="swapstall", at=j.relics.indexOf(el.dataset.k), got=swap?give:sell;
       if(!got || (swap ? at<0 : j.relics.length>=MAX_RELICS)) break;
       if(swap) j.relics.splice(at,1,got); else { for(const k of live()) { const hp=hpOf(k); j.hp[k]=Math.max(Math.min(hp,.15),hp-TOLL); } j.relics.push(got); }
-      sfx("chest"); dlogPush(tr(`Traded for ${RELICS[got].name}.`,`Đã đổi được ${t(RELICS[got].name)}.`)); dlg.close(); closeStop(); break;
+      sfx("chest"); dlogPush(tr(`You traded it for ${RELICS[got].name}.`,`Đã đổi được ${t(RELICS[got].name)}.`)); dlg.close(); closeStop(); break;
     }
     case "rest": {
       if(!j.delve?.open || nodeOf(j.delve).kind!=="rest") break;
-      if(el.dataset.k==="sleep") { heal(REST); sfx("heal"); endRest(tr("A good sleep. +50% HP.","Ngủ một giấc ngon. +50% máu.")); }
+      if(el.dataset.k==="sleep") { heal(REST); sfx("heal"); endRest(tr("Everyone slept well and healed 50% HP.","Cả đội ngủ một giấc ngon và hồi 50% máu.")); }
       else if(CAMPFIRE[el.dataset.k]) { const done=byTheFire(S,el.dataset.k,drill()); if(!done) break; sfx(done.trade==="Flailer"?"level":"heal"); endRest(named(CAMPFIRE[done.trade].done,done.who),done.time); }
-      else { const xp=drill(); live().forEach(k=>j.xp[k]=(j.xp[k]??0)+xp); sfx("level"); endRest(tr(`Training done. +${xp} XP each.`,`Tập xong. Mỗi người +${xp} XP.`)); }
+      else { const xp=drill(); live().forEach(k=>j.xp[k]=(j.xp[k]??0)+xp); sfx("level"); endRest(tr(`The training is done, and everyone gains ${xp} XP.`,`Tập xong, mỗi người nhận ${xp} XP.`)); }
       break;
     }
     case "retreat": { const d = j.delve, fall = d.fallen.filter(f => !f.gone); dlgbody.innerHTML = `<h2>${tr("Retreat","Rút lui")}</h2><p>${tr("You go back to town. XP, relics and loot are kept, and you can continue from this stop later. It costs a watch.","Bạn về thị trấn. XP, cổ vật và đồ nhặt được vẫn giữ, lần sau đi tiếp từ chính chặng này. Tốn một buổi.")}</p>${fall.length ? `<p class="warn">${tr("Fallen companions will be gone for this journey","Đồng đội đã gục sẽ rời hành trình này")}: ${fall.map(f => C(f.key).name).join(", ")}.</p>` : ""}<p><button class="primary" data-act="doretreat">${tr("Retreat","Rút lui")}</button> <button data-act="closedlg">${tr("Stay","Ở lại")}</button></p>`; dlg.showModal(); break; }
@@ -1091,7 +1091,7 @@ document.addEventListener("click", e => {
       const d=j.delve, k=el.dataset.k, f=d?.open && nodeOf(d).kind==="rest" && d.fallen.find(x=>x.key===k && !x.gone && !x.noRestore); if(!f) break;
       heal(WAKE); d.fallen=d.fallen.filter(x=>x!==f); d.restored[k]=true; j.hp[k]=.5;
       if(j.party.length<2) j.party.push(k); else j.bench.push(k);
-      sfx("ascend"); endRest(`${C(k).name} ${tr("is restored at half HP. (Clause 7)","sống lại với nửa máu. (Điều 7)")}`); break;
+      sfx("ascend"); endRest(`${C(k).name} ${tr("is back on their feet at half HP, just as Clause 7 promised.","đứng dậy với nửa máu, đúng như Điều 7 đã hứa.")}`); break;
     }
     case "rescue": { dlg.close(); const d = j.delve, how = el.dataset.how ?? "quiet"; const c = attempt(j, "nimble", 6, (hash(j.seed + ":rescue") % 6) + 1, el.dataset.who), r = `${C(c.who).name}: 🎲 ${c.die}${c.mod ? ` + ${c.mod} = ${c.total}` : ""}`;
       if (how === "quiet" && c.ok) { dlogPush(`${r}. `+tr("The net comes loose without a sound.","Tấm lưới tuột ra không một tiếng động.")); d.open = false; freeWick(); save(); render(); }

@@ -14,14 +14,14 @@ export function threats(setup,aims) {
 export function threatLine(threat,tr) {
   if(!threat) return `<p class="aimed calm">${tr("Nobody is after them yet","Chưa bị ai nhắm tới")}</p>`;
   const part=(list,text)=>list.length?`${text} <b>${list.join(", ")}</b>`:"";
-  return `<p class="aimed ${threat.now.length?"hot":""}">⚠ ${[part(threat.now,tr("Can be hit right away by","Có thể bị đánh ngay bởi")),part(threat.soon,tr("Being chased by","Đang bị nhắm tới bởi"))].filter(Boolean).join(" · ")}</p>`;
+  return `<p class="aimed ${threat.now.length?"hot":""}">⚠ ${[part(threat.now,tr("These foes can hit them right away:","Kẻ có thể đánh ngay:")),part(threat.soon,tr("These foes are after them:","Kẻ đang nhắm tới:"))].filter(Boolean).join(" · ")}</p>`;
 }
 // One line of advice about the leader before the fight, or nothing.
 export function leaderAdvice(setup,aims,tr) {
   const lead=setup.units.find(u=>u.isMain); if(!lead) return "";
   const after=aims.filter(a=>a.to===lead.id).length;
-  if(reach(lead)>=3 && lead.col===2) return tr(`${lead.name} fights from range: the back column is safer.`,`${lead.name} đánh từ xa, nên đứng cột sau.`);
-  if(after>=2) return tr(`${after} foes are after your leader. Try moving them back.`,`${after} kẻ địch nhắm vào đội trưởng. Nên lùi lại.`);
+  if(reach(lead)>=3 && lead.col===2) return tr(`${lead.name} fights from range, so the back column is safer.`,`${lead.name} đánh từ xa, nên đứng cột sau.`);
+  if(after>=2) return tr(`${after} foes are after your leader. Try moving them back.`,`${after} kẻ địch đang nhắm vào đội trưởng. Bạn nên xếp đội trưởng lùi lại.`);
   if(lead.hp<lead.maxHp*.5) return tr(`${lead.name} is badly hurt. Keep them at the back.`,`${lead.name} đang yếu máu, nên đứng sau.`);
   return "";
 }

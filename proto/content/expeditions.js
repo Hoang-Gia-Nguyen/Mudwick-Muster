@@ -42,7 +42,7 @@ export const EXPEDITIONS = Object.fromEntries(sites.map(([id,en,vi],i)=>{
     name:[en,vi], art:`media/dungeons/${id}.webp`, floors:1, advice, foeLevel:advice-2, bonus:0,
     monsters:{1:trio}, guardian, guards:trio.slice(0,2), boss:[boss,bossVi],
     text:[foes.map(f=>f[1]).join(" · "),foes.map(f=>f[2]).join(" · ")],
-    title:["EXPEDITION COMPLETE","ĐÃ HOÀN THÀNH THÁM HIỂM"],
+    title:["EXPEDITION COMPLETE","THÁM HIỂM THÀNH CÔNG"],
     won:[`${en} is safe again. The guild has already booked a tour.`,`${vi} đã an toàn. Hội đã đặt ngay một chuyến tham quan.`]
   }];
 }));

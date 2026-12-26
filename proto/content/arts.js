@@ -47,7 +47,7 @@ const creature={
   enemies:["your whole party","cả phe mình"],line:["heroes in its row","nhân vật cùng hàng với nó",1],marked:["Marked heroes","nhân vật đang bị Đánh dấu",1],
   adjacent:["heroes next to it","nhân vật đứng sát nó",1]
 };
-const asCreature=(text,i)=>i ? text.replace("hồi kỹ năng chậm hơn 2 lượt (không có kỹ năng thì mất 35 điểm hành động)","hồi kỹ năng chậm hơn 2 lượt").replace("nhảy tới cạnh địch xa nhất","nhảy tới cạnh nhân vật xa nhất").replace("trở thành mục tiêu của cả đội","trở thành mục tiêu của cả bầy").replace("những kẻ đứng cạnh","những người đứng cạnh").replace("mọi kẻ chung hàng, chung cột với nó","những người chung hàng, chung cột").replace("hút đòn của địch","hút đòn của đội bạn").replaceAll("nhân vật này","nó")
+const asCreature=(text,i)=>i ? text.replace("hồi kỹ năng chậm hơn 2 lượt (không có kỹ năng thì mất 35 điểm hành động)","hồi kỹ năng chậm hơn 2 lượt").replace("nhảy tới cạnh địch xa nhất","nhảy tới cạnh nhân vật xa nhất").replace("trở thành mục tiêu của cả đội","trở thành mục tiêu của cả bầy").replace("những kẻ đứng cạnh","những người đứng cạnh").replace("mọi kẻ chung hàng, chung cột với nó","những người chung hàng, chung cột").replace("hút đòn của địch","hút đòn của phe mình").replaceAll("nhân vật này","nó")
   : text.replace("(half of it heals this hero)","(it heals half of that)").replace("everyone in its row and column","everyone in that hero's row and column").replace("trades places with each other","is shuffled around").replace(" (or loses 35 action points without one)","").replace("the farthest foe","the farthest hero").replace("the whole party's attacks","every foe's attacks").replace("draw enemy attacks","draw your attacks").replace("draws enemy attacks","draws your attacks").replaceAll("this hero's","its").replaceAll("this hero","it");
 function where(reach,i) {
   if(!reach) return "";
@@ -97,7 +97,7 @@ function art(id,skill,ult,...styles) {
   };
 }
 export const NOTES={
-  hold:"Walks up until a foe is in range, then stands and fights.",kite:"Keep out of reach.",
+  hold:"Walks up until a foe is in range, then stands and fights.",kite:"Keeps out of the foes’ reach.",
   rush:"Goes straight for its chosen target.",hitrun:"Strikes, then steps back out of reach.",stalk:"Looks for a tile behind its target."
 };
 

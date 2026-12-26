@@ -301,7 +301,7 @@ export function pickTarget(units, u, cands) {
     let x, y; if (k === "dist") { x = md(a.primary, u); y = md(b.primary, u); } else if (k === "row") { x = a.primary.row; y = b.primary.row; } else if (k === "id") { x = a.primary.id; y = b.primary.id; } else { x = key(units, u, a, k); y = key(units, u, b, k); }
     if (x !== y) return x < y ? -1 : 1; } return 0; })[0];
 }
-const WHY = { nearest: "nearest", sameRow: "same row", frontMost: "front-most", backMost: "back-most", lowestHp: "lowest Dignity", lowestHpPct: "lowest Dignity %", marked: "marked", highestPower: "highest Power", acting: "acting soonest", lastAttacker: "last attacker", isolated: "isolated", healthiest: "most HP", richest: "fullest gauge", afflicted: "most harmful effects", clustered: "in a group", byLeader: "nearest the leader", unmarked: "unmarked" };
+const WHY = { nearest: "nearest", sameRow: "same row", frontMost: "front-most", backMost: "back-most", lowestHp: "lowest HP", lowestHpPct: "lowest share of HP", marked: "marked", highestPower: "strongest", acting: "acting soonest", lastAttacker: "last attacker", isolated: "isolated", healthiest: "most HP", richest: "fullest gauge", afflicted: "most harmful effects", clustered: "in a group", byLeader: "nearest the leader", unmarked: "unmarked" };
 const why = u => WHY[u.prio[0]] ?? u.prio[0];
 
 // ---------- statuses ----------

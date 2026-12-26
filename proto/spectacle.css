@@ -345,3 +345,12 @@ body .ledger button.strand{display:flex;align-items:center;gap:12px;width:100%;m
 }
 /* After a defeat the way on stays in reach while the page scrolls. */
 @media(max-width:700px){.what-next.again{position:sticky;bottom:0;z-index:12;margin:0 -8px;padding:10px 8px 8px;background:linear-gradient(#e8cd9700,#e8cd97 22%)}.what-next.again button{padding:8px 14px;margin:0}.what-next.again small{font-size:14px;line-height:1.2}}
+/* World map: the place that matters now stands out, the rest stay compact. */
+.region.lead{border-color:#ffd56a;box-shadow:0 0 0 1px #ffd56a}
+.harder{margin:-4px 0 12px;border:1px solid #46697a;border-top:0;border-radius:0 0 12px 12px;background:#0a1f2dcc}
+.harder summary{cursor:pointer;padding:12px;color:#ffd56a;font-size:15px}
+.harder .dares{margin:0;border:0;background:none;padding-top:0}
+@media(max-width:520px){
+  .mainland .region:not(.lead){min-height:0}.mainland .region:not(.lead) .view{min-height:110px}
+  .pace{gap:6px;margin:8px 0}.pace button{min-height:48px;padding:7px 10px;justify-content:center}.pace b{font-size:16px}.pace small{font-size:14px}.pace button:not(.on) small{display:none}
+}

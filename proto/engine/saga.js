@@ -49,6 +49,16 @@ export function regionOpen(state,id) {
   if(i<0) return Object.hasOwn(EXPEDITIONS,id) && !state.J?.daily;
   return i===0 || s.at>i || (s.at===i && s.step>=2) || state.history.some(h=>h.win && h.route===id);
 }
+export const beaten=(state,id)=>state.history.some(h=>h.win && (REGIONS[h.route]?h.route:"marsh")===id);
+// The order of the big places on the world map, and why the first one leads:
+// a floor left behind, the chapter's destination, somewhere new, or simply the best fit for the leader's level.
+export function mapOrder(state,level) {
+  const all=Object.keys(REGIONS).filter(id=>!REGIONS[id].art), open=all.filter(id=>regionOpen(state,id)), s=saga(state);
+  const paused=state.J?.retreat && (state.J.retreat.region??"marsh"), fresh=open.filter(id=>!beaten(state,id));
+  const fit=open.filter(id=>REGIONS[id].advice<=level).at(-1) ?? open[0];
+  const [lead,why]=open.includes(paused) ? [paused,"paused"] : s.step===2 && open.includes(chapterOf(s)?.region) ? [chapterOf(s).region,"story"] : fresh.length ? [fresh[0],"new"] : [fit,"fit"];
+  return {why,ids:[lead,...open.filter(id=>id!==lead),...all.filter(id=>!open.includes(id))]};
+}
 // Lasting effects of the decisions.
 export function startJourney(state,roll) {
   const j=state.J, [,debt,front]=saga(state).picks;

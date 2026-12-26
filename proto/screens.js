@@ -1,7 +1,7 @@
 // Larger pieces of markup shared by main.js: the region map, victory podium and the Advance.
 import { CHARACTERS, FOES } from "./data.js";
 import { REGIONS } from "./engine/regions.js";
-import { regionOpen } from "./engine/saga.js";
+import { beaten, mapOrder, regionOpen } from "./engine/saga.js";
 import { TRIGGERS, ADVANCE_LEVEL, branchesOf, branchOf } from "./content/advance.js";
 import { token } from "./stage.js";
 import { foeName } from "./crawl.js";
@@ -28,24 +28,24 @@ function pace(state,level,tr) {
 function dares(state,id,tr) {
   const open=openDare(state,id), have=sealOf(state,id);
   if(!open) return "";
-  return `<div class="dares" role="group" aria-label="${tr("Harder trips","Thử thách")}"><b>${tr("Harder trips","Thử thách")}</b>${DARES.map(d=>`<button data-act="enterdelve" data-region="${id}" data-dare="${d.tier}" class="d${d.tier} ${have>=d.tier?"won":""}" ${d.tier>open?"disabled":""}>
-    <b>${have>=d.tier?"✦ ":d.tier>open?"🔒 ":""}${tr(...d.name)}</b><small>${tr(`Foes +${d.up} levels`,`Quái +${d.up} cấp`)}<br>+${d.stars} ★</small></button>`).join("")}</div>`;
+  return `<details class="harder"><summary>${tr("Harder trips","Thử thách khó hơn")} · ✦ ${have}/${DARES.length}</summary><div class="dares" role="group" aria-label="${tr("Harder trips","Thử thách")}">${DARES.map(d=>`<button data-act="enterdelve" data-region="${id}" data-dare="${d.tier}" class="d${d.tier} ${have>=d.tier?"won":""}" ${d.tier>open?"disabled":""}>
+    <b>${have>=d.tier?"✦ ":d.tier>open?"🔒 ":""}${tr(...d.name)}</b><small>${tr(`Foes +${d.up} levels`,`Quái +${d.up} cấp`)}<br>+${d.stars} ★</small></button>`).join("")}</div></details>`;
 }
 const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"],reunion:["media/novel/tavern.webp","crownedLichBishop"]};
 export function worldMap(state,level,tr) {
-  const retreat=state.J.retreat, cleared=id=>state.history.some(h=>h.win && (REGIONS[h.route]?h.route:"marsh")===id);
+  const retreat=state.J.retreat, order=mapOrder(state,level);
+  const reason={paused:tr("↩ Where you left off","↩ Đang đi dở"),story:tr("★ Main story","★ Cốt truyện chính"),new:tr("Not cleared yet","Chưa chinh phục"),fit:tr("Fits your level","Hợp với cấp của bạn")};
   return `<h2>${tr("Where to?","Đi đâu đây?")}</h2>
-    <p class="warn">${tr("If your leader falls out there, the journey ends. Fallen allies can be brought back at a rest stop, which is also where you can retreat.","Đội trưởng gục ngã thì hành trình kết thúc. Đồng đội gục có thể được gọi dậy ở trạm nghỉ. Muốn rút lui cũng phải tới trạm nghỉ.")}</p>
+    <p class="warn">${tr("If your leader falls, the journey ends. Rest stops revive allies and let you retreat.","Đội trưởng gục là hết hành trình. Tới trạm nghỉ mới gọi được đồng đội dậy hoặc rút lui.")}</p>
     ${pace(state,level,tr)}
-    <div class="world">${Object.entries(REGIONS).map(([id,r])=>{
-      if(r.art) return "";
-
+    <div class="world mainland">${order.ids.map((id,i)=>{
+      const r=REGIONS[id];
       const paused=retreat && (retreat.region??"marsh")===id;
       if(!regionOpen(state,id)) return `<div class="region shut"><span class="view" style="background-image:linear-gradient(#071521a0,#071521e0),url(${looks[id][0]})"></span>
         <span class="say"><b>${tr(...r.name)}</b><small>🔒 ${tr(...r.locked)}</small></span></div>`;
-      return `<button class="region" data-act="enterdelve" data-region="${id}">
+      return `<button class="region ${i?"":"lead"}" data-act="enterdelve" data-region="${id}">
         <span class="view" style="background-image:linear-gradient(transparent 40%,#071521d9),url(${looks[id][0]})">${token(looks[id][1],"88%")}</span>
-        <span class="say">${cleared(id)?"":`<span class="new">${tr("Not cleared yet","Chưa chinh phục")}</span>`}
+        <span class="say">${!i?`<span class="new">${reason[order.why]}</span>`:beaten(state,id)?"":`<span class="new">${reason.new}</span>`}
         <b>${tr(...r.name)}</b><small>${tr(...r.text)}</small>
         <small class="facts">${tr(`${r.floors} floors · suggested level ${r.advice}`,`${r.floors} tầng · nên đạt cấp ${r.advice}`)} · ${foesHere(paused?{J:{daily:1}}:state,level,paused?{...r,foeLevel:r.foeLevel+(retreat.up??0)}:r,tr)}${r.bonus?` · +${r.bonus} ★`:""}<br>${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
         ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. Expect trouble.`,`Đội trưởng đang cấp ${level}. Sẽ vất vả đấy.`)}</small>`:""}

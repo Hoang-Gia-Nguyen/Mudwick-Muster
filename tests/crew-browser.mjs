@@ -1,0 +1,9 @@
+// During a battle the space under the field shows who is next and how everybody is doing, with the buttons in reach.
+import { chromium } from "playwright"; import assert from "node:assert/strict"; import { open, strong, team } from "./play.mjs";
+const b=await chromium.launch({executablePath:process.env.CHROMIUM});
+try { for(const [width,height,lang] of [[375,667,"vi"],[320,640,"en"],[390,844,"vi"],[1280,800,"vi"]]) {
+  const {p,click,count,look,stop,done}=await open(b,{width,height,lang}); await stop("fight",["troll","brute","toad"],{},s=>{ team(s,["hilda","chester","bardolph"]); strong(s,1400); s.relics=s.J.relics=["fang","pen"]; }); await click("fight");
+  assert.equal(await count(".mate.us"),3); assert.equal(await count(".mate.them"),3); await p.locator(".mate .condition").first().waitFor({timeout:20000}); assert.equal(await count("#turns i"),6);
+  let next=0,all=0,wide=0; for(let i=0;i<40 && await p.evaluate(()=>document.body.dataset.screen)==="battle";i++) { const r=await p.evaluate(()=>({hp:[...document.querySelectorAll(".mate")].map(m=>[m.querySelector(".life em").textContent,m.classList.contains("down"),parseFloat(m.querySelector(".life i").style.width),document.querySelector("#u-"+m.dataset.u+" .bar i").style.width]),over:[...document.querySelectorAll(".mate")].filter(m=>m.scrollWidth>m.clientWidth+1).length,buttons:document.querySelector(".controls").getBoundingClientRect().bottom,hidden:document.querySelector(".controls").hidden}));
+    for(const [n,down,w,bar] of r.hp) { all++; assert.equal(down,n==="0"); next+=Math.abs(w-parseFloat(bar))<.01; } wide+=r.over; if(!r.hidden) assert(r.buttons<=height+1,"the buttons stay in reach"); if(i===12) await look("crew"); if(r.hidden) break; await p.waitForTimeout(350); }
+  assert.equal(wide,0,"cards hold their text"); assert.equal(next,all); await done(); } console.log("Under the field: turns, HP, readiness and buttons in reach OK"); } finally { await b.close(); }

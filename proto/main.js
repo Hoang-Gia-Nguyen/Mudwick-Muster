@@ -29,6 +29,7 @@ import { CAMPFIRE, FIRESIDES } from "./content/story/fire.js";
 import { rehearse, mood, shift } from "./engine/rehearse.js";
 import { scout } from "./engine/scout.js";
 import { scoutSheet } from "./scout-ui.js";
+import { crewHtml } from "./crew.js";
 import { LAST_WORDS } from "./content/story/lastwords.js";
 import { campIdea, useCamp, NURSE, NAP, TUTOR } from "./engine/camp.js";
 import { branchAt, triumph, crossroads, ascended, canAdvance, stageResult } from "./screens.js";
@@ -575,11 +576,11 @@ function battleOpts(b) {
 }
 function battleScreen() {
   const b = ui.battle, s = curSetup(), set = S.settings;
-  app.innerHTML = `${stageHtml(s.units, { tiles: tilesSvg() })}
+  app.innerHTML = `${stageHtml(s.units, { tiles: tilesSvg() })}${crewHtml(s.units,tr)}
   ${J().relics.length?`<div class="relicbar" aria-label="${tr("Relics","Cổ vật")}">${J().relics.map(r=>`<span data-relic="${r}" title="${t(RELICS[r].name)}">${relicArt(r,"44px")}<small>${t(RELICS[r].name)}</small></span>`).join("")}</div>`:""}
-  <div class="statusbar"><span class="tag">${tr("Speed","Tốc độ")}</span><button class="small" data-act="spd" aria-pressed="${set.speed!==2}" data-v="1">1×</button><button class="small" data-act="spd" aria-pressed="${set.speed===2}" data-v="2">2×</button><button class="small" data-act="pause">⏸ ${tr("Pause","Tạm dừng")}</button><button class="small" data-act="stopb">${tr("Skip battle","Xem kết quả luôn")}</button>
+  <div class="statusbar controls"><span class="tag">${tr("Speed","Tốc độ")}</span><button class="small" data-act="spd" aria-pressed="${set.speed!==2}" data-v="1">1×</button><button class="small" data-act="spd" aria-pressed="${set.speed===2}" data-v="2">2×</button><button class="small" data-act="pause">⏸ ${tr("Pause","Tạm dừng")}</button><button class="small" data-act="stopb">${tr("Skip battle","Xem kết quả luôn")}</button>
   ${LAWS[b.law]?`<span class="law-chip">${LAWS[b.law].mark} ${tr(...LAWS[b.law].name)}</span>`:""}<span class="tip" id="tick"></span></div><details class="viewing"><summary>⚙ ${tr("Viewing options","Cách xem trận")}</summary><div class="statusbar">${presentationSettings(set)}</div></details>
-  <div id="status-list"></div><div class="log card" id="log" aria-live="polite"></div><div id="after"></div>`;
+  <div class="log card" id="log" aria-live="polite"></div><div id="after"></div>`;
   fitStage($("#stagebox")); if(innerHeight<500) $("#stagebox").scrollIntoView({block:"nearest"});
   const opts = battleOpts(b);
   const res = simulate(s, opts); b.res = res;

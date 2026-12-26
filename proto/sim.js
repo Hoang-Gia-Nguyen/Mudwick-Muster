@@ -677,7 +677,7 @@ function chooseMove(ctx,u,hurry) {
     pathTo(v=>md(v,target)<md(u,target));
 }
 
-function snapUnit(u) { return { id: u.id, col: u.col, row: u.row, hp: u.hp, maxHp: u.maxHp, alive: u.alive, gauge: Math.min(100, Math.round(u.gauge)), scd: u.scd, ucd: u.ucd, tenacity: u.tenacity, st: Object.entries(u.st).map(([k, v]) => ({ k, dur: v.dur, n: v.n })), ...(u.turned && { turned: true }), ...(u.forte?.need && { tally: [Math.min(u.tally, u.forte.need), u.forte.need] }) }; }
+function snapUnit(u) { return { id: u.id, col: u.col, row: u.row, hp: u.hp, maxHp: u.maxHp, alive: u.alive, gauge: Math.min(100, Math.round(u.gauge)), scd: u.scd, ucd: u.ucd, tenacity: u.tenacity, charge: u.charge, speed: u.speed, beat: !!u.beat, st: Object.entries(u.st).map(([k, v]) => ({ k, dur: v.dur, n: v.n })), ...(u.turned && { turned: true }), ...(u.forte?.need && { tally: [Math.min(u.tally, u.forte.need), u.forte.need] }) }; }
 
 export function simulate(setup, o = {}) {
   const units = setup.units.map(u => ({ ...u, st: { ...u.st }, fresh: {} }));
@@ -731,14 +731,14 @@ export function simulate(setup, o = {}) {
   while (!ended) {
     if (!units.some(u => u.side === 0 && u.alive)) { ended = "defeat"; break; }
     if (!units.some(u => u.side === 1 && u.alive)) { ended = "victory"; break; }
-    tick++;
+    tick++; for (const u of units) u.beat = false;
     const round = Math.floor(tick * fastest / 100), hurry = round >= HURRY;
     if (round >= STANDOFF) { ended = "standoff"; break; }
     if (hurry && !ctx.hurried) { ctx.hurried = true; cur.log.push("Hurry! Everyone steps up and gains Haste."); units.forEach(u => u.alive && applyStatus(ctx, null, u, "haste", 8)); flush(null, "note"); }
     for (const u of units.filter(x => x.alive).sort((a, b) => b.charge - a.charge || (a.id < b.id ? -1 : 1))) {
       if (!u.alive) continue;
       const rate = 1 + (has(u, "haste") ? 0.4 : 0) - (has(u, "slow") ? 0.4 : 0);
-      u.charge += u.speed * rate; u.gauge += 0.25;
+      u.charge += u.speed * rate; u.gauge += 0.25; u.beat = true;
       if (u.charge < 100) continue;
       u.charge -= 100;
       // --- an action ---

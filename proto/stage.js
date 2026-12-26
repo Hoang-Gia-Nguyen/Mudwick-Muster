@@ -17,6 +17,7 @@ import { ACTS, arrive, reactionTo, TRAILS, TRAVELS } from "./acts.js";
 import { kw, label } from "./kw.js";
 import { RELICS } from "./content/relics.js";
 import { relicBurst } from "./relic-fx.js";
+import { showCrew } from "./crew.js";
 
 // Two shapes of the same field: wide, and tall for a phone held upright, where fighters are drawn about twice as large.
 const SHAPES = {
@@ -182,7 +183,8 @@ export class Replay {
       rows+=`<div><b>${name}</b>${effects.map(t=>statusBadge(t,true)).join("")}</div>`;
     }
     if(panel.innerHTML!==icons) panel.innerHTML=icons;
-    if(legend && legend.innerHTML!==rows) legend.innerHTML=rows;
+    if(legend?.classList.contains("crew")) showCrew(legend,fr,units,statusBadge,gaugeOf);
+    else if(legend && legend.innerHTML!==rows) legend.innerHTML=rows;
   }
   pose(id, key, pose, ms = 0) { const im = document.querySelector(`#u-${id} .sp`); if (!im || !key) return; im.src = sprite(key, pose); if (ms) setTimeout(() => (im.src = sprite(key, "idle")), ms); }
   // Relics at work: a full show the first time each one acts in a battle, a quick nod afterwards.

@@ -153,6 +153,10 @@ The odds beside Fight come from 30 rehearsals (`engine/rehearse.js`). When they 
 
 From Hard on, `content/laws.js` gives each area one rule for both sides, applied in `sim.js` through `opts.law`. After changing one, measure win rates again and adjust `TILT` in `engine/areas.js`.
 
+## Under the field
+
+`crew.js` shows the next six turns and a card per fighter during a battle. The order is a forecast from `engine/turns.js`; keep it free of anything that has not happened yet.
+
 ## How a blow looks
 
 `content/moves.js` gives every hero three lines: the basic attack, the skill and the specialty, each as "body flight prop hit colour". No two share a prop and a hit. Bosses have a line before and after they turn. Other foes strike with the prop of their skill, in the way their attack reaches.

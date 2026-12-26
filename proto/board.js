@@ -38,15 +38,21 @@ const stepList=(state,id,tr)=>`<ol class="line">${steps(id,tr).map((text,i)=>{
   return `<li class="${i<at?"done":i===at?"now":""}">${i<at?"✓ ":""}${text}</li>`;
 }).join("")}</ol>`;
 
+// A first journey can skip the town: the first two at the tavern come along and the marsh starts at once.
+export const quickPair=state=>{
+  const j=state.J, pair=j.cands.filter(c=>c.at==="tavern").slice(0,2).map(c=>c.key);
+  return !state.history.length && !j.daily && !j.party.length && !j.bench.length && !j.over && j.loc==="town" && j.node==="tavern" && pair.length===2 ? pair : null;
+};
 // The town's to-do list next to the main quest banner.
 export function sideLog(state,tr) {
-  const j=state.J, id=state.petition;
+  const j=state.J, id=state.petition, pair=quickPair(state);
   const count=cards.filter(([k])=>state.unlocked.includes(k)).length;
   const need=2-j.party.length, at=j.cands.some(c=>c.at==="tavern") || !j.cands.length?"tavern":"ferry";
   const row=(act,mark,title,text)=>`<button class="todo ${mark==="!"?"need":""}" ${act}><span class="seal">${mark}</span><span><b>${title}</b><small>${text}</small></span><span>›</span></button>`;
   return `<div class="questlog">
     ${need>0?row(`data-act="sel" data-id="${at}"`,"!",`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `+tr(`Hire ${need} more`,`Tuyển thêm ${need} đồng đội`),
       at==="tavern"?tr("Free at the Tavern","Miễn phí ở Quán rượu"):tr("Waiting at the Ferry","Đang chờ ở Bến phà")):""}
+    ${pair?`<button class="todo quick" data-act="quickstart"><span class="seal">⚔</span><span><b>${tr("Or fight right away","Hoặc vào trận luôn")}</b><small>${tr(`With ${pair.map(k=>CHARACTERS[k].name).join(" and ")}`,`Cùng ${pair.map(k=>CHARACTERS[k].name).join(" và ")}`)}</small></span><span>›</span></button>`:""}
     ${id?row(`data-act="sidequest" data-k="${id}"`,"◆",tr(`Recruit ${CHARACTERS[id].name} · ${stage(state,id)+1}/3`,`Chiêu mộ ${CHARACTERS[id].name} · ${stage(state,id)+1}/3`),nextStep(state,id,tr)):
       row(`data-act="board"`,"◇",tr("Guild: pick a hero to recruit","Hội: chọn người bạn muốn chiêu mộ"),
         tr(`${count}/${cards.length} unlocked · side quests, optional`,`Đã mở ${count}/${cards.length} · nhiệm vụ phụ, không bắt buộc`))}

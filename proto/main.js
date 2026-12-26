@@ -4,14 +4,14 @@ import { splash, setDouble } from "./ultimate.js";
 import { icon } from "./icons.js";
 import { townMap, placeNames } from "./town-map.js";
 import { previewTownEvent, settleTownEvent } from "./engine/town.js";
-import { board, chapter, sideLog } from "./board.js";
+import { board, chapter, quickPair, sideLog } from "./board.js";
 import { confetti } from "./scene.js";
 import { accept, notify, placeOf } from "./engine/petition.js";
 import { decide } from "./engine/stories.js";
 import { draw, recruit } from "./engine/party.js";
 import { CHARACTERS, CLASSES, ROLES, UNLOCK_HINT, FOES, FORMATIONS, TOWN, ITEMS, RELICS, MAX_RELICS, matches, STATUS } from "./data.js";
 import { buildSetup, simulate, firstTargets, foeAims, rangeTiles, describeShape, attackRange } from "./sim.js";
-import { encounterIntro, animateWalk, mapKey, pathMap, spoilKey, stopName, stopText } from "./crawl.js";
+import { encounterIntro, animateWalk, mapKey, markLine, pathMap, spoilKey, stopName, stopText } from "./crawl.js";
 import { relicArt } from "./relic-art.js";
 import { genMap, poolOf, enter, step, look, nexts, nodeOf, sightRadius } from "./path.js";
 import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
@@ -418,7 +418,7 @@ function delveScreen() {
   const go=pickd && open.includes(pickd), resumeHere=d.open || here.kind==="end";
   const bar=pickd ? `<div class="stop-info"><b>${stopName(d,pickd,tr)}</b>${stopText(d,pickd,tr,foeLevel())}</div>${go?`<button class="primary" data-act="walk">${tr("Go","Đi tới")}</button>`:""}`
     : resumeHere ? `<div class="stop-info"><b>${stopName(d,here,tr)}</b>${d.open?stopText(d,here,tr,foeLevel()):`<small>${tr("The way is clear.","Đường đã thông.")}</small>`}</div><button class="primary" data-act="visit">${d.open?tr("Continue","Tiếp tục"):tr("Move on","Đi tiếp")}</button>`
-    : `<div class="stop-info"><b>${tr("Choose the next stop","Chọn chặng tiếp theo")}</b><small id="echo">${kw(d.log.at(-1)??"")}</small></div>`;
+    : `<div class="stop-info"><b>${tr("Choose the next stop","Chọn chặng tiếp theo")}</b><small id="echo">${kw(d.log.at(-1)??"")}</small>${markLine(d,tr)}</div>`;
   const from=ui.walkedFrom; ui.walkedFrom=null;
   // Out here only the stories that move forward out here are shown. Errands for town can wait for town.
   const stories=(saga(S).step>=2 && sagaChapter(S)?.region===regionOf(j) ? sagaBanner(S,tr) : "")+([1,2,3].includes(j.personal?.stage) ? tracker(j,tr) : "");
@@ -683,7 +683,7 @@ function battleScreen() {
   app.innerHTML = `<h2>${tr("Battle","Trận đấu")}</h2>${stageHtml(s.units, { tiles: tilesSvg() })}
   ${J().relics.length?`<div class="relicbar" aria-label="${tr("Relics","Cổ vật")}">${J().relics.map(r=>`<span data-relic="${r}" title="${t(RELICS[r].name)}">${relicArt(r,"44px")}<small>${t(RELICS[r].name)}</small></span>`).join("")}</div>`:""}
   <div class="statusbar"><span class="tag">${tr("Speed","Tốc độ")}</span><button class="small" data-act="spd" aria-pressed="${set.speed!==2}" data-v="1">1×</button><button class="small" data-act="spd" aria-pressed="${set.speed===2}" data-v="2">2×</button><button class="small" data-act="pause">⏸ ${tr("Pause","Tạm dừng")}</button><button class="small" data-act="stopb">${tr("Skip battle","Xem kết quả luôn")}</button>
-  ${presentationSettings(set)}<span class="tip" id="tick"></span></div>
+  <span class="tip" id="tick"></span></div><details class="viewing"><summary>⚙ ${tr("Viewing options","Cách xem trận")}</summary><div class="statusbar">${presentationSettings(set)}</div></details>
   <div id="status-list"></div><div class="log card" id="log" aria-live="polite"></div><div id="after"></div>`;
   fitStage($("#stagebox")); if(innerHeight<500) $("#stagebox").scrollIntoView({block:"nearest"});
   const opts = battleOpts(b);
@@ -1013,6 +1013,11 @@ document.addEventListener("click", e => {
       (S.advances??={})[k]=Number(i);
       save(); render(); showBoard(ascended(k,Number(i),tr)); sfx("ascend"); if(!reduced) confetti(dlgbody);
       break;
+    }
+    case "quickstart": {
+      const pair=quickPair(S); if(!pair) break;
+      for(const k of pair) recruit(j,k);
+      enterDelve("marsh"); window.scrollTo(0,0); break;
     }
     case "join":
     case "hire":

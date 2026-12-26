@@ -1,5 +1,18 @@
 # Agent handoff and project status
 
+## 2026-12-26: a new player reaches the first fight sooner, released
+
+Played from a clean save on a 390 px screen in Vietnamese. The first fight took 11 taps, past a town screen with four banners and nine places, and the marks on the expedition map (⚡ ▲ ♥ ✦ zZ) were explained only further down the page.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- On a first journey the town offers "Or fight right away": the first two at the tavern join and the marsh opens at once. First fight in 7 taps. It is gone after one hire, after a first journey, and in dailies. `quickPair` in `board.js`.
+- The bar under the map names every mark that is on the map right now (`markLine` in `crawl.js`).
+- In a battle the three viewing options are folded into one line, so the battle log fits on a phone. They are also still in Settings.
+- Not changed: hiring by hand, the main story, any number.
+- Evidence: 138 Node tests, 28 browser suites on the bundle, one of them new (`firststeps-browser.mjs`). The guild suite caught the shortcut taking over the "join" button; that was fixed before release and 11 suites ran again. @@LIVE@@
+- Unverified: a real new player and a real phone.
+
 ## 2026-12-26: lopsided fighting styles and Advance branches evened out, released
 
 Each hero has two styles and two permanent Advance branches. Over all heroes the two styles were level, but for some heroes one choice was clearly the wrong one. Measured at level 10 with the same friends, foes and seeds for every choice (150 hard fights, 8 runs each), then checked again on 150 other fights.

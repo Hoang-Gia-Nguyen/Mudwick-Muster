@@ -71,6 +71,13 @@ export function pathMap(j,tr,face,chosen) {
   }).join("");
   return `<div class="pathmap" role="group" aria-label="${tr("Expedition map","Bản đồ thám hiểm")}" style="--rows:${rows+2}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>${stops}</div>`;
 }
+// One line under the map: only the marks that can be seen on it right now.
+export function markLine(d,tr) {
+  const seen=new Set(), {nodes}=d.map;
+  for(const n of nodes) { const face=faceOf(d,n); if(face==="fight") seen.add(spoilKey(n)); if(face==="elite") seen.add("relic"); if(n.nap && shows(d,n)) seen.add("nap"); }
+  const says={spark:["next fight starts sooner","trận sau ra tay sớm"],lesson:["more XP","thêm XP"],feast:["healing","hồi máu"],relic:["relic","cổ vật"],nap:["asleep","đang ngủ"]};
+  return `<p class="mark-line">${Object.entries(says).filter(([k])=>seen.has(k)).map(([k,name])=>`<span>${k==="nap"?"<b>zZ</b>":`<i class="spoil ${k}">${SPOIL[k]?.[0]??"✦"}</i>`} ${tr(...name)}</span>`).join("")}</p>`;
+}
 export function mapKey(tr) {
   const line=(kind,art)=>`<span><span class="stop ${kind}"><span class="disc">${art}</span></span>${tr(...NAMES[kind])}</span>`;
   return `<div class="field-guide">${line("fight",token("toad"))}${line("elite",token("brute"))}${line("event","<b>?</b>")}${["rest","chest","vault"].map(k=>line(k,tile(ART[k]))).join("")}${line("trader","<b>⇄</b>")}${Object.entries({relic:["A relic to win","Có cổ vật"],spark:["Next fight starts faster","Trận sau ra tay sớm"],feast:["Heals the party","Hồi máu cả đội"],lesson:["More XP","Thêm XP"]}).map(([k,name])=>`<span><i class="spoil ${k}">${SPOIL[k]?.[0]??"✦"}</i>${tr(...name)}</span>`).join("")}</div>`;

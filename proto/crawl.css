@@ -103,7 +103,7 @@ body.night.marsh:before{background-image:linear-gradient(#132e4d80,#082237cc),ur
   .stop-bar{gap:8px;padding:8px 10px}
   .stop-info small{font-size:14px}
 }
-.stop .spoil,.field-guide .spoil{display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;line-height:1;width:24px;height:24px;border-radius:50%;background:#10202f;border:2px solid currentColor;color:#ffd65e;flex:none}
+.stop .spoil,.field-guide .spoil,.mark-line .spoil{display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;line-height:1;width:24px;height:24px;border-radius:50%;background:#10202f;border:2px solid currentColor;color:#ffd65e;flex:none}
 .stop .spoil{position:absolute;left:-2px;bottom:-2px;z-index:4;pointer-events:none}
 .spoil.spark{color:#9fd8ff!important}
 .spoil.feast{color:#ff8fa3!important}
@@ -155,3 +155,8 @@ b.trait-name,.stop-info b.trait-name{display:inline;font-size:inherit;color:#ffb
 .rehearsal .up{color:#7fe0a5}.rehearsal .down{color:#ff8f7d}
 @media(max-width:700px){.fightbar:has(.rehearsal){flex-wrap:wrap;gap:7px 12px;padding:8px 10px;background:#0b2433}.fightbar:has(.rehearsal)>small{display:none}.fightbar:has(.rehearsal)>button{padding-block:8px;min-height:46px}.fightbar>.rehearsal{flex:1 1 100%;padding:0;background:none}.fightbar:has(.rehearsal)>:not(.rehearsal):not(.primary){flex:0 1 auto}.fightbar:has(.rehearsal)>.primary{flex:1 1 170px}}
 @media(max-width:360px){.rehearsal{grid-template-columns:1fr}.fightbar .rehearsal small{text-align:left;order:4}}
+.mark-line{display:flex;flex-wrap:wrap;gap:3px 12px;margin:5px 0 0;font-size:14px;line-height:1.3}
+.mark-line>span{display:inline-flex;align-items:center;gap:5px}
+.mark-line b{display:inline!important;font-size:14px;color:#cfe3ff!important}
+.mark-line .spoil{width:20px;height:20px;font-size:12px}.mark-line .spoil.relic{color:#ffd65e}
+.viewing{margin:8px 0}.viewing summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:#cfd9e6}

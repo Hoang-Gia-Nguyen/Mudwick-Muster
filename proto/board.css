@@ -49,3 +49,6 @@ body .questlog button.todo{display:flex;align-items:center;gap:10px;text-align:l
 .line li{margin:5px 0}
 .line li.now{color:var(--gold);font-weight:700}
 .line li.done{color:#9be4bf}
+body .questlog button.todo.quick{order:-1;background:linear-gradient(100deg,#7a2f1b,#4b1f2c);border-color:#ff9d5c}
+/* The shortcut sits beside "hire" so the goals keep their height. */
+@media(max-width:700px){body .goals .todo.need:has(+.quick){grid-column:auto}.goals .todo.need:has(+.quick) .seal,.goals .todo.need:has(+.quick)>span:last-child{display:none}.goals .todo.need:has(+.quick) .now-tag{display:block;width:max-content;margin-bottom:2px}.goals .todo.need:has(+.quick) b{font-size:15px;line-height:1.25}}

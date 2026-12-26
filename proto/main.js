@@ -20,6 +20,8 @@ import { TRAITS } from "./content/traits.js";
 import { REGIONS, lastFloor, regionOf, mixed, hosts } from "./engine/regions.js";
 import { sulking, spotOf, makeAmends, ready, SORRY } from "./engine/amends.js";
 import { GRUDGES } from "./content/story/amends.js";
+import { fireIdeas, byTheFire, GUARD, LIGHT, NIBBLE, HARD, FAR } from "./engine/fire.js";
+import { CAMPFIRE, FIRESIDES } from "./content/story/fire.js";
 import { campIdea, useCamp, NURSE, NAP, TUTOR } from "./engine/camp.js";
 import { worldMap, sceneArt, triumph, crossroads, ascended, lastPicture, canAdvance, rank, ahead, guardianName } from "./screens.js";
 import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
@@ -524,15 +526,32 @@ function openTrader() {
 }
 const REST=.5, WAKE=.2;
 const drill=()=>battleXp(2,foeLevel());
+const named=(pair,who)=>tr(...pair).replaceAll("{who}",C(who).name);
+// What the player gets for it, in plain numbers.
+function fireGain({trade,who}) {
+  const pct=x=>Math.round(x*100), name=C(who).name, all=tr(`Everyone heals ${pct(LIGHT)}%.`,`Cả đội hồi ${pct(LIGHT)}% máu.`);
+  return ({
+    Brandisher:tr(`The others heal ${pct(GUARD)}%. ${name} heals nothing.`,`Những người khác hồi ${pct(GUARD)}% máu. ${name} không hồi.`),
+    Flailer:tr(`+${HARD*drill()} XP for ${name} alone, no healing.`,`Riêng ${name} nhận ${HARD*drill()} XP, không ai hồi máu.`),
+    Poker:tr(`Shows every stop on this floor. Everyone heals ${pct(NIBBLE)}%.`,`Hiện mọi chặng của tầng này. Cả đội hồi ${pct(NIBBLE)}% máu.`),
+    Muddler:all+" "+tr("Your party moves sooner in the next fight.","Trận tới phe mình được ra tay sớm hơn."),
+    Plinker:all+" "+tr(`See ${FAR} stops farther on this floor.`,`Nhìn trước thêm ${FAR} chặng ở tầng này.`),
+    Skulker:all+" "+tr("No time passes.","Không tốn buổi nào."),
+    Galloper:all+" "+tr("All of you grow closer.","Cả đội thân nhau hơn.")
+  })[trade];
+}
 function openRest() {
   const d=J().delve, fall=d.fallen.filter(f=>!f.gone && !d.restored[f.key] && !f.noRestore);
-  showBoard(`<h2>${tr("Rest stop","Trạm nghỉ")}</h2><p>${tr("A small fire, a spring and a stone carved with Clause 7. There is time for one thing.","Một đống lửa nhỏ, một dòng suối và phiến đá khắc Điều 7. Chỉ đủ thời gian làm một việc.")}</p>
+  const mix=hash(`${J().seed}:fire:${d.floor}:${d.at}`), ideas=fireIdeas(J()), talker=ideas[mix%(ideas.length||1)];
+  showBoard(`<section class="fireside"><h2>${tr("Rest stop","Trạm nghỉ")}</h2><div class="hearth" aria-hidden="true">${live().map((k,i)=>`<span class="seat s${i} ${talker?.who===k?"talks":""}">${token(k)}</span>`).join("")}<i class="flame"></i></div>
+    ${talker?`<blockquote><b>${C(talker.who).name}</b> “${tr(...CAMPFIRE[talker.trade].say)}”</blockquote>`:""}<p>${tr(...FIRESIDES[(mix>>>4)%FIRESIDES.length])}</p>
     <button class="opt" data-act="rest" data-k="sleep">♥　${tr("Sleep by the fire","Ngủ bên đống lửa")}<small>${tr("Everyone heals 50%.","Cả đội hồi 50% máu.")}</small></button>
     <button class="opt" data-act="rest" data-k="train">▲　${tr("Train","Tập luyện")}<small>${tr(`+${drill()} XP for everyone, no healing.`,`Cả đội nhận ${drill()} XP, không hồi máu.`)}</small></button>
+    ${ideas.map(x=>`<button class="opt fire-idea" data-act="rest" data-k="${x.trade}">${token(x.who,"44px")}<span>${named(CAMPFIRE[x.trade].name,x.who)}<small>${fireGain(x)}</small></span></button>`).join("")}
     ${fall.map(f=>`<button class="opt" data-act="restore" data-k="${f.key}">☀　${tr("Bring back","Gọi dậy")} ${C(f.key).name}<small>${tr("Returns at half HP and the others heal 20%. Falling again on this expedition means gone for the journey.","Sống lại với nửa máu, những người khác hồi 20%. Gục lần nữa trong chuyến này là rời hẳn hành trình.")}</small></button>`).join("")}
-    <p class="tip">${tr("Whatever you choose, half a day passes: day turns to night and night to day.","Chọn gì thì cũng hết một buổi: ngày thành đêm, đêm thành ngày.")}</p>`);
+    <p class="tip">${ideas.some(x=>x.trade==="Skulker")?tr("Except for the shortcut, half a day passes: day turns to night and night to day.","Trừ khi đi đường tắt, nghỉ xong là hết một buổi: ngày thành đêm, đêm thành ngày."):tr("Whatever you choose, half a day passes: day turns to night and night to day.","Chọn gì thì cũng hết một buổi: ngày thành đêm, đêm thành ngày.")}</p></section>`);
 }
-function endRest(line) { const j=J(); j.watch++; j.delve.open=false; dlogPush(line); updateSight(); dlg.close(); save(); render(); }
+function endRest(line,time=true) { const j=J(); if(time) j.watch++; j.delve.open=false; dlogPush(line); updateSight(); dlg.close(); save(); render(); }
 function openCaptive() {
   dlgbody.innerHTML = `<h2>${tr("A captive","Có người mắc lưới")}</h2><p>${tr("A frog net, a muffled voice and a polite note: “Please do not leave me.” A goblin named Wick is tangled inside. Two frogs guard the knot.","Một tấm lưới ếch, một giọng nói nghẹt và mẩu giấy lịch sự: “Xin đừng bỏ tôi lại.” Yêu tinh Wick mắc kẹt bên trong. Hai con ếch đứng gác bên cạnh.")}</p>
   ${checkOption(tr("Slip the net loose quietly","Lặng lẽ gỡ lưới"),{skill:"nimble",need:6,allowed:true,testers:testers(J(),"nimble",6)},"rescue",0,tr,tr(" · if it fails, the captors wake"," · thất bại thì bọn ếch tỉnh dậy"))}
@@ -1020,6 +1039,7 @@ document.addEventListener("click", e => {
     case "rest": {
       if(!j.delve?.open || nodeOf(j.delve).kind!=="rest") break;
       if(el.dataset.k==="sleep") { heal(REST); sfx("heal"); endRest(tr("A good sleep. +50% HP.","Ngủ một giấc ngon. +50% máu.")); }
+      else if(CAMPFIRE[el.dataset.k]) { const done=byTheFire(S,el.dataset.k,drill()); if(!done) break; sfx(done.trade==="Flailer"?"level":"heal"); endRest(named(CAMPFIRE[done.trade].done,done.who),done.time); }
       else { const xp=drill(); live().forEach(k=>j.xp[k]=(j.xp[k]??0)+xp); sfx("level"); endRest(tr(`Training done. +${xp} XP each.`,`Tập xong. Mỗi người +${xp} XP.`)); }
       break;
     }

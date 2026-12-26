@@ -54,6 +54,9 @@ try {
   await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2),k=s.J.party.pop();s.J.delve.fallen.push({key:k});localStorage.dm2=JSON.stringify(s)});
   await visit("rest"); await tap("restore"); j=await J(); assert.equal(j.party.length,2); assert.equal(j.hp[j.party[1]],.5); assert(j.delve.restored[j.party[1]]);
   const xp=j.xp[j.main]??0; await visit("rest"); await tap("rest",'[data-k="train"]'); assert((await J()).xp[j.main]>xp);
+  // Every trade in the party has its own idea at the fire, and each one ends the stop.
+  await visit("rest"); await p.locator(".fire-idea").first().waitFor(); const ideas=await p.locator(".fire-idea").evaluateAll(l=>l.map(e=>e.dataset.k)); assert(ideas.length>0 && ideas.length<=3); assert.equal(await p.locator(".hearth .seat").count(),1+(await J()).party.length); await capture("path-fire");
+  for(const k of ideas) { await visit("rest"); const was=(await J()).watch; await tap("rest",`[data-k="${k}"]`); assert.equal((await J()).delve.open,false); assert.equal((await J()).watch-was,k==="Skulker"?0:1); }
 
   // Chest and iron door give relics; a chest with teeth and an ambush give a fight.
   await visit("chest"); await p.locator('[data-act="prize"]').first().waitFor(); await capture("path-chest"); const relics=(await J()).relics.length;

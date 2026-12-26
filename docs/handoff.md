@@ -1,5 +1,17 @@
 # Agent handoff and project status
 
+## 2026-12-26: every trade has its own idea at the rest stop, released
+
+The rest stop always had the same text and the same two buttons, sleep or train, and the party's health gave the answer.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- The party now sits around a fire drawn in code, one of them says something, and the opening line varies between four.
+- Sleep and train stay. Each different trade in the party adds one idea: Brandisher keeps watch (others +75%, the guard nothing), Flailer fights a tree (three times the training XP, alone), Poker reads the stone (whole floor shown, +20%), Muddler cooks (+35%, sooner in the next fight), Plinker climbs (+35%, two stops farther), Skulker knows a shortcut (+35%, no time passes), Galloper tells a story (+35%, everyone closer). An idea that would do nothing is left out. Rules in `engine/fire.js`, words in `content/story/fire.js`.
+- Balance: 1,500 simulated trips per region with guard and cooking in use: no region moved by more than 0.1 points. The other five are not in the simulation.
+- Evidence: 129 Node tests, 25 browser suites on the bundle; `crawl` now tries every idea of its party. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: a fallen leader comes back upset, and waits in town, released
 
 After a lost journey the hero who fell was left out until the player found a small "Make amends" button in the character book. Pressing it did everything at once, with no scene and no choice, and nothing in town mentioned it.

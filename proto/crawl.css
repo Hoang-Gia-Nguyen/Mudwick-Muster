@@ -129,3 +129,17 @@ b.trait-name,.stop-info b.trait-name{display:inline;font-size:inherit;color:#ffb
   .party-strip .strip-relics{flex:1 1 100%;gap:6px;padding:4px 8px}
 }
 @media(max-width:350px){.party-strip>div{gap:4px;padding:5px}.party-strip .mini{width:30px;height:30px}.party-strip b{font-size:14px;margin:0}}
+
+/* The fire at a rest stop, with whoever is still walking around it. */
+.hearth{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:6px;height:118px;margin:2px 0 8px;border-radius:12px;background:radial-gradient(ellipse 60% 90% at 50% 100%,#ff9b3d73,#7a35204d 45%,transparent 75%),#0b1a26a6;overflow:hidden}
+.hearth .seat{width:86px;height:86px;margin-bottom:10px;filter:brightness(.82) drop-shadow(0 0 6px #ff9b3d80)}
+.hearth .seat .token{width:100%!important;height:100%!important;object-fit:contain}
+.hearth .s1{order:2}.hearth .s2{order:3}.hearth .flame{order:1}
+.hearth .s1,.hearth .s2{transform:scaleX(-1)}
+.hearth .talks{filter:brightness(1.08) drop-shadow(0 0 8px #ffd48a)}
+.hearth .flame{width:26px;height:40px;margin-bottom:12px;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;background:radial-gradient(ellipse 45% 50% at 50% 78%,#fff4c2,#ffc04d 45%,#ff6d2e 78%,transparent);filter:drop-shadow(0 0 12px #ff9b3d);transform-origin:50% 100%;animation:flicker .9s ease-in-out infinite alternate}
+@keyframes flicker{0%{transform:scale(1,1) skewX(0)}35%{transform:scale(.92,1.12) skewX(3deg)}70%{transform:scale(1.06,.94) skewX(-3deg)}100%{transform:scale(.96,1.08) skewX(2deg)}}
+.fireside blockquote{margin:0 0 6px}
+.fire-idea{display:flex;align-items:center;gap:10px}
+.fire-idea>span:last-child{flex:1}
+.still .hearth .flame{animation:none}

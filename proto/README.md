@@ -141,6 +141,10 @@ Every hero has one rule of their own that nobody else has, in `content/fortes.js
 
 The odds beside Fight come from 30 rehearsals (`engine/rehearse.js`). When they are not good, the same box is a button: `case "coach"` in `main.js` asks `engine/lesson.js` for the one change of place or style that wins the most, makes it, and keeps the old line-up for "Undo".
 
+## Whom to bring
+
+`engine/scout.js` tries every owned hero in the team against the boss of a stage: five rehearsals each, then fourteen for the best twelve, then thirty for the best six. `openScout` in `main.js` runs it a few fights at a time and `scout-ui.js` shows the result behind "Change" on the stage card.
+
 ## How a blow looks
 
 `content/moves.js` gives every hero three lines: the basic attack, the skill and the specialty, each as "body flight prop hit colour". No two share a prop and a hit. Bosses have a line before and after they turn. Other foes strike with the prop of their skill, in the way their attack reaches.

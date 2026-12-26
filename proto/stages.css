@@ -161,3 +161,16 @@ body .offer-row .on :is(b,small){color:#402312;text-shadow:none}
   .tiers button{width:86px;padding:4px 2px;font-size:13px}
 }
 .sheet-foot:has(.swaps){background:linear-gradient(transparent,#102834 12px)}
+
+/* Who comes along: the team against the boss of a stage, and who would help. */
+.scout h2{margin:0 40px 6px 0}.scout h2 small{color:var(--gold)}.scout h3{margin:12px 0 4px;color:#ffe2a4;font-size:19px}
+.scout-face{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border-radius:10px;background:linear-gradient(90deg,#1c5a5a88,#0b243300 50%,#6b242488)}
+.scout-face>span{display:flex;min-width:0}.scout-face .token{margin:0 -5px;width:clamp(46px,14vw,66px)!important;height:clamp(46px,14vw,66px)!important}.scout-face .them .token{scale:-1 1}.scout-face>i{color:var(--dim);padding:0 6px}
+.scout .rehearsal{display:grid;gap:4px;margin:9px 0;--mood:#7fe0a5}.scout .rehearsal.m1{--mood:#cfe37a}.scout .rehearsal.m2{--mood:#ffc95c}.scout .rehearsal.m3{--mood:#ff8f7d}
+.scout .rehearsal b{white-space:normal;font-size:17px}.scout .rehearsal i{order:0}.scout .rehearsal small{color:#d5e4e6;font-size:14px}
+body button.scout-pick{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:9px;width:100%;margin:6px 0;padding:5px 11px 5px 6px;text-align:left;line-height:1.2}
+.scout-pick .token{margin:0}.scout-pick b{display:block;font-size:17px}.scout-pick small{display:block;font-size:14px;color:var(--dim)}
+.scout-pick em{font-style:normal;font-size:20px;font-weight:700;color:#7fe0a5;text-align:center}.scout-pick em small{font-weight:400}
+.scout .sheet-foot>.primary{flex:1 1 100%}
+.scout-wait{display:flex;justify-content:center;gap:10px;padding:26px}.scout-wait i{width:12px;height:12px;border-radius:50%;background:var(--gold);animation:beckon2 .7s ease-in-out infinite alternate}.scout-wait i:nth-child(2){animation-delay:.2s}.scout-wait i:nth-child(3){animation-delay:.4s}
+@keyframes beckon2{to{opacity:.2;translate:0 -7px}}

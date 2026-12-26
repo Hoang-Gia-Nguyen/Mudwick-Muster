@@ -10,8 +10,8 @@ import { accept, notify, placeOf } from "./engine/petition.js";
 import { decide } from "./engine/stories.js";
 import { areaScreen, focusOf, sceneFor, placeName } from "./area-ui.js";
 import { heroesScreen, heroSheet, joinedSheet, offerButton, offerSheet, relicSheet } from "./heroes-ui.js";
-import { AREAS, ORDER, areaOf, cleared, dailyStage, fightXp, mightOf, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, starsOf, tierOpen } from "./engine/areas.js";
-import { chooseHero, draw, field, gainRelic, offerOf, promise, wear } from "./engine/collection.js";
+import { AREAS, ORDER, areaOf, bossOf, cleared, dailyStage, fightXp, mightOf, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, starsOf, tierOpen } from "./engine/areas.js";
+import { chooseHero, draw, field, gainRelic, offerOf, promise, wear, HEROES } from "./engine/collection.js";
 import { squad, teamOf, topLevel } from "./engine/squad.js";
 import { afterFight, beforeBoss, extraXp, giftsOf, openStage, promised } from "./engine/perks.js";
 import { CHARACTERS, CLASSES, ROLES, FOES, FORMATIONS, TOWN, ITEMS, RELICS, MAX_RELICS, matches } from "./data.js";
@@ -26,10 +26,12 @@ import { REGIONS, regionOf } from "./engine/regions.js";
 import { fireIdeas, byTheFire, GUARD, LIGHT, NIBBLE, HARD, SNARE } from "./engine/fire.js";
 import { CAMPFIRE, FIRESIDES } from "./content/story/fire.js";
 import { rehearse, mood, shift } from "./engine/rehearse.js";
+import { scout } from "./engine/scout.js";
+import { scoutSheet } from "./scout-ui.js";
 import { LAST_WORDS } from "./content/story/lastwords.js";
 import { campIdea, useCamp, NURSE, NAP, TUTOR } from "./engine/camp.js";
 import { branchAt, triumph, crossroads, ascended, canAdvance, stageResult } from "./screens.js";
-import { levelAt, arenaXp } from "./engine/levels.js";
+import { levelAt, arenaXp, joinLevel } from "./engine/levels.js";
 import { CUP } from "./content/story/cup.js";
 import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
 import { ledgerPage, ledgerPercent, nextUp } from "./ledger-ui.js";
@@ -445,10 +447,14 @@ function freeWick() {
 }
 
 // ---------- Battle setup ----------
+// Everyone goes to the place their style likes, or the nearest free one.
+function lineUp(keys, level = lvl, hp = () => 1) {
+  const j = J(), used = new Set();
+  return keys.map(k => { const si = j.styles[k] ?? 0, s = C(k).styles[si]; let [c, r] = s.home; for (let t = 0; t < 12 && used.has(c + "," + r); t++) { r = (r + 1) % 3; if (t % 3 === 2) c = (c + 1) % 3; } used.add(c + "," + r);
+    return { key: k, col: c, row: r, styleIndex: si, level: level(k), branch: level(k)>=10 ? S.advances?.[k] : undefined, hpPct: hp(k) }; });
+}
 function startSetup(b) {
-  ui.notice=""; const j = J(); const used = new Set();
-  const party = live().map(k => { const si = j.styles[k] ?? 0, s = C(k).styles[si]; let [c, r] = s.home; for (let t = 0; t < 12 && used.has(c + "," + r); t++) { r = (r + 1) % 3; if (t % 3 === 2) c = (c + 1) % 3; } used.add(c + "," + r);
-    return { key: k, col: c, row: r, styleIndex: si, level: lvl(k), branch: lvl(k)>=10 ? S.advances?.[k] : undefined, hpPct: b.kind === "delve" ? hpOf(k) : 1 }; });
+  ui.notice=""; const j = J(), party = lineUp(live(), lvl, b.kind === "delve" ? hpOf : undefined);
   ui.battle = j.encounter = { ...b, party, sel: null, lethal: b.kind === "delve" }; ui.told = null; ui.screen = "setup"; save(); render();
   if(b.kind==="delve" && !reduced) encounterIntro($("#stagebox"),b,tr);
 }
@@ -456,9 +462,19 @@ function startStopBattle(n) {
   const d=J().delve, chief=n.kind==="end" && !!n.elite;
   startSetup({ foes:[...n.foes], lvl:d.level, might:d.might, kind:"delve", at:n.id, ...(chief?{chief:true,trait:n.trait}:{}), headStart:{0:0,1:0}, start:"A normal start." });
 }
-function curSetup(party = ui.battle.party) { const b = ui.battle; const s = buildSetup(party, b.foes, { lvl: b.lvl, might: b.might, chief: b.chief, relics: J().relics, trait: b.trait, foeHp: (J().daily ? 1.2 : 1) * (b.kind === "delve" ? J().snare ?? 1 : 1) * (b.foeHp ?? 1) });
+function curSetup(party = ui.battle.party, b = ui.battle) { const s = buildSetup(party, b.foes, { lvl: b.lvl, might: b.might, chief: b.chief, relics: J().relics, trait: b.trait, foeHp: (J().daily ? 1.2 : 1) * (b.kind === "delve" ? J().snare ?? 1 : 1) * (b.foeHp ?? 1) });
   for (const u of s.units) if (u.side) u.name = t(u.name);
   return s; }
+// Rehearses the boss of a stage with other heroes in the team, then shows who would help. A closed sheet stops the work.
+async function openScout(id,tier) {
+  const j=J(), team=teamOf(j), pool=HEROES.filter(k=>S.unlocked.includes(k)), run=ui.scouting={}, varied=!!REGIONS[id].invited, level=k=>team.includes(k)?lvl(k):joinLevel(j,k);
+  const guests=Array.from({length:varied?5:1},(_,n)=>bossOf(id,tier,i=>i*5+id.length+n*3));
+  const play=(keys,runs)=>{ let n=0; const party=lineUp(keys,level), fight=b=>({foes:b.foes,lvl:stageLevel(id,tier),might:mightOf(id,tier),kind:"delve",lethal:true,node:"scout:"+id,chief:!!b.elite,trait:b.trait,party}); return rehearse(()=>curSetup(party,fight(guests[n++%guests.length])),battleOpts(fight(guests[0])),runs); };
+  const show=found=>showBoard(scoutSheet({id,open:stageOpen(S,id,tier),team,boss:guests[0].foes,varied,found,branch:k=>level(k)>=10?S.advances?.[k]:undefined},tr));
+  show(null); const alive=()=>ui.scouting===run && dlg.open && !!$("#dlg .scout"), pause=()=>new Promise(r=>setTimeout(r,0));
+  await new Promise(r=>setTimeout(r,60)); if(!alive()) return;
+  const found=await scout({team,pool,play,pause,alive}); if(found && alive()) show(found);
+}
 const miniFoe=u=>`<span class="foechip">${token(u.key,"30px")}${u.name}</span>`;
 // How this line-up does against these foes, and whether the last change helped.
 function rehearsal(b) {
@@ -629,7 +645,7 @@ function endScreen() {
     o.why ? whyBox(o.why,tr("What went wrong","Vì sao thua")) : "", o.win ? "" : fallCard(S,tr)
   ].join("");
   const again=`<button class="${o.win?"":"primary"}" data-act="again">${tr("Play again","Đánh lại")}</button>`;
-  app.innerHTML=stageResult(S,tr,{next,extra,foot:`${next?`<button class="primary" data-act="nextstage" data-k="${next}">${tr("Next stage","Màn tiếp theo")} · ${stageNo(next)}</button>`:""}<div>${o.daily&&o.win?"":again}${o.win?"":`<button data-act="heroes">${tr("Change the team","Đổi đội hình")}</button>`}<button class="${o.win&&!next?"primary":""}" data-act="areas">${tr("All stages","Chọn màn")}</button></div>`});
+  app.innerHTML=stageResult(S,tr,{next,extra,foot:`${next?`<button class="primary" data-act="nextstage" data-k="${next}">${tr("Next stage","Màn tiếp theo")} · ${stageNo(next)}</button>`:""}<div>${o.daily&&o.win?"":again}${o.win?"":`<button data-act="scout" data-k="${o.id}">${tr("Change the team","Đổi đội hình")}</button>`}<button class="${o.win&&!next?"primary":""}" data-act="areas">${tr("All stages","Chọn màn")}</button></div>`});
 }
 
 function showBoard(html) {
@@ -788,6 +804,8 @@ document.addEventListener("click", e => {
     case "tier": { const area=AREAS.find(x=>x.id===ui.view.area), tier=Number(el.dataset.i); goAreas(area.stages.find(id=>stageOpen(S,id,tier) && !cleared(S,id,tier)) ?? area.final,tier); break; }
     case "pickstage": if(ui.view.stage===el.dataset.k) { if(stageOpen(S,el.dataset.k,ui.view.tier)) { enterStage(el.dataset.k,ui.view.tier); window.scrollTo(0,0); } break; } ui.view.stage=el.dataset.k; { const y=scrollY; render(); window.scrollTo(0,y); $(`.stage-node[data-k="${el.dataset.k}"]`)?.focus({preventScroll:true}); } break;
     case "gostage": goAreas(el.dataset.k,Number(el.dataset.i)||0); break;
+    case "scout": { const o=j.over, id=el.dataset.k; if(j.delve) break; if(o) { leaveEnd(); goAreas(id,o.tier); } openScout(id,ui.view.tier).catch(console.error); break; }
+    case "scoutpick": if(field(S,el.dataset.k,Number(el.dataset.i))) { sfx("level"); save(); render(); openScout(ui.view.stage,ui.view.tier).catch(console.error); } break;
     case "enterstage": enterStage(el.dataset.k,ui.view.tier); window.scrollTo(0,0); break;
     case "nextstage": case "again": { const o=j.over; if(!o) break; const id=a==="again"?o.id:el.dataset.k; leaveEnd(); ui.view={...ui.view,area:areaOf(id).id,stage:id,tier:o.tier}; enterStage(id,o.tier,a==="again"?o.daily:null); window.scrollTo(0,0); break; }
     case "quit": showBoard(`<h2>${tr("Leave the stage?","Rời màn này?")}</h2><p>${tr("You keep the XP and relics you already have. Next time the stage starts from the first fight.","XP và cổ vật đã có thì vẫn giữ. Lần sau vào lại, bạn đánh từ trận đầu.")}</p><div class="sheet-foot"><button class="primary" data-act="closedlg">${tr("Stay","Ở lại")}</button><button data-act="doquit">${tr("Leave","Rời màn")}</button></div>`); break;

@@ -30,7 +30,7 @@ try { for(const [width,height,lang] of [[375,667,"vi"],[360,740,"en"],[1280,800,
 
   // Losing costs nothing and offers another go at once.
   await g.stop("end",["troll","brute","slinger"],{},s=>{ s.J.delve.level=20; s.J.delve.might=40; }); await g.fight(); await p.locator(".result.lost").waitFor(); await look("lost"); s=await state(); assert.equal(s.J.over.win,false); assert.equal(s.J.delve,null); assert.deepEqual(s.J.hp,{}); assert.equal(s.stages.marsh,undefined);
-  if(width<700) assert(await inThumb(p,'[data-act="again"]')); await click("heroes"); assert.equal(await screen(),"heroes"); await look("heroes");
+  if(width<700) assert(await inThumb(p,'[data-act="again"]')); await click("scout"); await p.locator(".scout").waitFor(); assert.equal(await screen(),"areas"); await p.locator('.scout [data-act="heroes"]').click(); assert.equal(await screen(),"heroes"); await look("heroes");
 
   // The last stage of an area: a relic, then one new hero out of three, once.
   await g.edit(s=>{ strong(s,2920); for(const id of ORDER.slice(0,6)) s.stages[id]=[3]; }); await g.stop("end",["troll","netter"]); await g.fight(); await p.locator(".relic-pick").first().waitFor(); await p.locator(".relic-pick").first().click({position:{x:50,y:20}}); await p.locator(".result.won").waitFor();

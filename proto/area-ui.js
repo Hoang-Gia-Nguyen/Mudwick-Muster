@@ -53,7 +53,7 @@ function stagePanel(state,id,tier,tr) {
       <span class="${mine<level?"hard":""}"><b><small>${tr("Suggested level","Nên đạt cấp")}</small> ${level}</b><em>${tr(`Yours is ${mine}`,`Bạn đang cấp ${mine}`)}</em></span></div>
     <p class="ask">${tr(...(site?(cleared(state,id)?site.done:site.ask):r.text))}</p>
     ${prizes.length?`<p class="prizes">✦ ${tr("First win","Thắng lần đầu")}: ${prizes.join(", ")}.</p>`:""}
-    <div class="go-row"><button class="lineup" data-act="heroes" aria-label="${tr("Change the team","Đổi đội hình")}">${teamOf(state.J).map(k=>token(k,"38px")).join("")}<small>${tr("Change","Đổi")}</small></button>
+    <div class="go-row"><button class="lineup" data-act="scout" data-k="${id}" aria-label="${tr("Change the team","Đổi đội hình")}">${teamOf(state.J).map(k=>token(k,"38px")).join("")}<small>${tr("Change","Đổi")}</small></button>
       <button class="primary" data-act="enterstage" data-k="${id}" ${open?"":"disabled"}>${open?tr("Enter the stage","Vào màn"):tr("Clear the stage before it first","Hãy qua màn trước đã")}</button></div>
   </section>`;
 }

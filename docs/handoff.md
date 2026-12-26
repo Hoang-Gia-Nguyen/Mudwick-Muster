@@ -2,11 +2,11 @@
 
 ## 2026-12-27: who can be met next, and where, released
 
-Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+Live as Worker version `21be0ee2-c018-4bf9-8195-8184adfbf899` (commit f521706).
 
 - The hero page ended in a list of up to 51 dark cards that did not say how to meet anyone soon. It now opens that part with the three heroes who wait at the end of the next area and how many stages are left, then the guild quest being followed, then Wick while he is captive, then one row per guild that unfolds.
 - The three are settled the first time they can be seen and kept in the save as `state.eyeing`. Winning offers exactly those three; one who joins some other way is replaced. The last stage of the area shows the same faces, and so does the hero's own sheet in words.
-- Evidence: 147 Node tests and 39 browser suites pass on the bundle; `tests/meet-browser.mjs` is new. `oldsaves` first failed because it also counted the three new cards; its selector is now narrower. LIVE_CHECKS Unverified: real phones.
+- Evidence: 147 Node tests and 39 browser suites pass on the bundle; `tests/meet-browser.mjs` is new. `oldsaves` first failed because it also counted the three new cards; its selector is now narrower. On the public address all 434 files match the build (one differed on the first pass and matched on the second), and the meet, firststeps, stages and oldsaves suites pass. Unverified: real phones.
 
 ## 2026-12-27: who to bring to a stage, released
 

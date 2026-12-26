@@ -38,10 +38,10 @@ const stepList=(state,id,tr)=>`<ol class="line">${steps(id,tr).map((text,i)=>{
   return `<li class="${i<at?"done":i===at?"now":""}">${i<at?"✓ ":""}${text}</li>`;
 }).join("")}</ol>`;
 
-// A first journey can skip the town: the first two at the tavern come along and the marsh starts at once.
+// A new journey can skip the town: the first two at the tavern come along and the marsh starts at once.
 export const quickPair=state=>{
   const j=state.J, pair=j.cands.filter(c=>c.at==="tavern").slice(0,2).map(c=>c.key);
-  return !state.history.length && !j.daily && !j.party.length && !j.bench.length && !j.over && j.loc==="town" && j.node==="tavern" && pair.length===2 ? pair : null;
+  return !j.wins && !j.daily && !j.party.length && !j.bench.length && !j.over && j.loc==="town" && j.node==="tavern" && pair.length===2 ? pair : null;
 };
 // The town's to-do list next to the main quest banner.
 export function sideLog(state,tr) {

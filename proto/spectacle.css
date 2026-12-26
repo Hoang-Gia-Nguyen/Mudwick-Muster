@@ -343,3 +343,5 @@ body .ledger button.strand{display:flex;align-items:center;gap:12px;width:100%;m
   .podium{margin-top:4px}.podium .token{height:62px!important}.podium b{font-size:15px}.podium small{font-size:13px}.podium br{display:none}
   .up{font-size:14px;margin-top:2px}.felled .token{height:104px!important;width:104px!important}.felled figure>div{height:106px}
 }
+/* After a defeat the way on stays in reach while the page scrolls. */
+@media(max-width:700px){.what-next.again{position:sticky;bottom:0;z-index:12;margin:0 -8px;padding:10px 8px 8px;background:linear-gradient(#e8cd9700,#e8cd97 22%)}.what-next.again button{padding:8px 14px;margin:0}.what-next.again small{font-size:14px;line-height:1.2}}

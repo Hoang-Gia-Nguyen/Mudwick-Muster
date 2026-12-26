@@ -4,12 +4,12 @@
 
 Every expedition restarted the same list of road scenes from the same seed. A second trip to the same place in one journey told the same stories in the same order.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `2348c1c6-6445-4ee3-84d9-3e0778609d7d` (commit ef2caa7).
 
 - `state.told` keeps when each scene was last met and what was chosen, between journeys. New scenes come first, then whichever was met longest ago. Town places use the same rule. Daily journeys ignore it, so they stay equal for everyone.
 - Eight wayside scenes have a sequel (`content/story/sequels.js`), offered once at least three other scenes have passed. Its first line depends on what the player chose the first time.
 - Measured with a model of two journeys, three marsh trips each and four road scenes per trip: repeats fell from 69% to 9%, and the first repeat moved from the 5th scene to the 22nd (median).
-- Evidence: 133 Node tests, 25 browser suites on the bundle; `crawl` now plays one sequel. @@LIVE@@
+- Evidence: 133 Node tests, 25 browser suites on the bundle; `crawl` now plays one sequel. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: every trade has its own idea at the rest stop, released

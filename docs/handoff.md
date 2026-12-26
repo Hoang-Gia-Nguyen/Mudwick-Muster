@@ -1,5 +1,17 @@
 # Agent handoff and project status
 
+## 2026-12-26: harder trips to cleared places, released
+
+The rehearsal made whole trips easier for players who use it. Simulated trips (300 per region): the usual line-up wins 83 to 89%, a player who tries up to eight changes wins 91 to 96%. Making everything harder would hurt the players who do not rehearse, so the harder fights are a choice.
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- A cleared place offers three harder trips: Hard (foes +2 levels, +300 stars), Very hard (+5, +800), Mad (+8, +1,500). Each opens after the one before it is won there. The best one won is kept as a seal in `state.seals`. Rules in `engine/dares.js`. Daily journeys and side trips have none.
+- Simulated wins for the rehearsing player (150 to 200 trips per region): +2 levels 84 to 95%, +4 77 to 85%, +6 67 to 81%, +8 57 to 66%. The +5 of Very hard was not simulated itself. The model does not mix in foes from other places, which these trips do.
+- The swap stall was not reviewed this time.
+- Evidence: 137 Node tests, 27 browser suites on the bundle, one of them new (`dares-browser.mjs`). @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: a rehearsal beside the Fight button, released
 
 Place and style decide a lot, and the setup screen never said so. In 60 sampled fights the starting line-up won 68% on average; the best of 17 line-ups won 95% and the worst 8%.

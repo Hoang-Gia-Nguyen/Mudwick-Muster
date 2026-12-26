@@ -35,7 +35,7 @@ try{ for(const [width,lang] of [[1280,"vi"],[375,"vi"],[800,"en"]].filter(([w])=
     }
     assert.equal((await state()).saga.step===2 || at===2,true);
     await click("saga"); await shot("map"+at);
-    assert.equal(await p.locator('[data-act="enterdelve"]:visible').count(),at+1);
+    assert.equal(await p.locator('.region[data-act="enterdelve"]:visible').count(),at+1);
     await click("enterdelve",`[data-region="${region}"]`); await shot("floor"+at);
     // Stand next to the meeting, then next to the final stairs with the guardian gone.
     await edit(road,["event"]); assert.equal(await p.locator(".pathmap .stop.event").count(),1);

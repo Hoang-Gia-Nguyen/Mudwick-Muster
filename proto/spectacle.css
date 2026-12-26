@@ -318,3 +318,10 @@ body .ledger button.strand{display:flex;align-items:center;gap:12px;width:100%;m
 .swaps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .swaps button{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 9px;line-height:1.15;min-width:0}.swaps .token{float:none!important;margin:0!important;flex:none}.swaps b{display:block}
 .welcome details{text-align:left}.deed-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dares{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:-4px 0 12px;padding:8px 10px 10px;border:1px solid #46697a;border-top:0;border-radius:0 0 12px 12px;background:#0a1f2dcc}
+.dares>b{grid-column:1/-1;font-size:14px;color:#ffd56a}
+.dares button{padding:7px 4px;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px;--seal:#e3a873;border-color:var(--seal)}
+.dares button b{font-size:15px;color:var(--seal)}.dares small{font-size:12.5px;line-height:1.25;text-align:center}
+.dares .d2,.seal-won.d2{--seal:#d3e2ee}.dares .d3,.seal-won.d3{--seal:#ffd56a}
+.dares .won{background:linear-gradient(#ffffff1f,#ffffff08)}.dares button:disabled{opacity:.5}
+.seal-won{--seal:#a4582a;font-weight:700;text-align:center;border:2px solid #6b3b1f;border-radius:8px;padding:7px;color:#4a2814;background:linear-gradient(100deg,#fff0,var(--seal),#fff0)}

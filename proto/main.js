@@ -23,6 +23,7 @@ import { GRUDGES } from "./content/story/amends.js";
 import { fireIdeas, byTheFire, GUARD, LIGHT, NIBBLE, HARD, FAR } from "./engine/fire.js";
 import { CAMPFIRE, FIRESIDES } from "./content/story/fire.js";
 import { rehearse, mood, shift } from "./engine/rehearse.js";
+import { DARES, dareAt, dareStars, seal } from "./engine/dares.js";
 import { campIdea, useCamp, NURSE, NAP, TUTOR } from "./engine/camp.js";
 import { worldMap, sceneArt, triumph, crossroads, ascended, lastPicture, canAdvance, rank, ahead, guardianName } from "./screens.js";
 import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
@@ -114,6 +115,7 @@ function pickMain(k) {
 }
 function finishJourney(win, how, why = null) {
   const j = J(); if (j.over) return; j.over = { win, how, why, epitaph: null, at:win ? REGIONS[j.route] ? j.route : "marsh" : regionOf(j), foe:win ? null : ui.battle?.foes?.[0] ?? null }; delete j.encounter;
+  if (win) j.over.seal=seal(S);
   if (!win) { S.wary.push(j.main); recordFall(S,ui.battle?.foes??[],j.route==="crypt"?"inspector":region().art?"expedition":j.delve?.region??"marsh"); }
   j.deceased.forEach(k => { if (!S.wary.includes(k) && k !== "journeyman") S.wary.push(k); });
   S.pendingReissue = [...(!win ? [j.main] : []), ...j.deceased.filter(k => k !== "journeyman")];
@@ -158,7 +160,7 @@ const edictText = date => ({
   festival:tr("Festival · party starts with +25 ultimate gauge","Lễ hội · cả đội vào trận với sẵn 25 điểm tuyệt chiêu")
 })[edict(date)];
 const today = () => new Date().toISOString().slice(0,10);
-const score = j => Math.max(0, (j.over?.win ? 1000 : 0) + (j.kills || 0)*80 + (j.route==="crypt" && j.over?.win ? 350 : 0) + (j.over?.win ? (REGIONS[j.route]?.bonus ?? 0) + (j.up ?? 0)*80 : 0) + (j.wins || 0)*500 + (j.rescued ? 250 : 0) - (j.steps || 0)*2 - j.watch*5);
+const score = j => Math.max(0, (j.over?.win ? 1000 : 0) + (j.kills || 0)*80 + (j.route==="crypt" && j.over?.win ? 350 : 0) + (j.over?.win ? (REGIONS[j.route]?.bonus ?? 0) + (j.up ?? 0)*80 : 0) + dareStars(j) + (j.wins || 0)*500 + (j.rescued ? 250 : 0) - (j.steps || 0)*2 - j.watch*5);
 function title() {
   const active = J() && !J().over;
   const best = Math.max(0,...S.history.filter(h=>h.daily===today()).map(h=>h.score));
@@ -396,14 +398,14 @@ function oldMaze() {
   }
 }
 function updateSight() { const j=J(); look(j.delve,(j.personal?.choice===1?1:0)+(j.delve.sight||0)+Math.max(1,sightRadius(isNight(),live().some(k=>C(k).nightSight))-(edict(j.daily)==="fog"?1:0))); }
-function enterDelve(id="marsh") {
+function enterDelve(id="marsh",tier=0) {
   const j=J(); if(!Object.hasOwn(REGIONS,id) || j.loc!=="town" || j.over || j.encounter) return;
   if(!regionOpen(S,id)) return;
   dlg.close(); ui.notice=""; ui.stop=null; j.loc="delve";
-  if(j.retreat && (j.retreat.region??"marsh")===id) { j.delve=j.retreat; delete j.retreat; updateSight(); progress(S,"find"); ui.screen="delve"; save(); return render(); }
+  if(j.retreat && (j.retreat.region??"marsh")===id) { j.delve=j.retreat; j.dare=j.delve.dare?{at:id,tier:j.delve.dare}:null; delete j.retreat; updateSight(); progress(S,"find"); ui.screen="delve"; save(); return render(); }
   delete j.retreat; j.route=id==="marsh" ? undefined : id; startExpedition(S); errandExpedition(S);
-  const up=evenLevels(S,lvl(j.main),REGIONS[id]); j.up=up;
-  j.delve={region:id,floor:1,...(up?{up}:{}),fallen:[],restored:{},log:[],guest:null}; newFloor(1);
+  const dare=dareAt(S,id,tier), up=evenLevels(S,lvl(j.main),REGIONS[id])+(dare?.up??0); j.up=up; j.dare=dare?{at:id,tier}:null;
+  j.delve={region:id,floor:1,...(up?{up}:{}),...(dare?{dare:tier}:{}),fallen:[],restored:{},log:[],guest:null}; newFloor(1);
   dlogPush(tr("Pick a path. You cannot turn back, but a rest stop lets you leave.","Chọn một lối đi. Không quay đầu được, nhưng tới trạm nghỉ thì có thể rút lui.")); ui.screen="delve"; save(); render();
 }
 const foeLevel=()=>J().delve.floor+region().foeLevel+(J().delve.up??0);
@@ -421,7 +423,7 @@ function delveScreen() {
   // Out here only the stories that move forward out here are shown. Errands for town can wait for town.
   const stories=(saga(S).step>=2 && sagaChapter(S)?.region===regionOf(j) ? sagaBanner(S,tr) : "")+([1,2,3].includes(j.personal?.stage) ? tracker(j,tr) : "");
   app.innerHTML=`<section class="expedition">
-    <div class="exp-head"><h2>${destination} <small>${tr("floor","tầng")} ${d.floor}/${lastFloor(j)}</small></h2>
+    <div class="exp-head"><h2>${destination} <small>${tr("floor","tầng")} ${d.floor}/${lastFloor(j)}${d.dare?` · ✦ ${tr(...DARES[d.dare-1].name)}`:""}</small></h2>
       <span>${icon(isNight()?"moon":"sun")} ${isNight()?tr("Night","Ban đêm"):tr("Day","Ban ngày")} · ${tr(`sight ${d.rad}`,`nhìn trước ${d.rad} chặng`)}</span></div>
     ${partyStrip()}${stories?`<div class="twolines">${stories}</div>`:""}<div class="maplay"><section>
       <div class="bearing"><b>${last||nodeOf(d,"end").foes?tr("Beat the guardian at the end of the road","Hạ trùm ở cuối đường"):tr("Find a way to the stairs","Tìm đường tới cầu thang")}</b><span>★ ${score(j)}</span></div>
@@ -737,7 +739,7 @@ function endScreen() {
   ${lastPicture(S,o.at??(REGIONS[j.route]?j.route:"marsh"),o.foe,tr)}
   ${j.personal?.stage===4 ? `<div class="finale"><h3>✦ ${tr(...chronicles[j.main].title)}</h3><button data-act="personal">${tr("Read your ending","Đọc kết cục của bạn")}</button></div>`:""}
   ${saga(S).step===3?`<div class="finale"><h3>★ ${tr("Main story","Cốt truyện chính")} · ${tr(...sagaChapter(S).title)}</h3><button class="primary" data-act="saga">${tr("Decide what happens next","Quyết định chuyện tiếp theo")}</button></div>`:""}
-  ${fallCard(S,tr)}<p>${o.how}</p>${errandLetter(S,tr)}${o.why?whyBox(o.why,tr("What went wrong","Vì sao thua")):""}<div class="run-tally">${[["★ "+score(j),tr("score","điểm")],[j.kills||0,tr("foes beaten","địch đã hạ")],[j.steps||0,tr("stops walked","chặng đã đi")],[j.relics.length,tr("relics","cổ vật")]].map(([n,name])=>`<span><b>${n}</b><small>${name}</small></span>`).join("")}</div>${!o.win ? `<p><i>${tr("Epitaph","Văn bia")}:</i> ${o.epitaph ? o.epitaph : tr("choose how your leader is remembered:","chọn cách đội trưởng được nhớ tới:")}</p>${o.epitaph ? "" : [tr("Brave, mostly.","Dũng cảm, gần như vậy."), tr("Late, as usual.","Tới muộn, như mọi khi."), tr("Owed an apology.","Đáng được xin lỗi.")].map(e => `<button class="small" data-act="epitaph" data-e="${e}">${e}</button>`).join(" ")}` : ""}
+  ${o.win && j.dare?`<p class="seal-won d${j.dare.tier}">✦ ${o.seal?tr("New seal","Dấu mới"):tr("Won again","Thắng lần nữa")}: ${tr(...DARES[j.dare.tier-1].name)} · ${tr(...REGIONS[j.dare.at].name)}</p>`:""}${fallCard(S,tr)}<p>${o.how}</p>${errandLetter(S,tr)}${o.why?whyBox(o.why,tr("What went wrong","Vì sao thua")):""}<div class="run-tally">${[["★ "+score(j),tr("score","điểm")],[j.kills||0,tr("foes beaten","địch đã hạ")],[j.steps||0,tr("stops walked","chặng đã đi")],[j.relics.length,tr("relics","cổ vật")]].map(([n,name])=>`<span><b>${n}</b><small>${name}</small></span>`).join("")}</div>${!o.win ? `<p><i>${tr("Epitaph","Văn bia")}:</i> ${o.epitaph ? o.epitaph : tr("choose how your leader is remembered:","chọn cách đội trưởng được nhớ tới:")}</p>${o.epitaph ? "" : [tr("Brave, mostly.","Dũng cảm, gần như vậy."), tr("Late, as usual.","Tới muộn, như mọi khi."), tr("Owed an apology.","Đáng được xin lỗi.")].map(e => `<button class="small" data-act="epitaph" data-e="${e}">${e}</button>`).join(" ")}` : ""}
   ${S.wary.length ? `<h3>${tr("Corrections (next journey)","Đính chính (hành trình sau)")}</h3>${(S.pendingReissue ?? []).map(k => `<p class="tip">${C(k).name} ${tr("will be back next time, but upset. Find them in town and make amends before they join you again.","sẽ trở lại ở hành trình sau nhưng còn giận. Tìm họ trong thị trấn và làm hòa thì họ mới đi cùng.")}</p>`).join("")}` : ""}
   <div class="what-next">${o.win && !j.daily?`<button class="primary" data-act="onward"><b>${tr("Carry on with this party","Đi tiếp với đội này")}</b><small>${tr("Keep your levels, relics and items. Everyone is healed. The leader can still fall next time.","Giữ nguyên cấp độ, cổ vật và vật phẩm, cả đội hồi đầy máu. Đội trưởng vẫn có thể gục ở chuyến sau.")}</small></button>`:""}
     <button class="${o.win && !j.daily?"":"primary"}" data-act="newjourney"><b>${tr("Start a new Journey","Hành trình mới")}</b><small>${tr(`A new party from level 1, without relics. Your ${S.unlocked.length} heroes, their callings, the story and your scores stay.`,`Đội mới bắt đầu từ cấp 1, chưa có cổ vật. ${S.unlocked.length} nhân vật đã mở, nhánh thăng tiến, cốt truyện và điểm số vẫn còn.`)}</small></button></div></div>${muster()}`;
@@ -1003,7 +1005,7 @@ document.addEventListener("click", e => {
       j.prev=j.node; j.node="brawl"; startSetup({...match,kind:"town",node:"brawl"}); break;
     }
     case "even": S.even=el.dataset.v==="1"; save(); { const y=dlg.scrollTop, open=dlgbody.querySelector(".side-trips")?.open; dlgbody.innerHTML=worldMap(S,lvl(j.main),tr); if(open) dlgbody.querySelector(".side-trips").open=true; dlg.scrollTop=y; dlgbody.querySelector(".pace .on")?.focus({preventScroll:true}); } break;
-    case "enterdelve": sfx("page"); enterDelve(el.dataset.region); break;
+    case "enterdelve": sfx("page"); enterDelve(el.dataset.region,Number(el.dataset.dare)||0); break;
     case "advance": if(canAdvance(S,el.dataset.k) && live().includes(el.dataset.k)) showBoard(crossroads(el.dataset.k,tr,S.oldAdvances?.[el.dataset.k]!==undefined)); break;
     case "ascend": {
       const {k,i}=el.dataset;

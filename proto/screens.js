@@ -6,6 +6,7 @@ import { TRIGGERS, ADVANCE_LEVEL, branchesOf, branchOf } from "./content/advance
 import { token } from "./stage.js";
 import { splash } from "./ultimate.js";
 import { levelAt, progressAt, MAX_LEVEL, VETERAN, LEGEND, VETERAN_GAUGE, LEGEND_GAUGE, EVEN_FROM, evenMatch, evenLevels } from "./engine/levels.js";
+import { DARES, openDare, sealOf } from "./engine/dares.js";
 import { chronicles } from "./engine/chronicle.js";
 import { sideTrips } from "./errands-ui.js";
 
@@ -21,6 +22,13 @@ function pace(state,level,tr) {
     ${pick(true,tr("Even match","Quái ngang sức"),tr("Foes match your leader and your relics: far more XP and stars.","Quái mạnh theo cấp đội trưởng và số cổ vật, được nhiều XP và ★ hơn."))}</div>`;
 }
 
+// Under a cleared place: harder trips, each with a seal to win.
+function dares(state,id,tr) {
+  const open=openDare(state,id), have=sealOf(state,id);
+  if(!open) return "";
+  return `<div class="dares" role="group" aria-label="${tr("Harder trips","Thử thách")}"><b>${tr("Harder trips","Thử thách")}</b>${DARES.map(d=>`<button data-act="enterdelve" data-region="${id}" data-dare="${d.tier}" class="d${d.tier} ${have>=d.tier?"won":""}" ${d.tier>open?"disabled":""}>
+    <b>${have>=d.tier?"✦ ":d.tier>open?"🔒 ":""}${tr(...d.name)}</b><small>${tr(`Foes +${d.up} levels`,`Quái +${d.up} cấp`)}<br>+${d.stars} ★</small></button>`).join("")}</div>`;
+}
 const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"],reunion:["media/novel/tavern.webp","crownedLichBishop"]};
 export function worldMap(state,level,tr) {
   const retreat=state.J.retreat, cleared=id=>state.history.some(h=>h.win && (REGIONS[h.route]?h.route:"marsh")===id);
@@ -39,7 +47,7 @@ export function worldMap(state,level,tr) {
         <b>${tr(...r.name)}</b><small>${tr(...r.text)}</small>
         <small class="facts">${tr(`${r.floors} floors · suggested level ${r.advice}`,`${r.floors} tầng · nên đạt cấp ${r.advice}`)} · ${foesHere(paused?{J:{daily:1}}:state,level,paused?{...r,foeLevel:r.foeLevel+(retreat.up??0)}:r,tr)}${r.bonus?` · +${r.bonus} ★`:""}<br>${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
         ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. Expect trouble.`,`Đội trưởng đang cấp ${level}. Sẽ vất vả đấy.`)}</small>`:""}
-        ${paused?`<small>↩ ${tr(`Continue from floor ${retreat.floor}`,`Đi tiếp từ tầng ${retreat.floor}`)}</small>`:""}</span></button>`;
+        ${paused?`<small>↩ ${tr(`Continue from floor ${retreat.floor}`,`Đi tiếp từ tầng ${retreat.floor}`)}</small>`:""}</span></button>${paused?"":dares(state,id,tr)}`;
     }).join("")}</div>
     ${sideTrips(state,level,tr)}
     ${retreat?`<p class="tip">${tr("Starting a different place abandons the floor you left.","Vào nơi khác sẽ bỏ dở tầng bạn đang đi.")}</p>`:""}

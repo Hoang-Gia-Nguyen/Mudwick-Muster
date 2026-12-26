@@ -139,6 +139,9 @@ test("An even match lifts foes to the leader, never lowers them, and stays out o
   assert.equal(evenLevels({J:{},even:true},9,place),5); assert.equal(evenLevels({J:{},even:true},4,{advice:7}),0);
   assert.equal(evenLevels({J:{relics:["fang","pie"]},even:true},9,place),7); assert.equal(evenLevels({J:{relics:["fang"]},even:false},9,place),0);
   assert.equal(evenLevels({J:{relics:["fang"]},even:false},15,REGIONS.reunion),1);
+  const risen={J:{main:"hilda",party:["finn","nell"],xp:{hilda:1000,finn:1000,nell:100}},advances:{hilda:0,nell:1},even:true};
+  assert.equal(evenLevels(risen,10,place),8); assert.equal(evenLevels({...risen,even:false},10,place),0); assert.equal(evenLevels({...risen,even:false},10,place,true),8);
+  assert.equal(evenLevels({...risen,even:false},15,REGIONS.reunion),2);
   assert.equal(evenLevels({J:{},even:false},20,place),0); assert.equal(evenLevels({J:{daily:"x"},even:true},20,place),0);
 });
 test("Every foe trait does what its text says",()=>{

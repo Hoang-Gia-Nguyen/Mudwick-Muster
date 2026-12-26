@@ -21,7 +21,7 @@ try {
     await give(2909); await p.reload(); await p.getByText("Tới cấp 15: Lão luyện").first().waitFor(); await fits(); await shot("party");
     await click("sel",'[data-id=marsh]'); await click("go");
     const facts=()=>p.locator('[data-region="marsh"] .facts').innerText();
-    assert.equal(await p.locator('.pace [data-v="1"]').getAttribute("aria-pressed"),"true"); assert.match(await facts(),/quái cấp 14–15/); await shot("map");
+    assert.equal(await p.locator('.pace [data-v="1"]').getAttribute("aria-pressed"),"true"); assert.match(await facts(),/quái cấp 20–21/); await shot("map");
     await click("even",'[data-v="0"]'); assert.match(await facts(),/quái cấp 1–2/); assert.equal((await state()).even,false);
     await click("even",'[data-v="1"]'); await click("enterdelve",'[data-region="marsh"]'); await p.locator(".pathmap").waitFor();
     const up=(await state()).J.delve.up; assert(up>=12);

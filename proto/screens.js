@@ -8,28 +8,28 @@ import { foeName } from "./crawl.js";
 import { LAST_WORDS } from "./content/story/lastwords.js";
 import { splash } from "./ultimate.js";
 import { levelAt, progressAt, MAX_LEVEL, VETERAN, LEGEND, VETERAN_GAUGE, LEGEND_GAUGE, EVEN_FROM, evenMatch, evenLevels } from "./engine/levels.js";
-import { DARES, dareLevel, nextLand, openDare, sealOf } from "./engine/dares.js";
+import { DARES, dareLevel, dareUp, nextLand, openDare, sealOf } from "./engine/dares.js";
 import { chronicles } from "./engine/chronicle.js";
 import { sideTrips } from "./errands-ui.js";
 
 // Foe levels follow the place, or the leader when an even match is on.
-export function foesHere(state,level,r,tr) {
-  const up=evenLevels(state,level,r), low=r.foeLevel+1+up, high=r.foeLevel+r.floors+up;
+export function foesHere(state,level,r,tr,up=evenLevels(state,level,r)) {
+  const low=r.foeLevel+1+up, high=r.foeLevel+r.floors+up;
   return tr(`foes level ${low}${high>low?`–${high}`:""}`,`quái cấp ${low}${high>low?`–${high}`:""}`);
 }
 function pace(state,level,tr) {
   if(state.J.daily || level<EVEN_FROM) return "";
   const on=evenMatch(state,level), pick=(v,name,text)=>`<button class="${on===v?"on":""}" aria-pressed="${on===v}" data-act="even" data-v="${v?1:0}"><b>${name}</b><small>${text}</small></button>`;
   return `<div class="pace" role="group" aria-label="${tr("Foe strength","Sức của quái")}">${pick(false,tr("As written","Quái giữ nguyên cấp"),tr("Easier for you now, less XP.","Dễ hơn, nhưng ít XP."))}
-    ${pick(true,tr("Even match","Quái ngang sức"),tr("Foes match your leader and your relics: far more XP and stars.","Quái mạnh theo cấp đội trưởng và số cổ vật, được nhiều XP và ★ hơn."))}</div>`;
+    ${pick(true,tr("Even match","Quái ngang sức"),tr("Foes match your levels, relics and Advances: far more XP and stars.","Quái mạnh theo cấp, cổ vật và Thăng tiến của đội, được nhiều XP và ★ hơn."))}</div>`;
 }
 
 // Under a cleared place: harder trips, each with a seal to win.
-function dares(state,id,tr,wanted=false) {
+function dares(state,id,level,tr,wanted=false) {
   const open=openDare(state,id), have=sealOf(state,id);
   if(!open) return "";
   return `<details class="harder" ${wanted?"open":""}><summary>${tr("Harder trips","Thử thách khó hơn")} · ✦ ${have}/${DARES.length}</summary><div class="dares" role="group" aria-label="${tr("Harder trips","Thử thách")}">${DARES.map(d=>`<button data-act="enterdelve" data-region="${id}" data-dare="${d.tier}" class="d${d.tier} ${have>=d.tier?"won":""}" ${d.tier>open?"disabled":""}>
-    <b>${have>=d.tier?"✦ ":d.tier>open?"🔒 ":""}${tr(...d.name)}</b><small>${tr(`Foes +${d.up} levels`,`Quái +${d.up} cấp`)}<br>${tr(`Suits level ${dareLevel(id,d.tier)}`,`Hợp cấp ${dareLevel(id,d.tier)}`)}<br>+${d.stars} ★</small></button>`).join("")}</div></details>`;
+    <b>${have>=d.tier?"✦ ":d.tier>open?"🔒 ":""}${tr(...d.name)}</b><small>${foesHere(state,level,REGIONS[id],tr,dareUp(state,id,d.tier,level)).replace(/^./,c=>c.toUpperCase())}<br>${level<dareLevel(id,d.tier)?tr(`Wait for level ${dareLevel(id,d.tier)}`,`Nên đợi cấp ${dareLevel(id,d.tier)}`)+"<br>":""}+${d.stars} ★</small></button>`).join("")}</div></details>`;
 }
 const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"],reunion:["media/novel/tavern.webp","crownedLichBishop"]};
 export function worldMap(state,level,tr) {
@@ -49,7 +49,7 @@ export function worldMap(state,level,tr) {
         <b>${tr(...r.name)}</b><small>${tr(...r.text)}</small>
         <small class="facts">${tr(`${r.floors} floors · suggested level ${r.advice}`,`${r.floors} tầng · nên đạt cấp ${r.advice}`)} · ${foesHere(paused?{J:{daily:1}}:state,level,paused?{...r,foeLevel:r.foeLevel+(retreat.up??0)}:r,tr)}${r.bonus?` · +${r.bonus} ★`:""}<br>${tr("Boss","Trùm")}: ${tr(...r.boss)}</small>
         ${level<r.advice?`<small>⚠ ${tr(`Your leader is level ${level}. Expect trouble.`,`Đội trưởng đang cấp ${level}. Sẽ vất vả đấy.`)}</small>`:""}
-        ${paused?`<small>↩ ${tr(`Continue from floor ${retreat.floor}`,`Đi tiếp từ tầng ${retreat.floor}`)}</small>`:""}</span></button>${paused?"":dares(state,id,tr,id===want)}`;
+        ${paused?`<small>↩ ${tr(`Continue from floor ${retreat.floor}`,`Đi tiếp từ tầng ${retreat.floor}`)}</small>`:""}</span></button>${paused?"":dares(state,id,level,tr,id===want)}`;
     }).join("")}</div>
     ${sideTrips(state,level,tr)}
     ${retreat?`<p class="tip">${tr("Starting a different place abandons the floor you left.","Vào nơi khác sẽ bỏ dở tầng bạn đang đi.")}</p>`:""}

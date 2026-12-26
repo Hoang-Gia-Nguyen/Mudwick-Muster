@@ -9,9 +9,13 @@ export const EVEN_FROM=4;
 export const evenMatch=(state,level)=>!state.J?.daily && level>=EVEN_FROM && (state.even ?? level>10);
 // How many levels that adds to the foes of a place. Relics carried in count for one each: without that, a party with five wins nearly every time.
 // The reunion always counts them. Side trips leave no floor to grow stronger on, so they add one fewer.
-export const evenLevels=(state,level,region)=>{
-  const on=evenMatch(state,level), grown=on ? Math.max(0,level-region.advice-(region.floors===1?1:0)) : 0;
-  return grown + (on||region.invited ? state.J?.relics?.length??0 : 0);
+// Every hero who has Advanced counts for two more: a branch is worth far more than the level it comes with.
+export const ADVANCED_FOES=2;
+const advanced=state=>[state.J?.main,...(state.J?.party??[])].filter(k=>k && state.advances?.[k]!==undefined && levelAt(state.J.xp?.[k])>=10).length;
+// always: harder trips match the party whatever the player chose for ordinary ones.
+export const evenLevels=(state,level,region,always=false)=>{
+  const on=always || evenMatch(state,level), grown=on ? Math.max(0,level-region.advice-(region.floors===1?1:0)) : 0;
+  return grown + (on||region.invited ? (state.J?.relics?.length??0)+ADVANCED_FOES*advanced(state) : 0);
 };
 export const levelAt=(xp=0)=>LEVELS.findLastIndex(need=>xp>=need)+1;
 // How far into the current level, 0 to 100.

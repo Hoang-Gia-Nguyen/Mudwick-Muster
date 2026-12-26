@@ -24,7 +24,7 @@ import { fireIdeas, byTheFire, GUARD, LIGHT, NIBBLE, HARD, FAR } from "./engine/
 import { CAMPFIRE, FIRESIDES } from "./content/story/fire.js";
 import { rehearse, mood, shift } from "./engine/rehearse.js";
 import { LAST_WORDS } from "./content/story/lastwords.js";
-import { DARES, dareAt, dareStars, seal } from "./engine/dares.js";
+import { DARES, dareAt, dareUp, dareStars, seal } from "./engine/dares.js";
 import { campIdea, useCamp, NURSE, NAP, TUTOR } from "./engine/camp.js";
 import { worldMap, sceneArt, triumph, crossroads, ascended, lastPicture, canAdvance, rank, ahead, guardianName } from "./screens.js";
 import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
@@ -408,7 +408,7 @@ function enterDelve(id="marsh",tier=0) {
   dlg.close(); ui.notice=""; ui.stop=null; j.loc="delve";
   if(j.retreat && (j.retreat.region??"marsh")===id) { j.delve=j.retreat; j.dare=j.delve.dare?{at:id,tier:j.delve.dare}:null; delete j.retreat; updateSight(); progress(S,"find"); ui.screen="delve"; save(); return render(); }
   delete j.retreat; j.route=id==="marsh" ? undefined : id; startExpedition(S); errandExpedition(S);
-  const dare=dareAt(S,id,tier), up=evenLevels(S,lvl(j.main),REGIONS[id])+(dare?.up??0); j.up=up; j.dare=dare?{at:id,tier}:null;
+  const dare=dareAt(S,id,tier), up=dare ? dareUp(S,id,tier,lvl(j.main)) : evenLevels(S,lvl(j.main),REGIONS[id]); j.up=up; j.dare=dare?{at:id,tier}:null;
   j.delve={region:id,floor:1,...(up?{up}:{}),...(dare?{dare:tier}:{}),fallen:[],restored:{},log:[],guest:null}; newFloor(1);
   dlogPush(tr("Pick a path. You cannot turn back, but a rest stop lets you leave.","Chọn một lối đi. Không quay đầu được, nhưng tới trạm nghỉ thì có thể rút lui.")); ui.screen="delve"; save(); render();
 }

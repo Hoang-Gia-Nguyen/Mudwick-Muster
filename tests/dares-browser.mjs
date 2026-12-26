@@ -11,7 +11,7 @@ try { for(const width of [390,320]) {
   await gate(); assert.equal(await p.locator(".dares").count(),0); await click("closedlg");
   await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2); s.history.push({win:true,score:1200,n:1,main:s.J.main,how:"x"}); localStorage.dm2=JSON.stringify(s);}); await p.reload();
   await gate(); assert.equal(await p.locator(".dares").count(),1); assert(!await p.locator(".dares").isVisible()); await p.locator(".harder summary").click(); assert.equal(await p.locator(".dares button:enabled").count(),1); await p.locator(".dares").scrollIntoViewIfNeeded(); await look("gate");
-  await click("enterdelve",'[data-dare="1"]'); await p.locator(".pathmap").waitFor(); let s=await S(); assert.equal(s.J.delve.up,6); assert.deepEqual(s.J.dare,{at:"marsh",tier:1}); assert.match(await p.locator(".exp-head").innerText(),/Khó/); await look("trip");
+  await click("enterdelve",'[data-dare="1"]'); await p.locator(".pathmap").waitFor(); let s=await S(); assert.equal(s.J.delve.up,4); assert.deepEqual(s.J.dare,{at:"marsh",tier:1}); assert.match(await p.locator(".exp-head").innerText(),/Khó/); await look("trip");
   // Straight to the last guardian, with a party that cannot lose.
   await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2),j=s.J,d=j.delve; d.floor=2; j.route="bridge"; for(const k of [j.main,...j.party]) j.xp[k]=6900; const end=d.map.nodes.find(n=>n.kind==="end"); end.foes=["troll"]; const back=d.map.nodes.find(n=>n.row===end.row-1); d.at=back.id; d.trail.push(back.id); d.open=false; localStorage.dm2=JSON.stringify(s);}); await p.reload();
   await p.keyboard.press("ArrowDown"); await click("fight"); await p.waitForTimeout(400); await click("stopb");

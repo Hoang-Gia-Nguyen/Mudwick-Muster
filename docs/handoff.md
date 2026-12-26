@@ -2,13 +2,13 @@
 
 ## 2026-12-26: more of the battle setup fits on a phone, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `fc8623a9-c661-47f3-a9ba-2c98ee7da919` (commit ae0e2dc).
 
 - On phones the foe chips above the field wrapped to two or three rows and repeated what stands on the field. They are now one plain line of names, so the field moves up 30 to 95 px. At 390 px the style buttons and the foe skills panel show without scrolling; at 320 x 640 the whole field does.
 - On phones up to 360 px wide or 700 px high, the odds sit beside the Fight button. Town fights keep the old bar because they also have a Back button.
 - Still below the fold at 375 x 667 and 320 x 640: the style buttons, partly.
 - New check: `tests/setup-browser.mjs` (390 x 844, 375 x 667, 320 x 640; an ordinary fight and a boss). CSS only, no rule or save changed.
-- Evidence: 143 Node tests and 35 browser suites pass on the bundle. @@LIVE@@
+- Evidence: 143 Node tests and 35 browser suites pass on the bundle. 434 live files identical; 6 suites pass on the public site. The presentation suite failed once on a too tight limit in the town screen (3 of 56 leaders have a longer line, on the previous release too); its limit now follows the measured worst case.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: an even match counts the Advance, released

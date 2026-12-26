@@ -23,8 +23,8 @@ test("after the main story it points at friends, then at what is ready, then at 
 test("the big places: the reunion when ready, otherwise the gentlest harder trip", () => {
   const s=fresh(); s.saga.at=3; for(const route of ["bridge","regret","press"]) s.history.push({win:true,route});
   assert.deepEqual([row(s,"lands").done,row(s,"lands").all,row(s,"lands").ready],[3,16,false]);
-  s.J.xp.reginald=1200; assert.deepEqual(row(s,"lands").land,{id:"marsh",tier:1,level:3}); assert.equal(suggest(ledger(s)).id,"lands");
-  s.seals={marsh:3}; assert.deepEqual(row(s,"lands").land,{id:"regret",tier:1,level:6});
+  s.J.xp.reginald=1200; assert.deepEqual(row(s,"lands").land,{id:"marsh",tier:1,level:4}); assert.equal(suggest(ledger(s)).id,"lands");
+  s.seals={marsh:3}; assert.deepEqual(row(s,"lands").land,{id:"regret",tier:1,level:7});
   s.J.xp.reginald=6950; assert.deepEqual(row(s,"lands").land,{id:"reunion",tier:0,level:15});
   s.seals={marsh:3,regret:3,press:3,reunion:3}; assert.equal(row(s,"lands").done,16); assert.equal(row(s,"lands").land,null);
 });

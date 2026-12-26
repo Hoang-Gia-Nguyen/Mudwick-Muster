@@ -1,5 +1,17 @@
 # Agent handoff and project status
 
+## 2026-12-26: harder trips are hard again, released
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- The first model of the harder trips gave heroes no Advance branch. With branches, which every leader has from level 10, a sensible player won 91 to 100% of Very hard and Mad. Without branches the new simulator agrees with the old one (59 to 75% at +8), so the branches are the cause.
+- Foe levels are now +6, +13 and +20 (were +2, +5, +8) and the stars 600, 1,400 and 2,600 (were 300, 800, 1,500). Each trip has its own suggested level (`dareLevel`), shown on the button and used by the town's advice.
+- Simulated wins at the suggested level with foes matched to the leader, 100 trips each. Player who tries a few line-ups: Hard 83 to 97%, Very hard 81 to 90%, Mad 67 to 79%. No line-up changes: 73 to 94%, 73 to 82%, 49 to 62%. With foes left at their written level every figure is higher.
+- Seals already won stay. A trip under way keeps the foe levels it started with, but pays by the new star table.
+- Not changed: ordinary trips past level 10 are also easy once heroes have Advanced (first reunion about 99%).
+- Evidence: 143 Node tests and 34 browser suites pass on the bundle. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: after the story, the town names one big goal, released
 
 Live as Worker version `aa8a00e5-2746-42d5-ad1b-d240b247f15b` (commit 7b8d28b).

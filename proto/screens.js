@@ -8,7 +8,7 @@ import { foeName } from "./crawl.js";
 import { LAST_WORDS } from "./content/story/lastwords.js";
 import { splash } from "./ultimate.js";
 import { levelAt, progressAt, MAX_LEVEL, VETERAN, LEGEND, VETERAN_GAUGE, LEGEND_GAUGE, EVEN_FROM, evenMatch, evenLevels } from "./engine/levels.js";
-import { DARES, nextLand, openDare, sealOf } from "./engine/dares.js";
+import { DARES, dareLevel, nextLand, openDare, sealOf } from "./engine/dares.js";
 import { chronicles } from "./engine/chronicle.js";
 import { sideTrips } from "./errands-ui.js";
 
@@ -29,7 +29,7 @@ function dares(state,id,tr,wanted=false) {
   const open=openDare(state,id), have=sealOf(state,id);
   if(!open) return "";
   return `<details class="harder" ${wanted?"open":""}><summary>${tr("Harder trips","Thử thách khó hơn")} · ✦ ${have}/${DARES.length}</summary><div class="dares" role="group" aria-label="${tr("Harder trips","Thử thách")}">${DARES.map(d=>`<button data-act="enterdelve" data-region="${id}" data-dare="${d.tier}" class="d${d.tier} ${have>=d.tier?"won":""}" ${d.tier>open?"disabled":""}>
-    <b>${have>=d.tier?"✦ ":d.tier>open?"🔒 ":""}${tr(...d.name)}</b><small>${tr(`Foes +${d.up} levels`,`Quái +${d.up} cấp`)}<br>+${d.stars} ★</small></button>`).join("")}</div></details>`;
+    <b>${have>=d.tier?"✦ ":d.tier>open?"🔒 ":""}${tr(...d.name)}</b><small>${tr(`Foes +${d.up} levels`,`Quái +${d.up} cấp`)}<br>${tr(`Suits level ${dareLevel(id,d.tier)}`,`Hợp cấp ${dareLevel(id,d.tier)}`)}<br>+${d.stars} ★</small></button>`).join("")}</div></details>`;
 }
 const looks={marsh:[new URL("./marsh.webp",import.meta.url).href,"troll"],regret:["media/crypt.webp","librarian"],press:["media/novel/press.webp","editor"],reunion:["media/novel/tavern.webp","crownedLichBishop"]};
 export function worldMap(state,level,tr) {

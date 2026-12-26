@@ -1,9 +1,11 @@
 // Harder versions of a place that has been cleared. Each one opens after the one before it has been won.
 // state.seals={region:highest dare won}, kept between journeys. journey.dare={at,tier} for the trip under way.
+// up: foe levels on top. level: the leader level it suits, from the level the place itself suggests. From level 10 the Advance makes
+// heroes much stronger, so these are measured with it (simulated wins at that level: about 95, 85 and 70%).
 export const DARES=[
-  {tier:1,up:2,stars:300,name:["Hard","Khó"]},
-  {tier:2,up:5,stars:800,name:["Very hard","Rất khó"]},
-  {tier:3,up:8,stars:1500,name:["Mad","Điên rồ"]}
+  {tier:1,up:6,stars:600,level:a=>a+3,name:["Hard","Khó"]},
+  {tier:2,up:13,stars:1400,level:a=>Math.max(10,a+5),name:["Very hard","Rất khó"]},
+  {tier:3,up:20,stars:2600,level:a=>Math.max(12,a+8),name:["Mad","Điên rồ"]}
 ];
 import { REGIONS } from "./regions.js";
 import { regionOpen } from "./saga.js";
@@ -15,12 +17,13 @@ export const openDare=(state,id)=>state.J?.daily || !["marsh","regret","press","
 export const LANDS=["marsh","regret","press","reunion"];
 export const landsAll=LANDS.length*(1+DARES.length);
 export const landsDone=state=>LANDS.reduce((n,id)=>n+(won(state,id)||sealOf(state,id)?1:0)+sealOf(state,id),0);
+export const dareLevel=(id,tier)=>Math.min(20,DARES[tier-1].level(REGIONS[id].advice));
 // The best next target there: a place not cleared yet if the leader is ready for it, otherwise the gentlest step left. tier 0 is the first win.
 export function nextLand(state,level) {
   const steps=LANDS.filter(id=>regionOpen(state,id)).flatMap(id=>{
     const tier=won(state,id)||sealOf(state,id) ? sealOf(state,id)+1 : 0;
-    return tier>DARES.length ? [] : [{id,tier,level:Math.min(20,REGIONS[id].advice+(DARES[tier-1]?.up??0))}];
-  }).sort((a,b)=>a.level-b.level);
+    return tier>DARES.length ? [] : [{id,tier,level:tier ? dareLevel(id,tier) : REGIONS[id].advice}];
+  }).sort((a,b)=>a.level-b.level || a.tier-b.tier);
   return steps.find(x=>!x.tier && x.level<=level) ?? steps[0] ?? null;
 }
 export const dareAt=(state,id,tier)=>Number.isInteger(tier) && tier>0 && tier<=openDare(state,id) ? DARES[tier-1] : null;

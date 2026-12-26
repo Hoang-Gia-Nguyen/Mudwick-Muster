@@ -702,7 +702,8 @@ function battleScreen() {
       $("#stagebox").animate([{translate:"0"},{translate:heavy?"-7px 4px":"-2px 1px"},{translate:heavy?"5px -3px":"2px -1px"},{translate:"0"}],heavy?230:120);
     }
     fr.log.forEach(l => { const p = document.createElement("p"); p.innerHTML = logHtml(l); log.appendChild(p); log.scrollTop = log.scrollHeight; }); const t = $("#tick"); if (t) t.textContent = tr(`tick ${fr.tick}`,`nhịp ${fr.tick}`); } })
-    .then(() => { if (!replay.cancel) finishBattle(res); });
+    // The result is already decided, so a fault in the drawing must never leave the player stuck.
+    .catch(e => console.error(e)).then(() => { if (!replay.cancel) finishBattle(res); });
 }
 function finishBattle(res) {
   const b = ui.battle, j = J(), party = res.units.filter(u => u.side === 0); let html = "", mainDied = false;

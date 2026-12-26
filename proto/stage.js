@@ -5,6 +5,7 @@ import { pacing } from "./engine/pace.js";
 import { CLASSES, STATUS, CHARACTERS, FOES } from "./data.js";
 import { TRAITS } from "./content/traits.js";
 import { popVi } from "./content/vi/pops.js";
+import { WORDS } from "./content/vi/words.js";
 import { bark } from "./content/barks.js";
 import { sfx } from "./audio.js";
 import { paintFloor, ambience, confetti } from "./scene.js";

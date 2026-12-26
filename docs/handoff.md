@@ -2,14 +2,14 @@
 
 ## 2026-12-26: an even match counts the Advance, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `bfb24d16-2774-4bfd-a474-7e0ad6a4583d` (commit a6e61aa).
 
 - "Quái ngang sức" counted the leader's level and the relics, not the Advance, so past level 10 it was won 95 to 100% of the time even without any line-up changes. `evenLevels` now adds two foe levels for each hero in the party who has Advanced. The reunion always counts them, as it does relics. Below level 10 and with "Quái giữ nguyên cấp" nothing changes.
 - Harder trips now always match the party, whatever is chosen for ordinary trips; otherwise the easy setting would win them. Their own bonus is +4, +9 and +15 on top (`dareUp`), which keeps the totals of the previous release for an Advanced party. Their buttons show the real foe levels.
 - Simulated wins, 100 trips each (tries a few line-ups / no changes): ordinary trips from level 10 95 to 98% / 86 to 94%; side trips 89 to 99% / 77 to 97%; Hard 91 to 97% / 77 to 88%; Very hard 81 to 87% / 64 to 79%; Mad 63 to 77% / 48 to 62%.
 - Measured and left alone: the Moat Cup, 92 to 99% per match at the suggested level.
 - A trip under way keeps its foe levels. Saves are unchanged.
-- Evidence: 143 Node tests and 34 browser suites pass on the bundle. @@LIVE@@
+- Evidence: 143 Node tests and 34 browser suites pass on the bundle. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: harder trips are hard again, released

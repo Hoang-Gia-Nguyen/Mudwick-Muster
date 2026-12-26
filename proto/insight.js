@@ -20,9 +20,9 @@ export function threatLine(threat,tr) {
 export function leaderAdvice(setup,aims,tr) {
   const lead=setup.units.find(u=>u.isMain); if(!lead) return "";
   const after=aims.filter(a=>a.to===lead.id).length;
-  if(reach(lead)>=3 && lead.col===2) return tr(`${lead.name} fights from range but stands in front. The back column is safer.`,`${lead.name} đánh từ xa mà lại đứng hàng đầu. Lùi về cột sau sẽ an toàn hơn.`);
-  if(after>=2) return tr(`${after} foes are after your leader. Move them back or put a friend in front.`,`${after} kẻ địch đang nhắm vào đội trưởng. Hãy lùi lại hoặc cho đồng đội đứng trước.`);
-  if(lead.hp<lead.maxHp*.5) return tr(`${lead.name} is badly hurt. Keep them behind the others.`,`${lead.name} đang yếu máu. Nên cho đứng sau đồng đội.`);
+  if(reach(lead)>=3 && lead.col===2) return tr(`${lead.name} fights from range: the back column is safer.`,`${lead.name} đánh từ xa, nên đứng cột sau.`);
+  if(after>=2) return tr(`${after} foes are after your leader. Try moving them back.`,`${after} kẻ địch nhắm vào đội trưởng. Nên lùi lại.`);
+  if(lead.hp<lead.maxHp*.5) return tr(`${lead.name} is badly hurt. Keep them at the back.`,`${lead.name} đang yếu máu, nên đứng sau.`);
   return "";
 }
 

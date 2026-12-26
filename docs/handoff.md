@@ -1,5 +1,16 @@
 # Agent handoff and project status
 
+## 2026-12-26: the style buttons fit on short phones, released
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- At 375×667 and 320×640 the warning and the hint took about 100 px and pushed the ⇄ buttons up to 94 px under the fight bar. On short phones both now float over the sky of the field (`.setup-field`), one at a time, so the buttons are fully in sight and do not move when a hero or a style is picked. Fighters keep their size.
+- The three warnings are shorter in both languages. Beside the button, short phones show "★ gục 13" for "đội trưởng gục 13", so the odds stay on one line and no longer run into the button. The English header fits on one row at 320 px.
+- `tests/setup-browser.mjs` now requires all this at 390, 375 and 320 px, also in English at 320.
+- Still open: an extra rule line (night, a trait, a daily rule) adds about 26 px above the field; at 375×667 there are 12 px to spare, so the buttons can then lose their lowest part.
+- Evidence: 146 Node tests and 37 browser suites pass on the bundle. @@LIVE@@
+- Unverified: a real phone.
+
 ## 2026-12-26: names on the phone battlefield can be read, released
 
 Live as Worker version `75b44094-4c76-4931-b612-1e1f08fd219d` (commit 1d0cedb).

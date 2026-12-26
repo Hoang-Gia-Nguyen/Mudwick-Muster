@@ -143,3 +143,15 @@ b.trait-name,.stop-info b.trait-name{display:inline;font-size:inherit;color:#ffb
 .fire-idea{display:flex;align-items:center;gap:10px}
 .fire-idea>span:last-child{flex:1}
 .still .hearth .flame{animation:none}
+
+/* What the line-up is worth, right beside the button that starts the fight. */
+.fightbar>.rehearsal{flex:0 1 400px;margin-right:auto;padding:7px 12px;border-radius:10px;background:#0b2433e8;display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:baseline;--mood:#7fe0a5}
+.rehearsal b,.fightbar .rehearsal small{line-height:1.25;margin:0}
+.rehearsal b{white-space:nowrap;font-size:16px;color:var(--mood)}
+.fightbar .rehearsal small{font-size:13px;text-align:right;padding:0;background:none;color:#d5e4e6}
+.rehearsal i{grid-column:1/-1;order:3;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--mood) var(--win),#ffffff24 var(--win))}
+.rehearsal.m1{--mood:#cfe37a}.rehearsal.m2{--mood:#ffc95c}.rehearsal.m3{--mood:#ff8f7d}
+.rehearsal em{font-style:normal;font-size:13px;margin-left:4px}
+.rehearsal .up{color:#7fe0a5}.rehearsal .down{color:#ff8f7d}
+@media(max-width:700px){.fightbar:has(.rehearsal){flex-wrap:wrap;gap:7px 12px;padding:8px 10px;background:#0b2433}.fightbar:has(.rehearsal)>small{display:none}.fightbar:has(.rehearsal)>button{padding-block:8px;min-height:46px}.fightbar>.rehearsal{flex:1 1 100%;padding:0;background:none}.fightbar:has(.rehearsal)>:not(.rehearsal):not(.primary){flex:0 1 auto}.fightbar:has(.rehearsal)>.primary{flex:1 1 170px}}
+@media(max-width:360px){.rehearsal{grid-template-columns:1fr}.fightbar .rehearsal small{text-align:left;order:4}}

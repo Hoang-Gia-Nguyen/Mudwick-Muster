@@ -22,6 +22,7 @@ import { sulking, spotOf, makeAmends, ready, SORRY } from "./engine/amends.js";
 import { GRUDGES } from "./content/story/amends.js";
 import { fireIdeas, byTheFire, GUARD, LIGHT, NIBBLE, HARD, FAR } from "./engine/fire.js";
 import { CAMPFIRE, FIRESIDES } from "./content/story/fire.js";
+import { rehearse, mood, shift } from "./engine/rehearse.js";
 import { campIdea, useCamp, NURSE, NAP, TUTOR } from "./engine/camp.js";
 import { worldMap, sceneArt, triumph, crossroads, ascended, lastPicture, canAdvance, rank, ahead, guardianName } from "./screens.js";
 import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
@@ -586,6 +587,14 @@ function curSetup() { const b = ui.battle; const s = buildSetup(b.party, b.foes,
   return s; }
 function stageUnitsForSetup(s, sel) { return s.units; }
 const miniFoe=u=>`<span class="foechip">${token(u.key,"30px")}${u.name}</span>`;
+// How this line-up does against these foes, and whether the last change helped.
+function rehearsal(b) {
+  const key=JSON.stringify([b.party.map(p=>[p.key,p.col,p.row,p.styleIndex,p.level,p.hpPct]),b.foes,b.node??J().delve?.at,J().watch]), fight=JSON.stringify([b.foes,b.node??J().delve?.at,J().watch]);
+  if(ui.tried?.key!==key) { const now=rehearse(curSetup,battleOpts(b)); ui.tried={key,fight,now,step:shift(now,ui.tried?.fight===fight?ui.tried.now:null)}; }
+  const {now,step}=ui.tried, m=mood(now), fatal=b.lethal && now.falls;
+  return `<div class="rehearsal m${m}" role="status"><b>${[tr("Looks safe","Khá an toàn"),tr("Looks good","Có lợi thế"),tr("Could go either way","Năm ăn năm thua"),tr("Dangerous","Rất nguy hiểm")][m]}${step?` <em class="${step>0?"up":"down"}">${step>0?tr("▲ better","▲ tốt hơn"):tr("▼ worse","▼ kém hơn")}</em>`:""}</b>
+    <i style="--win:${now.wins/now.runs*100}%"></i><small>${tr(`Wins ${now.wins} of ${now.runs} rehearsals`,`Diễn tập ${now.runs} lần, thắng ${now.wins}`)}${fatal?` · ${tr(`leader falls in ${now.falls}`,`đội trưởng gục ${now.falls}`)}`:""}</small></div>`;
+}
 function setup() {
   const b = ui.battle, j = J(), s = curSetup(), tg = firstTargets(s), sel = b.sel ? s.units.find(u => u.id === b.sel) : null;
   const rng2 = sel ? rangeTiles(s, sel) : new Set(), drop = new Set();
@@ -619,7 +628,7 @@ function setup() {
   <p class="howto-line">${sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : hint ? `<b>${C(told.key).name} · ${hint.name}:</b> ${kw(t(hint.note))}` : tr("Tap a hero to move them. Red lines show who each foe is after.","Chạm nhân vật để dời chỗ. Đường đỏ cho biết địch đang nhắm vào ai.")+` <span class="quick-tip">${tr("⇄ changes how they fight.","Nút ⇄ đổi lối đánh.")}</span>`}</p>
   <div class="quick-styles" role="group" aria-label="${tr("Fighting styles","Lối đánh")}">${quick}</div>
   ${bossCard(s.units,tr,kw)}${tricks?`<details class="foeplan" ${ui.peek?.has("foes")?"open":""}><summary data-act="peek" data-id="foes">${tr("What the foes can do","Địch có chiêu gì?")}</summary>${tricks}<p class="tip">${tr("The violet bar under a foe fills up as its skill gets ready, then shows a “!”. A Silenced foe cannot use it.","Vạch tím dưới chân địch đầy và hiện dấu “!” là sắp tung chiêu. Địch bị Câm lặng thì không tung được.")}</p></details>`:""}${habits?`<p class="heads habits">${habits}</p>`:""}<div class="cards">${cards}</div>
-  <div class="fightbar">${b.kind === "town" ? `<button data-act="cancelsetup">${tr("Back","Quay lại")}</button>` : `<small>${tr("If your leader falls, the journey ends.","Đội trưởng gục là hết hành trình.")}</small>`}<button class="primary" data-act="fight">${tr("Fight!","Khai chiến!")}</button></div></section>`;
+  <div class="fightbar">${rehearsal(b)}${b.kind === "town" ? `<button data-act="cancelsetup">${tr("Back","Quay lại")}</button>` : `<small>${tr("If your leader falls, the journey ends.","Đội trưởng gục là hết hành trình.")}</small>`}<button class="primary" data-act="fight">${tr("Fight!","Khai chiến!")}</button></div></section>`;
   for (const id of ui.peek ?? []) { const d = document.querySelector(`.fighter[data-id="${id}"] details`); if (d) d.open = true; }
   fitStage($("#stagebox"));
 }
@@ -657,6 +666,16 @@ function soundSettings() {
     <label class="tip">${tr("Sound effects","Hiệu ứng âm thanh")} <input type="checkbox" id="sfxopt" ${set.sfx===false?"":"checked"}></label>`;
 }
 const reachVI=a=>{const {min,max}=attackRange(a); return ({touch:"đánh kẻ kề bên",pole:`đâm thẳng ${min}–${max} ô, kẻ đầu tiên chặn đòn`,line:`bắn dọc hàng ${min}–${max} ô, kẻ đầu tiên chặn đòn`,arc:`ném vòng cung vào ô cách ${min}–${max}, bỏ qua vật chắn`,burst:`nổ hình dấu cộng cách ${min}–${max} ô`,sweep:"quét cả cột trước mặt"})[a.shape];};
+// Everything besides the two teams that decides a fight. The rehearsal uses the same.
+function battleOpts(b) {
+  const opts = { seed: hash(J().seed + ":" + (b.node ?? J().delve.floor + J().delve.at) + ":" + J().watch), night: isNight() || !!b.dark, lethal: b.lethal, headStart: b.headStart, relics: J().relics, stand: standOf(S), habits: habitsIn(S,b.party.map(p=>p.key)) };
+  if(edict(J().daily)==="rush") opts.headStart={0:b.headStart?.[0]||0,1:20+(b.headStart?.[1]||0)};
+  if (J().charge) opts.headStart={0:(opts.headStart?.[0]||0)+J().charge,1:opts.headStart?.[1]||0};
+  if (helps(S,"winding")) opts.headStart={0:(opts.headStart?.[0]||0)+10,1:opts.headStart?.[1]||0};
+  opts.storyGauge=J().personal?.choice===0;
+  opts.prep=edict(J().daily)==="festival";
+  return opts;
+}
 function battleScreen() {
   const b = ui.battle, s = curSetup(), set = S.settings;
   app.innerHTML = `<h2>${tr("Battle","Trận đấu")}</h2>${stageHtml(s.units, { tiles: tilesSvg() })}
@@ -665,12 +684,7 @@ function battleScreen() {
   ${presentationSettings(set)}<span class="tip" id="tick"></span></div>
   <div id="status-list"></div><div class="log card" id="log" aria-live="polite"></div><div id="after"></div>`;
   fitStage($("#stagebox")); if(innerHeight<500) $("#stagebox").scrollIntoView({block:"nearest"});
-  const opts = { seed: hash(J().seed + ":" + (b.node ?? J().delve.floor + J().delve.at) + ":" + J().watch), night: isNight() || !!b.dark, lethal: b.lethal, headStart: b.headStart, relics: J().relics, stand: standOf(S), habits: habitsIn(S,b.party.map(p=>p.key)) };
-  if(edict(J().daily)==="rush") opts.headStart={0:b.headStart?.[0]||0,1:20+(b.headStart?.[1]||0)};
-  if (J().charge) opts.headStart={0:(opts.headStart?.[0]||0)+J().charge,1:opts.headStart?.[1]||0};
-  if (helps(S,"winding")) opts.headStart={0:(opts.headStart?.[0]||0)+10,1:opts.headStart?.[1]||0};
-  opts.storyGauge=J().personal?.choice===0;
-  opts.prep=edict(J().daily)==="festival";
+  const opts = battleOpts(b);
   const res = simulate(s, opts); b.res = res;
   replay = new Replay(app); replay.settings = S.settings; replay.reduced = reduced; replay.speed = S.settings.speed || 1;
   const log = $("#log");

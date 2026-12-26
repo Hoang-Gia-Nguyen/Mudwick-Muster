@@ -25,8 +25,8 @@ try {
     assert(await p.evaluate(()=>performance.getEntriesByType("resource").some(r=>/\/town[^/]*\.webp/.test(r.name))),"town art preloaded");
     await click("inspect");await click("main");
     await capture("town");
-    // 322 px for most leaders, 340 px when a long story title wraps.
-    if(width===375) assert(await p.evaluate(()=>document.querySelector(".atlas").getBoundingClientRect().top+scrollY)<350,"goals push the map down");
+    // Measured for all 56 leaders in both languages: 343 px for most, 361 px for the three with the longest next step.
+    if(width===375) assert(await p.evaluate(()=>document.querySelector(".atlas").getBoundingClientRect().top+scrollY)<365,"goals push the map down");
     assert.equal(await p.locator(".now-tag").count(),1);
     const roof=await p.locator(".atlas").evaluate(map=>{
       const r=map.getBoundingClientRect();

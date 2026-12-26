@@ -509,11 +509,11 @@ const SKILLS = {
     if (u.variant === "a") { const t=target;
       fx(ctx, "inferno", u, [t]); ctx.log(`${u.name} Claims ${t.name}'s tile.`); strike(ctx, u, t, 1.7, "Claim", true); applyStatus(ctx, u, u, "empower"); return true; }
     const col=target;
-    fx(ctx, "inferno", u, col); ctx.log(`${u.name} Claims the column ahead.`); col.forEach(t => strike(ctx, u, t, 1.6, "Claim", true)); applyStatus(ctx, u, u, "empower"); applyStatus(ctx, u, u, "ward"); return true;
+    fx(ctx, "inferno", u, col); ctx.log(`${u.name} Claims the column ahead.`); col.forEach(t => { strike(ctx, u, t, 1.6, "Claim", true); applyStatus(ctx, u, t, "slow"); }); applyStatus(ctx, u, u, "empower"); applyStatus(ctx, u, u, "ward"); return true;
   },
   tangle(ctx, u, t) {
     fx(ctx, "shuffle", u, [t]); ctx.log(`${u.name} throws a Frog Net at ${t.name}.`);
-    if (rollHit(ctx, u, hitChance(u, true, ctx.opts.night))) applyStatus(ctx, u, t, u.variant === "a" ? "root" : "slow"); else ctx.pop(t, "Miss"); return true; },
+    if (rollHit(ctx, u, hitChance(u, true, ctx.opts.night))) { applyStatus(ctx, u, t, u.variant === "a" ? "root" : "slow"); if (u.variant === "a") applyStatus(ctx, u, t, "mark"); } else ctx.pop(t, "Miss"); return true; },
   braceup(ctx, u) { applyStatus(ctx, u, u, "ward"); fx(ctx, "shield", u, [u]); ctx.log(`${u.name} braces.`); return true; },
 };
 const ULTS = {

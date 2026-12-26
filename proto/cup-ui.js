@@ -3,7 +3,7 @@ import { CHARACTERS, FOES, RELICS } from "./data.js";
 import { CUP, RULES } from "./content/story/cup.js";
 import { relicArt } from "./relic-art.js";
 import { MAX_RELICS } from "./content/relics.js";
-import { cupWins, matchXp, nextMatch } from "./engine/cup.js";
+import { cupUp, cupWins, matchXp, nextMatch } from "./engine/cup.js";
 import { token } from "./stage.js";
 
 const voice=([who,...text],tr)=>`<p class="voice"><span>${token(who,"46px")}</span><span><b>${CHARACTERS[who].name}</b> ${tr(...text)}</span></p>`;
@@ -12,6 +12,11 @@ const lesson=(level,tr)=>tr(`Practice now teaches up to level ${level}, on every
 export const teamName=(at,tr)=>tr(...CUP[at].team);
 export const houseRule=(at,tr)=>CUP[at]?.rule ? `${tr("House rule","Luật sân")}: ${tr(...RULES[CUP[at].rule].text)}` : "";
 
+// What the visitors add for relics, levels and Advances, said plainly so a relic never feels like a trap.
+export function visitors(state,m,tr) {
+  const {relics,party}=cupUp(state,m), why=[relics && tr(`${relics} levels for your relics`,`${relics} cấp vì cổ vật bạn mang`),party && tr(`${party} levels to match your party`,`${party} cấp để ngang sức phe mình`)].filter(Boolean);
+  return why.length ? `${tr("The visitors add","Đội khách mạnh thêm")} ${why.join(tr(" and "," và "))}.` : "";
+}
 export function cupCard(state,level,done,t,tr) {
   if(state.J.daily) return "";
   const won=cupWins(state), m=nextMatch(state);
@@ -23,7 +28,7 @@ export function cupCard(state,level,done,t,tr) {
     <div class="opponents">${m.foes.map(f=>`<span>${token(f,"52px")}${t(FOES[f].name)}</span>`).join("")}</div>
     ${voice(m.before,tr)}
     ${m.rule?`<p class="house">${houseRule(won,tr)}</p>`:""}
-    <p class="tip">${tr("Prize","Phần thưởng")}: ${prize}.<br>${tr("Suggested level","Nên đạt cấp")} ${m.level}. ${level<m.level?`⚠ ${tr(`Your leader is level ${level}.`,`Đội trưởng đang cấp ${level}.`)}`:""} ${tr("Losing costs nothing but HP.","Thua chỉ mất máu, không mất nhân vật.")}</p>
+    <p class="tip">${tr("Prize","Phần thưởng")}: ${prize}.<br>${tr("Suggested level","Nên đạt cấp")} ${m.level}. ${level<m.level?`⚠ ${tr(`Your leader is level ${level}.`,`Đội trưởng đang cấp ${level}.`)}`:""} ${visitors(state,m,tr)} ${tr("Losing costs nothing but HP.","Thua chỉ mất máu, không mất nhân vật.")}</p>
     <button class="primary" data-act="cup" ${done?"disabled":""}>${done?tr("Rest until tomorrow","Mai đấu tiếp"):tr("Play the match · 1 watch","Vào trận · tốn 1 buổi")}</button></section>`;
 }
 export function cupResult(at,won,t,tr) {

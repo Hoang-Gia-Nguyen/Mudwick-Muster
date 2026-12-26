@@ -37,6 +37,10 @@ try{
     await click("sel",'[data-id="inn"]'); await click("go"); await click("sel",'[data-id="brawl"]');
     assert.match(await p.locator(".cup").innerText(),/Đồ Dùng Văn Phòng/);
     await click("cup"); await click("cancelsetup"); assert.equal((await state()).cup,3);
+    // Relics and a grown party make the visitors stronger, and the card says so.
+    await p.evaluate(()=>{ const s=JSON.parse(localStorage.dm2); s.J.relics=["fang","pie"]; for(const k of [s.J.main,...s.J.party]) s.J.xp[k]=2910; localStorage.dm2=JSON.stringify(s); });
+    await p.reload(); await click("sel",'[data-id="brawl"]'); assert.match(await p.locator(".cup").innerText(),/mạnh thêm 6 cấp vì cổ vật bạn mang và 15 cấp/);
+    await p.locator(".cup .primary").scrollIntoViewIfNeeded(); await look("stronger");
     // A finished cup, then the record.
     await p.evaluate(()=>{ const s=JSON.parse(localStorage.dm2); s.cup=10; localStorage.dm2=JSON.stringify(s); });
     await p.reload(); await click("sel",'[data-id="brawl"]'); assert(await p.locator(".cup.won").count()); assert.equal(await p.locator('[data-act="cup"]').count(),0);

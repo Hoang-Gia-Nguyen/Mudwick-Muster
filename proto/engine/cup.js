@@ -2,7 +2,7 @@
 import { CUP, PARTNERS, RULES } from "../content/story/cup.js";
 import { FORMATIONS, RELICS } from "../data.js";
 import { MAX_RELICS } from "../content/relics.js";
-import { ARENA_LEVEL } from "./levels.js";
+import { ARENA_LEVEL, advanced, evenMatch, levelAt } from "./levels.js";
 
 export const cupWins=state=>Math.max(0,Math.min(CUP.length,Math.floor(state.cup)||0));
 export const nextMatch=state=>state.J?.daily ? null : CUP[cupWins(state)] ?? null;
@@ -12,10 +12,19 @@ export const arenaLevel=state=>state.J?.daily ? ARENA_LEVEL : CUP.slice(0,cupWin
 // Paid in full whatever the level, but only once per match.
 export const matchXp=match=>40+match.level*4;
 
+// The visitors prepare for whoever comes. A relic is worth about four foe levels in a cup match, so each one carried adds three: still a help, never a free win.
+// Levels past the suggested one and Advances count only when foes match the party ("Quái ngang sức"), as on the road.
+export const CUP_RELIC=3, CUP_LEVEL=1.5, CUP_ADVANCED=3;
+export function cupUp(state,match=nextMatch(state)) {
+  const level=levelAt(state.J?.xp?.[state.J.main]), even=!!match && evenMatch(state,level);
+  return {relics:match ? CUP_RELIC*(state.J?.relics?.length??0) : 0,
+    party:even ? Math.floor(CUP_LEVEL*Math.max(0,level-match.level))+CUP_ADVANCED*advanced(state) : 0};
+}
 export function cupBattle(state) {
   const match=nextMatch(state); if(!match) return null;
   const {headStart,dark,foeHp}=RULES[match.rule] ?? {};
-  return {foes:[...match.foes],lvl:match.lvl,cup:cupWins(state),xp:matchXp(match),...(headStart?{headStart:{0:0,1:headStart}}:{}),...(dark?{dark}:{}),...(foeHp?{foeHp}:{})};
+  const up=cupUp(state,match);
+  return {foes:[...match.foes],lvl:match.lvl+up.relics+up.party,cup:cupWins(state),xp:matchXp(match),...(headStart?{headStart:{0:0,1:headStart}}:{}),...(dark?{dark}:{}),...(foeHp?{foeHp}:{})};
 }
 // The first day always meets the same two, so new players learn on a known fight. Partners keep one level below the leader.
 export function practice(state,level) {

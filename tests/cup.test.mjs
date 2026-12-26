@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {CUP,PARTNERS,RULES} from "../proto/content/story/cup.js";
 import {CHARACTERS,FOES} from "../proto/data.js";
-import {arenaLevel,cupBattle,cupWins,nextMatch,practice,winMatch} from "../proto/engine/cup.js";
-import {buildSetup} from "../proto/sim.js";
+import {arenaLevel,cupBattle,cupUp,cupWins,nextMatch,practice,winMatch} from "../proto/engine/cup.js";
+import {LEVELS} from "../proto/engine/levels.js";
+import {buildSetup,simulate} from "../proto/sim.js";
 import {pack,unpack} from "../proto/engine/transfer.js";
 import {load} from "../proto/engine/save.js";
 
@@ -52,4 +53,28 @@ test("the cup travels with the save and a broken count is refused", async () => 
   assert.equal((await unpack(await pack(s))).cup,4);
   s.cup="4"; await assert.rejects(unpack(await pack(s)),/damaged/);
   assert.equal(load({getItem:()=>JSON.stringify({unlocked:[],history:[],version:2})}).cup,0);
+});
+
+test("visitors prepare for relics always, and for levels and Advances when foes match the party", () => {
+  const s=fresh(); assert.deepEqual(cupUp(s),{relics:0,party:0}); assert.equal(cupBattle(s).lvl,CUP[0].lvl);
+  s.J.relics=["fang","pie"]; assert.equal(cupBattle(s).lvl,CUP[0].lvl+6);
+  s.J.xp={reginald:LEVELS[13]}; s.advances={reginald:1}; assert.deepEqual(cupUp(s),{relics:6,party:21});
+  s.even=false; assert.deepEqual(cupUp(s),{relics:6,party:0});
+  s.cup=10; assert.deepEqual(cupUp(s),{relics:0,party:0});
+});
+
+test("at the suggested level a mixed party that changes nothing can lose, and never has no chance", () => {
+  const heroes=Object.keys(CHARACTERS).filter(k=>k!=="journeyman");
+  CUP.forEach((m,q)=>{
+    let won=0, n=q+1; const N=120, roll=k=>{ n=(n*48271)%2147483647; return n%k; }, {headStart,dark,foeHp}=RULES[m.rule]??{};
+    for(let i=0;i<N;i++) {
+      const used=new Set(), left=[...heroes], party=[0,1,2].map(z=>{
+        const key=left.splice(roll(left.length),1)[0], styleIndex=roll(2); let [col,row]=CHARACTERS[key].styles[styleIndex].home;
+        for(let t=0;used.has(col+","+row);t++) { row=(row+1)%3; if(t%3===2) col=(col+1)%3; }
+        used.add(col+","+row); return {key,isMain:!z,level:Math.max(1,m.level-(z?1:0)),styleIndex,hpPct:1,col,row};
+      });
+      won+=simulate(buildSetup(party,m.foes,{lvl:m.lvl,foeHp}),{seed:i+1,lethal:true,night:!!dark,relics:[],...(headStart?{headStart:{0:0,1:headStart}}:{})}).result==="victory";
+    }
+    assert.ok(won/N>=.45 && (q<4 || won/N<=.95),`match ${q+1}: ${won}/${N}`);
+  });
 });

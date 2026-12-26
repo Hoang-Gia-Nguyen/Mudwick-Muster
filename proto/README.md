@@ -106,7 +106,7 @@ The beast book has one page for each of the 100 creatures in `content/bestiary.j
 
 ## The Moat Cup
 
-The Arena offers ten matches against visiting teams, one win at a time. A win counts once and `state.cup` keeps the number of wins between journeys. Four house rules change a match: visitors start early, lamps out, extra padding, and five against three. Wins pay XP in full, some add a relic, and matches 3, 6 and 10 raise the level practice can teach from 4 to 5, 6 and 7 for good. A defeat costs only HP. Daily journeys have no cup and keep the old practice.
+The Arena offers ten matches against visiting teams, one win at a time. A win counts once and `state.cup` keeps the number of wins between journeys. Visitors grow by three levels per relic carried and, when foes match the party, with the leader's level and the party's Advances (`cupUp`). Four house rules change a match: visitors start early, lamps out, extra padding, and five against three. Wins pay XP in full, some add a relic, and matches 3, 6 and 10 raise the level practice can teach from 4 to 5, 6 and 7 for good. A defeat costs only HP. Daily journeys have no cup and keep the old practice.
 
 From the second day practice partners change every day and stay one level below the leader. Text and teams are in `content/story/cup.js`, rules in `engine/cup.js`, screens in `cup-ui.js`. With random parties at the suggested level the simulated win rate falls from about 92% in the first match to 69% in the last.
 

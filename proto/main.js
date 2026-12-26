@@ -28,6 +28,7 @@ import { DARES, dareAt, dareUp, dareStars, seal } from "./engine/dares.js";
 import { campIdea, useCamp, NURSE, NAP, TUTOR } from "./engine/camp.js";
 import { worldMap, sceneArt, triumph, crossroads, ascended, lastPicture, canAdvance, rank, ahead, guardianName } from "./screens.js";
 import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
+import { CUP } from "./content/story/cup.js";
 import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
 import { ledgerButton, ledgerPage, nextUp } from "./ledger-ui.js";
 import { cupCard, cupRecord, cupResult, houseRule, teamName } from "./cup-ui.js";
@@ -710,7 +711,7 @@ function finishBattle(res) {
   const b = ui.battle, j = J(), party = res.units.filter(u => u.side === 0); let html = "", mainDied = false;
   // A lost fight is replayed with one thing changed at a time, so the report can name what would have helped.
   const taught = res.result==="victory" ? "" : lessonLine(lesson(curSetup,b.party,battleOpts(b)), { name:k=>C(k).name, style:(k,i)=>C(k).styles[i].name }, tr);
-  const why = recap(curSetup(), res, { taught, foeLevel: b.lvl, partyLevel: lvl(j.main), night: isNight() || !!b.dark }, tr);
+  const why = recap(curSetup(), res, { taught, foeLevel: b.cup >= 0 ? CUP[b.cup].level : b.lvl, partyLevel: lvl(j.main), night: isNight() || !!b.dark }, tr);
   delete j.encounter; delete j.charge;
   b.party.forEach((p, i) => { const u = party[i]; j.hp[p.key] = u.alive ? Math.max(0.05, u.hp / u.maxHp) : 0.3; if (!u.alive) { if (b.kind === "delve") { if (u.isMain) mainDied = true; else { const d = j.delve; const noRestore = !!d.restored[p.key]; d.fallen.push({ key: p.key, noRestore }); j.party = j.party.filter(k => k !== p.key); j.bench = j.bench.filter(k => k !== p.key); if (noRestore) { d.fallen[d.fallen.length - 1].gone = true; j.deceased.push(p.key); html += `<p>${C(p.key).name} ${tr("falls again: Deceased on the spot.","gục lần nữa: qua đời tại chỗ.")}</p>`; } else html += `<p>${kw("[[Fallen]]")}: ${C(p.key).name} ${tr("is out of the fight.","rời trận.")}</p>`; } } } });
   if (mainDied) { sfx("lose"); return finishJourney(false, tr(`${C(j.main).name} fell in the ${region().name[0]} fighting `,`${C(j.main).name} gục ngã tại ${region().name[1]} khi đấu với `)+guardianName(b,t)+".",why); }

@@ -11,7 +11,7 @@ export const evenMatch=(state,level)=>!state.J?.daily && level>=EVEN_FROM && (st
 // The reunion always counts them. Side trips leave no floor to grow stronger on, so they add one fewer.
 // Every hero who has Advanced counts for two more: a branch is worth far more than the level it comes with.
 export const ADVANCED_FOES=2;
-const advanced=state=>[state.J?.main,...(state.J?.party??[])].filter(k=>k && state.advances?.[k]!==undefined && levelAt(state.J.xp?.[k])>=10).length;
+export const advanced=state=>[state.J?.main,...(state.J?.party??[])].filter(k=>k && state.advances?.[k]!==undefined && levelAt(state.J.xp?.[k])>=10).length;
 // always: harder trips match the party whatever the player chose for ordinary ones.
 export const evenLevels=(state,level,region,always=false)=>{
   const on=always || evenMatch(state,level), grown=on ? Math.max(0,level-region.advice-(region.floors===1?1:0)) : 0;

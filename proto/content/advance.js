@@ -67,11 +67,11 @@ export const HERO_BRANCHES={
   ],
   bardolph:[
     calling(["Honest Troubadour","Người Hát Rong Thật Thà"], "third", "wave", "note", [["weak","heal"],["slowest","boost"]], ["This one is true. That is why it is short.","Bài này có thật. Nên nó mới ngắn."]),
-    calling(["Legend in His Own Mind","Huyền Thoại Tự Phong"], "ult", "flare", "star", [["others","inspire","haste","empower"],["self","encore"]], ["In verse four I defeat death. Death has not objected.","Khổ thơ thứ tư ta đánh bại thần chết. Thần chết chưa phản đối."]),
+    calling(["Legend in His Own Mind","Huyền Thoại Tự Phong"], "ult", "flare", "star", [["others","inspire","haste","empower","ward"],["self","encore"]], ["In verse four I defeat death. Death has not objected.","Khổ thơ thứ tư ta đánh bại thần chết. Thần chết chưa phản đối."]),
   ],
   chester:[
     calling(["A Person at Last","Cuối Cùng Cũng Là Người"], "skill", "orbit", "heart", [["weak","swap","heal"],["self","ward"]], ["I would like a coat, a name day, and an opinion about soup.","Tôi muốn một cái áo khoác, một ngày sinh nhật và một ý kiến về món súp."]),
-    calling(["Pure Treasure","Kho Báu Thuần Khiết"], "second", "storm", "coin", [["self","taunt"],["near","steal","mark"]], ["Everyone wants what is inside. Fine. Come and see.","Ai cũng muốn thứ bên trong. Được thôi. Lại đây mà xem."]),
+    calling(["Pure Treasure","Kho Báu Thuần Khiết"], "second", "storm", "coin", [["self","taunt","soothe"],["near","steal","mark"]], ["Everyone wants what is inside. Fine. Come and see.","Ai cũng muốn thứ bên trong. Được thôi. Lại đây mà xem."]),
   ],
   hilda:[
     calling(["Mortgage","Thế Chấp"], "attack", "wave", "coin", [["rich","steal"],["weak","focus","soothe"]], ["The cardigan stays on. So does the interest.","Áo len vẫn mặc. Lãi suất vẫn tính."]),
@@ -91,7 +91,7 @@ export const HERO_BRANCHES={
   ],
   tom:[
     calling(["Deepwater Angler","Cần Câu Nước Sâu"], "skill", "wave", "hook", [["far","pull","slow"],["self","boost"]]),
-    calling(["Live Bait","Mồi Sống"], "second", "vortex", "bubble", [["strong","mark","lure"],["others","empower"]]),
+    calling(["Live Bait","Mồi Sống"], "second", "vortex", "bubble", [["strong","mark","lure"],["others","empower","boost"]]),
   ],
   finn:[
     calling(["Pearl Cantor","Ca Sĩ Vỏ Trai"], "second", "orbit", "note", [["weak","soothe"],["slowest","focus"]]),
@@ -139,7 +139,7 @@ export const HERO_BRANCHES={
   ],
   toll:[
     calling(["Keeper of the Turnstile","Gác Cổng Xoay"], "second", "quake", "gear", [["fast","push","slow"],["weak","boost"]]),
-    calling(["The Fair Exchange","Cân Công Bằng"], "skill", "orbit", "coin", [["rich","steal"],["slowest","rewind","boost"]]),
+    calling(["The Fair Exchange","Cân Công Bằng"], "skill", "orbit", "coin", [["rich","steal"],["slowest","rewind","boost"],["self","ward"]]),
   ],
   forge:[
     calling(["Edge Temperer","Thợ Tôi Lưỡi Kiếm"], "second", "storm", "blade", [["striker","empower","focus"],["self","soothe"]]),
@@ -182,12 +182,12 @@ export const HERO_BRANCHES={
     calling(["Bottle Pilot","Phi Công Chai Lọ"], "move", "storm", "bubble", [["self","focus","empower"],["near","push"]]),
   ],
   rune:[
-    calling(["Mirror Broker","Người Buôn Gương"], "skill", "orbit", "suit", [["strong","copy","strip"],["self","focus"]]),
+    calling(["Mirror Broker","Người Buôn Gương"], "skill", "orbit", "suit", [["strong","copy","strip","weaken"],["self","focus"]]),
     calling(["Shard Puppeteer","Rối Thủy Tinh"], "third", "slash", "crystal", [["enemies","scramble"],["fast","delay","mark"]]),
   ],
   scale:[
     calling(["Exact Measure","Đong Đếm Chuẩn Xác"], "second", "orbit", "bubble", [["rich","steal"],["poor","focus","haste"]]),
-    calling(["Unlicensed Experiment","Thí Nghiệm Chui"], "skill", "quake", "claw", [["self","copy","haste"],["near","launch"]]),
+    calling(["Unlicensed Experiment","Thí Nghiệm Chui"], "skill", "quake", "claw", [["self","copy","haste","ward"],["near","launch"]]),
   ],
   mask:[
     calling(["Spice Physician","Thầy Thuốc Hương Liệu"], "second", "wave", "bubble", [["weak","clean","soothe"],["near","dazzle"]]),
@@ -207,11 +207,11 @@ export const HERO_BRANCHES={
   ],
   burrow:[
     calling(["Underpass","Đường Hầm Tắt"], "second", "vortex", "claw", [["self","leap"],["far","mark"],["others","haste"]]),
-    calling(["Powder Keg","Thùng Thuốc Nổ"], "third", "quake", "stone", [["adjacent","burn","launch"]]),
+    calling(["Powder Keg","Thùng Thuốc Nổ"], "third", "quake", "stone", [["adjacent","burn","launch"],["self","ward"]]),
   ],
   cap:[
     calling(["Spore Piper","Sáo Bào Tử"], "third", "wave", "heart", [["fast","slow"],["weak","soothe"]]),
-    calling(["Fairy Ring","Vòng Nấm Tiên"], "skill", "orbit", "leaf", [["others","echoBuff"],["self","ward"]]),
+    calling(["Fairy Ring","Vòng Nấm Tiên"], "skill", "orbit", "leaf", [["others","echoBuff","focus"],["self","ward"]]),
   ],
   honey:[
     calling(["Keeper of the Comb","Người Giữ Tổ"], "third", "orbit", "hive", [["team","soothe","focus"]]),
@@ -250,7 +250,7 @@ export const HERO_BRANCHES={
     calling(["Twin Eclipse","Nhật Thực Kép"], "third", "orbit", "blade", [["rich","silence","steal"],["poor","focus","empower"]]),
   ],
   grin:[
-    calling(["Three Faces","Ba Gương Mặt"], "third", "vortex", "suit", [["strong","copy"],["others","echoBuff"],["fast","strip"]]),
+    calling(["Three Faces","Ba Gương Mặt"], "third", "vortex", "suit", [["strong","copy"],["others","echoBuff","focus"],["fast","strip","weaken"]]),
     calling(["Punchline","Cú Chốt Hạ"], "skill", "quake", "suit", [["near","launch","dazzle"],["self","leap"]]),
   ],
   fang:[
@@ -262,7 +262,7 @@ export const HERO_BRANCHES={
     calling(["Royal Pardon","Lệnh Ân Xá"], "skill", "flare", "rune", [["team","clean"],["weak","relay"]]),
   ],
   brass:[
-    calling(["The Long Call","Hồi Kèn Dài"], "second", "flare", "note", [["others","focus"],["fast","push"]]),
+    calling(["The Long Call","Hồi Kèn Dài"], "second", "flare", "note", [["others","focus"],["fast","push","weaken"]]),
     calling(["Marching Band","Đội Trống Diễu Hành"], "third", "quake", "shield", [["team","boost","haste"]]),
   ],
   lily:[

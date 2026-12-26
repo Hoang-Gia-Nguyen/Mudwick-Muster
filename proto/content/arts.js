@@ -134,7 +134,7 @@ art("fen",["Reed Snare","Bẫy Sậy",4,"slash","aim@1-3 behind hit80 slow","nea
   ["Unseen","Chẳng Ai Thấy","stalk 1,0 isolated backMost"],["Sudden Reeds","Sậy Bất Ngờ","hitrun 2,2 nearest lowestHpPct"]);
 
 // ---------- Market Guild ----------
-art("flour",["Fresh Loaf","Bánh Mới Ra Lò",4,"crumbs","weak heal soothe","near@1-2 dazzle; beside empower"],
+art("flour",["Fresh Loaf","Bánh Mới Ra Lò",4,"crumbs","weak heal soothe","near@1-2 dazzle; beside empower; self soothe"],
   ["Baker's Dozen","Một Tá Mười Ba Ổ","crumbs","team cure20 soothe empower"],
   ["Warm Oven","Lò Ấm","hold 1,1 byLeader acting"],["Rolling Start","Lăn Bột Xông Lên","hold 2,0 nearest highestPower"]);
 art("skillet",["Hot Pan","Chảo Nóng",4,"ember","front hit100 weaken","near@1-1 hit150 launch"],
@@ -155,7 +155,7 @@ art("forge",["Temper","Tôi Thép",4,"ember","self taunt; striker empower","fron
 art("hem",["Quick Stitch","Khâu Vội",4,"slash","weak ward mend","aim@1-2 hit60 silence; leader ward"],
   ["Made to Measure","May Đo Theo Người","sparkle","team ward ward clean"],
   ["Invisible Seam","Đường Chỉ Ẩn","hitrun 1,1 byLeader nearest"],["Sharp Scissors","Kéo Bén","hold 2,2 acting lowestHp"]);
-art("paws",["Light Fingers","Nhón Tay",4,"shuffle","fast@1-3 behind hit100 siphon","frail@1-3 behind finish100"],
+art("paws",["Light Fingers","Nhón Tay",4,"shuffle","fast@1-3 behind hit150 siphon weaken","frail@1-3 behind finish100"],
   ["Everything Must Go","Dọn Sạch Túi","shuffle","enemies siphon; frail hit320"],
   ["Soft Landing","Tiếp Đất Êm","stalk 1,2 acting isolated"],["Nine Lives","Chín Mạng","hitrun 2,1 lowestHp nearest"]);
 art("bloom",["Get Well Soon","Chóng Khỏe Nhé",5,"sparkle","team soothe","aim@2-4 hit70; weak heal"],
@@ -178,10 +178,10 @@ art("orrin",["Falling Debt","Nợ Rơi Từ Trời",4,"hex","aim@2-4 hit140 slow
 art("marrow",["Last Will","Di Chúc",4,"ledger","strong@1-3 weaken mark","aim@1-2 behind punish80"],
   ["Contested Estate","Tranh Chấp Gia Tài","typo","aim@1-3 hit200 weaken mark spread"],
   ["Night Notary","Công Chứng Đêm","hitrun 1,1 highestPower nearest"],["Grave Matter","Chuyện Dưới Mồ","stalk 1,0 afflicted lowestHp"]);
-art("fizz",["Shake Well","Lắc Đều Trước Khi Dùng",4,"coins","aim@2-4 lucky140","striker empower haste; self haste"],
+art("fizz",["Shake Well","Lắc Đều Trước Khi Dùng",4,"coins","aim@2-4 lucky140","striker empower haste boost; self haste"],
   ["Bottled Luck","Vận May Đóng Chai","coins","enemies lucky170; team focus"],
   ["Long Fuse","Ngòi Dài","kite 0,2 clustered nearest"],["Free Samples","Hàng Dùng Thử","hold 1,1 nearest clustered"]);
-art("rune",["Cracked Omen","Điềm Nứt",4,"hex","strong@1-4 weaken slow","around@1-3 hit45 mark"],
+art("rune",["Cracked Omen","Điềm Nứt",4,"hex","strong@1-4 weaken slow","around@1-3 hit80 mark slow"],
   ["Bad Fortune","Quẻ Xấu","hex","fast hit150 stun; strong hit150 stun"],
   ["Tea Leaves","Bã Trà","kite 0,0 highestPower acting"],["Broken Cup","Tách Vỡ","hold 1,2 unmarked nearest"]);
 art("scale",["Precise Measure","Đo Cho Chuẩn",4,"jab","tough@1-3 hit130 mark","aim@1-2 drain90; self haste"],
@@ -219,7 +219,7 @@ art("wing",["Stoop","Bổ Nhào",4,"slash","far@2-5 hit115","aim@2-4 hit85 mark"
 art("snow",["Cold Snap","Rét Đột Ngột",5,"hex","aim@1-4 slow siphon","line hit50 slow"],
   ["Frozen Invoice","Hóa Đơn Đóng Băng","hex","enemies hit90; fast stun slow"],
   ["First Frost","Sương Đầu Mùa","kite 0,2 acting frontMost"],["Black Ice","Băng Trơn","hold 1,1 sameRow acting"]);
-art("jack",["Scare Tactics","Hù Một Cái",4,"scream","self taunt; front hit60 dazzle weaken","front lucky110"],
+art("jack",["Scare Tactics","Hù Một Cái",4,"scream","self taunt ward; front hit60 dazzle weaken","front lucky110"],
   ["Harvest Home","Mùa Gặt","ember","adjacent drain230 dazzle"],
   ["Scarecrow","Bù Nhìn","hold 2,2 frontMost nearest"],["Card Night","Đêm Đánh Bài","rush 2,0 lowestHpPct clustered"]);
 art("zen",["One Breath","Một Hơi Thở",4,"sparkle","team mend; self focus","aim@1-2 hit70 delay; weak soothe"],

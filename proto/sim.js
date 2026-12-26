@@ -509,7 +509,7 @@ const SKILLS = {
     if (u.variant === "a") { const t=target;
       fx(ctx, "inferno", u, [t]); ctx.log(`${u.name} Claims ${t.name}'s tile.`); strike(ctx, u, t, 1.7, "Claim", true); applyStatus(ctx, u, u, "empower"); return true; }
     const col=target;
-    fx(ctx, "inferno", u, col); ctx.log(`${u.name} Claims the column ahead.`); col.forEach(t => strike(ctx, u, t, 1.6, "Claim", true)); applyStatus(ctx, u, u, "empower"); return true;
+    fx(ctx, "inferno", u, col); ctx.log(`${u.name} Claims the column ahead.`); col.forEach(t => strike(ctx, u, t, 1.6, "Claim", true)); applyStatus(ctx, u, u, "empower"); applyStatus(ctx, u, u, "ward"); return true;
   },
   tangle(ctx, u, t) {
     fx(ctx, "shuffle", u, [t]); ctx.log(`${u.name} throws a Frog Net at ${t.name}.`);

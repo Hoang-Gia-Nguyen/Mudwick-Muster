@@ -21,7 +21,7 @@ export default {
             {
               "label": "Vent the crust",
               "reward": "lesson",
-              "result": "Steam escapes. The inspector lands gently on a sack of flour."
+              "result": "The steam escapes, and the inspector lands gently on a sack of flour."
             },
             {
               "label": "Call the roof a balcony",
@@ -37,7 +37,7 @@ export default {
             {
               "label": "Carve sleeping bunks",
               "reward": "drill",
-              "result": "Three families sleep in warm bread. Breakfast is within reach."
+              "result": "Three families sleep in warm bread, with breakfast within reach."
             },
             {
               "label": "Share the bread",
@@ -68,12 +68,12 @@ export default {
             {
               "label": "Serve cold oats",
               "reward": "supper",
-              "result": "The pan takes the morning off. Meg sells out of oats."
+              "result": "The pan takes the morning off, and Meg still sells out of oats."
             },
             {
               "label": "Try a juggling act",
               "reward": "rally",
-              "result": "Meg flips three eggs in the air. The pan catches them out of habit."
+              "result": "Meg flips three eggs in the air, and the pan catches them out of habit."
             }
           ]
         },
@@ -84,7 +84,7 @@ export default {
             {
               "label": "Borrow the town gong",
               "reward": "lesson",
-              "result": "The gong fries twelve eggs at once. Lunch rings a little late."
+              "result": "The gong fries twelve eggs at once, though it rings for lunch a little late that day."
             },
             {
               "label": "Turn brunch into a picnic",
@@ -115,7 +115,7 @@ export default {
             {
               "label": "Block the slope",
               "reward": "lesson",
-              "result": "The cheese sinks into a hay bale. Rind sends a bill for the hay."
+              "result": "The cheese sinks into a hay bale, and Rind sends a bill for the hay."
             },
             {
               "label": "Lay a trail of crackers",
@@ -162,12 +162,12 @@ export default {
             {
               "label": "Steam the paper",
               "reward": "supper",
-              "result": "The caramel melts. Under the sheriff’s chin is the word “Dad.”"
+              "result": "The caramel melts, and under the sheriff’s chin appears the word “Dad.”"
             },
             {
               "label": "Read out the reward",
               "reward": "drill",
-              "result": "The reward is one hug. The sheriff recognises the handwriting."
+              "result": "The reward is one hug, and the sheriff recognises the handwriting."
             }
           ]
         },
@@ -204,17 +204,17 @@ export default {
       "events": [
         {
           "title": "Bad Debt",
-          "text": "A widow paid off her loan. The bank wants a receipt. Tolliver just swallowed it.",
+          "text": "A widow paid off her loan, but the bank wants to see the receipt, and Tolliver has just swallowed it.",
           "choices": [
             {
               "label": "Inspect his lunch",
               "reward": "lesson",
-              "result": "Half the bank stamp is still on a lettuce leaf. The clerk accepts it."
+              "result": "Half the bank stamp is still on a lettuce leaf, so the clerk has to accept it."
             },
             {
               "label": "Ask the widow for her copy",
               "reward": "drill",
-              "result": "She unfolds a copy from her purse. The clerk turns bright red."
+              "result": "She unfolds a copy from her purse, and the clerk turns bright red."
             }
           ]
         },
@@ -225,12 +225,12 @@ export default {
             {
               "label": "Grow parsley",
               "reward": "supper",
-              "result": "The parsley grows roots shaped like spoons. Tolliver supplies the soup."
+              "result": "The parsley grows roots shaped like spoons, and Tolliver supplies the soup."
             },
             {
               "label": "Plant a copper penny",
               "reward": "permit",
-              "result": "A copper tree sprouts. The widow collects her first interest payment."
+              "result": "A copper tree sprouts, and the widow collects her first interest payment."
             }
           ]
         }
@@ -256,12 +256,12 @@ export default {
             {
               "label": "Measure the fragments",
               "reward": "drill",
-              "result": "The pieces fit two different swords. Both brothers own a point."
+              "result": "The pieces fit two different swords, so each brother gets a point."
             },
             {
               "label": "Melt the lot",
               "reward": "lesson",
-              "result": "The steel melts into a single ingot. The brothers argue over which end is theirs."
+              "result": "The steel melts into a single ingot, and the brothers argue over which end is theirs."
             }
           ]
         },
@@ -303,7 +303,7 @@ export default {
             {
               "label": "Stitch it back",
               "reward": "drill",
-              "result": "Hem restores the missing words. The duke may now sit down again."
+              "result": "Hem restores the missing words, so the duke may now sit down again."
             },
             {
               "label": "Roll up the thread",
@@ -319,12 +319,12 @@ export default {
             {
               "label": "Shorten the sentences",
               "reward": "lantern",
-              "result": "The coat fits. For the first time the duke can understand the law too."
+              "result": "The coat fits, and for the first time the duke can understand the law too."
             },
             {
               "label": "Add deep pockets",
               "reward": "rally",
-              "result": "The extra clauses fold into the pockets. The duke can walk again."
+              "result": "The extra clauses fold into the pockets, and the duke can walk again."
             }
           ]
         }
@@ -366,7 +366,7 @@ export default {
             {
               "label": "Open the bottom drawer",
               "reward": "drill",
-              "result": "Paws finds the first glove she ever stole. It still fits."
+              "result": "Paws finds the first glove she ever stole, and it still fits."
             },
             {
               "label": "Organise a reunion",
@@ -392,7 +392,7 @@ export default {
       "events": [
         {
           "title": "A Bouquet for Nobody",
-          "text": "June gets an order for roses. The address is a bench outside the hospital. There’s no name.",
+          "text": "June gets an order for roses. The address is a bench outside the hospital, but there’s no name on it.",
           "choices": [
             {
               "label": "Deliver them at dawn",
@@ -465,7 +465,7 @@ export default {
             {
               "label": "Open the shutters",
               "reward": "rally",
-              "result": "Sunlight cracks the mirror. The jeweller tumbles into Shard’s arms."
+              "result": "Sunlight cracks the mirror, and the jeweller tumbles into Shard’s arms."
             }
           ]
         }

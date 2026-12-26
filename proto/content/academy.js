@@ -21,7 +21,7 @@ export default {
             {
               "label": "Appoint a reader",
               "reward": "drill",
-              "result": "The reader reaches page two by lunch. Quill orders dinner."
+              "result": "The reader has only reached page two by lunch, so Quill orders dinner as well."
             },
             {
               "label": "Give it a stool",
@@ -42,7 +42,7 @@ export default {
             {
               "label": "Ask for a show of wings",
               "reward": "rally",
-              "result": "Both wings belong to Quill. He wins by two votes."
+              "result": "Both raised wings belong to Quill, so he wins by two votes."
             }
           ]
         }
@@ -115,7 +115,7 @@ export default {
             {
               "label": "Ring the frost bell",
               "reward": "rally",
-              "result": "The gardener wakes in time to duck. The tomatoes get a tan."
+              "result": "The gardener wakes just in time to duck, and only the tomatoes get a tan."
             },
             {
               "label": "Catch it in a watering can",
@@ -131,7 +131,7 @@ export default {
             {
               "label": "Pay the candle maker",
               "reward": "lantern",
-              "result": "The candles go out. A new star opens like a flower."
+              "result": "The candles go out, and a new star opens like a flower."
             },
             {
               "label": "Plant it under a pot",
@@ -157,7 +157,7 @@ export default {
       "events": [
         {
           "title": "A Will of Its Own",
-          "text": "Marrow signs a will. The witness signs too. The pen keeps adding heirs all by itself.",
+          "text": "Marrow and the witness have both signed the will, but the pen keeps adding heirs all by itself.",
           "choices": [
             {
               "label": "Question the ink",
@@ -178,7 +178,7 @@ export default {
             {
               "label": "Appoint a trustee",
               "reward": "permit",
-              "result": "The butcher keeps his job. The dog gets first pick of the bones."
+              "result": "The butcher keeps his job, and the dog gets first pick of the bones."
             },
             {
               "label": "Open a soup kitchen",
@@ -209,7 +209,7 @@ export default {
             {
               "label": "Accept with a double-headed coin",
               "reward": "rally",
-              "result": "The coin lands on its edge. The cork demands a referee."
+              "result": "The coin lands on its edge, so the cork demands a referee."
             },
             {
               "label": "Cool the flask",
@@ -230,7 +230,7 @@ export default {
             {
               "label": "Give him the stopper",
               "reward": "lantern",
-              "result": "The cork seals his purse. For once he goes home with money."
+              "result": "The cork seals his purse, and for once he goes home with money."
             }
           ]
         }
@@ -272,7 +272,7 @@ export default {
             {
               "label": "Replace the washer",
               "reward": "drill",
-              "result": "At dawn one drop falls. A doll steps around it."
+              "result": "At dawn only one drop falls, and a doll steps around it."
             },
             {
               "label": "Dig tiny canals",
@@ -319,12 +319,12 @@ export default {
             {
               "label": "Test the roar",
               "reward": "rally",
-              "result": "Three windows rattle. Scale gives full marks."
+              "result": "He roars until three windows rattle, and Scale gives him full marks."
             },
             {
               "label": "Test the appetite",
               "reward": "supper",
-              "result": "The boy eats the exam paper. Scale declares him a natural."
+              "result": "The boy eats the exam paper, and Scale declares him a natural."
             }
           ]
         }
@@ -345,12 +345,12 @@ export default {
       "events": [
         {
           "title": "A Rash of Rumours",
-          "text": "Sable knows the cure for the fever. Trouble is, saying it out loud makes the listener sick.",
+          "text": "Sable knows the cure for the fever. The trouble is that saying it out loud makes the listener sick.",
           "choices": [
             {
               "label": "Write the cure down",
               "reward": "permit",
-              "result": "Patients pass the note along in silence. The fever drops."
+              "result": "The patients pass the note along in silence, and the fever drops."
             },
             {
               "label": "Prescribe a quiet meal",
@@ -366,12 +366,12 @@ export default {
             {
               "label": "Teach him semaphore",
               "reward": "drill",
-              "result": "His flags announce rain. All the washing comes in on time."
+              "result": "His flags announce rain, so all the washing comes in on time."
             },
             {
               "label": "Give him a drum",
               "reward": "rally",
-              "result": "Three beats mean bread is ready. The bakery has a queue again."
+              "result": "Three beats mean that the bread is ready, and the bakery has a queue again."
             }
           ]
         }
@@ -397,7 +397,7 @@ export default {
             {
               "label": "Check the tower clock",
               "reward": "lantern",
-              "result": "The tower is thirteen minutes fast. Cog really is late."
+              "result": "The tower clock is thirteen minutes fast, so Cog really is late."
             },
             {
               "label": "Wind him backwards",
@@ -413,7 +413,7 @@ export default {
             {
               "label": "Move the first lesson",
               "reward": "supper",
-              "result": "The children finish breakfast. The teacher gets a second cup of tea."
+              "result": "The children finish breakfast, and the teacher gets a second cup of tea."
             },
             {
               "label": "Start a clock class",
@@ -444,7 +444,7 @@ export default {
             {
               "label": "Turn the glass",
               "reward": "lesson",
-              "result": "The couple repeat their vows. The groom gets the names right this time."
+              "result": "The couple repeat their vows, and this time the groom gets the names right."
             },
             {
               "label": "Read the guest book",

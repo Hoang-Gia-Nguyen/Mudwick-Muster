@@ -16,12 +16,12 @@ export default {
       "events": [
         {
           "title": "The Inland Ferry",
-          "text": "Nell planned to dock by the fish market. Her ferry is sitting on the fish stall instead.",
+          "text": "Nell planned to dock by the fish market, but her ferry is sitting on the fish stall instead.",
           "choices": [
             {
               "label": "Dig a channel",
               "reward": "lesson",
-              "result": "Fish swim past the cabbage stall. Nell sells them tickets."
+              "result": "Fish swim past the cabbage stall, and Nell sells them tickets."
             },
             {
               "label": "Put wheels on the ferry",
@@ -37,12 +37,12 @@ export default {
             {
               "label": "Take the guests",
               "reward": "rally",
-              "result": "A catapult delivers the cake. The bride catches the top tier."
+              "result": "A catapult delivers the cake, and the bride catches the top tier."
             },
             {
               "label": "Take the cake",
               "reward": "supper",
-              "result": "The guests swim across. Nobody gets a second slice until they’re dry."
+              "result": "The guests swim across, and nobody gets a second slice until they’re dry."
             }
           ]
         }
@@ -63,12 +63,12 @@ export default {
       "events": [
         {
           "title": "Chain of Custody",
-          "text": "Red hauls up the anchor. Up comes the courthouse floor, judge and all.",
+          "text": "Red hauls up the anchor, and up comes the courthouse floor with the judge still sitting on it.",
           "choices": [
             {
               "label": "Cut the chain",
               "reward": "drill",
-              "result": "The courthouse drifts out to sea. The judge declares a recess."
+              "result": "The courthouse drifts out to sea, so the judge declares a recess."
             },
             {
               "label": "Tow the bench",
@@ -89,7 +89,7 @@ export default {
             {
               "label": "Demand a hearing at low tide",
               "reward": "lantern",
-              "result": "The water drops. Under the steps is a rudder. The court was a ship all along."
+              "result": "The water drops and shows a rudder under the steps. The court was a ship all along."
             }
           ]
         }
@@ -131,7 +131,7 @@ export default {
             {
               "label": "Ban hooks on polling day",
               "reward": "drill",
-              "result": "The ban passes. Tom spends election day catching butterflies."
+              "result": "The ban passes, so Tom spends election day catching butterflies."
             },
             {
               "label": "Elect the trout",
@@ -162,7 +162,7 @@ export default {
             {
               "label": "Blow it through the laundry",
               "reward": "lesson",
-              "result": "Sheets fly off the line. A mill blade catches the biggest one."
+              "result": "The sheets fly off the line, and a mill blade catches the biggest one."
             },
             {
               "label": "Send it to the mill",
@@ -183,7 +183,7 @@ export default {
             {
               "label": "Bottle it for winter",
               "reward": "supper",
-              "result": "In January Finn opens the bottle. The kitchen smells of summer."
+              "result": "In January Finn opens the bottle, and the whole kitchen smells of summer."
             }
           ]
         }
@@ -209,7 +209,7 @@ export default {
             {
               "label": "Follow the post boat",
               "reward": "lantern",
-              "result": "The boat stops in open water. Brine hears his own doorbell."
+              "result": "The boat stops in open water, and Brine hears his own doorbell."
             },
             {
               "label": "Read the old charts",
@@ -225,12 +225,12 @@ export default {
             {
               "label": "Rent the garden to barnacles",
               "reward": "permit",
-              "result": "The barnacles pay in advance. The whale gets a back scratch."
+              "result": "The barnacles pay in advance, and the whale gets a free back scratch."
             },
             {
               "label": "Move the cottage ashore",
               "reward": "lesson",
-              "result": "The whale waves goodbye. Brine’s chimney finally stands straight."
+              "result": "The whale waves goodbye, and Brine’s chimney finally stands straight."
             }
           ]
         }
@@ -256,12 +256,12 @@ export default {
             {
               "label": "Cover the lens",
               "reward": "supper",
-              "result": "The cows settle down on the opera steps. The town goes back to bed."
+              "result": "The cows settle down on the opera steps, and the town goes back to bed."
             },
             {
               "label": "Turn the tower",
               "reward": "lesson",
-              "result": "The beam swings seaward. A lost milk cart follows it home."
+              "result": "The beam swings out to sea, and a lost milk cart follows it home."
             }
           ]
         },
@@ -272,12 +272,12 @@ export default {
             {
               "label": "Fit a red signal",
               "reward": "lantern",
-              "result": "The cows halt at red. The harbourmaster takes notes."
+              "result": "The cows halt at the red light, and the harbourmaster takes notes."
             },
             {
               "label": "Light the opera door",
               "reward": "rally",
-              "result": "The cows sing outside the opera. By morning every seat is sold."
+              "result": "The cows sing outside the opera, and by morning every seat is sold."
             }
           ]
         }
@@ -298,12 +298,12 @@ export default {
       "events": [
         {
           "title": "Undeliverable",
-          "text": "Pouch has a letter for whoever found a missing boot. He looks down. It fits perfectly.",
+          "text": "Pouch has a letter for whoever found a missing boot. He looks down and sees that he is wearing it.",
           "choices": [
             {
               "label": "Admit the discovery",
               "reward": "drill",
-              "result": "Pouch opens the letter. Inside is a map to the cobbler’s, drawn on a sock."
+              "result": "Pouch opens the letter and finds a map to the cobbler’s, drawn on a sock."
             },
             {
               "label": "Trace the muddy prints",
@@ -319,7 +319,7 @@ export default {
             {
               "label": "Arrange the dance",
               "reward": "rally",
-              "result": "The owner gets the boot back. Pouch dances in his socks."
+              "result": "The owner gets the boot back, and Pouch dances in his socks."
             },
             {
               "label": "Pay the repair bill",
@@ -350,7 +350,7 @@ export default {
             {
               "label": "Rotate the turnstile",
               "reward": "lesson",
-              "result": "Pincers passes. Half the queue swings out over the canal."
+              "result": "Pincers gets through, but half the queue swings out over the canal."
             },
             {
               "label": "File a sideways exemption",
@@ -366,12 +366,12 @@ export default {
             {
               "label": "Fold the banner",
               "reward": "drill",
-              "result": "Only the words “PAY US” show. The crowd cheers."
+              "result": "Once it is folded, only the words “PAY US” show. The crowd cheers anyway."
             },
             {
               "label": "March up the wall",
               "reward": "rally",
-              "result": "The flag clears the rooftops. Twelve young crabs follow it up the wall."
+              "result": "The flag clears the rooftops, and twelve young crabs follow it up the wall."
             }
           ]
         }
@@ -392,12 +392,12 @@ export default {
       "events": [
         {
           "title": "A Lawful Piracy",
-          "text": "Viola comes to collect a bounty for catching a pirate. The wanted poster shows her own face.",
+          "text": "Viola comes to collect a bounty for catching a pirate, but the wanted poster shows her own face.",
           "choices": [
             {
               "label": "Read the fine print",
               "reward": "permit",
-              "result": "The bounty doubles if the pirate comes quietly. Viola puts her hands up."
+              "result": "The bounty doubles if the pirate comes quietly, so Viola puts her hands up."
             },
             {
               "label": "Stage a chase",
@@ -444,7 +444,7 @@ export default {
             {
               "label": "Distract the surveyors",
               "reward": "rally",
-              "result": "Fen slips away. The fence now protects a single twig."
+              "result": "Fen slips away, and the fence now protects a single twig."
             },
             {
               "label": "Ask for a second opinion",

@@ -26,7 +26,7 @@ export default {
             {
               "label": "Whisper a warning",
               "reward": "drill",
-              "result": "The mouse tiptoes off the pillow. The king sleeps on."
+              "result": "The mouse tiptoes off the pillow, and the king sleeps on."
             }
           ]
         },
@@ -37,7 +37,7 @@ export default {
             {
               "label": "Pay the child",
               "reward": "supper",
-              "result": "The girl tucks the penny away. The mouse keeps the purse."
+              "result": "The girl tucks the penny away, and the mouse keeps the purse."
             },
             {
               "label": "Hire the mouse",
@@ -68,7 +68,7 @@ export default {
             {
               "label": "Trust the east tower",
               "reward": "lantern",
-              "result": "Dawn arrives before her opponent. Her old teacher is already there."
+              "result": "Dawn arrives before her opponent, but her old teacher is already there."
             },
             {
               "label": "Wait for the market bell",
@@ -84,7 +84,7 @@ export default {
             {
               "label": "Offer wooden blades",
               "reward": "drill",
-              "result": "The first blow showers the crowd with wood chips. Nobody bleeds."
+              "result": "The first blow showers the crowd with wood chips, but nobody bleeds."
             },
             {
               "label": "Declare a public lesson",
@@ -131,7 +131,7 @@ export default {
             {
               "label": "Open the door",
               "reward": "rally",
-              "result": "Six courtiers land in a heap. The king applauds the opening act."
+              "result": "Six courtiers land in a heap, and the king applauds the opening act."
             },
             {
               "label": "Tell the joke to a mirror",
@@ -173,7 +173,7 @@ export default {
         },
         {
           "title": "A Clean Getaway",
-          "text": "The burglar is a sheep trying to get its own fleece back. Fang still has to file a report.",
+          "text": "The burglar turns out to be a sheep trying to get its own fleece back, but Fang still has to file a report.",
           "choices": [
             {
               "label": "Return the wool",
@@ -183,7 +183,7 @@ export default {
             {
               "label": "Charge the bottle",
               "reward": "permit",
-              "result": "The bottle says nothing in its defence. Fang seals the case."
+              "result": "The bottle says nothing in its defence, so Fang seals the case."
             }
           ]
         }
@@ -204,12 +204,12 @@ export default {
       "events": [
         {
           "title": "Contempt of Chair",
-          "text": "Judge Bench’s chair collapsed during a verdict. Now the chair is on trial and a stool saw everything.",
+          "text": "Judge Bench’s chair collapsed during a verdict. Now the chair itself is on trial, and a stool who saw everything is the witness.",
           "choices": [
             {
               "label": "Hear the stool",
               "reward": "drill",
-              "result": "The stool blames a loose leg. The chair demands a carpenter."
+              "result": "The stool blames a loose leg, and the chair demands a carpenter."
             },
             {
               "label": "Examine the floor",
@@ -225,7 +225,7 @@ export default {
             {
               "label": "Order community repairs",
               "reward": "lesson",
-              "result": "The whole neighbourhood helps. Even the witness gets a polish."
+              "result": "The whole neighbourhood helps, and even the witness gets a polish."
             },
             {
               "label": "Hold court on foot",
@@ -251,7 +251,7 @@ export default {
       "events": [
         {
           "title": "Premature Fanfare",
-          "text": "Pip announces the queen and the crowd cheers. Her carriage is still three counties away.",
+          "text": "Pip announces the queen and the crowd cheers, but her carriage is still three counties away.",
           "choices": [
             {
               "label": "Lead a rehearsal",
@@ -261,7 +261,7 @@ export default {
             {
               "label": "Serve the waiting crowd",
               "reward": "supper",
-              "result": "Pip hands out soup. The crowd starts cheering for the cook."
+              "result": "Pip hands out soup, and the crowd starts cheering for the cook instead."
             }
           ]
         },
@@ -350,7 +350,7 @@ export default {
             {
               "label": "Knock in code",
               "reward": "drill",
-              "result": "The door knocks back. It’s even more nervous than Wisp."
+              "result": "The door knocks back, and it sounds even more nervous than Wisp."
             },
             {
               "label": "Borrow a key",
@@ -397,12 +397,12 @@ export default {
             {
               "label": "Borrow a partner",
               "reward": "rally",
-              "result": "Two knights stand together. The judges count four legs twice."
+              "result": "Two knights stand together, and the judges count twice and get four legs each time."
             },
             {
               "label": "Enter a wooden chair",
               "reward": "lesson",
-              "result": "The chair passes inspection. Giles has to carry it to the start."
+              "result": "The chair passes inspection, so Giles has to carry it to the start."
             }
           ]
         },
@@ -413,12 +413,12 @@ export default {
             {
               "label": "Race on foot",
               "reward": "drill",
-              "result": "Giles loses by a nose. The horse offers him a lift home."
+              "result": "Giles loses by a nose, and the horse offers him a lift home."
             },
             {
               "label": "Demand a fair mount",
               "reward": "permit",
-              "result": "The judge draws lots for horses. The champion gets a pony."
+              "result": "The judge draws lots for horses, and the champion gets a pony."
             }
           ]
         }
@@ -465,7 +465,7 @@ export default {
             {
               "label": "Sing the ending together",
               "reward": "rally",
-              "result": "The last note belongs to the audience. Cora is free to bow and leave."
+              "result": "The last note belongs to the audience, and Cora is free to bow and leave."
             }
           ]
         }

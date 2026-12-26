@@ -2,64 +2,64 @@
 // Speakers: me = the fallen leader, lily, guest = the visitor in black. Text is [English, Vietnamese].
 export const FALLS=[
   {title:["The postponed funeral","Đám tang bị hoãn"],lines:[
-    ["lily",["Easy there. Lie back. I’ve paid for the flowers until Thursday.","Bạn cứ nằm yên đấy. Tôi thuê hoa đến tận thứ Năm cơ mà."]],
+    ["lily",["Easy there, lie back down. I’ve paid for the flowers until Thursday.","Bạn cứ nằm yên đấy. Tôi thuê hoa đến tận thứ Năm cơ mà."]],
     ["me",["Lily… is this my funeral?","Lily… đây là đám tang của tôi à?"]],
-    ["lily",["It was going to be. Then you started snoring. You’re hurt, so this trip ends here.","Suýt nữa thì đúng, nhưng rồi bạn lại ngáy. Bạn bị thương nặng lắm, nên chuyến này đành dừng ở đây thôi."]],
+    ["lily",["It was going to be, but then you started snoring. You’re badly hurt, so this trip ends here.","Suýt nữa thì đúng, nhưng rồi bạn lại ngáy. Bạn bị thương nặng lắm, nên chuyến này đành dừng ở đây thôi."]],
     ["me",["Did many people come?","Có đông người đến viếng không?"]],
-    ["lily",["Two friends and a goat. Oh, and someone in black who kept checking a watch.","Có hai người bạn dắt theo một con dê. À, còn một vị khách mặc đồ đen cứ nhìn đồng hồ suốt."]]]},
+    ["lily",["There were two friends and a goat. Oh, and someone in black who kept checking a watch.","Có hai người bạn dắt theo một con dê. À, còn một vị khách mặc đồ đen cứ nhìn đồng hồ suốt."]]]},
   {title:["The chair at the back","Chiếc ghế hàng cuối"],lines:[
     ["me",["Do I get the same bed?","Tôi lại nằm trên chiếc giường cũ à?"]],
-    ["lily",["Same bed. Same flowers. A little water works wonders.","Vẫn giường ấy, vẫn hoa ấy. Hoa thì tôi tưới một tí là tươi lại ngay."]],
+    ["lily",["It’s the same bed and the same flowers. A little water works wonders on them.","Vẫn giường ấy, vẫn hoa ấy. Hoa thì tôi tưới một tí là tươi lại ngay."]],
     ["me",["What about the one in black?","Còn vị khách áo đen thì sao?"]],
-    ["lily",["Ten minutes late again. Left this umbrella by the back row.","Hôm nay lại đến muộn mười phút. Khách còn để quên cái ô này ở hàng ghế cuối."]],
-    ["me",["Look what’s carved on the handle. “For official use only. Keep dry.”","Trên cán ô có khắc một dòng chữ: “Chỉ dùng khi làm nhiệm vụ. Tránh nước.”"]]]},
+    ["lily",["Ten minutes late again, and this umbrella got left behind in the back row.","Hôm nay lại đến muộn mười phút. Khách còn để quên cái ô này ở hàng ghế cuối."]],
+    ["me",["Look what’s carved on the handle: “For official use only. Keep dry.”","Trên cán ô có khắc một dòng chữ: “Chỉ dùng khi làm nhiệm vụ. Tránh nước.”"]]]},
   {title:["The guest book","Sổ ký tên"],lines:[
     ["lily",["I checked the guest books. Our visitor’s been coming to funerals here since 1204.","Tôi xem lại sổ tang rồi. Từ năm 1204 đến giờ, đám nào vị khách ấy cũng đến."]],
-    ["me",["Same handwriting every time. “Sorry I’m late.”","Lần nào cũng vẫn nét chữ ấy, và vẫn câu “Xin lỗi vì đến muộn”."]],
+    ["me",["It’s the same handwriting every time, and always the same words: “Sorry I’m late.”","Lần nào cũng vẫn nét chữ ấy, và vẫn câu “Xin lỗi vì đến muộn”."]],
     ["lily",["Most people cry. This one keeps asking if we’re hiring.","Người ta đến đây thường khóc. Riêng vị này cứ hỏi tôi có tuyển người không."]],
-    ["me",["Keep that guest here next time. I’d like a word.","Lần sau giữ khách lại giúp tôi nhé. Tôi có chuyện muốn hỏi."]],
-    ["lily",["Next time? I’d better leave the flowers out.","Bạn còn tính có lần sau nữa à? Thế thì tôi khỏi cất hoa."]]]},
+    ["me",["Please keep that guest here next time. I’d like to have a word.","Lần sau giữ khách lại giúp tôi nhé. Tôi có chuyện muốn hỏi."]],
+    ["lily",["You’re planning a next time? Then I’d better leave the flowers out.","Bạn còn tính có lần sau nữa à? Thế thì tôi khỏi cất hoa."]]]},
   {title:["The visitor in black","Vị khách áo đen"],lines:[
-    ["guest",["Oh dear, you’re awake. I mean, how lovely! Old habits.","Ôi hỏng rồi, bạn tỉnh rồi. À không, ý tôi là mừng quá! Tôi quen miệng ấy mà."]],
+    ["guest",["Oh dear, you’re awake. I mean, how lovely! It’s just an old habit.","Ôi hỏng rồi, bạn tỉnh rồi. À không, ý tôi là mừng quá! Tôi quen miệng ấy mà."]],
     ["me",["Who are you, exactly?","Rốt cuộc ông là ai?"]],
-    ["guest",["Death. You may have heard of me. These days the paper scares people more.","Tôi là Thần Chết. Chắc bạn từng nghe tên tôi rồi, nhưng dạo này người ta sợ tờ báo hơn."]],
+    ["guest",["I’m Death. You may have heard of me, though these days the paper scares people more.","Tôi là Thần Chết. Chắc bạn từng nghe tên tôi rồi, nhưng dạo này người ta sợ tờ báo hơn."]],
     ["me",["Is that why you keep checking your watch?","Vì thế mà ông cứ xem giờ mãi à?"]],
-    ["guest",["The paper sets the time of death before I even open my diary. I’m always ten minutes late.","Tôi chưa kịp mở sổ thì báo đã ấn định giờ chết. Lần nào tôi cũng đến chậm mười phút."]]]},
+    ["guest",["The paper sets the time of death before I’ve even opened my diary, so I’m always ten minutes late.","Tôi chưa kịp mở sổ thì báo đã ấn định giờ chết. Lần nào tôi cũng đến chậm mười phút."]]]},
   {title:["A job application","Lá đơn xin việc"],lines:[
-    ["guest",["Lily, could you read my job application? Six pages of experience and not one reference.","Cô Lily xem hộ tôi lá đơn xin việc này được không? Tôi ghi tới sáu trang kinh nghiệm mà chẳng có ai chịu giới thiệu."]],
+    ["guest",["Lily, could you read my job application? I have six pages of experience and not one reference.","Cô Lily xem hộ tôi lá đơn xin việc này được không? Tôi ghi tới sáu trang kinh nghiệm mà chẳng có ai chịu giới thiệu."]],
     ["me",["Have you tried asking former clients?","Ông thử nhờ khách cũ chưa?"]],
-    ["guest",["I’ve written to every one. Still waiting.","Tôi gửi thư cho từng người rồi, và vẫn đang đợi họ hồi âm."]],
+    ["guest",["I’ve written to every one of them, and I’m still waiting for an answer.","Tôi gửi thư cho từng người rồi, và vẫn đang đợi họ hồi âm."]],
     ["lily",["Start here tomorrow. I need a hand setting out the chairs.","Mai ông đến đây làm đi. Tôi cần người phụ kê ghế."]],
-    ["guest",["You’d like me to stay? That’s a first.","Cô muốn tôi ở lại à? Xưa nay ai cũng đuổi tôi đi."]]]},
+    ["guest",["You’d like me to stay? Nobody has ever asked me that before.","Cô muốn tôi ở lại à? Xưa nay ai cũng đuổi tôi đi."]]]},
   {title:["The first day at work","Ngày đầu đi làm"],lines:[
     ["lily",["He’s a quick learner. We lost three bouquets before we worked out what he can touch.","Ông ấy học việc nhanh lắm. Héo mất ba bó hoa là biết nên giao việc gì rồi."]],
-    ["guest",["Chairs. The wood’s already dead.","Tôi giao cho ông ấy việc kê ghế, vì gỗ thì đằng nào cũng chết sẵn rồi."]],
-    ["me",["Tell me something. The paper says I die. Why do I wake up here?","Có chuyện này tôi cứ thắc mắc mãi. Báo viết là tôi đã chết, vậy sao tôi vẫn tỉnh dậy ở đây?"]],
-    ["guest",["Read past the headline. They saw you fall. Nobody stayed to see you get back up.","Bạn đọc kỹ bài báo mà xem. Họ thấy bạn ngã xuống, nhưng chẳng ai nán lại xem bạn có đứng dậy không."]]]},
+    ["guest",["I let him do the chairs, because the wood’s already dead.","Tôi giao cho ông ấy việc kê ghế, vì gỗ thì đằng nào cũng chết sẵn rồi."]],
+    ["me",["There’s something I don’t understand. If the paper says I die, why do I wake up here?","Có chuyện này tôi cứ thắc mắc mãi. Báo viết là tôi đã chết, vậy sao tôi vẫn tỉnh dậy ở đây?"]],
+    ["guest",["Read past the headline. They saw you fall, but nobody stayed to see you get back up.","Bạn đọc kỹ bài báo mà xem. Họ thấy bạn ngã xuống, nhưng chẳng ai nán lại xem bạn có đứng dậy không."]]]},
   {title:["An empty page in the calendar","Trang lịch còn trống"],lines:[
-    ["guest",["I checked my diary. No date beside your name. Just “Ask again later.”","Tôi tra sổ rồi. Cạnh tên bạn chẳng có ngày nào cả, chỉ có dòng chữ “Để hôm khác hỏi lại”."]],
-    ["me",["Who put that there?","Ai ghi dòng đó thế?"]],
-    ["guest",["That’s my writing. Must’ve been a good day.","Chữ của chính tôi đấy. Chắc hôm ấy tôi đang vui."]],
+    ["guest",["I checked my diary. There’s no date beside your name, just a note saying “Ask again later.”","Tôi tra sổ rồi. Cạnh tên bạn chẳng có ngày nào cả, chỉ có dòng chữ “Để hôm khác hỏi lại”."]],
+    ["me",["Who wrote that there?","Ai ghi dòng đó thế?"]],
+    ["guest",["That’s my own writing. I must have been having a good day.","Chữ của chính tôi đấy. Chắc hôm ấy tôi đang vui."]],
     ["lily",["Next time you’re free, come over for tea. You can use the front door for a change.","Hôm nào rảnh thì ghé uống trà nhé. Bạn thử tự đi vào bằng cửa trước một lần xem sao."]]]},
   {title:["Ten minutes late","Mười phút tới muộn"],lines:[
-    ["guest",["Each time I was late, I saved those ten minutes in this watch. Here, it’s yours.","Mỗi lần đến muộn, tôi lại cất mười phút ấy vào đồng hồ này. Giờ tôi tặng bạn."]],
-    ["me",["Can I spend them?","Tôi dùng số phút ấy được thật à?"]],
+    ["guest",["Each time I was late, I saved those ten minutes in this watch. Here, I’d like you to have it.","Mỗi lần đến muộn, tôi lại cất mười phút ấy vào đồng hồ này. Giờ tôi tặng bạn."]],
+    ["me",["Can I really spend them?","Tôi dùng số phút ấy được thật à?"]],
     ["guest",["When you fall, you’ll have a little more time to get back on your feet.","Được chứ. Lần tới khi ngã xuống, bạn sẽ có thêm thời gian để đứng dậy."]],
-    ["lily",["Good. Maybe now I can stop buying vases.","May quá, thế thì tôi đỡ phải sắm thêm bình hoa."]]]}
+    ["lily",["Good. Maybe now I can stop buying so many vases.","May quá, thế thì tôi đỡ phải sắm thêm bình hoa."]]]}
 ];
 // After the last scene the parlour keeps a few short visits in rotation.
 export const REGULARS=[
   {title:["The usual place","Chỗ quen"],lines:[
-    ["lily",["Back again? I’ve fluffed your pillow.","Mình lại gặp nhau rồi. Tôi vừa đập gối cho êm đấy."]],
-    ["guest",["Chairs are ready. Beat you here for once.","Tôi kê xong hết ghế rồi. Mãi mới có một hôm tôi đến trước bạn."]]]},
+    ["lily",["Are you back again? I’ve just fluffed your pillow.","Mình lại gặp nhau rồi. Tôi vừa đập gối cho êm đấy."]],
+    ["guest",["The chairs are ready. I got here before you, for once.","Tôi kê xong hết ghế rồi. Mãi mới có một hôm tôi đến trước bạn."]]]},
   {title:["Afternoon tea","Trà chiều"],lines:[
-    ["guest",["You slept through tea. Shall I make another pot?","Bạn ngủ quên cả giờ trà rồi. Để tôi pha cho bạn ấm khác nhé?"]],
-    ["me",["What’s the town saying this time?","Lần này ngoài phố người ta đồn gì?"]],
+    ["guest",["You slept right through tea. Shall I make another pot?","Bạn ngủ quên cả giờ trà rồi. Để tôi pha cho bạn ấm khác nhé?"]],
+    ["me",["What are people in town saying this time?","Lần này ngoài phố người ta đồn gì?"]],
     ["lily",["They’re taking bets on your next trip. I put a week’s wages on you.","Họ đang cược xem chuyến sau bạn đi được bao xa. Tôi cược cả tuần lương vào bạn đấy."]]]},
   {title:["The same flowers","Vẫn bó hoa đó"],lines:[
     ["lily",["These flowers have been to more of your funerals than your family has.","Bó hoa này còn đi viếng bạn nhiều lần hơn cả người nhà."]],
     ["me",["They’ve earned a place on my windowsill.","Vậy thì tôi phải mang nó về trưng bên cửa sổ mới được."]],
-    ["guest",["I’ll carry the vase. By the base, I promise.","Để tôi bưng bình cho. Tôi hứa chỉ cầm vào phần đáy thôi."]]]}
+    ["guest",["I’ll carry the vase. I promise I’ll only hold it by the base.","Để tôi bưng bình cho. Tôi hứa chỉ cầm vào phần đáy thôi."]]]}
 ];
 // Lily's first words depend on where the leader fell, or on the boss who did it.
 export const ARRIVALS={

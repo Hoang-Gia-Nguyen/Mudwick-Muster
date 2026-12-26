@@ -1,11 +1,21 @@
 # Agent handoff and project status
 
-## 2026-12-26: fuller Vietnamese dialogue, and both fighting styles worth using, released
+## 2026-12-26: fuller English dialogue, released
 
 Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
 
+- The player asked for the clipped lines to be rewritten in English too. About 530 English lines now join their fragments into whole sentences: main story, hero quests, friendships, road events, side expeditions, funeral scenes, cup, campfire, boss last words and guild scenes. Battle shouts and the beast book stay short on purpose. No Vietnamese text and no rule changed.
+- Quest answers now fit the question the witness asks ("Yes, it's mine", "Because I made them swear"), with the same speakers as in Vietnamese.
+- Write dialogue in full, natural sentences in both languages, never in a compressed style.
+- Evidence: 147 Node tests and 37 browser suites pass on the bundle. @@LIVE@@
+- Unverified: real players; no native English editor has read it.
+
+## 2026-12-26: fuller Vietnamese dialogue, and both fighting styles worth using, released
+
+Live as Worker version `9bfdd655-1414-4a7b-86b3-59a19544cb36` (commit b03b07b).
+
 - The player found the dialogue clipped and asked whether the "caveman" terse-speech add-on was on. It is on for Codex on this Mac (a session-start hook in `~/.codex/hooks.json`, default mode in `~/.config/caveman/config.json`) and not for Claude. Whether it shaped any particular line is not known.
-- About 620 Vietnamese lines now read as whole sentences with a subject and connectives: main story, hero quests, friendships, road events, side expeditions, funeral scenes, cup, campfire and guild scenes. English is unchanged. Battle shouts and the beast book stay short on purpose.
+- About 620 Vietnamese lines now read as whole sentences with a subject and connectives: main story, hero quests, friendships, road events, side expeditions, funeral scenes, cup, campfire and guild scenes. The English followed in the next release. Battle shouts and the beast book stay short on purpose.
 - When writing quest text: `question` is said by the witness, `secret` and `clue` by the hero, so a clue keeps "tôi" for the hero.
 - Write dialogue in full, natural Vietnamese, never in a compressed style.
 
@@ -13,7 +23,7 @@ Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
 - Twelve weaker styles got more, no strong one was cut. The change is always in the skill of that style: Sudden Reeds, Closed Books, Card Night, Nine Lives, Long Fuse, Low Heat, Express Route, Spring Tide, Night Notary and Sharp Scissors in `arts.js`; Wick's Sniper net also Marks, Hilda's Dragon Mode sweep also Slows (`sim.js`, `abilities.js`).
 - After: levels 10 to 20, widest gap 6.3 points and median 2.3; levels 2 to 5, one hero over 8 (Tom, 9.4) and median 2.8.
 - Tom's Hard Pull is left alone: it is 9 behind at levels 2 to 5 but slightly ahead later, and everything tried overshot at one end.
-- Evidence: 147 Node tests and 37 browser suites pass on the bundle. @@LIVE@@
+- Evidence: 147 Node tests and 37 browser suites pass on the bundle. All 434 files match the live site, and the setup, saga, crawl and bonds suites pass on it.
 - Unverified: real players.
 
 ## 2026-12-26: both callings of a hero are worth choosing, released

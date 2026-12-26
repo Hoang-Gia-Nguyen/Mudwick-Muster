@@ -32,17 +32,17 @@ export default {
         },
         {
           "title": "A Shared Roof",
-          "text": "The baker wants a bigger kitchen. A family of owls needs the oak. Briar has to make room for both.",
+          "text": "The baker wants a bigger kitchen, but a family of owls needs the oak. Briar has to make room for both.",
           "choices": [
             {
               "label": "Build around the trunk",
               "reward": "lesson",
-              "result": "The owls get an upstairs entrance. The baker gets a shady kitchen."
+              "result": "The owls get an upstairs entrance, and the baker gets a shady kitchen."
             },
             {
               "label": "Open a garden café",
               "reward": "supper",
-              "result": "Customers eat under the branches. The owls take the night shift."
+              "result": "Customers eat under the branches, and the owls take the night shift."
             }
           ]
         }
@@ -115,12 +115,12 @@ export default {
             {
               "label": "Check the gutters",
               "reward": "lantern",
-              "result": "A blocked pipe has been collecting the rain. The gardener goes free."
+              "result": "A blocked pipe has been collecting the rain all along, so the gardener goes free."
             },
             {
               "label": "Print a correction",
               "reward": "permit",
-              "result": "Cap prints an apology. Mushrooms sprout over every word."
+              "result": "Cap prints an apology, and mushrooms sprout over every word."
             }
           ]
         },
@@ -162,7 +162,7 @@ export default {
             {
               "label": "Offer a smoked apple",
               "reward": "supper",
-              "result": "The bees follow the scent. The knight slips out of his helmet."
+              "result": "The bees follow the scent of apples, and the knight slips out of his helmet."
             },
             {
               "label": "Lend him a veil",
@@ -178,7 +178,7 @@ export default {
             {
               "label": "Offer the bell tower",
               "reward": "lantern",
-              "result": "The bells ring at noon. Honey rains down on the square."
+              "result": "The bells ring at noon, and honey rains down on the square."
             },
             {
               "label": "Offer the royal carriage",
@@ -214,7 +214,7 @@ export default {
             {
               "label": "Divert a spring",
               "reward": "lesson",
-              "result": "The pond doubles in size. The road crew starts building a bridge."
+              "result": "The pond doubles in size, so the road crew starts building a bridge instead."
             }
           ]
         },
@@ -272,7 +272,7 @@ export default {
             {
               "label": "Water the vegetable beds",
               "reward": "supper",
-              "result": "The cabbages perk up. The gardeners put away their buckets."
+              "result": "The cabbages perk up, and the gardeners put away their buckets."
             },
             {
               "label": "Wash the parade route",
@@ -319,12 +319,12 @@ export default {
             {
               "label": "Cool the cream",
               "reward": "supper",
-              "result": "The cream keeps. The baker sends warm buns to the clinic."
+              "result": "The cream keeps, and the baker sends warm buns to the clinic to say thank you."
             },
             {
               "label": "Save frost for the clinic",
               "reward": "permit",
-              "result": "The medicine stays cold. The baker makes butter instead."
+              "result": "The medicine stays cold, and the baker turns his cream into butter instead."
             }
           ]
         }
@@ -439,17 +439,17 @@ export default {
       "events": [
         {
           "title": "A Sandwich Short",
-          "text": "Mara reaches the pass before lunch. That’s odd. Then she spots a milestone walking away.",
+          "text": "Mara reaches the pass before lunch, which is odd. Then she spots a milestone walking away.",
           "choices": [
             {
               "label": "Follow the stone",
               "reward": "lantern",
-              "result": "The stone stops for lunch. Mara marks the real pass."
+              "result": "The stone stops for lunch, and Mara marks the real pass."
             },
             {
               "label": "Remeasure the trail",
               "reward": "lesson",
-              "result": "The trail is right. The milestone has wandered half a mile."
+              "result": "The trail is right, but the milestone has wandered half a mile."
             }
           ]
         },

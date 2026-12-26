@@ -2,11 +2,11 @@
 
 ## 2026-12-27: places in town open in reach of the thumb, released
 
-Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+Live as Worker version `6f09c5e0-a24b-4ecd-bf56-2dd2eab046ea` (commit a4005a0).
 
 - On a phone, tapping a place in Mudwick used to fill a panel below the map, half behind the dock, and also popped a tooltip over the other places. Up to 640 px wide the panel is now a sheet that rises from the dock, the map scrolls up so it stays in sight, and there is no tooltip. × closes the sheet. Nothing is open until a place is tapped. Wider screens keep the panel beside or below the map.
 - `showPlace` in `proto/main.js` decides what to scroll; the sheet is CSS only, at the end of `proto/theme.css`.
-- Evidence: 152 Node tests and 41 browser suites pass on the bundle. The presentation suite failed first because it expected the tooltip on phones too; it now expects it on wide screens only. New is `tests/town-browser.mjs`. LIVE_CHECKS Unverified: real phones.
+- Evidence: 152 Node tests and 41 browser suites pass on the bundle. The presentation suite failed first because it expected the tooltip on phones too; it now expects it on wide screens only. New is `tests/town-browser.mjs`. On the public address all 434 files match the build, and the town, firststeps, saga and presentation suites pass. Unverified: real phones.
 
 ## 2026-12-27: following a battle from under the field, released
 

@@ -2,12 +2,12 @@
 
 ## 2026-12-26: fuller English dialogue, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `5bfc4c1d-0152-4b16-a834-bbbff47b1205` (commit b2573d2).
 
 - The player asked for the clipped lines to be rewritten in English too. About 530 English lines now join their fragments into whole sentences: main story, hero quests, friendships, road events, side expeditions, funeral scenes, cup, campfire, boss last words and guild scenes. Battle shouts and the beast book stay short on purpose. No Vietnamese text and no rule changed.
 - Quest answers now fit the question the witness asks ("Yes, it's mine", "Because I made them swear"), with the same speakers as in Vietnamese.
 - Write dialogue in full, natural sentences in both languages, never in a compressed style.
-- Evidence: 147 Node tests and 37 browser suites pass on the bundle. @@LIVE@@
+- Evidence: 147 Node tests and 37 browser suites pass on the bundle. All 434 files match the live site, and the setup, saga, bonds, falls and crawl suites pass on it.
 - Unverified: real players; no native English editor has read it.
 
 ## 2026-12-26: fuller Vietnamese dialogue, and both fighting styles worth using, released

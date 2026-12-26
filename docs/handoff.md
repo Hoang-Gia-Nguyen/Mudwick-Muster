@@ -4,7 +4,7 @@
 
 A relic is rare, so a dull one wastes a whole chest. Measured over 120 mixed parties in hard fights by day (12 runs each, 55% wins without a relic): the best relic added 30 points, the Second Helmet 2, the Leaky Pen 6, the Short Fuse and the Stubborn Lantern 8.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `df945242-1493-4de7-a94d-9a0607f80621` (commit 8791ffd).
 
 - Second Helmet: the healthiest friend takes half of every hit, wherever they stand (it needed a neighbour). Now +25.
 - Leaky Pen: splashes Mark and Weaken, on the first hit and every third one after. Now +16.
@@ -14,7 +14,7 @@ Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
 - The lowest relic now adds 9 points in either set. Whole trips (600 per region): marsh 88 to 89%, crypt 87 to 88%, printing house 81 to 84%, reunion 85 to 87%.
 - The swap stall was fine: 20% HP costs about 22 points in the next hard fight and a typical relic pays about 14 in every later one. The chest and iron door were left alone.
 - `tests/relic-worth.test.mjs` fails if any relic stops being worth having.
-- Evidence: 138 Node tests, 27 browser suites on the bundle; nine of them ran again after the last change, the kettle number. @@LIVE@@
+- Evidence: 138 Node tests, 27 browser suites on the bundle; nine of them ran again after the last change, the kettle number. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: harder trips to cleared places, released

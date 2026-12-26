@@ -830,8 +830,8 @@ document.addEventListener("click", e => {
     case "hero": showBoard(heroSheet(S,el.dataset.k,tr)); break;
     case "herofilter": ui.view.cls=el.dataset.k; { const y=scrollY; render(); window.scrollTo(0,y); } break;
     case "field": if(field(S,el.dataset.k,Number(el.dataset.i))) { sfx("level"); dlg.open && dlg.close(); save(); render(); } break;
-    case "shelf": showBoard(relicSheet(S,tr,t)); break;
-    case "wear": if(wear(S,el.dataset.k)) { const y=dlg.scrollTop; save(); render(); showBoard(relicSheet(S,tr,t)); dlg.scrollTop=y; } break;
+    case "shelf": { const y=dlg.open?dlg.scrollTop:0, k=el.dataset.k; showBoard(relicSheet(S,tr,t,k)); dlg.scrollTop=y; dlgbody.querySelector(`.tile[data-k="${k}"]`)?.focus({preventScroll:true}); break; }
+    case "wear": if(wear(S,el.dataset.k,el.dataset.i)) { const y=dlg.scrollTop; ui.notice=""; save(); render(); showBoard(relicSheet(S,tr,t,el.dataset.k)); dlg.scrollTop=y; } break;
     case "offer": if(offerOf(S)) showBoard(offerSheet(S,el.dataset.k,tr)); break;
     case "takehero": if(chooseHero(S,el.dataset.k)) { save(); render(); showBoard(joinedSheet(S,el.dataset.k,tr)); sfx("ascend"); if(!reduced) confetti(dlgbody); } break;
     case "continue": resume(); break;
@@ -842,7 +842,7 @@ document.addEventListener("click", e => {
       else if (k==="camp") { if(!j.reward.camp) break; const line=campCard(j.reward.camp)[3]; if(!useCamp(S)) break; dlogPush(line); sfx(["nurse","dawn"].includes(j.reward.camp.id)?"heal":"tap"); }
       else if (k==="drill" && j.reward.drill) live().forEach(who=>(j.xp[who]=(j.xp[who]??0)+j.reward.drill));
       else if (!j.reward.options.includes(k)) break;
-      else { gainRelic(S,k); if(!j.relics.includes(k)) ui.notice=tr(`${RELICS[k].name} is in your collection. Open Heroes to choose which relics to wear.`,`${t(RELICS[k].name)} đã vào bộ sưu tập. Bạn mở mục Tướng để chọn cổ vật mang theo.`); }
+      else { gainRelic(S,k); if(!j.relics.includes(k)) ui.notice=j.reward.last?`${tr(`${RELICS[k].name} is in your collection, but you already wear three relics.`,`${t(RELICS[k].name)} đã vào bộ sưu tập, nhưng bạn đang mang đủ ba món rồi.`)} <button data-act="shelf" data-k="${k}">${tr("Swap one for it","Đổi lấy món này")}</button>`:tr(`${RELICS[k].name} is in your collection. Open Heroes after this stage to choose which relics to wear.`,`${t(RELICS[k].name)} đã vào bộ sưu tập. Đánh xong màn này, bạn mở mục Tướng để chọn cổ vật mang theo.`); }
       const {last,foes}=j.reward; j.reward=null; save();
       if(last) finishStage(true,{foes}); else walkOn();
       break;

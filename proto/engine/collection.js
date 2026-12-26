@@ -62,10 +62,11 @@ export function gainRelic(state,k) {
 export function dropRelic(state,k) {
   state.relics=shelf(state).filter(x=>x!==k); state.J.relics=state.J.relics.filter(x=>x!==k);
 }
-export function wear(state,k) {
+// Puts a relic on or takes it off. With no room left, `i` says whose place it takes.
+export function wear(state,k,i) {
   const j=state.J; if(!shelf(state).includes(k) || j.delve) return false;
   if(j.relics.includes(k)) j.relics=j.relics.filter(x=>x!==k);
-  else if(j.relics.length<MAX_RELICS) j.relics.push(k); else return false;
+  else if(j.relics.length<MAX_RELICS) j.relics.push(k); else if(j.relics[i]) j.relics[i]=k; else return false;
   return true;
 }
 export const unfound=state=>Object.keys(RELICS).filter(k=>!shelf(state).includes(k));

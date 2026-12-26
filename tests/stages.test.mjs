@@ -77,6 +77,7 @@ test("the team is always three different heroes, and nothing changes inside a st
 test("relics are kept for good, three worn at a time",()=>{
   const s=fresh(), all=draw(s,5,roll(4)); assert.equal(new Set(all).size,5); all.forEach(k=>assert(gainRelic(s,k))); assert(!gainRelic(s,all[0]));
   assert.deepEqual(s.J.relics,all.slice(0,3)); assert(!wear(s,all[4])); assert(wear(s,all[0])); assert(wear(s,all[4])); assert.deepEqual(s.J.relics,[all[1],all[2],all[4]]);
+  assert(wear(s,all[0],1)); assert.deepEqual(s.J.relics,[all[1],all[0],all[4]]); assert(!wear(s,all[2],7)); s.J.delve={}; assert(!wear(s,all[2],0)); s.J.delve=null;
   assert(draw(s,99,roll(1)).every(k=>RELICS[k] && !all.includes(k)));
 });
 test("older saves keep what was earned, and moving in happens once",()=>{

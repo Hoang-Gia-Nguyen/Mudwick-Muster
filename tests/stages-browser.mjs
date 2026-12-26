@@ -38,7 +38,7 @@ try { for(const [width,height,lang] of [[375,667,"vi"],[360,740,"en"],[1280,800,
   await click("offer",`[data-k="${names[2]}"]`); await click("takehero"); await look("joined"); await click("field",'[data-i="2"]'); s=await state(); assert.deepEqual(s.unlocked,[...had,names[2]]); assert.equal(s.J.party[1],names[2]); assert.equal(await count('[data-act="offer"]'),0);
 
   // Relics: owned for good, three worn. Heroes trade places and nobody leads.
-  await g.edit(s=>{ s.relics=["fang","pen","bell","pie"]; s.J.relics=["fang","pen","bell"]; s.J.over=null; }); await click("heroes"); await click("shelf"); assert(await p.locator('[data-act="wear"][data-k="pie"]').isDisabled()); await p.locator('[data-act="wear"][data-k="fang"]').click({position:{x:50,y:20}}); await p.locator('[data-act="wear"][data-k="pie"]').click({position:{x:50,y:20}}); assert.deepEqual((await state()).J.relics,["pen","bell","pie"]); await look("shelf"); await click("closedlg");
+  await g.edit(s=>{ s.relics=["fang","pen","bell","pie"]; s.J.relics=["fang","pen","bell"]; s.J.over=null; }); await click("heroes"); await click("shelf"); await click("shelf",'[data-k="pie"]'); await p.locator('[data-act="wear"][data-k="pie"][data-i="0"]').click(); assert.deepEqual((await state()).J.relics,["pie","pen","bell"]); await look("shelf"); await click("closedlg");
   await p.locator('.hero-card:not(.in)').first().click(); await look("hero"); await click("field",'[data-i="0"]'); assert.equal(await count(".hero-card.in"),3);
 
   // The harder step opens with the area's last stage. The daily is one stage for a day and leaves the records alone.

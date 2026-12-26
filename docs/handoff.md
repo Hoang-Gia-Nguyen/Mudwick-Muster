@@ -1,5 +1,15 @@
 # Agent handoff and project status
 
+## 2026-12-27: swapping relics in two taps, released
+
+Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+
+- The relic shelf was one long list. With three relics worn, every other one was greyed out, so a swap meant scrolling up, taking one off and scrolling down again. Now the three worn sit on top, everything else owned is a grid of pictures, and the one tapped is explained right above the buttons. With no room left, the sheet asks which one makes room. ⇄ marks relics that work well with the worn ones.
+- A relic won from the last boss with no room left can be swapped in from the page after the stage. Inside a stage relics still cannot be changed.
+- `wear(state,k,i)` in `proto/engine/collection.js` takes the place of worn relic `i` when full; without `i` it still refuses. The sheet is `relicSheet` in `proto/heroes-ui.js`.
+- Also fixed: the stars on the page after a stage pushed it 12 px wide for a moment at 320 px.
+- Evidence: 152 Node tests and 42 browser suites pass on the bundle. The stages suite was changed to the new way of swapping. New is `tests/shelf-browser.mjs`. LIVE_CHECKS Unverified: real phones.
+
 ## 2026-12-27: places in town open in reach of the thumb, released
 
 Live as Worker version `6f09c5e0-a24b-4ecd-bf56-2dd2eab046ea` (commit a4005a0).

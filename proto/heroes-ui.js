@@ -1,6 +1,6 @@
 // The hero collection: the team of three, everyone who has joined, the relic shelf and the choice of a new hero.
 import { CHARACTERS, CLASSES, RELICS, STORIES, UNLOCK_HINT } from "./data.js";
-import { MAX_RELICS } from "./content/relics.js";
+import { MAX_RELICS, matches } from "./content/relics.js";
 import { AREAS, TIERS, areaOf, nextFinal, stageNo } from "./engine/areas.js";
 import { groups, questRow } from "./board.js";
 import { HEROES, offerOf, shelf } from "./engine/collection.js";
@@ -71,12 +71,18 @@ export function heroSheet(state,k,tr) {
     <p class="tip">${tr("A finished story leaves its hero with a gift: more ultimate gauge or a shield at the start of every fight.","Theo hết chuyện riêng, tướng đó được một món quà: đầu mỗi trận có thêm điểm tuyệt chiêu hoặc một lớp khiên.")}</p>`:""}
     <div class="sheet-foot">${act}<button data-act="closedlg">${tr("Close","Đóng")}</button></div></section>`;
 }
-export function relicSheet(state,tr,t) {
-  const j=state.J, owned=shelf(state), full=j.relics.length>=MAX_RELICS, list=[...j.relics,...owned.filter(k=>!j.relics.includes(k))];
-  return `<section class="shelf"><h2>${tr("Relics","Cổ vật")} <small>${j.relics.length}/${MAX_RELICS}</small></h2>
-    <p>${owned.length?tr(`You may wear ${MAX_RELICS} at a time. Changing them is free between stages.`,`Bạn mang được ${MAX_RELICS} món cùng lúc. Ngoài màn chơi thì đổi lúc nào cũng được.`):tr("Chests, iron doors and the boss at the end of an area guard relics.","Cổ vật nằm trong rương, sau cửa sắt và chỗ trùm cuối mỗi khu vực.")}</p>
-    ${list.map(k=>{ const on=j.relics.includes(k); return `<button class="opt relic-pick ${on?"worn":""}" data-act="wear" data-k="${k}" aria-pressed="${on}" ${!on && full || j.delve?"disabled":""}>${relicArt(k,"64px")}<span><b>${on?"✓ ":""}${t(RELICS[k].name)}</b><small>${kw(t(RELICS[k].text))}</small></span></button>`; }).join("")}
-    <div class="sheet-foot"><button class="primary" data-act="closedlg">${tr("Done","Xong")}</button></div></section>`;
+// The relics worn on top, everything owned below, and the one looked at right above the buttons. A swap is two taps.
+export function relicSheet(state,tr,t,pick) {
+  const j=state.J, owned=shelf(state), on=j.relics, k=owned.includes(pick)?pick:on[0]??owned[0], worn=on.includes(k), full=on.length>=MAX_RELICS, name=x=>t(RELICS[x].name);
+  const tile=(x,size)=>`<button class="tile ${x===k?"on":""} ${on.includes(x)?"worn":""}" data-act="shelf" data-k="${x}" aria-pressed="${x===k}" aria-label="${name(x)}${on.includes(x)?`, ${tr("worn","đang mang")}`:""}">${relicArt(x,size)}${on.includes(x)?'<i class="mark">✓</i>':matches(x,on).length?'<i class="mark fit">⇄</i>':""}</button>`;
+  const fits=k?matches(k,on):[];
+  const act=!k || j.delve ? "" : worn ? `<button data-act="wear" data-k="${k}">${tr("Take off","Gỡ xuống")}</button>` : !full ? `<button class="primary" data-act="wear" data-k="${k}">${tr("Wear this","Mang món này")}</button>`
+    : `<div class="swaps"><p>${tr("Which one makes room?","Thay cho món nào?")}</p>${on.map((x,i)=>`<button data-act="wear" data-k="${k}" data-i="${i}">${relicArt(x,"40px")}<b>${name(x)}</b></button>`).join("")}</div>`;
+  return `<section class="shelf"><h2>${tr("Relics","Cổ vật")} <small>${on.length}/${MAX_RELICS}</small></h2>
+    ${owned.length?`<p class="tip">${j.delve?tr("You can change relics again when the stage is over.","Đánh xong màn này bạn mới đổi cổ vật được."):owned.some(x=>!on.includes(x) && matches(x,on).length)?tr("⇄ marks relics that work well with the ones you wear.","Dấu ⇄ là món hợp với những món bạn đang mang."):tr("Changing them is free between stages.","Ngoài màn chơi thì đổi lúc nào cũng được.")}</p>
+    <div class="worn-row">${Array.from({length:MAX_RELICS},(_,i)=>on[i]?`<div>${tile(on[i],"58px")}<small>${name(on[i])}</small></div>`:`<div><span class="tile none">+</span><small>${tr("Empty","Còn trống")}</small></div>`).join("")}</div>
+    ${owned.length>on.length?`<div class="relic-grid">${owned.filter(x=>!on.includes(x)).map(x=>tile(x,"46px")).join("")}</div>`:""}`:`<p>${tr("Chests, iron doors and the boss at the end of an area guard relics.","Cổ vật nằm trong rương, sau cửa sắt và chỗ trùm cuối mỗi khu vực.")}</p>`}
+    <div class="sheet-foot">${k?`<div class="relic-detail" aria-live="polite">${relicArt(k,"56px")}<span><b>${name(k)}</b><small>${kw(t(RELICS[k].text))}</small>${fits.length?`<small class="fits">⇄ ${tr("Works well with","Hợp với")} ${fits.map(name).join(", ")}</small>`:""}</span></div>`:""}${act}<button data-act="closedlg">${tr("Done","Xong")}</button></div></section>`;
 }
 // Three heroes ask to join, and the player picks one. Nothing is random any more by the time this is shown.
 export function offerSheet(state,pick,tr) {

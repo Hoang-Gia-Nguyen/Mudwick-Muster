@@ -2,13 +2,13 @@
 
 ## 2026-12-26: after the story, the town names one big goal, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `aa8a00e5-2746-42d5-ad1b-d240b247f15b` (commit 7b8d28b).
 
 - After the main story, neither the town nor the ledger mentioned the reunion or the harder trips. The ledger has a new strand, "Các vùng lớn" (16 steps: a first win and three seals in each of the four big places). `nextLand` in `engine/dares.js` picks the target: a place not cleared yet if the leader is ready, otherwise the gentlest harder trip left.
 - The strand is only recommended once a big place is cleared and the leader has the suggested level. Pressing it opens the world map at that place, with its harder trips unfolded.
 - The ledger percentage now averages eight strands instead of seven, so an existing save can show a slightly different number. No saved data changed.
 - New check: `tests/endgame-browser.mjs` (390 and 320 px). `ledger.test.mjs` and `ledger-browser.mjs` cover the new strand.
-- Evidence: 142 Node tests and 34 browser suites pass on the bundle. @@LIVE@@
+- Evidence: 142 Node tests and 34 browser suites pass on the bundle. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: the world map leads with the place that matters now, released

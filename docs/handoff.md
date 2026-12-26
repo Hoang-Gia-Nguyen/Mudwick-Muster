@@ -4,7 +4,7 @@
 
 Each hero has two styles and two permanent Advance branches. Over all heroes the two styles were level, but for some heroes one choice was clearly the wrong one. Measured at level 10 with the same friends, foes and seeds for every choice (150 hard fights, 8 runs each), then checked again on 150 other fights.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `a300942d-f1da-4b73-ae8f-0673c27ccc89` (commit dc5fcd5).
 
 - Six styles got a small extra: Hilda's Dragon Mode (Ward), Fizz's Free Samples (action points), Jack's Scarecrow (Ward), Rune's Broken Cup (harder hit, Slow), Paws's Soft Landing (harder hit, Weaken), Flour's Rolling Start (Soothe). Example: Hilda 73/55 before, 73/64 now.
 - Ten branches got a small extra: Legend in His Own Mind, Pure Treasure, Live Bait, The Fair Exchange, Mirror Broker, Unlicensed Experiment, Powder Keg, Fairy Ring, Three Faces, The Long Call. Among these heroes the largest gap was 24 points; most are now within 14 in the second set.
@@ -12,7 +12,7 @@ Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
 - Averages are over many parties. A choice that is weaker on average can still suit a certain party; that was not measured.
 - Whole trips (500 per region): within about 1 point of before.
 - Style and branch texts are written from the rules, so both languages follow by themselves. `claim` in `abilities.js` is the one edited by hand.
-- Evidence: 138 Node tests, 27 browser suites on the bundle; one style (Lance) was put back to its old numbers after that, and 7 of the suites ran again. @@LIVE@@
+- Evidence: 138 Node tests, 27 browser suites on the bundle; one style (Lance) was put back to its old numbers after that, and 7 of the suites ran again. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: the weakest relics do something now, released

@@ -27,3 +27,18 @@ export function arrive(act,p) {
 export const TRAILS=["lunge","charge","swoop","leap","skate"];
 // These bring the fighter to its target, so they make no sense for a gift to friends or a fighter who moved as part of the blow.
 export const TRAVELS=["lunge","leap","spin","blink","charge","swoop","skate","burrow","flurry"];
+
+// How a struck figure takes it. dir points away from whoever struck; a second of keyframes per second of play.
+const to=(offset,x=0,y=0,turn=0,sx=1,sy=sx,glow=1)=>({offset,translate:`${x}px ${y}px`,rotate:`${turn}deg`,scale:`${sx} ${sy}`,filter:glow===1?"none":`brightness(${glow})`});
+const REACTIONS={
+  back:d=>[to(0,0,0,0,.92,1.06,2),to(.3,d*46,-10,d*16),to(.6,d*36,0,d*6),to(1)],
+  up:d=>[to(0,0,4,0,1.12,.84,1.9),to(.38,d*14,-64,d*12,.96,1.06),to(.72,d*6,5,0,1.12,.86),to(1)],
+  flat:()=>[to(0,0,0,0,1,1,1.9),to(.16,0,4,0,1.32,.52),to(.46,0,2,0,1.24,.64),to(.72,0,-8,0,.94,1.08),to(1)],
+  shiver:()=>[to(0,0,0,0,1,1,1.8),...[1,2,3,4,5,6,7].map(i=>to(i/8,i%2?9-i:i-9,0,i%2?3:-3)),to(1)],
+  bound:()=>[to(0,0,0,0,1,1,1.7),to(.25,0,0,-5,.84,1.05),to(.5,0,0,5,.82,1.06),to(.75,0,0,-3,.88,1.04),to(1)],
+  reel:d=>[to(0,0,0,0,1,1,1.9),to(.3,d*18,-6,d*24),to(.6,d*10,0,-d*12),to(.82,d*4,0,d*6),to(1)]
+};
+const TAKES={back:"slam thrust boom meteor aim burst gust",up:"crack sprout wave",flat:"stamp splat rain",shiver:"shock shout freeze flurry",bound:"net wrap drain cloud",reel:"cut cross whirl claw bite"};
+const TAKEN=Object.fromEntries(Object.entries(TAKES).flatMap(([k,l])=>l.split(" ").map(h=>[h,k])));
+export const reactionTo=(hit,dir)=>REACTIONS[TAKEN[hit] ?? "back"](dir);
+export const reactsTo=hit=>TAKEN[hit];

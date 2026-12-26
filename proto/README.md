@@ -143,6 +143,7 @@ Every hero has one rule of their own that nobody else has, in `content/fortes.js
 
 - `acts.js`: what the fighter's own figure does, 13 ways. The blow lands at .56 of the time. A fighter whose blow takes it to another tile is there when it lands (`arrive`).
 - `movefx.js`: the heroes' props, cuts, slams and flights, drawn in code, on top of those in `foefx.js`. `aimMove` puts a blow on whoever was struck and a gift on friends.
+- `audio.js` makes a sound for every hit and flight, and 15 kinds of prop add a voice of their own (`VOICED`). All of it is synthesised. `reactionTo` in `acts.js` is how the struck figure takes the blow.
 - `stage.js` joins them: trails behind fast bodies, a blink of standstill when a blow lands, a shake for heavy ones. With less motion the figures stay still and nothing is drawn.
 
 ## Hero strength

@@ -1,6 +1,6 @@
 // Every hero strikes in a way of their own, and every picture of it can be drawn.
 import test from "node:test"; import assert from "node:assert/strict";
-import { CHARACTERS, FOES } from "../proto/data.js"; import { BOSS_MOVES, MOVES } from "../proto/content/moves.js"; import { ACTS, arrive, TRAVELS } from "../proto/acts.js"; import { aimMove, HERO_FLIGHTS, HERO_HITS, HERO_PROPS, moveOf, readMove } from "../proto/movefx.js"; import { drawTrick } from "../proto/foefx.js"; import { TRICKS } from "../proto/content/tricks.js";
+import { CHARACTERS, FOES } from "../proto/data.js"; import { BOSS_MOVES, MOVES } from "../proto/content/moves.js"; import { ACTS, arrive, reactionTo, reactsTo, TRAVELS } from "../proto/acts.js"; import { aimMove, HERO_FLIGHTS, HERO_HITS, HERO_PROPS, moveOf, readMove } from "../proto/movefx.js"; import { drawTrick } from "../proto/foefx.js"; import { BLOW_SOUNDS, FLIGHT_SOUNDS, VOICED } from "../proto/audio.js"; import { LOOKS } from "../proto/foefx.js"; import { TRICKS } from "../proto/content/tricks.js";
 const pen=()=>{ const calls=[]; let depth=0; const g={addColorStop(){}};
   return new Proxy({},{get:(_,k)=>k==="calls"?calls:k==="depth"?depth:(...a)=>{ if(k==="save")depth++; if(k==="restore")depth--; calls.push([k,...a]); return g; },set:(_,k,v)=>{ calls.push([k,v]); return true; }}); };
 const all=Object.entries({...MOVES,...BOSS_MOVES}).flatMap(([id,l])=>l.map((text,i)=>[id+i,text]));
@@ -32,4 +32,10 @@ test("a blow is drawn on whoever it struck, a gift on friends",()=>{
   const fx=(...hits)=>[{from:[1,1],to:hits.map(h=>h[0]),sides:hits.map(h=>h[1])}], shield=readMove("stomp none shield dome blue"), cut=readMove("lunge none sword cut yellow");
   assert.deepEqual(aimMove(fx([[1,1],0],[[3,1],1]),cut,0).tiles.map(t=>t.to),[[3,1]]); assert.deepEqual(aimMove(fx([[1,1],0],[[3,1],1]),shield,0).tiles.map(t=>t.to),[[1,1]]);
   assert.equal(aimMove(fx([[3,1],1]),shield,0).look.hit,"burst"); assert.equal(aimMove(fx([[1,1],0]),cut,0).look.hit,"rise"); assert.equal(aimMove(fx([[1,1],0]),cut,1).tiles.length,1);
+});
+test("every way to land a blow has a sound, and a way to take it",()=>{
+  const gifts=["dome","rise","orbit","glint"], texts=[...all.map(([,t])=>t.split(" ").slice(1)),...Object.values(LOOKS).map(t=>t.split(" "))];
+  for(const [flight,,hit] of texts) { assert.ok(FLIGHT_SOUNDS[flight],flight); assert.ok(BLOW_SOUNDS[hit],hit); assert.ok(gifts.includes(hit)||reactsTo(hit),hit); }
+  const used=new Set(texts.map(t=>t[1])); for(const prop of Object.keys(VOICED)) assert.ok(used.has(prop),prop+" is nobody's");
+  for(const hit of [...Object.keys(BLOW_SOUNDS),undefined]) for(const dir of [-1,1]) { const f=reactionTo(hit,dir); assert.equal(f.at(-1).translate,"0px 0px"); assert.equal(f.at(-1).offset,1); assert.ok(f.every((k,i)=>!i||k.offset>f[i-1].offset)); }
 });

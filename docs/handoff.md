@@ -1,5 +1,13 @@
 # Agent handoff and project status
 
+## 2026-12-27: every blow sounds and lands differently, released
+
+Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+
+- Found by playing from the start: the new moves looked different but shared one hit sound, and whoever was struck always gave the same small nudge.
+- Now 30 hits, 11 flights and 15 kinds of prop have their own synthesised sounds, and the struck figure is knocked back, thrown up, flattened, shaken, squeezed or spun, by the kind of blow. No rule changed and no file was added to download.
+- Evidence: 143 Node tests and 36 browser suites pass on the bundle. LIVE_CHECKS Unverified: how it sounds to a person, real phones. The tests only prove that every sound renders, is audible and does not clip.
+
 ## 2026-12-27: every fighter strikes in its own way, released
 
 Live as Worker version `aaba7c2d-1d7d-4cde-97fd-cfc4c2092ad9` (commit 11515a8).

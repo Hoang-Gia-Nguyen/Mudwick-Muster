@@ -158,6 +158,88 @@ const SOUNDS={
   level:()=>run([72,76,79,84,88,91],.06,.6,{type:"triangle",gain:.12}),
   ascend:t=>{run([60,64,67,72,76,79,84,88],.09,1.2,{gain:.13});tone(fxBus,t,65,2,{type:"sine",gain:.35,to:55});}
 };
+// How a blow sounds: the way it lands, plus the thing it lands with (content/moves.js). v is a small change of pitch, so nothing repeats exactly.
+const T=(t,n,len,o)=>tone(fxBus,t,n,len,o), N=(t,len,o)=>hiss(fxBus,t,len,o);
+const thud=(t,v,g=.4,n=150)=>T(t,n*v,.24,{type:"sine",gain:g,to:42});
+export const BLOW_SOUNDS={
+  cut:(t,v)=>{N(t,.13,{gain:.3,from:5200*v,to:1400,q:1.1});thud(t+.02,v,.22);},
+  cross:(t,v)=>{for(const [d,n] of [[0,5600],[.12,4200]])N(t+d,.11,{gain:.28,from:n*v,to:1200,q:1.2});thud(t+.13,v,.26);},
+  whirl:(t,v)=>{for(let i=0;i<4;i++)N(t+i*.085,.1,{gain:.2-i*.03,from:900*v,to:3000,q:1.6,attack:.03});thud(t,v,.24);},
+  thrust:(t,v)=>{N(t,.07,{gain:.32,from:6500*v,to:2400,q:.9});T(t,260*v,.12,{type:"square",gain:.12,to:70,cut:1700});thud(t+.01,v,.3);},
+  flurry:(t,v)=>{for(let i=0;i<6;i++){N(t+i*.055,.05,{gain:.2,from:(3000+i*350)*v,to:1200,q:1});T(t+i*.055,(180+i*18)*v,.05,{type:"square",gain:.07,to:80,cut:1500});}},
+  slam:(t,v)=>{T(t,115*v,.42,{type:"sine",gain:.6,to:32});N(t,.24,{gain:.34,from:1500,to:170,q:.5});},
+  stamp:(t,v)=>{T(t,170*v,.16,{type:"sine",gain:.55,to:60});N(t,.05,{gain:.3,from:2600,to:900,q:.7});},
+  boom:(t,v)=>{T(t,140*v,.7,{type:"sine",gain:.65,to:28});N(t,.6,{gain:.4,from:2600,to:110,q:.4});N(t+.18,.5,{gain:.08,from:3500,to:900,q:2});},
+  meteor:(t,v)=>{T(t,1400*v,.2,{type:"sine",gain:.1,to:240});T(t+.2,120*v,.8,{type:"sine",gain:.7,to:26});N(t+.2,.7,{gain:.4,from:2200,to:90,q:.4});},
+  crack:(t,v)=>{thud(t,v,.55,100);for(let i=0;i<5;i++)N(t+.03+i*.045,.035,{gain:.24-i*.03,from:(900+i*220)*v,to:400,q:2});},
+  burst:(t,v)=>{T(t,240*v,.18,{type:"square",gain:.13,to:60,cut:1600});N(t,.14,{gain:.3,from:2400*v,to:500,q:.6});thud(t,v,.32);},
+  aim:(t,v)=>{T(t,1900*v,.05,{type:"sine",gain:.08});T(t+.09,2500*v,.05,{type:"sine",gain:.08});N(t+.17,.1,{gain:.38,from:4200,to:500,q:.6});thud(t+.17,v,.35,190);},
+  splat:(t,v)=>{T(t,420*v,.16,{type:"sine",gain:.3,to:90});N(t,.2,{gain:.28,from:900,to:260,q:1.6});T(t+.13,300*v,.08,{type:"sine",gain:.12,to:520});},
+  rain:(t,v)=>{for(let i=0;i<9;i++){N(t+i*.05,.04,{gain:.15,from:(1500+(i*7%5)*500)*v,q:3});}thud(t+.1,v,.2);},
+  net:(t,v)=>{N(t,.2,{gain:.2,from:3200*v,to:700,q:1,attack:.04});T(t+.16,190*v,.12,{gain:.2,to:120});},
+  wrap:(t,v)=>{for(let i=0;i<3;i++)N(t+i*.09,.1,{gain:.18,from:(700+i*260)*v,to:1700+i*300,q:2,attack:.03});T(t+.28,240*v,.1,{type:"square",gain:.08,to:300,cut:1200});},
+  bite:(t,v)=>{for(const d of [0,.13]){N(t+d,.05,{gain:.36,from:2100*v,to:700,q:.8});T(t+d,260*v,.07,{type:"square",gain:.14,to:110,cut:1500});}},
+  claw:(t,v)=>{for(let i=0;i<3;i++)N(t+i*.04,.09,{gain:.24,from:(4300-i*600)*v,to:900,q:1.8});thud(t+.05,v,.2);},
+  drain:(t,v)=>{T(t,520*v,.5,{type:"sawtooth",gain:.08,to:120,cut:1200});T(t+.12,180*v,.4,{type:"sine",gain:.16,to:420});},
+  cloud:(t,v)=>{N(t,.55,{gain:.2,from:600*v,to:1900,q:.7,attack:.12});T(t,210*v,.3,{type:"sine",gain:.1,to:110});},
+  shout:(t,v)=>{for(const d of [-9,9])T(t,300*v,.4,{type:"sawtooth",gain:.1,to:190,cut:1900,detune:d,attack:.03});},
+  gust:(t,v)=>{N(t,.55,{gain:.3,from:400*v,to:2400,q:1.4,attack:.16});},
+  wave:(t,v)=>{N(t,.7,{gain:.32,from:350*v,to:1500,q:.6,attack:.14});T(t+.1,130*v,.4,{type:"sine",gain:.25,to:50});},
+  shock:(t,v)=>{for(let i=0;i<5;i++)T(t+i*.05,(1100+(i*5%3)*700)*v,.045,{type:"square",gain:.07,to:300,cut:4200});N(t,.24,{gain:.2,from:6500,to:2500,q:.8});},
+  freeze:(t,v)=>{[2093,2637,3136,3951].forEach((n,i)=>T(t+i*.045,n*v,.4,{type:"sine",gain:.06}));thud(t,v,.2);N(t+.36,.16,{gain:.2,from:7000,to:3500,q:1.4});},
+  sprout:(t,v)=>{T(t,150*v,.34,{gain:.24,to:560});[0,1,2].forEach(i=>T(t+.26+i*.06,(660+i*160)*v,.12,{type:"sine",gain:.09,to:(760+i*170)*v}));},
+  glint:(t,v)=>{T(t,1760*v,.4,{type:"sine",gain:.11});T(t+.05,2637*v,.45,{type:"sine",gain:.08});},
+  orbit:(t,v)=>{[880,1109,1318,1109].forEach((n,i)=>T(t+i*.07,n*v,.2,{type:"sine",gain:.08}));},
+  rise:(t,v)=>{[523,659,784,1047].forEach((n,i)=>T(t+i*.055,n*v,.35,{gain:.09}));},
+  dome:(t,v)=>{T(t,392*v,.6,{type:"sine",gain:.16,attack:.03});T(t,988*v,.5,{type:"sine",gain:.08,attack:.05});}
+};
+export const FLIGHT_SOUNDS={
+  none:(t,v)=>N(t,.17,{gain:.13,from:700*v,to:3200,q:1.4,attack:.05}),
+  throw:(t,v)=>T(t,330*v,.3,{type:"sine",gain:.09,to:760}),
+  roll:(t,v)=>{for(let i=0;i<4;i++)T(t+i*.06,(120+i*12)*v,.06,{gain:.16,to:80});},
+  dash:(t,v)=>N(t,.2,{gain:.2,from:1200*v,to:5200,q:1.2,attack:.03}),
+  under:(t,v)=>N(t,.32,{gain:.26,from:170*v,to:340,q:1.2,attack:.05}),
+  beam:(t,v)=>{T(t,440*v,.32,{type:"sawtooth",gain:.06,to:990,cut:2600,attack:.05});},
+  arrow:(t,v)=>{T(t+.12,190*v,.14,{type:"sawtooth",gain:.13,to:330,cut:1800});N(t+.14,.14,{gain:.22,from:5200,to:2200,q:1.6});},
+  volley:(t,v)=>{for(let i=0;i<4;i++)N(t+i*.055,.08,{gain:.15,from:(1700+i*300)*v,to:4200,q:1.6});},
+  boomerang:(t,v)=>{for(let i=0;i<4;i++)N(t+i*.075,.07,{gain:.17,from:(800+i*120)*v,to:1900,q:2.2,attack:.02});},
+  hookline:(t,v)=>{N(t,.24,{gain:.14,from:2600*v,to:1100,q:5});T(t+.2,1300*v,.1,{type:"sine",gain:.07});},
+  spiral:(t,v)=>{T(t,520*v,.34,{type:"sine",gain:.1,to:1240});T(t,530*v,.34,{type:"sine",gain:.08,to:820,detune:30});}
+};
+// The thing in hand has a voice of its own: steel rings, glass clinks, and the duck is a duck.
+const TIMBRES={
+  steel:(t,v)=>{T(t,1870*v,.34,{type:"sine",gain:.09});T(t,2790*v,.22,{type:"sine",gain:.05});},
+  iron:(t,v)=>{T(t,540*v,.6,{type:"square",gain:.05,cut:2600});T(t,1240*v,.5,{type:"sine",gain:.1});},
+  glass:(t,v)=>{for(const [d,n] of [[0,3100],[.03,3900],[.07,4700]])T(t+d,n*v,.2,{type:"sine",gain:.05});},
+  wood:(t,v)=>{T(t,410*v,.08,{gain:.22,to:300});T(t+.01,820*v,.05,{gain:.08});},
+  paper:(t,v)=>N(t,.13,{gain:.15,from:3600*v,to:6200,q:.8,attack:.02}),
+  coin:(t,v)=>{T(t,1976*v,.09,{type:"sine",gain:.1});T(t+.07,2637*v,.32,{type:"sine",gain:.1});},
+  duck:(t,v)=>{T(t,760*v,.12,{type:"sawtooth",gain:.14,to:1250,cut:4200});T(t+.12,1150*v,.1,{type:"sawtooth",gain:.1,to:620,cut:3600});},
+  guitar:(t,v)=>{for(const n of [110,165,220,330])T(t,n*v,.7,{type:"sawtooth",gain:.07,cut:3200});},
+  bugle:(t,v)=>{T(t,523*v,.12,{type:"sawtooth",gain:.11,cut:2600});T(t+.12,784*v,.34,{type:"sawtooth",gain:.11,cut:2800});},
+  music:(t,v)=>{[587,740,880].forEach((n,i)=>T(t+i*.05,n*v,.5,{gain:.09}));},
+  bell:(t,v)=>{T(t,1046*v,1,{type:"sine",gain:.12});T(t,2830*v,.5,{type:"sine",gain:.04});},
+  ghost:(t,v)=>T(t,480*v,.5,{type:"sine",gain:.1,to:900,attack:.12}),
+  soft:(t,v)=>T(t,300*v,.14,{type:"sine",gain:.14,to:210}),
+  fire:(t,v)=>N(t,.4,{gain:.17,from:500*v,to:1500,q:.5,attack:.06}),
+  star:(t,v)=>{[1568,2093,2637].forEach((n,i)=>T(t+i*.04,n*v,.25,{type:"sine",gain:.05}));}
+};
+export const VOICED=Object.fromEntries(Object.entries({
+  steel:"sword cutlass knife lancet hook needle lance caliper axe pick shield pincer",
+  iron:"anchor pan hammer gear horn",
+  glass:"bottle crystal ball hourglass flake bulb lamp",
+  wood:"gavel bamboo log pin book bone",
+  paper:"paper notice envelope plane ticket card letter quill sign",
+  coin:"coin badge crown", duck:"duck", guitar:"guitar", bugle:"bugle", music:"note", bell:"bell clock", ghost:"wisp lily", soft:"cheese loaf candy yarn glove", fire:"flame pumpkin", star:"star orb pearl shell eye"
+}).flatMap(([voice,props])=>props.split(" ").map(p=>[p,voice])));
+const audible=()=>ac && ac.state==="running" && settings.sfx!==false && !document.hidden;
+export function moveSound(look,part) {
+  if(!audible() || !look) return false;
+  const t=ac.currentTime+.001, v=.95+Math.random()*.1;
+  (part==="fly"?FLIGHT_SOUNDS[look.flight]:BLOW_SOUNDS[look.hit])?.(t,v);
+  if(part==="hit") TIMBRES[VOICED[look.prop]]?.(t+(look.hit==="meteor"?.2:.015),v);
+  return true;
+}
 export function sfx(name) {
   if(!ac || ac.state!=="running" || settings.sfx===false || document.hidden) return;
   SOUNDS[name]?.(ac.currentTime+.001);

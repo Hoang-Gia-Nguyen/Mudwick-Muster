@@ -9,11 +9,11 @@ import { TRAITS } from "./content/traits.js";
 import { popVi } from "./content/vi/pops.js";
 import { WORDS } from "./content/vi/words.js";
 import { bark } from "./content/barks.js";
-import { sfx } from "./audio.js";
+import { moveSound, sfx } from "./audio.js";
 import { paintFloor, ambience, confetti } from "./scene.js";
 import { createFx } from "./fx.js";
 import { aimMove, HEAVY, moveOf } from "./movefx.js";
-import { ACTS, arrive, TRAILS, TRAVELS } from "./acts.js";
+import { ACTS, arrive, reactionTo, TRAILS, TRAVELS } from "./acts.js";
 import { kw, label } from "./kw.js";
 import { RELICS } from "./content/relics.js";
 import { relicBurst } from "./relic-fx.js";
@@ -357,13 +357,13 @@ export class Replay {
       if ((fr.ult ?? fr.turn) && this.speed) { await this.cutIn(fr.ult ?? fr.turn, this.settings.cutin); }
       if (fr.turn && this.speed) this.quake(document.getElementById("stage"));
       if(this.speed===0){this.apply(fr,units);ctx.onFrame?.(fr);continue;}
-      const hit=()=>{
+      const hit=blow=>{
         this.apply(fr,units);
         ctx.onFrame?.(fr);
         if(!this.speed) return;
         const wards=fr.pops.some(p=>p.text==="Ward"||p.text==="Warded!"), good=fr.pops.some(p=>["Haste","Empower","Soothe"].includes(p.text));
-        if(fr.kind==="ult") sfx("boom"); else if(fr.hurt.length) sfx("hit");
-        if(wards) sfx("ward"); else if(good) sfx("magic"); else if(!fr.hurt.length && fr.pops.length) sfx("curse");
+        if(fr.kind==="ult") sfx("boom"); else if(blow) { if(!moveSound(blow,"hit") && fr.hurt.length) sfx("hit"); } else if(fr.hurt.length) sfx("hit");
+        if(["dome","rise","orbit","glint"].includes(blow?.hit)) ; else if(wards) sfx("ward"); else if(good) sfx("magic"); else if(!blow && !fr.hurt.length && fr.pops.length) sfx("curse");
         if(fr.pops.some(p=>p.kind==="heal")) sfx("heal");
         const fallen=fr.units.filter(u=>!u.alive && !down.has(u.id));
         for(const u of fr.units) if(u.alive && down.delete(u.id)) sfx("heal");
@@ -375,11 +375,7 @@ export class Replay {
           this.pose(id,byId[id].key,"hurt",300/this.speed);
           if(!this.reduced) {
             const dir=byId[id].side?1:-1;
-            el.querySelector(".fig").animate([
-              {filter:"brightness(1.9)",translate:"0"},
-              {translate:`${dir*18}px -6px`,rotate:`${dir*9}deg`},
-              {translate:"0",rotate:"0deg"}
-            ],{duration:350/this.speed,easing:"ease-out"});
+            el.querySelector(".fig:not(.ghost)").animate(reactionTo(blow?.hit,dir),{duration:(blow?460:350)/this.speed,easing:"ease-out"});
           }
         }
         this.relics(fr,field);
@@ -416,8 +412,8 @@ export class Replay {
           motions.forEach(m=>m.pause());
         }
         const motion=motions.length?{set currentTime(t) { motions.forEach((m,n)=>{ m.currentTime=Math.max(0,Math.min(999,t-n*34)); }); }}:null;
-        const land=()=>{ if(moved && !this.reduced) { el.style.transition="none"; setTimeout(()=>{ el.style.transition=""; },60); } hit(); if(!this.reduced) front(); if(move && HEAVY.includes(aim.look.hit) && fr.hurt.length && this.speed) this.jolt(fr.kind==="attack"?.45:.8); };
-        try { await fx.play(fr,this,()=>{this.pose(actor.id,actor.key,"strike");sfx("swing");},land,motion,look); }
+        const land=()=>{ if(moved && !this.reduced) { el.style.transition="none"; setTimeout(()=>{ el.style.transition=""; },60); } hit(aim?.look); if(!this.reduced) front(); if(move && HEAVY.includes(aim.look.hit) && fr.hurt.length && this.speed) this.jolt(fr.kind==="attack"?.45:.8); };
+        try { await fx.play(fr,this,()=>{this.pose(actor.id,actor.key,"strike");if(!moveSound(aim?.look,"fly")) sfx("swing");},land,motion,look); }
         finally { motions.forEach(m=>m.cancel()); ghosts.forEach(g=>g.remove()); el.style.zIndex=layer(now.row); }
         this.pose(actor.id,actor.key,"idle");
       } else hit();

@@ -2,13 +2,13 @@
 
 ## 2026-12-27: the guild board shows who would help, released
 
-Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+Live as Worker version `4b74c1e9-2aae-4702-b94a-75cb35c31568` (commit 89f3156).
 
 - On a phone the guild board opened on explanations and five wrapped tabs, with two of ten people in sight. Now the explanation folds away, the guilds are one row to swipe, and people stand three to a line. Wide screens keep the two columns with introductions.
 - The board names up to three people who would help most at the next stage. It rehearses fights with everyone not yet recruited, at the level they would join with, using the same `scout` as the "Change" sheet, and spends nothing. If the team already wins, or nobody would settle it, it says to pick whoever you like. The result is kept in `ui.fit` until the team, levels, relics or next stage change.
 - The button to accept or go to the next step of a guild quest stays at the lower edge of the sheet.
 - `bossTrial` in `proto/main.js` is the rehearsal shared by `openScout` and `findRecruits`; `fitRow` in `proto/board.js` draws the answer.
-- Evidence: 152 Node tests and 43 browser suites pass on the bundle. New is `tests/board-browser.mjs`. The shelf suite failed now and then because it measured buttons while the sheet was still sliding open; it and the board suite now wait for that, and the shelf suite then passed six times in a row. LIVE_CHECKS Unverified: real phones, and how long the search takes on a slow one (under a second here).
+- Evidence: 152 Node tests and 43 browser suites pass on the bundle. New is `tests/board-browser.mjs`. The shelf suite failed now and then because it measured buttons while the sheet was still sliding open; it and the board suite now wait for that, and the shelf suite then passed six times in a row. On the public address all 434 files match the build, and the board, firststeps, midgame and stages suites pass. Unverified: real phones, and how long the search takes on a slow one (under a second here).
 
 ## 2026-12-27: swapping relics in two taps, released
 

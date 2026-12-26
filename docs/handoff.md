@@ -4,14 +4,14 @@
 
 Walked through chapter II with a level 10 party at 390 px in Vietnamese: town, Advance, both story talks, the world map, the crypt map and the guild.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `16317960-23fe-40c6-8239-016367491020` (commit 8b2f6cd).
 
 - Reaching level 10 is the biggest step a hero takes, but its button sat at the very bottom of town. A gold row at the top of the goals now names the hero and opens the choice, one hero after another. The button on the party card stays.
 - The guild list showed ten rows that all read "Quest line, 3 steps". Each now shows the hero's own line from `biography`. The three instruction boxes became two sentences, and one line says where that guild's stories start.
 - Fixed on the way: at 320 px the gold Advance button on the party cards made the town page scroll sideways.
 - New check: `tests/midgame-browser.mjs`.
 - Seen but not fixed: on the world map the chapter's destination sits below the marsh, past the first screen on a phone.
-- Evidence: 140 Node tests and 32 browser suites pass on the bundle. @@LIVE@@
+- Evidence: 140 Node tests and 32 browser suites pass on the bundle. 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: status badges leave names readable on phones, released

@@ -129,6 +129,8 @@ function finishJourney(win, how, why = null) {
 }
 
 // ---------- chrome ----------
+// Every screen puts itself in place. The browser's own memory of the scroll position would undo that after a reload.
+history.scrollRestoration="manual";
 function nav() {
   const j = J(), set = S.settings, home = ui.screen === "title", playing = ui.screen === "battle";
   document.body.dataset.screen = ui.screen;
@@ -154,6 +156,7 @@ function render() {
   ({ title, pick, town: townScreen, delve: delveScreen, setup, battle: battleScreen, end: endScreen, reward, route })[ui.screen]();
   if (ui.notice) { const n = document.createElement("div"); n.className = "card note"; n.setAttribute("role", "status"); n.innerHTML = kw(ui.notice); app.prepend(n); }
   if (changed) { window.scrollTo(0, 0); app.focus({preventScroll:true}); }
+  if (ui.screen === "delve") showStops(changed);
 }
 const edicts = ["fog","rush","festival"];
 const edict = date => date && edicts[Math.floor(Date.parse(date)/86400000)%edicts.length];
@@ -445,7 +448,16 @@ function delveScreen() {
       <details class="card"><summary>${tr("Travel log","Nhật ký")}</summary><div id="dlog">${d.log.slice(-10).reverse().map(l=>`<p>${kw(l)}</p>`).join("")}</div></details>
     </aside></div></section>`;
   if(from && !reduced) animateWalk(from,$(".pathmap"));
-  if(ui.shownStop!==d.floor+d.at) { ui.shownStop=d.floor+d.at; $(".stop.here")?.scrollIntoView({block:"center"}); }
+}
+// The bar at the bottom of the map may cover the stops to choose from. Scroll just enough to show them all, or the chosen one.
+// Runs after the page has gone back to the top, or a fight would always bring the player back to the start of the map.
+function showStops(changed) {
+  const d=J().delve, now=d.floor+d.at;
+  if(changed || ui.shownStop!==now) { ui.shownStop=now; $(".stop.here")?.scrollIntoView({block:"center"}); }
+  const bar=$(".stop-bar"), picked=$(".pathmap .stop.chosen"), ways=picked ? [picked] : [...document.querySelectorAll(".pathmap .stop.open")];
+  if(!bar || !ways.length) return;
+  const hidden=Math.max(...ways.map(x=>x.getBoundingClientRect().bottom))+16-bar.getBoundingClientRect().top;
+  if(hidden>0) window.scrollBy(0,hidden);
 }
 // Who is hurt decides the next step, so it stays in sight above the map on a phone. Wider screens have the full panel beside it.
 function partyStrip() {

@@ -211,6 +211,19 @@ export class Replay {
     bubble.style.left=Math.max(edge,Math.min(SW-edge,parseFloat(el.style.left)))+"px";
     bubble.style.top=Math.max(74,parseFloat(el.style.top)-(unit.boss?205:158)*rowS((parseFloat(el.style.top)-34-G.top)/G.row))+"px";
     document.getElementById("units").append(bubble);
+    // The name of the action is shown along the top edge, and the camera may cut off the sides: a shout stays clear of both.
+    const tuck=()=>{
+      const box=document.getElementById("stagebox")?.getBoundingClientRect(), units=document.getElementById("units"), at=bubble.getBoundingClientRect();
+      const k=units?.offsetWidth ? units.getBoundingClientRect().width/units.offsetWidth : 0;
+      if(!box || !k) return;
+      // The bubble pops up from half its size, so measure from its middle.
+      const w=bubble.offsetWidth*k/2+6, h=bubble.offsetHeight*k/2, x=(at.left+at.right)/2, y=(at.top+at.bottom)/2;
+      const name=document.getElementById("banner")?.getBoundingClientRect();
+      const under=Math.max(box.top+42,name?.height ? name.bottom+4 : 0)-(y-h), aside=Math.max(box.left+w,Math.min(box.right-w,x))-x;
+      if(under>0) bubble.style.top=parseFloat(bubble.style.top)+under/k+"px";
+      if(aside) bubble.style.left=parseFloat(bubble.style.left)+aside/k+"px";
+    };
+    tuck(); for(const ms of [240,640]) setTimeout(tuck,ms/this.speed);
     setTimeout(()=>bubble.remove(),2300/this.speed);
   }
   // A beaten foe leaves the way comedy villains do: over the horizon, with a twinkle.

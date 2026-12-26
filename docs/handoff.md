@@ -1,5 +1,16 @@
 # Agent handoff and project status
 
+## 2026-12-26: the next stops are always in sight, released
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- On a short phone the bar under the expedition map covered the stops to choose from. The map did scroll to the party, but `render` then went back to the top of the page after every fight, and the browser restored the old position after a reload. `showStops` in `main.js` now runs last and scrolls until every open stop, or the chosen one, is above the bar. `history.scrollRestoration` is manual.
+- The ribbon before a fight said "First strike" above the name of a foe, also when the party was the one to strike first. It now says who: "Phe mình ra tay trước!" or "Phe mình bị phục kích!".
+- Shouts in a fight stay below the name of the action and inside the stage while the camera moves (`say` in `stage.js`). On a wide screen a tall shout can still touch the name by a few pixels.
+- When several pairs of friends want to talk after a fight, one line says how many. "đội bạn" is now "phe mình" in the two places left, and a note no longer says "Mimic" in Vietnamese.
+- New check in `tests/crawl-browser.mjs`: at 375×600 no open stop is covered at any depth. It fails on the previous release. Evidence: 150 Node tests and 37 browser suites pass on the bundle. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: everyone in town has one place, released
 
 Live as Worker version `e6e7aedb-1e69-4f6f-9eae-9b85b1605911` (commit d4a843f).

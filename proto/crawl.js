@@ -91,7 +91,7 @@ export function animateWalk(from,map) {
 }
 
 export function encounterIntro(box,b,tr) {
-  const title=b.headStart?.[1]?tr("Ambush!","Phục kích!"):b.headStart?.[0]?tr("First strike","Ra tay trước"):tr("Encounter","Chạm trán");
+  const title=b.headStart?.[1]?tr("You are ambushed!","Phe mình bị phục kích!"):b.headStart?.[0]?tr("You strike first!","Phe mình ra tay trước!"):tr("Encounter","Chạm trán");
   const lead=b.foes.find(k=>FOES[k].boss)??b.foes[0];
   const ribbon=document.createElement("div");
   ribbon.className="contact";

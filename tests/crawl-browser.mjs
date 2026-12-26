@@ -46,6 +46,18 @@ try {
   let j=await J(); assert.equal(j.steps,1); assert.equal(j.delve.trail.length,2); assert(j.delve.open);
   await p.reload(); await p.locator('[data-act="fight"]').waitFor(); await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.encounter=null;localStorage.dm2=JSON.stringify(s)});
 
+  // On a short phone every stop to choose from is in sight above the bar, however far down the road the party is.
+  const keep=await p.evaluate(()=>localStorage.dm2), size=p.viewportSize(); await p.setViewportSize({width:375,height:600});
+  await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.delve.open=false;localStorage.dm2=JSON.stringify(s);});
+  for(let step=0;step<20;step++) {
+    await p.reload(); await p.locator(".pathmap").waitFor(); await p.waitForTimeout(150);
+    const seen=await p.locator(".stop.open").evaluateAll(l=>l.map(e=>{const r=e.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!top && (top===e || e.contains(top));}));
+    assert(seen.length && seen.every(Boolean),`step ${step}: a stop to choose is covered`);
+    const more=await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2),d=s.J.delve,id=document.querySelector(".stop.open").dataset.id;if(document.querySelector(`.stop.stairs[data-id="${id}"]`)) return false;d.at=id;d.trail.push(id);d.open=false;localStorage.dm2=JSON.stringify(s);return true;});
+    if(!more) break;
+  }
+  await p.setViewportSize(size); await p.evaluate(k=>{localStorage.dm2=k;},keep);
+
   // Rest: one choice, half a day passes, and only here can the party leave.
   await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);for(const k of [s.J.main,...s.J.party])s.J.hp[k]=.3;localStorage.dm2=JSON.stringify(s)});
   await visit("rest"); await p.locator('[data-act="rest"]').first().waitFor(); await capture("path-rest");

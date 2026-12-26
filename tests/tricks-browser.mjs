@@ -37,7 +37,7 @@ try{
     await p.goto(url); // leaves the battle; the page restores it at setup
     await p.evaluate(()=>{ const s=JSON.parse(localStorage.dm2); s.J.encounter=null; localStorage.dm2=JSON.stringify(s); }); await p.reload();
     await click("home"); await click("book"); await click("beasts");
-    await click("beasts",'[data-k="reedSnail"]'); assert.match(await p.locator(".beast-page .knack").innerText(),/Kỹ năng · Bài Ca Bốn Ngày[\s\S]*Cả đội bạn bị làm Chậm/); await look("book");
+    await click("beasts",'[data-k="reedSnail"]'); assert.match(await p.locator(".beast-page .knack").innerText(),/Kỹ năng · Bài Ca Bốn Ngày[\s\S]*Cả phe mình bị làm Chậm/); await look("book");
     await click("beasts",'[data-k="crownedSwampHydra"]'); assert.match(await p.locator(".beast-page .knack").innerText(),/Tuyệt chiêu · Ba Đầu Cùng Cắn/);
     assert.doesNotMatch(await p.locator(".beast-page").innerText(),/\[\[|undefined/);
     assert.deepEqual(errors,[]); await p.close();

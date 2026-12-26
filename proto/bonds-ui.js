@@ -41,7 +41,7 @@ export function habitResult(state,pair,tr) {
     <button class="primary" data-act="closedlg">${tr("Carry on","Tiếp tục")}</button></section>`;
 }
 // After a win: who just grew closer.
-export const bondNews=(state,pairs,tr)=>pairs?.length ? `<p class="goal bond-news">${pairs.map(p=>`♥ ${both(p,tr)} ${wantsTalk(state,p)?tr("have something to say to each other","có chuyện muốn nói với nhau"):tr("are closer than ever","thân nhau hơn bao giờ hết")}`).join("<br>")}</p>` : "";
+export const bondNews=(state,pairs,tr)=>pairs?.length ? pairs.length>1 && pairs.every(p=>wantsTalk(state,p)) ? `<p class="goal bond-news">♥ ${tr(`${pairs.length} pairs of friends have something to say to each other`,`${pairs.length} cặp đồng đội có chuyện muốn nói với nhau`)}</p>` : `<p class="goal bond-news">${pairs.map(p=>`♥ ${both(p,tr)} ${wantsTalk(state,p)?tr("have something to say to each other","có chuyện muốn nói với nhau"):tr("are closer than ever","thân nhau hơn bao giờ hết")}`).join("<br>")}</p>` : "";
 // Before a fight: which habits are in play. `apart` lists pairs who would need to stand together.
 export function habitLine(state,party,tr) {
   return habitsIn(state,party.map(p=>p.key)).map(({between,habit})=>{

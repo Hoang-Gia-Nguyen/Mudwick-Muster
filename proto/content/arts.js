@@ -44,7 +44,7 @@ const creature={
   weak:["the most hurt foe","quái mất máu nhiều nhất"],slowest:["the foe who acts last","quái đến lượt muộn nhất"],striker:["the strongest foe","quái mạnh nhất"],
   near:["the nearest hero","nhân vật gần nhất"],far:["the farthest hero","nhân vật xa nhất"],fast:["the hero who acts next","nhân vật sắp đến lượt nhất"],
   rich:["the hero with the most ultimate gauge","nhân vật có nhiều điểm tuyệt chiêu nhất"],strong:["the strongest hero","nhân vật mạnh nhất"],
-  enemies:["your whole party","cả đội bạn"],line:["heroes in its row","nhân vật cùng hàng với nó",1],marked:["Marked heroes","nhân vật đang bị Đánh dấu",1],
+  enemies:["your whole party","cả phe mình"],line:["heroes in its row","nhân vật cùng hàng với nó",1],marked:["Marked heroes","nhân vật đang bị Đánh dấu",1],
   adjacent:["heroes next to it","nhân vật đứng sát nó",1]
 };
 const asCreature=(text,i)=>i ? text.replace("hồi kỹ năng chậm hơn 2 lượt (không có kỹ năng thì mất 35 điểm hành động)","hồi kỹ năng chậm hơn 2 lượt").replace("nhảy tới cạnh địch xa nhất","nhảy tới cạnh nhân vật xa nhất").replace("trở thành mục tiêu của cả đội","trở thành mục tiêu của cả bầy").replace("những kẻ đứng cạnh","những người đứng cạnh").replace("mọi kẻ chung hàng, chung cột với nó","những người chung hàng, chung cột").replace("hút đòn của địch","hút đòn của đội bạn").replaceAll("nhân vật này","nó")

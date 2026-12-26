@@ -4,13 +4,13 @@
 
 Played a defeat, the next start, a win and the return to town on a 390 px screen in Vietnamese.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `38410751-6a99-4d7a-9831-2fcf3623c64a` (commit 5465e3a).
 
 - After a defeat, "Start a new Journey" stays at the bottom of a phone screen and says what is kept and what starts over. It used to sit below more than one full screen of text.
 - The town shortcut "Or fight right away" is offered at the start of every new journey, not only the first. It is still gone after one hire, after a win with the same party, and in dailies.
 - The picture of a defeat now shows the companions who fell in that same fight. Until now they were missing from it. Who has to be made up with next time is unchanged.
 - The "Corrections (next journey)" heading no longer appears with nothing under it on the win page.
-- Evidence: 139 Node tests, 29 browser suites on the bundle (`firststeps-browser.mjs` now covers a defeat). @@LIVE@@
+- Evidence: 139 Node tests, 29 browser suites on the bundle (`firststeps-browser.mjs` now covers a defeat). 434 live files identical; 6 suites pass on the public site.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: the page after a win, released

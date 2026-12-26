@@ -2,14 +2,14 @@
 
 ## 2026-12-26: long battles pick up the pace, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `898ea987-3b97-43aa-b3aa-ef2d54a510f1` (commit 617c1ab).
 
 - Measured on a 390 px screen: a level 1 battle of three against two took 77 seconds at 1x. Estimated over 250 battles each, three foes took about 70 seconds, and one in ten took 90 to 110.
 - `pacing` in `engine/pace.js` now warms up: ordinary actions play 1.25x after 10 actions and 1.55x after 24. Ultimates, boss turns and the last blow stay at full length. The result of a battle is untouched.
 - The same battle now takes 63 seconds at 1x. The estimate for three foes drops to about 58 seconds, one in ten above 73 to 84.
 - The viewing option that turned off the final rush now turns off this too, and is renamed.
 - Seen but not fixed: status badges can cover a name when fighters stand close together on a phone.
-- Evidence: 140 Node tests and 30 browser suites pass on the bundle. @@LIVE@@
+- Evidence: 140 Node tests and 30 browser suites pass on the bundle. On the public site 434 files match (14 downloads failed on the first pass and matched on the second) and 6 suites pass.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: urgent fix, story boss battles froze in Vietnamese, released

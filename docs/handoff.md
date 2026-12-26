@@ -1,13 +1,13 @@
 # Agent handoff and project status
 
-## 2026-12-27: every text in the game reads as whole sentences, @@LIVE@@
+## 2026-12-27: every text in the game reads as whole sentences, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `c2e7992c-c75f-4634-a221-142e9f7de391` (commit 242ac50).
 
 - The player asked for all game text to be reviewed, not only dialogue, in Vietnamese and English. Guide, town, map, battle notes, tooltips (`keywords.js`), skills, ultimates, relics, boss moves, callings and all 100 pages of the beast book are now whole sentences with a subject.
 - Terms are the same everywhere: HP instead of "Dignity", turns instead of "actions". Attack descriptions are built from the shape of the attack in `novel.js`, in both languages. No rule changed.
 - Some texts are looked up by their English wording. When you change the English of a fight style note, a targeting name or a Customs text, change the key in `content/vi/words.js` too.
-- Evidence: 150 Node tests and 37 browser suites pass on the bundle; played through a marsh trip at 375×667. @@CHECK@@
+- Evidence: 150 Node tests and 37 browser suites pass on the bundle; played through a marsh trip at 375×667. All 434 files match the live site, and the setup, crawl, firststeps and bosses suites pass on it. Unverified: real players and a real phone.
 - Next, asked by the player on 27 December: areas with stages of two fights and a boss, HP only within a stage; no leader, heroes collected by picking one of three after an area boss; a niche for every hero; distinct attack motions; one-handed play on a phone.
 
 ## 2026-12-26: the next stops are always in sight, released

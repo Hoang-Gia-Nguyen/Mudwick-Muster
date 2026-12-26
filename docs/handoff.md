@@ -4,14 +4,14 @@
 
 Place and style decide a lot, and the setup screen never said so. In 60 sampled fights the starting line-up won 68% on average; the best of 17 line-ups won 95% and the worst 8%.
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `921bbefc-3de4-4bd6-805c-3364389bb684` (commit 5f12594).
 
 - The bar beside "Fight!" now plays the same fight 30 times with other seeds and shows a verdict (safe, good, even, dangerous), wins, and how often the leader falls. After each change of place or style it says better or worse; differences under three wins count as luck and say nothing. Rules in `engine/rehearse.js`.
 - It never uses the real fight's seed, spends no dice or time, and the result is not a promise. `battleOpts` in main.js feeds both the rehearsal and the real fight.
 - Players can now find better line-ups more easily, so fights will probably be won more often. Not measured on real players.
 - One redraw with the rehearsal took 44 to 73 ms in a desktop browser slowed down six times, for a small early fight.
 - On phones the "journey ends" line in that bar gives way to the count of leader falls.
-- Evidence: 135 Node tests, 26 browser suites on the bundle, one of them new (`rehearse-browser.mjs`). @@LIVE@@
+- Evidence: 135 Node tests, 26 browser suites on the bundle, one of them new (`rehearse-browser.mjs`). 434 live files identical; 6 suites pass on the public site, the new one included.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: road scenes remember, released

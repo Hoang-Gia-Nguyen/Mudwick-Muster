@@ -365,9 +365,9 @@ function damage(ctx, u, t, mult, o = {}) {
   if (u.side === 0 && ctx.opts.relics?.length) {
     const sores = Object.keys(t.st).filter(k => ["control", "debuff"].includes(STATUS[k].kind)).length;
     if (owns(ctx, u, "salt") && sores) { m *= 1 + Math.min(.75, .25 * sores); spark(ctx, "salt", t); }
-    if (owns(ctx, u, "temper") && u.hp < u.maxHp / 2) { m *= 1.7; spark(ctx, "temper", u); }
+    if (owns(ctx, u, "temper") && u.hp < u.maxHp * .7) { m *= 1.7; spark(ctx, "temper", u); }
     if (owns(ctx, u, "cushion") && exposed(u)) { m *= 1.4; spark(ctx, "cushion", u); }
-    if (owns(ctx, u, "lantern") && ctx.opts.night) m *= 1.25;
+    if (owns(ctx, u, "lantern") && (ctx.opts.night || has(t, "dazzle"))) m *= 1.25;
     if (owns(ctx, u, "fang") && !u.sealed) { u.sealed = true; m *= 3; spark(ctx, "fang", t); }
   }
   if (t.st.ward) {
@@ -376,15 +376,15 @@ function damage(ctx, u, t, mult, o = {}) {
     if (owns(ctx, t, "needles") && u.alive) { spark(ctx, "needles", t); for (const x of alliesOf(ctx.units, u).filter(x => md(x, u) <= 1)) wound(ctx, t, x, Math.max(1, Math.round(t.power * 1.6))); }
     return 0;
   }
-  const mate = owns(ctx, t, "helmet") && alliesOf(ctx.units, t).filter(x => x !== t && md(x, t) === 1).sort((a, b) => b.hp - a.hp)[0];
+  const mate = owns(ctx, t, "helmet") && alliesOf(ctx.units, t).filter(x => x !== t).sort((a, b) => b.hp - a.hp)[0];
   const d = Math.max(1, Math.round(mate ? m * .4 : m));
   if (mate) { spark(ctx, "helmet", mate); wound(ctx, u, mate, d); }
   if (owns(ctx, u, "bandage")) for (const x of new Set([u, alliesOf(ctx.units, u).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]])) if (x.hp < x.maxHp) { heal(ctx, x, Math.max(1, Math.round(d * .2))); spark(ctx, "bandage", x); }
   t.gauge += d * 0.9; u.gauge += d * 0.7; t.lastHitBy = u.id;
   wound(ctx, u, t, d);
   if (t.trait === "thorny" && u.alive && u.hp > 1 && md(u, t) <= 1) { ctx.pop(t, "Prickly", "trait"); wound(ctx, t, u, Math.min(u.hp - 1, Math.max(1, Math.round(d * .25)))); }
-  if (t.alive && owns(ctx, u, "pen") && !t.inked) { t.inked = true; spark(ctx, "pen", t); for (const x of alliesOf(ctx.units, t).filter(x => md(x, t) <= 1)) applyStatus(ctx, u, x, "mark"); }
-  if (owns(ctx, u, "kettle") && has(u, "haste")) { const rest = foesOf(ctx.units, u).filter(x => x !== t); if (rest.length) spark(ctx, "kettle", u); for (const x of rest) wound(ctx, u, x, Math.max(1, Math.round(d * .4))); }
+  if (t.alive && owns(ctx, u, "pen") && (t.inked = (t.inked ?? 0) + 1) % 3 === 1) { spark(ctx, "pen", t); for (const x of alliesOf(ctx.units, t).filter(x => md(x, t) <= 1)) { applyStatus(ctx, u, x, "mark"); applyStatus(ctx, u, x, "weaken"); } }
+  if (owns(ctx, u, "kettle") && has(u, "haste")) { const rest = foesOf(ctx.units, u).filter(x => x !== t); if (rest.length) spark(ctx, "kettle", u); for (const x of rest) wound(ctx, u, x, Math.max(1, Math.round(d * .7))); }
   return d;
 }
 // Habits two friends share: calls back for each one of this kind while the other is still standing.

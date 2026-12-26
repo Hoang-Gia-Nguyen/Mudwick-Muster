@@ -36,15 +36,13 @@ body .questlog button.todo{display:flex;align-items:center;gap:10px;text-align:l
 .todo b{font-size:17px}
 .todo small{font-size:14px;color:var(--dim)}
 .todo>span:last-child{margin-left:auto}
-.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:0;list-style:none;counter-reset:how;font-size:14px}
-.howto li{counter-increment:how;background:#061c2877;border:1px solid var(--rim);border-radius:8px;padding:8px}
-.howto b{display:block;color:var(--gold);font-size:16px}
-.howto b:before{content:counter(how) ". "}
+.howto{margin:12px 0 0;font-size:16px;line-height:1.35}.howto small{display:block;font-size:14px;color:var(--dim);margin-top:4px}
+.starts{margin:10px 0 8px}
 .postings button.doing{outline:2px solid var(--gold)}
 .postings button.owned em{color:#9be4bf}
-.postings button.locked em{color:var(--dim)}
+.postings button.locked em{color:#e9dcc0;font-size:15px;line-height:1.25;margin-top:2px}
 .goal{border-left:3px solid var(--gold);background:#061c2877;padding:7px 10px}
-@media(max-width:630px){.howto{grid-template-columns:1fr}.steps i{font-size:12px}}
+@media(max-width:630px){.steps i{font-size:12px}}
 .line{margin:12px 0;padding-left:22px;color:var(--dim)}
 .line li{margin:5px 0}
 .line li.now{color:var(--gold);font-weight:700}
@@ -52,3 +50,6 @@ body .questlog button.todo{display:flex;align-items:center;gap:10px;text-align:l
 body .questlog button.todo.quick{order:-1;background:linear-gradient(100deg,#7a2f1b,#4b1f2c);border-color:#ff9d5c}
 /* The shortcut sits beside "hire" so the goals keep their height. */
 @media(max-width:700px){body .goals .todo.need:has(+.quick){grid-column:auto}.goals .todo.need:has(+.quick) .seal,.goals .todo.need:has(+.quick)>span:last-child{display:none}.goals .todo.need:has(+.quick) .now-tag{display:block;width:max-content;margin-bottom:2px}.goals .todo.need:has(+.quick) b{font-size:15px;line-height:1.25}}
+body .questlog button.todo.rise{order:-2;background:linear-gradient(100deg,#8a5a12,#3d2a4f)}
+body .questlog button.todo.rise small{color:#ffe9b8}
+@media(max-width:400px){body button.advance-call{padding-inline:4px;font-size:15px}}

@@ -6,7 +6,7 @@ import { kw, label as word } from "./kw.js";
 import { actors, attackText } from "./novel.js";
 import { SCENES } from "./content/vi/scenes.js";
 import { WORDS } from "./content/vi/words.js";
-import { biography } from "./screens.js";
+import { biography, canAdvance } from "./screens.js";
 import { joinLevel } from "./engine/levels.js";
 import { splash } from "./ultimate.js";
 
@@ -49,7 +49,9 @@ export function sideLog(state,tr) {
   const count=cards.filter(([k])=>state.unlocked.includes(k)).length;
   const need=2-j.party.length, at=j.cands.some(c=>c.at==="tavern") || !j.cands.length?"tavern":"ferry";
   const row=(act,mark,title,text)=>`<button class="todo ${mark==="!"?"need":""}" ${act}><span class="seal">${mark}</span><span><b>${title}</b><small>${text}</small></span><span>›</span></button>`;
+  const risen=[j.main,...j.party].filter(k=>canAdvance(state,k));
   return `<div class="questlog">
+    ${risen.length?`<button class="todo need rise" data-act="advance" data-k="${risen[0]}"><span class="seal">♛</span><span><b>${tr(`${CHARACTERS[risen[0]].name} can Advance!`,`${CHARACTERS[risen[0]].name} đã đủ cấp thăng tiến!`)}</b><small>${tr("Choose one of two paths. It is free.","Chọn một trong hai nhánh, không tốn gì.")}${risen.length>1?` ${tr(`${risen.length-1} more waiting.`,`Còn ${risen.length-1} người nữa đang chờ.`)}`:""}</small></span><span>›</span></button>`:""}
     ${need>0?row(`data-act="sel" data-id="${at}"`,"!",`<em class="now-tag">${tr("Do this next","Nên làm tiếp")}</em> `+tr(`Hire ${need} more`,`Tuyển thêm ${need} đồng đội`),
       at==="tavern"?tr("Free at the Tavern","Miễn phí ở Quán rượu"):tr("Waiting at the Ferry","Đang chờ ở Bến phà")):""}
     ${pair?`<button class="todo quick" data-act="quickstart"><span class="seal">⚔</span><span><b>${tr("Or fight right away","Hoặc vào trận luôn")}</b><small>${tr(`With ${pair.map(k=>CHARACTERS[k].name).join(" and ")}`,`Cùng ${pair.map(k=>CHARACTERS[k].name).join(" và ")}`)}</small></span><span>›</span></button>`:""}
@@ -65,16 +67,15 @@ export function board(state, group, tr) {
   return `<div class="board">
     <div class="boardhead"><h2>${tr("Guild · Unlocked","Hội · Đã mở khóa")} ${count}/${cards.length}</h2>
     <button data-act="closedlg">${tr("Back to town","Về thị trấn")}</button></div>
-    <ol class="howto">
-      <li><b>${tr("Accept a quest","Nhận nhiệm vụ")}</b>${tr("Each hero has a 3-step quest line. Track one at a time; progress is kept.","Mỗi nhân vật có chuỗi nhiệm vụ 3 bước. Mỗi lúc chỉ theo một người, đổi sang người khác vẫn giữ tiến độ.")}</li>
-      <li><b>${tr("Meet and prove yourself","Gặp mặt và lập công")}</b>${tr("Go to the place shown, then win a fight or finish a task.","Đến đúng địa điểm, rồi thắng trận hoặc làm xong việc được giao.")}</li>
-      <li><b>${tr("Finish the story","Kết thúc câu chuyện")}</b>${tr("The hero is unlocked for good and joins your reserves.","Nhân vật được mở khóa vĩnh viễn và vào đội dự bị.")}</li></ol>
+    <p class="howto">${tr("Pick someone, meet them, prove yourself, then hear how their story ends. They join your reserves and stay for good.","Chọn một người, gặp họ, lập một chiến công rồi nghe hết câu chuyện. Họ sẽ vào đội dự bị và ở lại mãi mãi.")}
+      <small>${tr("You follow one at a time. Switching keeps your progress.","Mỗi lúc theo một người. Đổi sang người khác vẫn giữ tiến độ.")}</small></p>
     <div class="guilds">${groups.map((name,i)=>`<button aria-pressed="${guild===name}" data-act="board" data-group="${i}">${word(name)} <small>${cards.filter(([id,arc])=>arc.guild===name && state.unlocked.includes(id)).length}/${cards.filter(([,arc])=>arc.guild===name).length}</small></button>`).join("")}</div>
+    ${new Set(list.map(([id])=>line(id).meet)).size===1?`<p class="tip starts">${tr(`These stories start at the ${places[line(list[0][0]).meet][0]}.`,`Các câu chuyện này bắt đầu ở ${places[line(list[0][0]).meet][1]}.`)}</p>`:""}
     <div class="postings">${list.map(([id])=>{
       const hero=CHARACTERS[id], at=stage(state,id), started=state.petitions?.[id] && at<3;
       const mode=started?"doing":state.unlocked.includes(id)?"owned":"locked";
       const label=started?tr(`● Step ${at+1}/3${state.petition===id?" · tracked":""}`,`● Bước ${at+1}/3${state.petition===id?" · đang theo":""}`):
-        mode==="owned"?tr("✓ Unlocked","✓ Đã mở khóa"):tr("🔒 Quest line · 3 steps","🔒 Nhiệm vụ 3 bước");
+        mode==="owned"?tr("✓ Unlocked","✓ Đã mở khóa"):biography(id,tr);
       return `<button class="${mode}" data-act="story" data-k="${id}">${token(id,"74px")}<span><b>${hero.name}</b><small>${word(hero.cls)} · ${word(hero.role)}</small><em>${label}</em></span></button>`;
     }).join("")}</div></div>`;
 }

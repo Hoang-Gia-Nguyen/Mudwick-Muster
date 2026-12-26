@@ -137,6 +137,14 @@ Every hero has one rule of their own that nobody else has, in `content/fortes.js
 - `forte-ui.js` shows the tag on cards, the full text on hero pages, and in battle a portrait the first time, the name in gold afterwards, and dots over heroes who are counting up.
 - Foes grew with it: `GRIT`, `HEFT` and `BITE` in `sim.js`. `tests/fortes.test.mjs` checks that every specialty is unique, works in ordinary fights, and says the numbers it uses.
 
+## How a blow looks
+
+`content/moves.js` gives every hero three lines: the basic attack, the skill and the specialty, each as "body flight prop hit colour". No two share a prop and a hit. Bosses have a line before and after they turn. Other foes strike with the prop of their skill, in the way their attack reaches.
+
+- `acts.js`: what the fighter's own figure does, 13 ways. The blow lands at .56 of the time. A fighter whose blow takes it to another tile is there when it lands (`arrive`).
+- `movefx.js`: the heroes' props, cuts, slams and flights, drawn in code, on top of those in `foefx.js`. `aimMove` puts a blow on whoever was struck and a gift on friends.
+- `stage.js` joins them: trails behind fast bodies, a blink of standstill when a blow lands, a shake for heavy ones. With less motion the figures stay still and nothing is drawn.
+
 ## Hero strength
 
 Heroes are meant to stay within about 20 points of the average win rate, so that every hero on offer is worth taking. `tests/heroes.test.mjs` plays five fights with random companions for each hero and fails when one drifts further. Each class has one trait (`TRAITS` in `content/keywords.js`), shown on the hero page. Brandishers take 20% less damage (`GUARD` in `sim.js`, party side only).

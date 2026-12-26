@@ -1,8 +1,8 @@
 .niche{display:block;font-weight:600;font-size:13px;line-height:1.2;color:#ffdf86}
-.forte{position:relative;text-align:left;margin:8px 0;padding:10px 14px 11px;border:1px solid #d9a52a;border-radius:5px 14px;background:linear-gradient(105deg,#4a3510e0,#14303ce0 70%)}
-.forte small{display:block;color:#e8d6a8;font-size:13px}
-.forte>b{display:block;font-size:20px;line-height:1.2;color:#ffe28c}
-.forte p{margin:5px 0 0;line-height:1.35}.forte p i{display:block;color:#9feee0}
+.forte:not(.pop){position:relative;text-align:left;margin:8px 0;padding:10px 14px 11px;border:1px solid #d9a52a;border-radius:5px 14px;background:linear-gradient(105deg,#4a3510e0,#14303ce0 70%)}
+.forte:not(.pop) small{display:block;color:#e8d6a8;font-size:13px}
+.forte:not(.pop)>b{display:block;font-size:20px;line-height:1.2;color:#ffe28c}
+.forte:not(.pop) p{margin:5px 0 0;line-height:1.35}.forte p i{display:block;color:#9feee0}
 .hero-card .niche{padding:0 3px 3px;font-size:12px}.offer-row .niche{padding:0 3px 5px;font-size:12px}
 .offer-row button.on .niche{color:#3a2206}
 .slot .niche{font-size:12px;margin-top:2px}
@@ -21,3 +21,4 @@
 :root.still .callout{animation:none}
 .banner.gold{border-color:#ffd75e;color:#ffe28c}
 .banner:empty{visibility:hidden}
+.fig.ghost{position:absolute;inset:auto;left:0;right:0;bottom:0;z-index:-1;filter:brightness(1.5) saturate(.7);pointer-events:none}

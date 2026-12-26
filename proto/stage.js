@@ -12,7 +12,8 @@ import { bark } from "./content/barks.js";
 import { sfx } from "./audio.js";
 import { paintFloor, ambience, confetti } from "./scene.js";
 import { createFx } from "./fx.js";
-import { readLook } from "./foefx.js";
+import { aimMove, HEAVY, moveOf } from "./movefx.js";
+import { ACTS, arrive, TRAILS, TRAVELS } from "./acts.js";
 import { kw, label } from "./kw.js";
 import { RELICS } from "./content/relics.js";
 import { relicBurst } from "./relic-fx.js";
@@ -268,8 +269,11 @@ export class Replay {
   quake(stage) {
     if(!stage || this.reduced || !this.speed) return;
     const flash=document.createElement("div"); flash.className="ultflash"; stage.append(flash); setTimeout(()=>flash.remove(),420/this.speed);
-    if(!this.settings.camera) return;
-    const jolt=[[0,0],[-15,9],[13,-11],[-10,-7],[9,8],[-5,4],[3,-2],[0,0]].map(([x,y])=>({translate:`${x}px ${y}px`}));
+    this.jolt(1);
+  }
+  jolt(force) {
+    if(!this.settings.camera || this.reduced || !this.speed) return;
+    const jolt=[[0,0],[-15,9],[13,-11],[-10,-7],[9,8],[-5,4],[3,-2],[0,0]].map(([x,y])=>({translate:`${x*force}px ${y*force}px`}));
     document.getElementById("cam")?.animate(jolt,{duration:520/this.speed,easing:"ease-out"});
   }
   // The sum of the damage and healing, so the weight of the move is plain at a glance.
@@ -396,24 +400,25 @@ export class Replay {
       };
       if(actor && fr.kind==="ult" && fr.fx.length) await this.unleash(fx,fr,actor,hit);
       else if(actor && fr.fx.length){
-        const effect=fr.fx[0], tgt=effect.to[0];
-        const origin=project(...effect.from), dest=tgt?project(...tgt):origin;
-        const dx=dest.x-origin.x, dy=dest.y-origin.y;
-        const melee=["attack","forte"].includes(fr.kind) && fr.hurt.length && Math.hypot(dx,dy)<184;
-        const dir=Math.sign(dx) || (actor.side?-1:1);
+        const effect=fr.fx[0], was=this.shown?.units.find(u=>u.id===actor.id), now=fr.units.find(u=>u.id===actor.id);
+        const move=moveOf(actor,fr.kind,!!was?.turned), aim=move && aimMove(fr.fx,move,actor.side), look=move && {...move,side:actor.side,foe:!!actor.side && fr.kind==="skill"};
+        const tgt=aim?.tiles[0]?.to ?? effect.to[0], origin=project(...effect.from), dest=tgt?project(...tgt):origin, dir=Math.sign(dest.x-origin.x) || (actor.side?-1:1);
+        // Whoever changes tiles as part of the blow goes to the new tile and stays there.
+        const moved=was && now && (was.col!==now.col || was.row!==now.row), there=moved?project(now.col,now.row):null;
+        const act=!move?"lunge":moved && !TRAVELS.includes(move.act)?"leap":!moved && TRAVELS.includes(move.act) && (aim.home || !aim.tiles.length)?"stomp":move.act;
         this.setCam(1.14,(origin.x+dest.x)/2,(origin.y+dest.y)/2-42);
         this.pose(actor.id,actor.key,"wind");
-        const figure=field.querySelector("#u-"+actor.id+" .fig");
-        const motion=this.reduced?null:figure.animate([
-          {translate:"0",rotate:"0deg"},
-          {offset:.23,translate:`${-dir*15}px 5px`,rotate:`${-dir*8}deg`},
-          {offset:.51,translate:melee?`${dx*.55}px ${dy*.55-8}px`:`${dir*13}px -14px`,rotate:`${dir*6}deg`},
-          {offset:.62,translate:melee?`${dx*.53}px ${dy*.53}px`:`${dir*11}px -10px`},
-          {translate:"0",rotate:"0deg"}
-        ],{duration:1000,easing:"linear"});
-        motion?.pause();
-        await fx.play(fr,this,()=>{this.pose(actor.id,actor.key,"strike");sfx("swing");},hit,motion,actor.side && fr.kind==="skill"?readLook(actor.key):null);
-        motion?.cancel();
+        const el=field.querySelector("#u-"+actor.id), figure=el.querySelector(".fig"), front=()=>{ el.style.zIndex=95; };
+        const home=was?project(was.col,was.row):origin, frames=moved?arrive(act,{dx:there.x-home.x,dy:there.y-home.y,dir}):ACTS[act]({dx:dest.x-origin.x,dy:dest.y-origin.y,dir}), motions=[], ghosts=[];
+        if(!this.reduced) {
+          front(); motions.push(figure.animate(frames,{duration:1000,easing:"linear"}));
+          if(TRAILS.includes(act) && normal) for(const n of [1,2,3]) { const ghost=figure.cloneNode(true); ghost.classList.add("ghost"); figure.after(ghost); ghosts.push(ghost); motions.push(ghost.animate(frames.map(f=>({...f,opacity:f.opacity*(.42-n*.1)})),{duration:1000,easing:"linear"})); }
+          motions.forEach(m=>m.pause());
+        }
+        const motion=motions.length?{set currentTime(t) { motions.forEach((m,n)=>{ m.currentTime=Math.max(0,Math.min(999,t-n*34)); }); }}:null;
+        const land=()=>{ if(moved && !this.reduced) { el.style.transition="none"; setTimeout(()=>{ el.style.transition=""; },60); } hit(); if(!this.reduced) front(); if(move && HEAVY.includes(aim.look.hit) && fr.hurt.length && this.speed) this.jolt(fr.kind==="attack"?.45:.8); };
+        try { await fx.play(fr,this,()=>{this.pose(actor.id,actor.key,"strike");sfx("swing");},land,motion,look); }
+        finally { motions.forEach(m=>m.cancel()); ghosts.forEach(g=>g.remove()); el.style.zIndex=layer(now.row); }
         this.pose(actor.id,actor.key,"idle");
       } else hit();
       if(this.speed && this.relicPause) await sleep(this.relicPause/this.speed);

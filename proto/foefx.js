@@ -70,7 +70,8 @@ export const PROPS={
   horn(c,[a,m,d]) { for(const [w,col] of [[13,d],[8,a]]) strokes(c,col,w,()=>{ for(let i=0;i<=16;i++) { const q=i*.36,r=17-i*.9; c.lineTo(cos(q)*r,sin(q)*r); } }); }
 };
 
-const put=(c,prop,tint,x,y,size=1,turn=0,alpha=1)=>{ if(alpha<=0 || size<=0) return; c.save(); c.globalAlpha=clamp(alpha); c.translate(x,y); c.rotate(turn); c.scale(size,size); PROPS[prop](c,tint); c.restore(); };
+const lib={props:PROPS,hits:null,flights:null};
+const put=(c,prop,tint,x,y,size=1,turn=0,alpha=1)=>{ if(alpha<=0 || size<=0) return; c.save(); c.globalAlpha=clamp(alpha); c.translate(x,y); c.rotate(turn); c.scale(size,size); lib.props[prop](c,tint); c.restore(); };
 const puff=(c,color,x,y,r,alpha)=>{ if(r<=0) return; c.globalAlpha=clamp(alpha); c.fillStyle=color; c.beginPath(); c.arc(x,y,r,0,tau); c.fill(); };
 
 // ---------- flights: k runs 0 to 1 from the caster to the target ----------
@@ -161,6 +162,10 @@ export const HITS={
     c.globalAlpha=fade; for(const [w,col] of [[8,t[2]],[4,t[0]]]) strokes(c,col,w,()=>{ c.ellipse(x,y+48,70*g,112*g,0,Math.PI,0); c.moveTo(x-70*g,y+48); c.ellipse(x,y+48,70*g,15*g,0,Math.PI,0,true); }); strokes(c,"#fff",5,()=>c.ellipse(x,y+48,56*g,95*g,0,Math.PI+.35,Math.PI+.95)); put(c,prop,t,x,y-44+8*sin(p*9),1.45*g,sin(p*9)*.12,fade); }
 };
 
+lib.hits=HITS; lib.flights=FLIGHTS;
+// The drawing tools, shared with the heroes' moves in movefx.js, which also adds its own props, hits and flights.
+export const kit={shape,poly,strokes,puff,blob,put,tau,clamp,out,sin,cos,extend(props,hits,flights) { Object.assign(lib,{props,hits,flights}); }};
+
 export function readLook(id) { const [flight,prop,hit,tint]=(LOOKS[id]??"").split(" "); return FLIGHTS[flight]&&PROPS[prop]&&HITS[hit]&&TINTS[tint] ? {flight,prop,hit,tint} : null; }
 // Where a foe's skill is drawn, each tile once. A skill often does two things ("dash and hit; step back"), and the picture shows one:
 // a shield or a gift stays with the foes, a blow lands only on the party. A blow that misses everybody leaves no mark at home.
@@ -170,16 +175,17 @@ export function lookTiles(fx,look) {
   const kept=GIFTS.includes(look.hit)?home:struck.length?struck:look.flight==="none"?all:[];
   return kept.filter((t,i)=>kept.findIndex(o=>o.to.join()===t.to.join())===i);
 }
-export function drawTrick(c,item,age,look) {
+// body: a fighter who carries the blow there in person needs nothing in its hands first.
+export function drawTrick(c,item,age,look,body=false) {
   const t=TINTS[look.tint], [fx,fy]=item.from, self=Math.hypot(item.x-fx,item.y-fy)<2;
   c.save();
-  if(age<.3) { // the thing appears in the creature's hands
+  if(age<.3 && !body) { // the thing appears in the creature's hands
     const w=age/.3; c.globalAlpha=sin(w*Math.PI); strokes(c,t[0],4,()=>c.ellipse(fx,fy+46,52*w+12,17*w+4,0,0,tau)); put(c,look.prop,t,fx,fy-52-10*sin(w*Math.PI),1.5*Math.min(1,w*2.4),sin(w*9)*.18,look.flight==="none"||self?1:(1-w)*4);
   }
   c.restore(); c.save();
-  if((self || look.flight==="none") && age>=.3 && age<.56) { const w=(age-.3)/.26; put(c,look.prop,t,fx,fy-52-26*w,1.5+.5*w,sin(w*22)*.16,1-w*w*.5); } // held up high until it happens
-  if(!self && age>.24 && age<.56) FLIGHTS[look.flight](c,item,clamp((age-.24)/.32),look.prop,t);
+  if(!body && (self || look.flight==="none") && age>=.3 && age<.56) { const w=(age-.3)/.26; put(c,look.prop,t,fx,fy-52-26*w,1.5+.5*w,sin(w*22)*.16,1-w*w*.5); } // held up high until it happens
+  if(!self && age>.24 && age<.56) lib.flights[look.flight](c,item,clamp((age-.24)/.32),look.prop,t);
   c.restore(); c.save();
-  if(age>=.56) HITS[look.hit](c,item,clamp((age-.56)/.44),look.prop,t);
+  if(age>=.56) lib.hits[look.hit](c,item,clamp((age-.56)/.44),look.prop,t);
   c.restore();
 }

@@ -2,14 +2,14 @@
 
 ## 2026-12-26: urgent fix, story boss battles froze in Vietnamese, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `938186e8-e524-40e9-9bf4-5ed72b4bebe1` (commit 5361404).
 
 - Fault: `stage.js` used `WORDS` without importing it since commit acaaca4 (25 Dec, 22:30). In Vietnamese, the cut-in of an ultimate without its own `vi` text threw an error. Those are the Toll Troll, the Librarian and the Editor. The battle then never ended, "See result" did nothing, and a reload replayed the same battle. English was not affected.
 - Reproduced on the public site before the fix.
 - Why it was missed: browser suites skipped boss replays or ran them in English, and `tsc` only covers `src`.
 - Fix: the import. Also, a fault in the drawing no longer blocks the player: the battle finishes with its decided result.
 - New checks: `tests/names.test.mjs` fails on any name used without a definition or import in the game; `tests/bossult-browser.mjs` plays those three ultimates in Vietnamese.
-- Evidence: 140 Node tests and 9 browser suites around battles pass on the bundle; the other suites were not rerun for this fix. @@LIVE@@
+- Evidence: 140 Node tests and 9 browser suites around battles pass on the bundle; the other suites were not rerun for this fix. On the public site the live files match and 4 suites pass, the new one included.
 
 ## 2026-12-26: a shorter way back after a defeat, released
 

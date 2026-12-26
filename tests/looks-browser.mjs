@@ -10,7 +10,7 @@ try {
     const click=(act,extra="")=>p.locator(`[data-act="${act}"]${extra}`).first().click();
     await p.goto(url); await p.selectOption("#lang","vi");
     for(const a of ["newjourney","inspect","main","hire","hire"]) await click(a);
-    await p.evaluate(()=>{ const s=JSON.parse(localStorage.dm2); s.cup=2; for(const k of [s.J.main,...s.J.party]) s.J.xp[k]=300; localStorage.dm2=JSON.stringify(s); });
+    await p.evaluate(()=>{ const s=JSON.parse(localStorage.dm2); s.cup=2; s.seed=s.J.seed=7; [s.J.main,...s.J.party]=["hilda","chester","bardolph"]; for(const k of [s.J.main,...s.J.party]){s.J.hp[k]=1;s.J.xp[k]=300;} localStorage.dm2=JSON.stringify(s); });
     await p.reload(); await click("sel",'[data-id="brawl"]'); await click("cup"); await p.locator(".foeplan summary").click();
     const names=(await p.locator(".foeplan p b").allInnerTexts()).map(x=>x.split(" · ")[1].trim());
     await p.evaluate(names=>{ // the heroes' effects glow with radial gradients, the foes' pictures never do
@@ -23,7 +23,8 @@ try {
     },names);
     await click("fight");
     if(reducedMotion==="no-preference") { await p.waitForFunction(()=>seen.drawn>12 && big>150,null,{timeout:120000}); if(shots) await p.screenshot({path:`${shots}/looks-${width}.png`}); }
-    await p.waitForFunction(()=>seen.skills>1 && !now(),null,{timeout:120000});
+    const over=await p.waitForFunction(()=>seen.skills>1 && !now() ? "seen" : !!document.querySelector('[data-act="afterbattle"]') && "over",null,{timeout:120000}).then(h=>h.jsonValue());
+    assert.equal(over,"seen","the battle ended before two foe skills were seen");
     const seen=await p.evaluate(()=>window.seen);
     assert.equal(seen.glows,0); if(reducedMotion==="reduce") assert.equal(seen.drawn,0); else assert.ok(seen.drawn>12);
     assert.deepEqual(errors,[]); await p.close();

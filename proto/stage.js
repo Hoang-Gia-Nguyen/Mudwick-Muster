@@ -172,7 +172,8 @@ export class Replay {
       if(u.tenacity>0)effects.push({k:"tenacity",dur:u.tenacity});
       if(!u.alive || !effects.length) continue;
       const p=project(u.col,u.row), name=units.find(unit=>unit.id===u.id).name;
-      icons+=`<div class="sts" data-owner="${u.id}" style="left:${p.x}px;top:${p.y-G.head*p.s-28}px">${effects.map(t=>statusBadge(t)).join("")}</div>`;
+      // On the tall field the space over a head belongs to the name in the row above, so badges sit at the feet.
+      icons+=`<div class="sts" data-owner="${u.id}" style="left:${p.x}px;top:${tall()?p.y-20:p.y-G.head*p.s-28}px">${effects.map(t=>statusBadge(t)).join("")}</div>`;
       rows+=`<div><b>${name}</b>${effects.map(t=>statusBadge(t,true)).join("")}</div>`;
     }
     if(panel.innerHTML!==icons) panel.innerHTML=icons;

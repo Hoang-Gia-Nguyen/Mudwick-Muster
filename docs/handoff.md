@@ -1,5 +1,17 @@
 # Agent handoff and project status
 
+## 2026-12-26: status badges leave names readable on phones, released
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- After the boss freeze, played the game in Vietnamese at 390 px without skipping: 19 whole battles with all 14 bosses and all 56 heroes at levels 3, 12 and 18, then about 14,000 random presses over the town, map stops, stories, side expeditions, arena and settings. No page error, no request failure and no leftover English. These were one-off scripts, not part of the suites.
+- On the tall field, status badges moved from over the head to the fighter's feet. Over the head they covered the name of whoever stood in the row above, and the top row's went under the banner. The wide field is unchanged.
+- New check: `tests/badges-browser.mjs` at 390 and 320 px. It fails on the previous release.
+- Seen but not fixed: a tall hat can still cover the second line of a long name in the row above.
+- `looks-browser.mjs` timed out once. Checked that no battle hangs. The check counts back-to-back foe skills as one, and with random parties about a quarter of those battles then show fewer than the two it waits for. It now uses a fixed party and says so if the battle ends first.
+- Evidence: 140 Node tests and 31 browser suites pass on the bundle, `looks` after that change. @@LIVE@@
+- Unverified: real players and a real phone.
+
 ## 2026-12-26: long battles pick up the pace, released
 
 Live as Worker version `898ea987-3b97-43aa-b3aa-ef2d54a510f1` (commit 617c1ab).

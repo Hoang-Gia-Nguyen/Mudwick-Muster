@@ -2,14 +2,14 @@
 
 ## 2026-12-26: the Moat Cup is a contest again, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `f2ea21dc-71c7-4eb8-8160-179ec93b00f4` (commit 82b918d).
 
 - The cup was tuned before relics became strong. With a few relics, nine of the ten matches were won 91 to 99% of the time at the suggested level, and the last match was 28% without relics.
 - Visitors now add three levels per relic carried (`cupUp` in `engine/cup.js`; one relic is worth about four). When foes match the party they also add 1.5 levels per leader level past the suggested one and three per Advance. With "Quái giữ nguyên cấp" only relics count. The card says how much is added and why.
 - The base levels are retuned. The last match has four visitors instead of five and its house rule is now the early start, which fits the owner of the bell.
 - Simulated wins for random parties that change nothing: 98% in the first match falling to 69% in the last without relics; 95 to 60% with one or two relics; 100 to 71% at level 20 with three relics. A level 20 party without any relic wins the last match about 35% of the time.
 - After a lost cup match the advice compares the leader with the suggested level, not with the raised one. A match already set up keeps its foe levels.
-- New checks in `tests/cup.test.mjs`. Evidence: 149 Node tests and 37 browser suites pass on the bundle. @@LIVE@@
+- New checks in `tests/cup.test.mjs`. Evidence: 149 Node tests and 37 browser suites pass on the bundle. All 434 files match the live site, and the cup, setup, loss and saga suites pass on it.
 - Unverified: real players and a real phone.
 
 ## 2026-12-26: fuller English dialogue, released

@@ -2,14 +2,14 @@
 
 ## 2026-12-27: areas, stages and a hero collection, released
 
-Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+Live as Worker version `e26b0e9f-9750-45be-aa0f-0d3e028f1961` (commit 3239358).
 
 - Asked by the player: areas with stages of two fights and a boss, HP only within a stage, no leader, heroes collected by choosing one of three after an area boss, and one-handed play on a phone. The forking map, dungeon floors, leaders, amends, dares, scores and journeys are gone.
 - Five areas with seven stages each and four difficulties. New engine files: `areas.js`, `squad.js`, `collection.js`, `perks.js`. New screens: `area-ui.js`, `heroes-ui.js`, `stages.css`. The [v2 guide](../proto/README.md) has the rules.
 - Old saves keep heroes, levels, relics, stories, friendships and cleared places. A dungeon left halfway is closed and its XP kept.
 - Main buttons and the four tabs sit at the bottom on every screen.
 - Following a personal story now moves the player to the witness first. Before, a story followed from the hero page could not be accepted.
-- Evidence: @@CHECK@@ @@LIVE@@ Unverified: real players and a real phone.
+- Evidence: 132 Node tests and 33 browser suites pass on the bundle. The live files match the build, and the stages, firststeps, oldsaves and setup suites pass on the live site. Unverified: real players and a real phone.
 - Next: a niche for every hero that is felt in play, then distinct attack motions and effects.
 
 ## 2026-12-27: every text in the game reads as whole sentences, released

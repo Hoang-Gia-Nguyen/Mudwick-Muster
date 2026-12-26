@@ -25,6 +25,8 @@ export let SW = G.w, SH = G.h;
 const tall = () => G === SHAPES.tall;
 function shapeField() { G = innerWidth < 560 ? SHAPES.tall : SHAPES.wide; SW = G.w; SH = G.h; }
 export const rowY = v => G.top + v * G.row;
+// On the upright field a name hangs under its fighter, right above the row below, so the upper rows are drawn last: no hat hides a name.
+const layer = row => 10 + (tall() ? 2 - row : row) * 3;
 const rowS = v => G.near + v * G.grow;
 export const colX = (c, v) => SW / 2 + (c - 3) * G.col * rowS(v);
 export const project = (col, row) => ({ x: colX(col + 0.5, row), y: rowY(row) + 34, s: rowS(row) });
@@ -75,9 +77,9 @@ function unitHtml(u) {
   const p = project(u.col, u.row), h = figureHeight(u,p);
   const body = u.sprite && !u.branch ? `<img class="sp" src="${sprite(u.key)}" style="height:${h}px" alt="${u.name}" draggable="false">`
     : token(u.key, h + "px", u.branchIndex);
-  return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.legend?"legendary":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${10 + u.row * 3 + (u.alive === false ? -1 : 0)};--s:${p.s}">
+  return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.legend?"legendary":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${layer(u.row) + (u.alive === false ? -1 : 0)};--s:${p.s}">
     <div class="mark">▼</div>${u.threat?`<div class="threat ${u.threat.hot?"hot":""}" aria-hidden="true">⚠ ${u.threat.n}</div>`:""}<div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
-    <div class="nm"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.trait?`<i class="trait-tag">${TRAITS[u.trait].mark}</i>`:""}${u.name}${u.isMain ? "\u00a0★" : ""}</div>
+    <div class="nm ${u.name.length>16?"long":""}"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.trait?`<i class="trait-tag">${TRAITS[u.trait].mark}</i>`:""}${u.name}${u.isMain ? `<span class="lead">\u00a0★</span>` : ""}</div>
     <div class="bar ${u.turn?"halved":""}"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge ${u.side && u.skill?"trick":""}"><i style="width:${gaugeOf(u,u)}%"></i></div></div>`;
 }
 // Foes without an ultimate show how close their skill is instead.
@@ -157,7 +159,7 @@ export class Replay {
   async waitUnpaused() { this.refit(); while (this.paused && !this.cancel) { await sleep(80); this.refit(); } }
   apply(fr, units) {
     this.shown=fr;
-    fr.units.forEach(s => { const e = document.getElementById("u-" + s.id); if (!e) return; const p = project(s.col, s.row); e.style.left = p.x + "px"; e.style.top = p.y + "px"; e.style.zIndex = 10 + s.row * 3; e.style.setProperty("--s", p.s);
+    fr.units.forEach(s => { const e = document.getElementById("u-" + s.id); if (!e) return; const p = project(s.col, s.row); e.style.left = p.x + "px"; e.style.top = p.y + "px"; e.style.zIndex = layer(s.row); e.style.setProperty("--s", p.s);
       const unit=units.find(u=>u.id===s.id);
       const fig=e.querySelector(".fig>*");
       const height=figureHeight(unit,p);

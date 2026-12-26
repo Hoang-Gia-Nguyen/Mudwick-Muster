@@ -154,12 +154,15 @@ body.marsh.side-trip .stage{background:linear-gradient(#14223833,#09172dc9),var(
 .paper .finale .voice b{color:#7a2a3c;text-shadow:none}.paper .finale .goal{background:#7a2a3c18;color:#5a1f2d}
 
 /* The upright field on phones: larger fighters, the name under the bars on up to two lines. */
-.tall .u .bar{bottom:-13px;height:10px;left:16%;right:16%}
-.tall .u .gauge{bottom:-20px;height:5px;left:16%;right:16%}
-.tall .u .nm{bottom:auto;top:calc(100% + 23px);font-size:20px;line-height:1;white-space:normal;width:max-content;max-width:122px;padding:2px 6px;text-wrap:balance}
-.tall .u .nm .cls{width:18px;height:18px;font-size:12px;line-height:18px;margin-right:3px}
+/* Nothing is wider than one tile (96 px here), so neighbours never write over each other. */
+.tall .u .bar{bottom:-13px;height:10px;left:20%;right:20%}
+.tall .u .gauge{bottom:-20px;height:5px;left:20%;right:20%}
+.tall .u .nm{bottom:auto;top:calc(100% + 23px);font-size:20px;line-height:1;white-space:normal;box-sizing:border-box;width:94px;padding:2px 1px;text-wrap:balance}
+.tall .u .nm .cls{position:absolute;left:-4px;top:-23px;width:20px;height:20px;font-size:13px;line-height:20px;margin:0;box-shadow:0 0 0 1px #000a}
+.tall .u .nm .lead{position:absolute;right:-1px;top:-26px;font-size:23px;line-height:23px;color:#ffe27a;text-shadow:0 0 3px #000,0 0 3px #000}
+.tall .u .nm.long{font-size:18px}
 .tall .shout{font-size:26px;max-width:320px;border-width:3px;border-radius:20px;padding:9px 16px}
-.tall .threat{font-size:22px;top:-6px;translate:20px -60%}
+.tall .threat{font-size:22px;top:38px;translate:-40px -60%}
 .tall .aims path{stroke-width:5}.tall .aims .soon{stroke-width:4}
 .tall .sts .condition{font-size:22px;padding:3px}
 .tall .sts{max-width:150px}

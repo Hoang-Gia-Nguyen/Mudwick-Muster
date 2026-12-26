@@ -1,5 +1,16 @@
 # Agent handoff and project status
 
+## 2026-12-26: names on the phone battlefield can be read, released
+
+Live as Worker version `@@VERSION@@` (commit @@COMMIT@@).
+
+- Measured on 180 looks (four fights, before and during battle, at 320, 375 and 390 px, Vietnamese): in 159 a fighter in the row below covered part of a name, and in 144 two neighbouring names ran over each other. Now 0 and 0 on the same fights.
+- On the upright field only: the upper rows are drawn last (`layer` in `stage.js`), names and bars are never wider than a tile, and the class sign and the leader's star sit at the ends of the health bar instead of taking room from the name. The number of foes after a hero moved to the hero's left shoulder. The wide field is unchanged.
+- All 179 names were measured in both languages: they fit in the tile on at most three lines ("Journeyman" as a word is 7 px wider than its box).
+- Still open: at 375×667 and 320×640 the ⇄ buttons start partly under the fight bar until the player scrolls.
+- New check: `tests/names-browser.mjs`. Evidence: 146 Node tests and 37 browser suites pass on the bundle. @@LIVE@@
+- Unverified: a real phone.
+
 ## 2026-12-26: the rehearsal shows odds instead of the answer, released
 
 Live as Worker version `55169877-ab8d-46ec-ad31-4bb1057f4f38` (commit 250af4b).

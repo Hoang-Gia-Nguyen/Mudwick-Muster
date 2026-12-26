@@ -18,6 +18,7 @@ import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloa
 import { kw, hooks, setLang, label } from "./kw.js";
 import { TRAITS } from "./content/traits.js";
 import { REGIONS, lastFloor, regionOf, mixed, hosts } from "./engine/regions.js";
+import { campIdea, useCamp, NURSE, NAP, TUTOR } from "./engine/camp.js";
 import { worldMap, sceneArt, triumph, crossroads, ascended, lastPicture, canAdvance, rank, ahead, guardianName } from "./screens.js";
 import { evenLevels, levelAt, battleXp, arenaXp, joinLevel, catchUp, CATCH_UP } from "./engine/levels.js";
 import { arenaLevel, cupBattle, practice, winMatch } from "./engine/cup.js";
@@ -183,6 +184,18 @@ function guide() {
   <li>${tr("Relics are rare: tough fights, guardians, chests, iron doors and a few meetings have them. Look for “Works well with”. You carry five, then you swap. Choose a route, beat its guardian. Daily mode repeats the same map until midnight UTC with tougher enemies.","Cổ vật hiếm: có ở trận quái mạnh, trùm, rương, cửa sắt và vài chuyện dọc đường. Để ý dòng “Hợp với” để ghép món hợp nhau. Mang tối đa 5 món, lấy thêm thì phải đổi. Chọn đường, hạ trùm là về đích. Thử thách ngày có địch mạnh hơn và đổi bản đồ lúc 7 giờ sáng giờ Việt Nam.")}</li></ol>
   <p>★ ${tr("Clear 1,000 · Vault +350 · Rescue +250 · Enemy +80 · Stop −2 · Watch −5. Saves stay in this browser. Settings has a code to carry them to another device.","Về đích 1.000 · Hầm bạc +350 · Giải cứu +250 · Mỗi địch +80 · Mỗi chặng −2 · Mỗi buổi −5. Tiến độ được lưu ngay trên trình duyệt này. Muốn chơi tiếp ở máy khác, bạn lấy mã trong Cài đặt.")}</p>`);
 }
+// The third idea after an ordinary win: [mark, name, what it does, line for the log].
+function campCard({id,who}) {
+  const name=who && !who.includes("+") ? C(who).name : "", pair=who?.includes("+") ? who.split("+").map(k=>C(k).name) : ["",""], pct=Math.round((J().hp[who]??1)*100);
+  return ({
+    nurse:["✚",tr(`Look after ${name}`,`Chăm riêng ${name}`),tr(`At ${pct}% HP now. Heals ${NURSE*100}%, nobody else.`,`Đang còn ${pct}% máu. Hồi riêng người này ${NURSE*100}% máu.`),tr(`${name} is bandaged up.`,`${name} đã được băng bó.`)],
+    spark:["⚡",tr("Warm up properly","Khởi động thật kỹ"),tr("Your party moves sooner in the next fight.","Trận tới phe mình được ra tay sớm hơn."),tr("Everyone is warmed up.","Cả đội đã nóng người.")],
+    scout:["◎",tr("Climb a tree","Trèo cây nhìn đường"),tr("See 1 stop farther for the rest of this floor.","Nhìn trước thêm 1 chặng tới hết tầng này."),tr("The road ahead is clearer.","Đường phía trước đã rõ hơn.")],
+    dawn:["☀",tr("Wait for morning","Đợi trời sáng"),tr(`Night turns to day and everyone heals ${NAP*100}%. Costs 1 watch.`,`Đêm chuyển thành ngày, cả đội hồi ${NAP*100}% máu. Tốn 1 buổi.`),tr("The sun is up.","Trời sáng rồi.")],
+    tutor:["✎",tr(`Teach ${name}`,`Kèm riêng ${name}`),tr(`+${TUTOR*J().reward.drill} XP for the one who is behind.`,`+${TUTOR*J().reward.drill} XP cho người đang kém cấp nhất.`),tr(`${name} took notes.`,`${name} đã chép bài đầy đủ.`)],
+    tales:["♥",tr("Swap stories","Ngồi kể chuyện"),tr(`${pair[0]} and ${pair[1]} grow closer, as if they had won once more together.`,`${pair[0]} và ${pair[1]} thân nhau hơn, như vừa thắng chung thêm một trận.`),tr(`${pair[0]} and ${pair[1]} laughed for an hour.`,`${pair[0]} và ${pair[1]} cười suốt cả tiếng.`)]
+  })[id];
+}
 function reward() {
   const j = J(), full = j.relics.length >= MAX_RELICS;
   const relic = (k, extra, note="") => `<button class="opt relic-pick" data-act="prize" data-k="${k}" ${extra}>${relicArt(k,"84px")}<span><b>${t(RELICS[k].name)}</b><small>${kw(t(RELICS[k].text))}</small>${note}</span></button>`;
@@ -195,8 +208,9 @@ function reward() {
   ${j.reward.fallen?.length?`<p class="warn">${tr("Fallen","Đã gục ngã")} · ${j.reward.fallen.map(k=>C(k).name).join(", ")}</p>`:""}${j.reward.loot?"":bondNews(S,j.reward.closer,tr)+newPages(j.reward.fresh,tr)}${j.reward.spoils==="feast"?`<p class="good">♥ ${tr("There was food. Everyone healed 25%.","Có đồ ăn. Cả đội hồi 25% máu.")}</p>`:j.reward.spoils==="spark"?`<p class="good">⚡ ${tr("In high spirits: your party moves sooner in the next fight.","Đang hăng: trận sau phe mình được ra tay sớm hơn.")}</p>`:j.reward.spoils==="lesson"?`<p class="good">▲ ${tr("A good lesson: 50% more XP included.","Bài học hay: đã tính thêm 50% XP.")}</p>`:""}${why}
   <h3>${j.reward.options.length?tr("A relic! Choose one prize","Có cổ vật! Chọn một phần thưởng"):tr("Choose what to do next","Chọn việc làm tiếp theo")}${full&&j.reward.options.length?` <small>${tr("(relic shelf full: swap one)","(túi đầy: phải đổi một món)")}</small>`:""}</h3>
   ${j.reward.options.map(k=>{ const with_=matches(k,j.relics); return relic(k,"",with_.length?`<small class="fits">⇄ ${tr("Works well with","Hợp với")} ${with_.map(x=>t(RELICS[x].name)).join(", ")}</small>`:""); }).join("")}
-  <button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${tr("+35% HP for everyone","Cả đội hồi 35% máu")}</small></button>
-  ${j.reward.drill?`<button class="opt" data-act="prize" data-k="drill">▲　${tr("Talk the fight over","Ngồi lại rút kinh nghiệm")}<small>+${j.reward.drill} XP ${tr("for everyone","cho cả đội")}</small></button>`:""}</section>`;
+  <button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${live().every(k=>hpOf(k)>=.995)?tr("Everyone is already at full HP","Cả đội đang đầy máu rồi"):tr("+35% HP for everyone","Cả đội hồi 35% máu")}</small></button>
+  ${j.reward.drill?`<button class="opt" data-act="prize" data-k="drill">▲　${tr("Talk the fight over","Ngồi lại rút kinh nghiệm")}<small>+${j.reward.drill} XP ${tr("for everyone","cho cả đội")}</small></button>`:""}
+  ${j.reward.camp?(([mark,name,text])=>`<button class="opt camp" data-act="prize" data-k="camp">${mark}　${name}<small>${text}</small></button>`)(campCard(j.reward.camp)):""}</section>`;
 }
 function route() {
   app.innerHTML = `<section class="choice"><h2>${tr("The bridge forks","Cầu rẽ hai ngả")}</h2><p>${tr("One way only. Choose your final floor.","Chỉ được chọn một đường, không quay lại được.")}</p>
@@ -657,7 +671,9 @@ function finishBattle(res) {
       const options=[];
       while (pool.length && options.length<3) options.push(pool.splice(hash(j.seed+":"+j.kills+":"+options.length)%pool.length,1)[0]);
       j.reward={xp,drill:Math.round(xp*.4),options,spoils:b.spoils,why,closer,fresh,fallen:b.party.filter(p=>!live().includes(p.key)).map(p=>p.key)};
-      fillGuest(); j.watch++; updateSight(); save(); return resume();
+      fillGuest(); j.watch++; updateSight();
+      if(!options.length) j.reward.camp=campIdea(S,hash(j.seed+":camp:"+j.kills));
+      save(); return resume();
     }
     const quest=deed("brawl"); if(quest) html+=`<p class="goal">${quest}</p>`;
     j.watch++; const most = Math.max(...Object.values(gain));
@@ -852,6 +868,7 @@ document.addEventListener("click", e => {
       const k=el.dataset.k;
       if (!j.reward) break;
       if (k==="heal") heal(.35);
+      else if (k==="camp") { if(!j.reward.camp) break; const line=campCard(j.reward.camp)[3]; if(!useCamp(S)) break; dlogPush(line); updateSight(); sfx(["nurse","dawn"].includes(j.reward.camp.id)?"heal":"tap"); }
       else if (k==="drill" && j.reward.drill) live().forEach(who=>(j.xp[who]=(j.xp[who]??0)+j.reward.drill));
       else if (!j.reward.options.includes(k)) break;
       else if (j.relics.length<MAX_RELICS) j.relics.push(k);

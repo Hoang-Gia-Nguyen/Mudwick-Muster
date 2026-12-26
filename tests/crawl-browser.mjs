@@ -69,7 +69,7 @@ try {
   await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);for(const k of [s.J.main,...s.J.party]){s.J.xp[k]=940;s.J.hp[k]=1}localStorage.dm2=JSON.stringify(s)});
   await edit(road,["fight",["toad"],null,{spoils:"feast"}]); assert.equal(await p.locator(".pathmap .spoil.feast").count(),1);
   await p.keyboard.press("ArrowDown"); await tap("fight"); await tap("stopb"); await p.locator("body[data-screen=reward]").waitFor();
-  assert.equal((await J()).reward.spoils,"feast"); assert.equal(await p.locator('[data-act="prize"]').count(),2); await capture("path-feast"); await tap("prize",'[data-k="heal"]');
+  assert.equal((await J()).reward.spoils,"feast"); assert.equal(await p.locator('[data-act="prize"]').count(),3); await capture("path-feast"); await tap("prize",'[data-k="heal"]');
   // The swap stall takes a relic or health, never both, and looking is free.
   await p.evaluate(()=>{const s=JSON.parse(localStorage.dm2);s.J.relics=["fang","shell"];for(const k of [s.J.main,...s.J.party])s.J.hp[k]=.9;localStorage.dm2=JSON.stringify(s)});
   await visit("trader"); await p.locator('[data-act="paystall"]').waitFor(); await capture("path-trader"); assert.equal(await p.locator('[data-act="swapstall"]').count(),2);

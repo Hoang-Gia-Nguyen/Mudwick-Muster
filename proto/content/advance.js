@@ -130,7 +130,7 @@ export const HERO_BRANCHES={
     calling(["Kitchen Concert","Hòa Tấu Nắp Nồi"], "third", "wave", "gear", [["enemies","disrupt"],["others","boost"]]),
   ],
   rind:[
-    calling(["Rat King","Vua Đàn Chuột"], "skill", "flare", "claw", [["others","haste"],["marked","echo"]]),
+    calling(["Rat King","Vua Đàn Chuột"], "skill", "flare", "claw", [["others","haste","boost"],["marked","echo"]]),
     calling(["Cheese Trap","Bẫy Phô Mai"], "second", "orbit", "stone", [["near","root","delay"],["self","ward"]]),
   ],
   sugar:[

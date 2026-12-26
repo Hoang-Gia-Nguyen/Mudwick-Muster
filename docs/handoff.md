@@ -1,5 +1,16 @@
 # Agent handoff and project status
 
+## 2026-12-27: a specialty for every hero, released
+
+Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+
+- Asked by the player: heroes should each have a niche that is felt in play, as in Epic Seven, and not be lumps that deal and take damage. All 56 heroes now have one rule of their own that goes off by itself. The [v2 guide](../proto/README.md) explains how they are written.
+- New statuses Poison, Doom and Veil. The tag shows in the collection, the offer of a new hero, guild pages and the setup cards; the battle shows a portrait the first time, the name in gold and dots for heroes who count up; the page after a fight says how often it worked.
+- Foes have more HP and hit harder to match. With random teams the win rates per hero lie between 53% and 84%, the mean is 68%. Whole stages: Normal 93%, Hard 92%, Very hard 80%, Mad 65%.
+- A fault in the drawing of a fight only goes to the console and jumps to the result. `tests/play.mjs` now fails a suite on any console error.
+- Evidence: 136 Node tests and 34 browser suites pass on the bundle. LIVE_CHECKS Unverified: real players and a real phone.
+- Next: distinct attack motions and effects for every hero and skill.
+
 ## 2026-12-27: areas, stages and a hero collection, released
 
 Live as Worker version `e26b0e9f-9750-45be-aa0f-0d3e028f1961` (commit 3239358).

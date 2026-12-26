@@ -1,0 +1,23 @@
+.niche{display:block;font-weight:600;font-size:13px;line-height:1.2;color:#ffdf86}
+.forte{position:relative;text-align:left;margin:8px 0;padding:10px 14px 11px;border:1px solid #d9a52a;border-radius:5px 14px;background:linear-gradient(105deg,#4a3510e0,#14303ce0 70%)}
+.forte small{display:block;color:#e8d6a8;font-size:13px}
+.forte>b{display:block;font-size:20px;line-height:1.2;color:#ffe28c}
+.forte p{margin:5px 0 0;line-height:1.35}.forte p i{display:block;color:#9feee0}
+.hero-card .niche{padding:0 3px 3px;font-size:12px}.offer-row .niche{padding:0 3px 5px;font-size:12px}
+.offer-row button.on .niche{color:#3a2206}
+.slot .niche{font-size:12px;margin-top:2px}
+.pop.forte{color:#ffe28c;font-size:19px;white-space:nowrap;-webkit-text-stroke:4px #10182b;paint-order:stroke fill}
+.pop.venom{color:#c6f56a;font-size:25px;-webkit-text-stroke:4px #1d3006;paint-order:stroke fill}
+.u .pips{position:absolute;left:50%;top:-7px;translate:-50% 0;display:flex;gap:3px}
+.u .pips i{width:9px;height:9px;border-radius:50%;background:#0a1926;border:1.5px solid #e8c566}.u .pips i.on{background:#ffd75e;box-shadow:0 0 6px #ffd75e}
+.u.dead .pips{display:none}
+.u.veiled .fig{opacity:.42;filter:drop-shadow(0 0 7px #bfe6ff)}
+.callout{position:absolute;left:0;bottom:12%;z-index:75;width:min(74%,430px);height:92px;overflow:hidden;pointer-events:none;background:linear-gradient(95deg,#12303dfa 55%,#12303d00);clip-path:polygon(0 0,100% 0,90% 100%,0 100%);animation:callout var(--ms) both}
+.callout:before,.callout:after{content:"";position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,#ffd75e,#ffd75e00);z-index:2}.callout:before{top:0}.callout:after{bottom:0}
+.callout img{position:absolute;left:0;top:0;width:128px;height:100%;object-fit:cover;object-position:50% 18%;-webkit-mask:linear-gradient(90deg,#000 65%,#0000);mask:linear-gradient(90deg,#000 65%,#0000)}
+.callout span{position:absolute;left:122px;right:30px;top:50%;translate:0 -50%;display:grid;text-align:left;line-height:1.12}
+.callout small{color:#cfe9ee;font-size:13px}.callout b{color:#ffe28c;font-size:19px}.callout em{font-style:normal;color:#9feee0;font-size:13px}
+@keyframes callout{0%{transform:translateX(-105%)}16%{transform:translateX(0)}84%{transform:translateX(8px);opacity:1}100%{transform:translateX(30px);opacity:0}}
+:root.still .callout{animation:none}
+.banner.gold{border-color:#ffd75e;color:#ffe28c}
+.banner:empty{visibility:hidden}

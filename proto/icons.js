@@ -28,6 +28,9 @@ const paths = {
   ward:"M12 2l9 3v6q-1 7-9 11-8-4-9-11V5Zm0 5v10m-4-6h8",
   empower:"M10 22C-3 17 9 9 7 6l4 3 2-7q6 4 4 10l3-2q4 10-6 12l-1-8Z",
   soothe:"M12 21 3 12C-2 4 8 0 12 7c4-7 14-3 9 5Z",
+  poison:"M9 2h6M10 2v6L4 19q-1 3 3 3h10q4 0 3-3L14 8V2M7 15h10M10 18.5h.1m4-1h.1",
+  doom:"M6 2h12M6 22h12M7 2c0 7 10 13 10 20M17 2c0 7-10 13-10 20",
+  veil:"M3 5h18M5 9h14M3 13h18M6 17h12M9 21h6",
   tenacity:"M5 20V9l4-4 3 3 3-5 4 2v13l-7 4Z"
 };
 export const icon = key => `<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key]}"/></svg>`;

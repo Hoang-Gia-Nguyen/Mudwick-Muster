@@ -74,7 +74,7 @@ body button.relic-row{display:flex;align-items:center;gap:7px;width:100%;text-al
 .hero-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
 body button.hero-card{position:relative;display:block;margin:0;padding:4px 3px 6px;text-align:center;line-height:1.15;background:linear-gradient(color-mix(in srgb,var(--c,#456) 32%,#12313e),#0d2430);border:1px solid color-mix(in srgb,var(--c,#789) 70%,#223)}
 .hero-card.in{outline:3px solid #ffd56a;outline-offset:-1px}
-.hero-card .token{margin:0;width:100%;aspect-ratio:1;height:auto}
+.hero-card .token{margin:0;width:100%;aspect-ratio:1;height:auto!important}
 .hero-card b{display:block;font-size:15px;overflow-wrap:anywhere}
 .hero-card .lv,.hero-card .cls{position:absolute;top:4px;display:grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:#0b2433e0;font-style:normal;font-size:14px;z-index:2}
 .hero-card .lv{left:4px;color:#ffe5a4;font-weight:700}.hero-card .cls{right:4px}.hero-card .rise{top:28px}

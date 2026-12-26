@@ -1,3 +1,5 @@
+import { forteOf } from "./content/fortes.js";
+import { callOut, pips } from "./forte-ui.js";
 import { flourish, shapes, signatures, signatureOf, splash, lookOf, advancedArt, cutout } from "./ultimate.js";
 import { icon } from "./icons.js";
 import { pacing, HURRY } from "./engine/pace.js";
@@ -80,7 +82,7 @@ function unitHtml(u) {
   return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.legend?"legendary":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${layer(u.row) + (u.alive === false ? -1 : 0)};--s:${p.s}">
     <div class="mark">▼</div>${u.threat?`<div class="threat ${u.threat.hot?"hot":""}" aria-hidden="true">⚠ ${u.threat.n}</div>`:""}<div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
     <div class="nm ${u.name.length>16?"long":""}"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.trait?`<i class="trait-tag">${TRAITS[u.trait].mark}</i>`:""}${u.name}${u.isMain ? `<span class="lead">\u00a0★</span>` : ""}</div>
-    <div class="bar ${u.turn?"halved":""}"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge ${u.side && u.skill?"trick":""}"><i style="width:${gaugeOf(u,u)}%"></i></div></div>`;
+    ${u.forte?.need?`<div class="pips" aria-hidden="true">${pips(0,u.forte.need)}</div>`:""}<div class="bar ${u.turn?"halved":""}"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge ${u.side && u.skill?"trick":""}"><i style="width:${gaugeOf(u,u)}%"></i></div></div>`;
 }
 // Foes without an ultimate show how close their skill is instead.
 const gaugeOf=(unit,now)=>unit.side && unit.skill ? Math.round((1-Math.min(1,now.scd/unit.skill.cd))*100) : now.gauge ?? 0;
@@ -126,7 +128,7 @@ export function fitStage(box) { const st = box.querySelector(".stage"), f = () =
 
 // ---- replay ----
 // Pauses at 1x, in milliseconds: before an action and after it. Walking is brisk, blows get room.
-const PACE={move:[190,340],wait:[190,340],skip:[380,420],attack:[430,330],skill:[480,400],ult:[260,620],turn:[260,760]};
+const PACE={forte:[230,430],move:[190,340],wait:[190,340],skip:[380,420],attack:[430,330],skill:[480,400],ult:[260,620],turn:[260,760]};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 export class Replay {
   // The speed the player chose, times the pace of the moment. Skipping (0) stays 0.
@@ -164,7 +166,7 @@ export class Replay {
       const fig=e.querySelector(".fig>*");
       const height=figureHeight(unit,p);
       fig.style.height=height+"px";
-      e.classList.toggle("dead", !s.alive); e.classList.toggle("turned", !!s.turned); e.querySelector(".bar i").style.width = (s.hp / s.maxHp) * 100 + "%"; e.querySelector(".gauge i").style.width = gaugeOf(unit,s) + "%"; if(unit.side && unit.skill) e.classList.toggle("primed", s.alive && !s.scd && !s.st.some(x=>x.k==="silence"));
+      e.classList.toggle("dead", !s.alive); e.classList.toggle("turned", !!s.turned); e.classList.toggle("veiled",s.st.some(x=>x.k==="veil")); if(s.tally) e.querySelector(".pips").innerHTML=pips(...s.tally); e.querySelector(".bar i").style.width = (s.hp / s.maxHp) * 100 + "%"; e.querySelector(".gauge i").style.width = gaugeOf(unit,s) + "%"; if(unit.side && unit.skill) e.classList.toggle("primed", s.alive && !s.scd && !s.st.some(x=>x.k==="silence"));
     });
     const panel=document.getElementById("conditions");
     const legend=document.getElementById("status-list");
@@ -325,7 +327,7 @@ export class Replay {
     const fx = createFx(document.getElementById("fxc"), ([c, r]) => { const p = project(c, r); return [p.x, p.y - 60 * p.s]; }, this.reduced);
     const vi=this.settings.lang==="vi", word=text=>vi?popVi(text):text;
     this.units=units; this.shownRelics=new Set();
-    let turn=frames.length, down=new Set(units.filter(u=>!u.hp).map(u=>u.id));
+    const called=new Set(); let turn=frames.length, down=new Set(units.filter(u=>!u.hp).map(u=>u.id));
     this.seenCut = new Set(); const byId = Object.fromEntries(units.map(u => [u.id, u]));
     const pace=pacing(frames,units), stage=field.closest(".stagebox"), note=stage?.querySelector(".hurry"); if(note) note.textContent=vi?"⏩ Dọn nốt":"⏩ Mopping up";
     for (const [at,fr] of frames.entries()) {
@@ -340,9 +342,10 @@ export class Replay {
         await sleep(260); this.say((boss??foes[0]).id,"start",turn); if(boss) sfx("alarm");
         await sleep((boss?1500:900)/this.speed);
       }
-      if (!skip && actor && ["attack", "skill", "ult", "turn", "move", "skip", "wait"].includes(fr.kind)) {
+      if (!skip && actor && ["attack", "skill", "ult", "turn", "forte", "move", "skip", "wait"].includes(fr.kind)) {
         const pos = fr.units.find(u => u.id === fr.actor), p = project(pos.col, pos.row);
-        banner.className = "banner on " + (actor.side ? "red" : "teal"); const action=fr.ult?.name ?? fr.turn?.name ?? (fr.kind==="attack"?fr.attack:null) ?? actor[fr.kind]?.name ?? word(({move:"Move",skip:"Stunned",wait:"Wait"})[fr.kind]);
+        banner.className = "banner on " + (actor.side ? "red" : "teal"); const mine=fr.kind==="forte" ? forteOf(actor.key) : null; if(mine) { banner.classList.add("gold"); const first=!called.has(actor.id); called.add(actor.id); if(first && this.hurry<HURRY) { callOut(stage,actor,vi,1150/this.speed); sfx("magic"); await sleep(520/this.speed); } }
+        const action=mine?.name[vi?1:0] ?? fr.ult?.name ?? fr.turn?.name ?? (fr.kind==="attack"?fr.attack:null) ?? actor[fr.kind]?.name ?? word(({move:"Move",skip:"Stunned",wait:"Wait"})[fr.kind]);
         banner.textContent=actor.name+" · "+action;
         document.getElementById("u-" + actor.id)?.classList.add("acting");
         if(fr.kind!=="move") this.setCam(1.2, p.x, p.y - 50); await sleep(normal?PACE[fr.kind][0]/this.hurry:150/this.hurry); await this.waitUnpaused(); }
@@ -359,6 +362,7 @@ export class Replay {
         if(wards) sfx("ward"); else if(good) sfx("magic"); else if(!fr.hurt.length && fr.pops.length) sfx("curse");
         if(fr.pops.some(p=>p.kind==="heal")) sfx("heal");
         const fallen=fr.units.filter(u=>!u.alive && !down.has(u.id));
+        for(const u of fr.units) if(u.alive && down.delete(u.id)) sfx("heal");
         for(const u of fallen){ down.add(u.id); this.launch(u.id); sfx("ko"); }
         if(fallen.length && actor && !fallen.some(u=>u.id===actor.id)) this.say(actor.id,"start",turn,.75);
         else if(fr.hurt.length && !fallen.length) this.say(fr.hurt[0],"pain",turn,.16);
@@ -375,13 +379,18 @@ export class Replay {
           }
         }
         this.relics(fr,field);
+        if(!this.reduced) for(const {id,to} of fr.leaps??[]) { // jumping in front of a friend, and back again
+          const el=field.querySelector("#u-"+id), p=project(...to), dx=p.x-parseFloat(el.style.left)+(byId[id].side?-30:30), dy=p.y-parseFloat(el.style.top)+6;
+          el.style.zIndex=99; el.querySelector(".fig").animate([{translate:`${dx}px ${dy}px`},{translate:`${dx-10}px ${dy}px`,offset:.62},{translate:"0 0"}],{duration:760/this.speed,easing:"ease-out"});
+        }
         const stacked={}; // several notes over one head sit above each other
         for(const pop of fr.pops){
           const nth=stacked[pop.id]=(stacked[pop.id]??-1)+1, big=fr.kind==="ult";
           const s=fr.units.find(x=>x.id===pop.id), pr=project(s.col,s.row);
+          if(pop.kind==="forte" && !called.has(pop.id)) { called.add(pop.id); if(this.hurry<HURRY) callOut(stage,byId[pop.id],vi,1150/this.speed); }
           const label=document.createElement("div");
-          label.className="pop "+pop.kind+(fr.kind==="ult"?" mighty":"");label.textContent=pop.kind==="calling"?byId[pop.id].branch.name[vi?1:0]:word(pop.text);
-          label.style.left=pr.x+"px";label.style.top=pr.y-(pop.kind==="calling"?178:104)*pr.s-(big?nth*(pop.kind==="dmg"?60:27):0)+"px";
+          label.className="pop "+pop.kind+(fr.kind==="ult"?" mighty":"");label.textContent=pop.kind==="forte"?forteOf(byId[pop.id].key).name[vi?1:0]:pop.kind==="calling" && byId[pop.id].branch && pop.text===byId[pop.id].branch.name[0]?byId[pop.id].branch.name[vi?1:0]:word(pop.text);
+          label.style.left=pr.x+"px";label.style.top=pr.y-(["calling","forte"].includes(pop.kind)?178:104)*pr.s-(big?nth*(pop.kind==="dmg"?60:27):0)+"px";
           field.appendChild(label);setTimeout(()=>label.remove(),big?1500:1100);
         }
       };
@@ -390,7 +399,7 @@ export class Replay {
         const effect=fr.fx[0], tgt=effect.to[0];
         const origin=project(...effect.from), dest=tgt?project(...tgt):origin;
         const dx=dest.x-origin.x, dy=dest.y-origin.y;
-        const melee=fr.kind==="attack" && Math.hypot(dx,dy)<184;
+        const melee=["attack","forte"].includes(fr.kind) && fr.hurt.length && Math.hypot(dx,dy)<184;
         const dir=Math.sign(dx) || (actor.side?-1:1);
         this.setCam(1.14,(origin.x+dest.x)/2,(origin.y+dest.y)/2-42);
         this.pose(actor.id,actor.key,"wind");

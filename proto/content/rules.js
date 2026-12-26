@@ -15,11 +15,16 @@ export const STATUS = {
   dazzle: { name: "Dazzle", dur: 3, icon: "✨", kind: "control" },
   mark: { name: "Mark", dur: 3, max: 2, icon: "◎", kind: "debuff" },
   weaken: { name: "Weaken", dur: 3, icon: "🪶", kind: "debuff" },
+  poison: { name: "Poison", dur: 3, max: 5, icon: "☣", kind: "debuff" },
+  doom: { name: "Doom", dur: 3, icon: "⌛", kind: "debuff" },
   haste: { name: "Haste", dur: 3, icon: "🌊", kind: "buff" },
   ward: { name: "Ward", dur: 3, max: 2, icon: "🛡", kind: "buff" },
   empower: { name: "Empower", dur: 3, icon: "🔥", kind: "buff" },
   soothe: { name: "Soothe", dur: 4, icon: "💗", kind: "buff" },
+  veil: { name: "Veil", dur: 3, icon: "🌫", kind: "buff" },
 };
+// Poison: share of the poisoner's power per dose and turn. Doom: how hard it strikes. Veil: how much harder the first blow lands.
+export const DOSE=.2, DOOM=3, AMBUSH=1.6;
 export const OPPOSITE = { haste: "slow", slow: "haste", empower: "weaken", weaken: "empower" };
 
 // shapes: touch (1), pole (1-2 straight line), line (row), arc (min-max, ignores blocking), burst (plus), sweep (column ahead)

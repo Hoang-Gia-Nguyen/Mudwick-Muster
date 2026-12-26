@@ -42,7 +42,7 @@ test("Relics do what their text says",()=>{
   const deaf=fight(["earplugs"],{},TEAM,["brute","netter","slinger"],4); assert.ok(shown(deaf,"earplugs").length<=3);
   const seals=fight(["fang"]); assert.ok(shown(seals,"fang").length<=3);
   const spoons=fight(["spoon"],{},TEAM,["netter","memo","clerk"],3); for(const id of ["p0","p1","p2"]) assert.ok(shown(spoons,"spoon").filter(s=>s.unit===id).length<=2);
-  const note=fight(["bell"]).frames.find(f=>f.kind==="note"); assert.equal(note.units[0].gauge,100); assert.equal(note.units[1].gauge,65);
+  const note=fight(["bell"]).frames.find(f=>f.kind==="note"); assert.equal(note.units[0].gauge,100); assert.equal(note.units[1].gauge,80);
 });
 test("Opening relics apply to heroes only",()=>{
   assert.ok(start(fight(["umbrella"])).every(u=>has(u,"ward")));
@@ -90,7 +90,9 @@ test("The warning about who can be hit right away matches the first blow",()=>{
     setup.units.at(-1).charge=100;
     const first=simulate(setup,{seed:3}).frames.find(f=>f.actor==="e0");
     if(first.kind!=="attack") continue;
-    seen++; if(first.pops.some(p=>p.id===aim.to)) right++;
+    // Reginald may jump in front of whoever is aimed at. The aim was still right: he lands on that very tile.
+    const spot=setup.units.find(u=>u.id===aim.to), saved=first.leaps?.some(l=>l.to[0]===spot.col && l.to[1]===spot.row);
+    seen++; if(saved || first.pops.some(p=>p.id===aim.to)) right++;
   }
   assert.ok(seen>5); assert.equal(right,seen);
 });

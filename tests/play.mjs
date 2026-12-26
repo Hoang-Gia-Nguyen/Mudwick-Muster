@@ -9,7 +9,7 @@ export function fresh(change=()=>{}) {
 }
 export async function open(browser,{width=390,height=844,lang="vi",change,quiet=false,...more}={}) {
   const c=await browser.newContext({viewport:{width,height},locale:lang==="vi"?"vi-VN":"en-US",...(quiet?{reducedMotion:"reduce"}:{}),...more}), p=await c.newPage(), errors=[]; p.setDefaultTimeout(12000);
-  p.on("pageerror",e=>errors.push(e.message)); p.on("response",r=>{if(r.status()>=400)errors.push(r.url())});
+  p.on("pageerror",e=>errors.push(e.message)); p.on("console",m=>{if(m.type()==="error" && !/Failed to load resource/.test(m.text()))errors.push(m.text())}); // a fault in the drawing of a fight is only logged p.on("response",r=>{if(r.status()>=400)errors.push(r.url())});
   const click=(a,x="")=>p.locator(`[data-act="${a}"]${x}:visible`).first().click(), count=x=>p.locator(x).count();
   const state=()=>p.evaluate(()=>JSON.parse(localStorage.dm2)), screen=()=>p.evaluate(()=>document.body.dataset.screen);
   const put=async s=>{ await p.evaluate(t=>{localStorage.dm2=t;},JSON.stringify(s)); await p.reload(); await p.waitForFunction(()=>document.body.dataset.screen); };

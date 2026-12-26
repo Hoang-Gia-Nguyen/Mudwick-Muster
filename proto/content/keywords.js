@@ -1,4 +1,4 @@
-import { STATUS } from "./rules.js";
+import { STATUS, DOSE, DOOM, AMBUSH } from "./rules.js";
 // Keyword table: single source for tooltips. {en, vi}. Numbers read from STATUS where they exist.
 const sd = k => STATUS[k].dur;
 export const KEYWORDS = {
@@ -10,6 +10,9 @@ export const KEYWORDS = {
   Dazzle: { g: "Status", en: `Its attacks and skills miss 30% more often. Lasts ${sd("dazzle")} turns.`, vi: `Đòn đánh và kỹ năng dễ trượt hơn 30%. Kéo dài ${sd("dazzle")} lượt.` },
   Mark: { g: "Status", en: `Takes 25% more damage, and up to 50% when marked twice. Lasts ${sd("mark")} turns.`, vi: `Bị đánh đau hơn 25%, và 50% nếu bị đánh dấu hai lần. Kéo dài ${sd("mark")} lượt.` },
   Weaken: { g: "Status", en: `Deals 25% less damage. Lasts ${sd("weaken")} turns and cancels [[Empower]].`, vi: `Gây ít sát thương hơn 25%. Kéo dài ${sd("weaken")} lượt và làm mất [[Empower]].` },
+  Poison: { g: "Status", en: `Loses HP at the start of each of its turns. Every dose hurts for ${Math.round(DOSE*100)}% of the poisoner’s power, and up to ${STATUS.poison.max} doses add up. Lasts ${sd("poison")} turns after the last dose.`, vi: `Mất máu ở đầu mỗi lượt của mình. Mỗi liều gây sát thương bằng ${Math.round(DOSE*100)}% sức mạnh của người hạ độc, cộng dồn tối đa ${STATUS.poison.max} liều. Kéo dài ${sd("poison")} lượt kể từ liều cuối.` },
+  Doom: { g: "Status", en: `Something bad is on its way. After ${sd("doom")} turns this unit takes a blow at ${DOOM*100}% of the caster’s power.`, vi: `Tai họa đang tới gần. Sau ${sd("doom")} lượt, người này trúng một đòn bằng ${DOOM*100}% sức mạnh của người gieo điềm.` },
+  Veil: { g: "Status", en: `Nobody can aim at this unit while someone else is still standing. Its next blow lands ${Math.round((AMBUSH-1)*100)}% harder and reveals it. Lasts ${sd("veil")} turns.`, vi: `Không ai nhắm vào người này được khi trên sân còn người khác. Đòn kế tiếp đau hơn ${Math.round((AMBUSH-1)*100)}% và làm lộ mặt. Kéo dài ${sd("veil")} lượt.` },
   Haste: { g: "Status", en: `Gets its turn 40% sooner. Lasts ${sd("haste")} turns and cancels [[Slow]].`, vi: `Nhanh hơn 40% nên sớm tới lượt hơn. Kéo dài ${sd("haste")} lượt và làm mất [[Slow]].` },
   Ward: { g: "Status", en: `A shield that blocks the next hit completely. A unit can hold 2 of them, for ${sd("ward")} turns.`, vi: `Tấm khiên chặn hoàn toàn đòn kế tiếp. Mỗi người giữ được tối đa 2 khiên, trong ${sd("ward")} lượt.` },
   Empower: { g: "Status", en: `Deals 25% more damage. Lasts ${sd("empower")} turns and cancels [[Weaken]].`, vi: `Gây nhiều sát thương hơn 25%. Kéo dài ${sd("empower")} lượt và làm mất [[Weaken]].` },

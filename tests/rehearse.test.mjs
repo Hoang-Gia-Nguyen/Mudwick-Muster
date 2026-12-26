@@ -8,7 +8,7 @@ test("a rehearsal is repeatable and leaves its options alone",()=>{
   assert.deepEqual(rehearse(make(3,3),opts),a); assert.equal(JSON.stringify(opts),before); assert(a.wins<=a.runs);
 });
 test("a stronger party looks safer",()=>{
-  const weak=rehearse(make(1,7),{seed:4,lethal:true}), strong=rehearse(make(12,1),{seed:4,lethal:true});
+  const weak=rehearse(make(1,7),{seed:4,lethal:true}), strong=rehearse(make(16,1),{seed:4,lethal:true});
   assert(strong.wins>weak.wins); assert.equal(mood(strong),0); assert.equal(mood(weak),3); assert.equal(shift(strong,weak),1); assert.equal(shift(weak,strong),-1); assert.equal(shift(weak,weak),0); assert.equal(shift(weak,null),0);
 });
 test("the odds mean something: close fights are not all or nothing, and what looks safe is won",()=>{

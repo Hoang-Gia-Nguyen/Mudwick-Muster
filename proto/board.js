@@ -1,3 +1,4 @@
+import { forteCard, forteTag } from "./forte-ui.js";
 import { CHARACTERS, STORIES } from "./data.js";
 import { scene } from "./engine/stories.js";
 import { line, stage } from "./engine/petition.js";
@@ -68,7 +69,7 @@ export function board(state, group, tr) {
       const mode=started?"doing":state.unlocked.includes(id)?"owned":"locked";
       const label=started?tr(`● Step ${at+1}/3${state.petition===id?" · tracked":""}`,`● Bước ${at+1}/3${state.petition===id?" · đang theo":""}`):
         mode==="owned"?tr("✓ Unlocked","✓ Đã mở khóa"):biography(id,tr);
-      return `<button class="${mode}" data-act="story" data-k="${id}">${token(id,"74px")}<span><b>${hero.name}</b><small>${word(hero.cls)} · ${word(hero.role)}</small><em>${label}</em></span></button>`;
+      return `<button class="${mode}" data-act="story" data-k="${id}">${token(id,"74px")}<span><b>${hero.name}</b><small>${word(hero.cls)}</small>${forteTag(id,tr)}<em>${label}</em></span></button>`;
     }).join("")}</div></div>`;
 }
 
@@ -82,7 +83,7 @@ function welcome(state,id,tr,receipt) {
     <p class="welcome-tag">${tr("New hero","Tướng mới")} · ${count}/${cards.length}</p>
     <h2>${hero.name}</h2><p class="rankline">${word(hero.cls)} · ${word(hero.role)}</p>
     <p class="vow">${events.at(-1).choices[picks.at(-1)]?.result??""}</p>
-    <div class="brings"><p><b>★ ${hero.ult.name}</b>${kw(tr(hero.ult.text,hero.ult.vi))}</p>
+    ${forteCard(id,tr)}<div class="brings"><p><b>★ ${hero.ult.name}</b>${kw(tr(hero.ult.text,hero.ult.vi))}</p>
       <p><b>${tr("Two ways to fight","Hai lối đánh")}</b>${hero.styles.map(s=>s.name).join(" · ")}</p></div>
     ${join}
     <p><button data-act="closedlg">${tr("Maybe later","Để sau")}</button> <button data-act="board">${tr("More quests","Nhiệm vụ khác")}</button></p>
@@ -98,7 +99,7 @@ export function chapter(state,id,tr,receipt) {
   const info=`<div class="guild-stage ${setting}">${actors(j.main,id,id)}</div>
     <div class="hero-detail"><div><h3>${hero.name} · ${word(hero.cls)}</h3>
     <p class="tip">${biography(id,tr)}</p><details><summary>${word(hero.role)} · ${tr("HP","Máu")} ${hero.hp} · ${tr("Power","Sức mạnh")} ${hero.power} · ${tr("Speed","Tốc độ")} ${hero.speed}</summary>
-    <p>${hero.attack.name} · ${kw(attackText(hero,tr))}</p><p>${hero.skill.name} · ${kw(tr(hero.skill.text.a,hero.skill.vi[0]))}</p>
+    ${forteCard(id,tr)}<p>${hero.attack.name} · ${kw(attackText(hero,tr))}</p><p>${hero.skill.name} · ${kw(tr(hero.skill.text.a,hero.skill.vi[0]))}</p>
     <p>${hero.ult.name} · ${kw(tr(hero.ult.text,hero.ult.vi))}</p></details></div></div>`;
   let body;
   if (view) {

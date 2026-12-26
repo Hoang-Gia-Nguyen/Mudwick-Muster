@@ -42,6 +42,7 @@ import { shareWin, agree, habitsIn, talkOf } from "./engine/bonds.js";
 import { bondScene, bondNews, habitResult, habitLine } from "./bonds-ui.js";
 import { GIFTS } from "./content/story/falls.js";
 import { lesson } from "./engine/lesson.js";
+import { forteCard, forteTag } from "./forte-ui.js";
 import { threats, threatLine, standAdvice, lessonLine, recap, whyBox, bossCard, foeSkills } from "./insight.js";
 import { localize } from "./locale.js";
 import { recordBeasts, helps } from "./engine/errands.js";
@@ -475,12 +476,12 @@ function setup() {
   for (const u of s.units) if (danger[u.id]) u.threat = { n: danger[u.id].now.length + danger[u.id].soon.length, hot: danger[u.id].now.length > 0 };
   const cards = s.units.filter(u => u.side === 0).map((u, i) => { const p = b.party[i], c = C(p.key), st = c.styles[p.styleIndex], aim = tg[u.id], low = u.hp < u.maxHp / 2;
     return `<div class="card fighter ${b.sel === u.id ? "selc" : ""}" data-act="unit" data-id="${u.id}">
-    <div class="who">${token(p.key,"44px",p.branch)}<div><b>${c.name}</b><small>${CLASSES[c.cls].glyph} ${label(c.cls)} · ${tr("Lv","Cấp")} ${p.level}${u.branch?` · ♛ ${tr(...u.branch.name)}`:""}</small></div><span class="hp ${low?"low":""}">${u.hp}/${u.maxHp}<i style="--hp:${u.hp/u.maxHp*100}%"></i></span></div>
+    <div class="who">${token(p.key,"44px",p.branch)}<div><b>${c.name}</b><small>${CLASSES[c.cls].glyph} ${label(c.cls)} · ${tr("Lv","Cấp")} ${p.level}${u.branch?` · ♛ ${tr(...u.branch.name)}`:""}</small>${forteTag(p.key,tr)}</div><span class="hp ${low?"low":""}">${u.hp}/${u.maxHp}<i style="--hp:${u.hp/u.maxHp*100}%"></i></span></div>
     <div class="stylebtns">${c.styles.map((x, k) => `<button class="${k === p.styleIndex ? "on" : ""}" aria-pressed="${k === p.styleIndex}" data-act="style" data-k="${p.key}" data-i="${k}">${x.name}</button>`).join("")}</div>
     <p class="aim">🎯 ${aim ? `${tr("Will hit","Sẽ đánh")} <b>${aim.name}</b> (${t(aim.why)})` : tr("No foe is in reach yet, so they will walk up first","Chưa với tới ai nên sẽ tiến lên trước")}</p>
     ${threatLine(danger[u.id], tr)}
     <details><summary data-act="peek" data-id="${u.id}">${tr("Moves","Xem chiêu thức")}</summary>
-    <p class="tip">${kw(t(st.note))} ${tr("Picks targets by","Chọn mục tiêu theo")}: ${st.prio.map(k=>tr(k,WORDS[k]??k)).join(" → ")}.</p>
+    ${forteCard(p.key,tr)}<p class="tip">${kw(t(st.note))} ${tr("Picks targets by","Chọn mục tiêu theo")}: ${st.prio.map(k=>tr(k,WORDS[k]??k)).join(" → ")}.</p>
     <p class="tip"><b>${c.attack.name}</b>: ${tr(describeShape(c.attack),reachVI(c.attack))}.</p>
     <p class="tip"><b>${c.skill.name}</b> (${kw("[[Cooldown]]")} ${c.skill.cd}): ${kw(tr(c.skill.text[st.variant],c.skill.vi[st.variant==="a"?0:1]))}</p>
     <p class="tip"><b>${c.ult.name}</b> (${kw("[[Ultimate]]")}, ${kw("[[Gauge]]")} ${Math.round(u.gauge)}/100): ${kw(tr(c.ult.text,c.ult.vi))}</p>
@@ -559,8 +560,8 @@ function battleScreen() {
   const res = simulate(s, opts); b.res = res;
   replay = new Replay(app); replay.settings = S.settings; replay.reduced = reduced; replay.speed = S.settings.speed || 1;
   const log = $("#log");
-  const KW = { Stunned: "Stun", Slowed: "Slow", Silenced: "Silence", Rooted: "Root", Marked: "Mark", Weakened: "Weaken", Hasted: "Haste", Warded: "Ward", Empowered: "Empower" };
-  const logHtml = l => S.settings.lang==="vi" ? kw(translateLog(l)) : kw(l.replace(/\b(Stunned|Slowed|Silenced|Rooted|Marked|Weakened|Hasted|Warded|Empowered)\b/g, m => `[[${KW[m]}]]`));
+  const KW = { Stunned: "Stun", Slowed: "Slow", Silenced: "Silence", Rooted: "Root", Marked: "Mark", Weakened: "Weaken", Hasted: "Haste", Warded: "Ward", Empowered: "Empower", Soothed: "Soothe", Poisoned: "Poison", Doomed: "Doom", Veiled: "Veil" };
+  const logHtml = l => S.settings.lang==="vi" ? kw(translateLog(l)) : kw(l.replace(/\b(Stunned|Slowed|Silenced|Rooted|Marked|Weakened|Hasted|Warded|Empowered|Soothed|Poisoned|Doomed|Veiled)\b/g, m => `[[${KW[m]}]]`));
   replay.play(res.frames, s.units, { onFrame: fr => {
     if(!reduced && replay.speed && fr.hurt.length) {
       const heavy=fr.kind==="ult";

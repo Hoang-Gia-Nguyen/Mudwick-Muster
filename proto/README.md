@@ -128,6 +128,15 @@ Talks and habits are in `content/story/bonds.js`: 10 written for pairs of founde
 
 Animations follow the device's Reduce Motion setting until the player picks "Always on" or "Fewer" in Settings (`settings.motion`, absent means follow the device). `applyMotion` in `main.js` puts the class `still` on the root element; style sheets use `:root.still`, not the media query. When the device asks for less motion, the title screen says so and offers a button. Check: `tests/motion-browser.mjs`.
 
+## Specialties
+
+Every hero has one rule of their own that nobody else has, in `content/fortes.js`: a name, a short tag for the cards, the full text, and when it goes off. It works by itself during the auto-battle, on top of the attack, skill and ultimate. Reginald jumps in front of friends, Cap piles up Poison, Lily brings someone back once.
+
+- `on` names the moment (`attack`, `hurt`, `foeSkill`, `palLow` and so on). `need` counts up to it, `cd` is the rest in turns afterwards and `when` narrows it down. The rules after it use the words of `content/arts.js`. `stir` in `sim.js` sets them off. A specialty never sets off another in an endless row.
+- Three statuses came with it: Poison (hurts every turn, stacks to 5), Doom (a heavy blow when the time is up) and Veil (cannot be aimed at while others can, and the first blow from hiding is stronger).
+- `forte-ui.js` shows the tag on cards, the full text on hero pages, and in battle a portrait the first time, the name in gold afterwards, and dots over heroes who are counting up.
+- Foes grew with it: `GRIT`, `HEFT` and `BITE` in `sim.js`. `tests/fortes.test.mjs` checks that every specialty is unique, works in ordinary fights, and says the numbers it uses.
+
 ## Hero strength
 
 Heroes are meant to stay within about 20 points of the average win rate, so that every hero on offer is worth taking. `tests/heroes.test.mjs` plays five fights with random companions for each hero and fails when one drifts further. Each class has one trait (`TRAITS` in `content/keywords.js`), shown on the hero page. Brandishers take 20% less damage (`GUARD` in `sim.js`, party side only).

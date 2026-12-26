@@ -49,6 +49,8 @@ export function recap(setup,result,{foeLevel=1,partyLevel=1,night=false,taught="
   if(result.result==="victory") {
     out.push(tr(`${best.name} dealt the most damage (${pct(best.dealt,dealt)}%).`,`${best.name} gây nhiều sát thương nhất (${pct(best.dealt,dealt)}%).`));
     if(wall!==best && taken) out.push(tr(`${wall.name} took the most hits for the team (${pct(wall.taken,taken)}%).`,`${wall.name} chịu đòn nhiều nhất cho cả đội (${pct(wall.taken,taken)}%).`));
+    const star=[...party].filter(u=>u.fired).sort((a,b)=>b.fired-a.fired)[0];
+    if(star) out.push(tr(`${star.name}’s specialty “${star.forte.name[0]}” worked ${star.fired} ${star.fired>1?"times":"time"}.`,`Sở trường “${star.forte.name[1]}” của ${star.name} phát huy ${star.fired} lần.`));
     const weak=party.filter(u=>u.alive).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
     if(weak && weak.hp<weak.maxHp*.3) out.push(tr(`${weak.name} has only ${pct(weak.hp,weak.maxHp)}% HP left. Heal before the next fight.`,`${weak.name} chỉ còn ${pct(weak.hp,weak.maxHp)}% máu. Nên hồi máu trước trận tới.`));
     return out;

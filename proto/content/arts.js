@@ -7,7 +7,10 @@ import { TARGETS, EFFECTS } from "./advance.js";
 const who={
   aim:["a foe","một địch"],around:["a foe","một địch"],cross:["a foe","một địch"],
   front:["foes in the column ahead","địch ở cột ngay trước mặt",1],beside:["adjacent allies","đồng đội đứng sát bên",1],
-  tough:["the foe with the most HP","địch còn nhiều máu nhất"],...TARGETS
+  tough:["the foe with the most HP","địch còn nhiều máu nhất"],...TARGETS,
+  // Only for content/fortes.js, whose texts are written by hand.
+  foe:["that foe","kẻ đó"],pal:["that hero","tướng đó"],herd:["the foes beside it","những kẻ đứng cạnh",1],bare:["the most hurt hero without Ward","tướng yếu máu nhất chưa có Khiên"],
+  fallen:["the fallen hero","tướng vừa gục"],doomed:["the weakest foe","kẻ yếu nhất"]
 };
 const moves={
   hit:["takes|take a hit at #% power","trúng đòn bằng #% sức mạnh"],
@@ -23,7 +26,14 @@ const moves={
   prolong:["keeps|keep harmful effects for 2 more turns","mang hiệu ứng xấu lâu thêm 2 lượt"],
   mend:["heals|heal 10% of max HP","hồi 10% máu tối đa"],
   cure:["heals|heal #% of max HP","hồi #% máu tối đa"],
-  pay:["loses|lose 10% of current HP","mất 10% số máu đang có"]
+  pay:["loses|lose 10% of current HP","mất 10% số máu đang có"],
+  rob:["loses|lose all good effects to this hero","bị nhân vật này lấy hết hiệu ứng tốt"],
+  grow:["gets|get #% stronger","mạnh thêm #%"],rev:["gets|get #% faster","nhanh thêm #%"],
+  gnaw:["loses|lose #% of max HP","mất #% máu tối đa"],crash:["is|are pushed back, or takes a hit at #% power","bị đẩy lùi, hoặc trúng đòn bằng #% sức mạnh"],
+  hasten:["waits|wait 1 turn less for the skill","hồi kỹ năng nhanh hơn 1 lượt"],nudge:["gains|gain 10 action points","được 10 điểm hành động"],
+  sip:["gains|gain 15 ultimate gauge","được 15 điểm tuyệt chiêu"],
+  execute:["leaves|leave the field","rời sân"],raise:["gets up with #% HP","đứng dậy với #% máu"],
+  poison:["is|are Poisoned","bị trúng Độc"],veil:["is|are Veiled","được Ẩn mình"],doom:["has|have a bad omen","mang Điềm gở"]
 };
 const effectOf=action=>{ const [,name,n]=action.match(/^([a-zA-Z]+?)(\d*)$/); return {name,n:Number(n)}; };
 export function parse(rules) {

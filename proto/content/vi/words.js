@@ -42,11 +42,11 @@ export const WORDS={
   Status:"Trạng thái",Range:"Tầm đánh",Battle:"Trong trận",Class:"Riêng từng nghề",Term:"Luật chơi",
   // pops
   "Second wind!":"Gượng dậy!","Still standing!":"Chưa gục!","Sent back":"Hất trả","Not heard":"Không ai nghe","Legend":"Huyền thoại","Shield wall":"Tường khiên","Quick feet":"Nhanh chân",Payback:"Báo thù","Quick healers":"Mau lành",Prickly:"Gai góc","Well drilled":"Thuộc bài","Side by side":"Kề vai","Passed on":"Tiếp sức",
-  Miss:"Trượt",Immune:"Miễn nhiễm","Warded!":"Khiên đỡ!",Pushed:"Bị đẩy",Stunned:"Choáng",Stun:"Choáng",Slow:"Chậm",Silence:"Câm lặng",Root:"Trói",Taunt:"Khiêu khích",Dazzle:"Chói mắt",Mark:"Đánh dấu",Weaken:"Suy yếu",Haste:"Tăng tốc",Ward:"Khiên",Empower:"Cường hóa",Soothe:"Xoa dịu",Tenacity:"Kiên cường",
+  Miss:"Trượt",Poison:"Độc",Doom:"Điềm gở",Veil:"Ẩn mình",Specialty:"Sở trường",Stronger:"Mạnh thêm",Faster:"Nhanh thêm","Back on their feet!":"Đứng dậy rồi!","It came true!":"Điềm gở ứng nghiệm!",Immune:"Miễn nhiễm","Warded!":"Khiên đỡ!",Pushed:"Bị đẩy",Stunned:"Choáng",Stun:"Choáng",Slow:"Chậm",Silence:"Câm lặng",Root:"Trói",Taunt:"Khiêu khích",Dazzle:"Chói mắt",Mark:"Đánh dấu",Weaken:"Suy yếu",Haste:"Tăng tốc",Ward:"Khiên",Empower:"Cường hóa",Soothe:"Xoa dịu",Tenacity:"Kiên cường",
   Touch:"Kề bên",Pole:"Đâm thẳng",Line:"Bắn thẳng",Arc:"Vòng cung",Burst:"Nổ",Sweep:"Quét",Kite:"Giữ khoảng cách",Rush:"Lao vào",Flank:"Đánh úp",Cooldown:"Hồi chiêu",Gauge:"Thanh tuyệt chiêu",Ultimate:"Tuyệt chiêu",Scuffle:"Xô xát",Exposed:"Hở sườn",Standoff:"Hòa",Fallen:"Gục",
   Move:"Di chuyển",Wait:"Chờ"
 };
-const S={Stunned:"[[Stun]]",Slowed:"[[Slow]]",Silenced:"[[Silence]]",Rooted:"[[Root]]",Taunting:"[[Taunt]]",Dazzled:"[[Dazzle]]",Marked:"[[Mark]]",Weakened:"[[Weaken]]",Hasted:"[[Haste]]",Warded:"[[Ward]]",Empowered:"[[Empower]]",Soothed:"[[Soothe]]"};
+const S={Stunned:"[[Stun]]",Slowed:"[[Slow]]",Silenced:"[[Silence]]",Rooted:"[[Root]]",Taunting:"[[Taunt]]",Dazzled:"[[Dazzle]]",Marked:"[[Mark]]",Weakened:"[[Weaken]]",Hasted:"[[Haste]]",Warded:"[[Ward]]",Empowered:"[[Empower]]",Soothed:"[[Soothe]]",Poisoned:"[[Poison]]",Doomed:"[[Doom]]",Veiled:"[[Veil]]"};
 const st=x=>S[x]??x, w=x=>WORDS[x]??x;
 const LOG=[
   [/^(.+) gets a second wind\.$/,a=>`${a} gượng dậy nhờ có đồng đội bên cạnh.`],
@@ -56,7 +56,7 @@ const LOG=[
   [/^(.+) and (.+) start side by side\.$/,(a,b)=>`${a} và ${b} kề vai vào trận.`],
   [/^(.+) passes the energy on to (.+)\.$/,(a,b)=>`${a} tiếp sức cho ${b}.`],
   [/^(.+) refuses to fall\.$/,a=>`${a} nhất quyết không gục.`],
-  [/^(.+) is (\w+) \((\d+) actions left\)\.$/,(a,b,n)=>`${a} ${/Hasted|Warded|Empowered|Soothed/.test(b)?"được":"bị"} ${st(b)} (còn ${n} lượt).`],
+  [/^(.+) is (\w+) \((\d+) actions left\)\.$/,(a,b,n)=>`${a} ${/Hasted|Warded|Empowered|Soothed|Veiled/.test(b)?"được":"bị"} ${st(b)} (còn ${n} lượt).`],
   [/^(.+) uses (.+) on (.+) \((.+)\)\.$/,(a,b,c,d)=>`${a} dùng ${w(b)} lên ${c} (${w(d)}).`],
   [/^(.+)'s Ward absorbs the hit\.$/,a=>`Khiên của ${a} chặn đòn.`],
   [/^(.+) (?:is Flustered|dies|is Fallen|is Humiliated) and leaves the field\.$/,a=>`${a} gục và rời sân.`],
@@ -97,6 +97,9 @@ const LOG=[
   [/^(.+) stamps everyone OVERDUE\.$/,a=>`${a} đóng dấu QUÁ HẠN lên mọi người.`],
   [/^The foes are Flustered\. Victory!$/,()=>"Địch bối rối bỏ chạy hết. Phe mình thắng rồi!"],
   [/^Nobody hears (.+)'s (.+)\.$/,(a,b)=>`Không ai nghe thấy ${b} của ${a}.`],
+  [/^Specialty · (.+)\.$/,a=>`${a} phát huy sở trường.`],
+  [/^(.+) gets up again\.$/,a=>`${a} lại đứng dậy.`],
+  [/^The omen catches up with (.+)\.$/,a=>`Điềm gở ứng nghiệm với ${a}.`],
   [/^Trait · (.+)\.$/,a=>`Đặc tính của địch · ${WORDS[a]??a}.`],
   [/^Relic · (.+)\.$/,a=>`Cổ vật · ${WORDS[a]??a}.`],
   [/^The party falls\.$/,()=>"Cả đội gục ngã."],

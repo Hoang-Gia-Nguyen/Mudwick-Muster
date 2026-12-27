@@ -2,13 +2,13 @@
 
 ## 2026-12-27: watch both callings before choosing one, released
 
-Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+Live as Worker version `a4efbfaa-e0fc-469c-a98f-f20e34e85785` (commit 4de9701).
 
 - The calling at level 10 is permanent, but it was chosen from text on a page of 1,016 px, and a tap anywhere on a card settled it. Each path now has "Watch", which plays a show fight with that calling, and its own "Choose" button. The page fits a 375×667 phone; one English page (Scale) is 18 px taller.
 - `demo({calling:true})` looks for a fight in which the calling and the ultimate both happen. `called(fr)` finds the calling in a frame, and the text below the field lights up with it. Watching writes nothing; `ascend(k,i)` in `proto/main.js` is the only place that stores the choice.
 - Fixed: leaving a show fight in the middle of a blow let the old fight draw on the next page. `Replay.play` now drops a blow that lands after the player has left. This only ever logged an error.
 - `tests/demo.test.mjs` checks both callings of all 56 heroes who have one.
-- Evidence: 155 Node tests and 48 browser suites pass on the bundle. New is `tests/calling-browser.mjs`. LIVE_CHECKS Unverified: real phones.
+- Evidence: 155 Node tests and 48 browser suites pass on the bundle. New is `tests/calling-browser.mjs`. On the public address all 434 files match the build, and the calling, demo, midgame and firststeps suites pass. Unverified: real phones.
 
 ## 2026-12-27: see a hero fight before choosing them, released
 

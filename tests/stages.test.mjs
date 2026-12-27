@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CHARACTERS, FOES, RELICS } from "../proto/data.js";
-import { TRAITS } from "../proto/content/traits.js";
+import { TRAITS, TWISTS } from "../proto/content/traits.js";
 import { AREAS, ORDER, TIERS, areaOf, cleared, dailyStage, extraOf, mightOf, nextStage, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, tierOpen, nextFinal } from "../proto/engine/areas.js";
 import { chooseHero, draw, field, gainRelic, offerOf, promise, wear, waiting } from "../proto/engine/collection.js";
 import { enter, nexts, step } from "../proto/path.js";
@@ -18,11 +18,21 @@ test("five areas of seven stages, each two fights and one boss, on every difficu
   for(const id of ORDER) for(const tier of TIERS.keys()) for(let n=0;n<6;n++) {
     const map=stageMap(fresh(),id,tier,roll(n)), foes=map.nodes.filter(x=>x.foes), d=enter({},map), walked=[];
     assert.deepEqual(foes.map(x=>x.kind),["fight","fight","end"],id); assert(map.nodes.length<=5);
-    for(const x of foes) { assert(x.foes.length>=1 && x.foes.length<=3 && x.foes.every(k=>FOES[k]),id); assert.equal(new Set(x.foes).size,x.foes.length,id); }
+    for(const x of foes) { assert(x.foes.length>=1 && x.foes.length<=3 && x.foes.every(k=>FOES[k]),id); if(x.trait!=="pack") assert.equal(new Set(x.foes).size,x.foes.length,id); }
+    const [one,two]=foes; assert(TWISTS[two.trait] && !TWISTS[one.trait]); assert(two.foes.some(k=>!one.foes.includes(k)),id+" shows somebody new in the second fight");
     const boss=map.nodes.at(-1); assert(boss.foes.some(k=>FOES[k].boss) || boss.elite && TRAITS[boss.trait],id);
     while(nexts(d).length) { walked.push(step(d,nexts(d)[0].id).id); assert.equal(nexts(d).length,0,"a stop must be settled first"); d.open=false; }
     assert.equal(walked.at(-1),"end"); assert.equal(REGIONS[id].name.length,2);
   }
+});
+test("the second fight always has its own situation, and each one does what it says",()=>{
+  const party=[{key:"hilda",level:6,styleIndex:0},{key:"chester",level:6,styleIndex:0},{key:"bardolph",level:6,styleIndex:0}], make=(foes,trait)=>buildSetup(party,foes,{lvl:6,trait}), of=s=>s.units.filter(u=>u.side);
+  const foes=["mudOtter","mossLeech"], plain=of(make(foes)), run=(f,t)=>simulate(make(f,t),{seed:7,lethal:true});
+  assert.equal(new Set(ORDER.slice(0,7).map(id=>stageMap(fresh(),id,0,roll(1)).nodes.find(n=>n.id==="two").trait)).size,4,"an area shows all four");
+  const [big]=of(make(["mudOtter"],"giant")); assert(big.big && big.hp>plain[0].hp*2 && big.power>plain[0].power);
+  assert(run(foes,"asleep").frames[1].units.filter(u=>u.id[0]==="e").every(u=>u.st.some(x=>x.k==="stun"))); assert(run(foes,"ambush").frames[1].units.filter(u=>u.id[0]==="e").every(u=>u.st.some(x=>x.k==="veil")));
+  // No mix of heroes, hidden foes and seeds may stop a fight.
+  const all=Object.keys(CHARACTERS); for(let n=0;n<600;n++) { const p=roll(n+9), three=[0,1,2].map(i=>({key:all[(p(1)+i*17)%all.length],level:20,branch:p(3+i)%2,styleIndex:p(6+i)%2,col:i,row:i})); const f=REGIONS[ORDER[p(9)%35]]; assert(simulate(buildSetup(three,Object.values(f.monsters).flat().slice(0,3),{lvl:20,might:20,trait:Object.keys(TWISTS)[n%4]}),{seed:n,lethal:true}).result); }
 });
 test("stages open one by one, and a harder run of an area opens with its last stage",()=>{
   const s=fresh(); assert.deepEqual(ORDER.filter(id=>stageOpen(s,id)),["reeds"]); assert(!stageOpen(s,"nowhere"));

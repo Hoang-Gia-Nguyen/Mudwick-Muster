@@ -5,7 +5,7 @@ import { VETERAN, LEGEND, VETERAN_GAUGE, LEGEND_GAUGE } from "./engine/levels.js
 import { CHARACTERS, FOES, STATUS, OPPOSITE, SHAPES, DOSE, DOOM, AMBUSH } from "./data.js";
 import { FORTES } from "./content/fortes.js";
 import { branchOf } from "./content/advance.js";
-import { TRAITS } from "./content/traits.js";
+import { MARKS } from "./content/traits.js";
 import { RELICS } from "./content/relics.js";
 
 const ATTACK_FX = { "Shield Bash": "bash", "Hex Bolt": "hex", Strum: "sparkle", Snap: "slash", "Eviction Notice": "ember", Slingshot: "cards", Pebble: "cards" };
@@ -248,6 +248,8 @@ const GRIT = 1.45, HEFT = 1.25;
 export const BITE = 1.42;
 // The strongest of a pack leads it at the end of a small stage: more health than the rest, and drawn bigger.
 export const CHIEF = 1.6;
+// The second fight of a stage: one giant instead of a crowd, sleepers who wake up cross, relatives who egg each other on.
+export const GIANT = { hp: 3, power: 1.8 }, CROSS = 1.2, PACK = .15;
 export function buildSetup(party, foeIds, opts = {}) {
   const units = [];
   party.forEach((p, i) => {
@@ -271,10 +273,12 @@ export function buildSetup(party, foeIds, opts = {}) {
   // Two guardians at one table sit at opposite ends, so neither hides the other.
   const heads = units.filter(u => u.side && u.boss);
   if (heads.length === 2 && foeIds.length === 2) heads.forEach((u, i) => { u.row = i ? ROWS - 1 : 0; u.home = [u.col, u.row]; });
-  const trait = TRAITS[opts.trait] ? opts.trait : null;
+  const trait = MARKS[opts.trait] ? opts.trait : null;
   if (trait) for (const u of units) if (u.side) {
     u.trait = trait;
     if (trait === "swift") u.speed = Math.round(u.speed * 1.25);
+    if (trait === "giant") { u.big = true; u.hp = u.maxHp = Math.round(u.maxHp * GIANT.hp); u.power *= GIANT.power; }
+    if (trait === "asleep") u.power *= CROSS;
     if (trait === "drilled" && u.skill) { u.skill = { ...u.skill, cd: Math.max(1, u.skill.cd - 1) }; u.scd = 0; }
   }
   return { units, opts };
@@ -397,6 +401,7 @@ function damage(ctx, u, t, mult, o = {}) {
   if (u.cls === "Skulker" && (behind(u, t) || has(t, "silence") || has(t, "root"))) m *= 1.3;
   if (t.side === 0 && t.cls === "Brandisher") m *= GUARD;
   if (ctx.opts.law === "coast") m *= md(u, t) <= 1 ? WIND.near : WIND.far;
+  if (u.trait === "pack") m *= 1 + PACK * (alliesOf(ctx.units, u).filter(x => x !== u).length);
   if (has(u, "veil")) { m *= AMBUSH; u.seen = true; }
   if (u.forte?.stride && md(u, t) > 1) { m *= 1 + u.forte.stride * (md(u, t) - 1); boast(ctx, u, 3); }
   if (t.forte?.front && !behind(u, t)) { m *= t.forte.front; boast(ctx, t, 3); }
@@ -621,7 +626,7 @@ const ULTS = {
   personhood: { ok: (c, u) => F(c, u).some(f => md(u, f) <= 3), run(ctx, u) {
     const t = F(ctx, u).filter(f => md(u, f) <= 3); fx(ctx, "typo", u, t); ctx.log(`${u.name} does a very convincing impression of everyone.`);
     t.forEach(f => { if (strike(ctx, u, f, 2.1, "Personhood", true) > 0) applyStatus(ctx, u, f, "weaken"); }); } },
-  dragon: { ok: (c, u) => F(c, u).some(f => md(u, f) <= 3), run(ctx, u) {
+  dragon: { ok: (c, u) => !!pickFoe(c, u, 1, 3), run(ctx, u) {
     const c = pickFoe(ctx, u, 1, 3), hits = F(ctx, u).filter(f => f.row === c.row || f.col === c.col);
     fx(ctx, "dragon", u, hits); ctx.log(`${u.name} has a Dragon Moment!`); hits.forEach(f => strike(ctx, u, f, 2.6, "Dragon Moment", true)); } },
   pebbles: { ok: (c, u) => !!bestBurstCenter(c, u, 1, 4), run(ctx, u) { const b = bestBurstCenter(ctx, u, 1, 4); fx(ctx, "coins", u, b.hits); ctx.log(`${u.name} unleashes Pebble Storm.`); b.hits.forEach(f => strike(ctx, u, f, 2.0, "Pebble Storm", true)); } },
@@ -704,8 +709,8 @@ export function simulate(setup, o = {}) {
   }
   if (LAWS[opts.law]) ctx.log(`Law of the area · ${LAWS[opts.law].name[0]}.`);
   const marked = units.filter(u => u.trait);
-  if (marked.length) ctx.log(`Trait · ${TRAITS[marked[0].trait].name[0]}.`);
-  for (const u of marked) { ctx.pop(u, TRAITS[u.trait].name[0], "trait"); if (u.trait === "bulwark") applyStatus(ctx, null, u, "ward"); }
+  if (marked.length) ctx.log(`Trait · ${MARKS[marked[0].trait].name[0]}.`);
+  for (const u of marked) { ctx.pop(u, MARKS[u.trait].name[0], "trait"); if (u.trait === "bulwark") applyStatus(ctx, null, u, "ward"); if (u.trait === "asleep") applyStatus(ctx, null, u, "stun"); if (u.trait === "ambush") applyStatus(ctx, null, u, "veil"); }
   for(const u of units)invokeCalling(ctx,u,"open");
   for (const h of opts.habits ?? []) if (h.habit === "side") {
     const [x, y] = h.between.map(k => units.find(u => u.side === 0 && u.key === k));

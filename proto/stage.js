@@ -5,7 +5,7 @@ import { icon } from "./icons.js";
 import { pacing, HURRY } from "./engine/pace.js";
 // 2.5D battle stage: projected 6x3 field, chibi sprites, turn camera, banner, ultimate cut-ins, replay of the sim's event log.
 import { CLASSES, STATUS, CHARACTERS, FOES } from "./data.js";
-import { TRAITS } from "./content/traits.js";
+import { MARKS } from "./content/traits.js";
 import { popVi } from "./content/vi/pops.js";
 import { WORDS } from "./content/vi/words.js";
 import { bark } from "./content/barks.js";
@@ -76,14 +76,14 @@ export function tilesSvg(sel = new Set(), drop = new Set(), range = new Set()) {
   }
   return `<svg class="tiles" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none">${out}</svg>`;
 }
-const figureHeight=(u,p)=>150*p.s*(u.boss?G.boss:G.size);
+const figureHeight=(u,p)=>150*p.s*(u.big?G.size*1.75:u.boss?G.boss:G.size);
 function unitHtml(u) {
   const p = project(u.col, u.row), h = figureHeight(u,p);
   const body = u.sprite && !u.branch ? `<img class="sp" src="${sprite(u.key)}" style="height:${h}px" alt="${u.name}" draggable="false">`
     : token(u.key, h + "px", u.branchIndex);
   return `<div class="u ${u.side ? "foe" : "ally"} ${u.boss?"boss":""} ${u.branch?"ascended":""} ${u.legend?"legendary":""} ${u.alive === false ? "dead" : ""}" id="u-${u.id}" data-act="unit" data-id="${u.id}" style="left:${p.x}px;top:${p.y}px;z-index:${layer(u.row) + (u.alive === false ? -1 : 0)};--s:${p.s}">
     <div class="mark">▼</div>${u.threat?`<div class="threat ${u.threat.hot?"hot":""}" aria-hidden="true">⚠ ${u.threat.n}</div>`:""}<div class="shadow"></div>${u.branch?`<div class="aura" style="--glow:${CLASSES[u.cls].color}"></div>`:""}<div class="fig">${body}</div>
-    <div class="nm ${u.name.length>16?"long":""}"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.trait?`<i class="trait-tag">${TRAITS[u.trait].mark}</i>`:""}${u.name}${u.isMain ? `<span class="lead">\u00a0★</span>` : ""}</div>
+    <div class="nm ${u.name.length>16?"long":""}"><span class="cls" style="background:${CLASSES[u.cls].color}">${CLASSES[u.cls].glyph}</span>${u.trait?`<i class="trait-tag">${MARKS[u.trait].mark}</i>`:""}${u.name}${u.isMain ? `<span class="lead">\u00a0★</span>` : ""}</div>
     ${u.forte?.need?`<div class="pips" aria-hidden="true">${pips(0,u.forte.need)}</div>`:""}<div class="bar ${u.turn?"halved":""}"><i style="width:${(u.hp / u.maxHp) * 100}%"></i></div><div class="gauge ${u.side && u.skill?"trick":""}"><i style="width:${gaugeOf(u,u)}%"></i></div></div>`;
 }
 // Foes without an ultimate show how close their skill is instead.
@@ -214,7 +214,7 @@ export class Replay {
     // Keep the bubble inside the stage: it hangs towards the middle of the field.
     const edge=tall()?172:160;
     bubble.style.left=Math.max(edge,Math.min(SW-edge,parseFloat(el.style.left)))+"px";
-    bubble.style.top=Math.max(74,parseFloat(el.style.top)-(unit.boss?205:158)*rowS((parseFloat(el.style.top)-34-G.top)/G.row))+"px";
+    bubble.style.top=Math.max(74,parseFloat(el.style.top)-(unit.boss||unit.big?205:158)*rowS((parseFloat(el.style.top)-34-G.top)/G.row))+"px";
     document.getElementById("units").append(bubble);
     // The name of the action is shown along the top edge, and the camera may cut off the sides: a shout stays clear of both.
     const tuck=()=>{

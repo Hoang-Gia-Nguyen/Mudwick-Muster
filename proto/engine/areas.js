@@ -2,7 +2,7 @@
 // A stage is two ordinary fights and a boss, and HP only counts inside it. state.stages={id:[stars per difficulty]}.
 import { REGIONS, hosts } from "./regions.js";
 import { ERRANDS } from "../content/story/errands.js";
-import { TRAITS } from "../content/traits.js";
+import { TRAITS, TWISTS } from "../content/traits.js";
 import { FOES } from "../data.js";
 import { MAX_LEVEL, levelAt } from "./levels.js";
 
@@ -99,8 +99,11 @@ export function bossOf(id,tier=0,roll=()=>0) {
 // The whole stage in walking order, for the trail and for engine/chronicle.js.
 export function stageMap(state,id,tier,roll) {
   const crowd=plain(id), pick=(n,salt)=>{ const bag=[...crowd]; return Array.from({length:n},(_,i)=>bag.splice(roll(salt+i)%bag.length,1)[0]).filter(Boolean); };
-  const small=ORDER.indexOf(id)<2 && !tier, extra=extraOf(state,id,tier), boss=bossOf(id,tier,i=>roll(20+i));
-  const stops=[{id:"start",kind:"start"},{id:"one",kind:"fight",foes:pick(2,0)},{id:"two",kind:"fight",foes:pick(small?2:3,10)},...(extra?[{id:"extra",kind:extra}]:[]),{id:"end",kind:"end",...boss}];
+  const at=ORDER.indexOf(id), small=at<2 && !tier, one=pick(2,0), two=pick(3,10), twist=Object.keys(TWISTS)[(at+tier)%4];
+  // Somebody the first fight did not show steps up in the second.
+  const fresh=two.find(k=>!one.includes(k)) ?? two[0], cast=twist==="giant" ? [fresh] : twist==="pack" ? [fresh,fresh,fresh] : [fresh,...two.filter(k=>k!==fresh)].slice(0,small?2:3);
+  const extra=extraOf(state,id,tier), boss=bossOf(id,tier,i=>roll(20+i));
+  const stops=[{id:"start",kind:"start"},{id:"one",kind:"fight",foes:one},{id:"two",kind:"fight",foes:cast,trait:twist},...(extra?[{id:"extra",kind:extra}]:[]),{id:"end",kind:"end",...boss}];
   return {nodes:stops.map((n,i)=>({...n,row:i,next:stops[i+1]?[stops[i+1].id]:[]}))};
 }
 // The daily challenge: one stage a day out of those already open, always as strong as the party.

@@ -21,7 +21,7 @@ import { relicArt } from "./relic-art.js";
 import { enter, step, nexts, nodeOf } from "./path.js";
 import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
-import { TRAITS } from "./content/traits.js";
+import { MARKS } from "./content/traits.js";
 import { LAWS } from "./content/laws.js";
 import { REGIONS, regionOf } from "./engine/regions.js";
 import { fireIdeas, byTheFire, GUARD, LIGHT, NIBBLE, HARD, SNARE } from "./engine/fire.js";
@@ -479,7 +479,7 @@ function startSetup(b) {
 }
 function startStopBattle(n) {
   const d=J().delve, chief=n.kind==="end" && !!n.elite;
-  startSetup({ foes:[...n.foes], lvl:d.level, might:d.might, kind:"delve", at:n.id, ...(chief?{chief:true,trait:n.trait}:{}), ...(lawOf(d.region,d.tier)&&!J().daily?{law:lawOf(d.region,d.tier)}:{}), headStart:{0:0,1:0}, start:"A normal start." });
+  startSetup({ foes:[...n.foes], lvl:d.level, might:d.might, kind:"delve", at:n.id, ...(chief?{chief:true}:{}), ...(n.trait?{trait:n.trait}:{}), ...(lawOf(d.region,d.tier)&&!J().daily?{law:lawOf(d.region,d.tier)}:{}), headStart:{0:0,1:0}, start:"A normal start." });
 }
 function curSetup(party = ui.battle.party, b = ui.battle) { const s = buildSetup(party, b.foes, { lvl: b.lvl, might: b.might, chief: b.chief, relics: J().relics, trait: b.trait, law: b.law, foeHp: (J().daily ? 1.2 : 1) * (b.kind === "delve" ? J().snare ?? 1 : 1) * (b.foeHp ?? 1) });
   for (const u of s.units) if (u.side) u.name = t(u.name);
@@ -549,7 +549,7 @@ function setup() {
   app.innerHTML = `<section class="muster"><h2>${head} <small class="dim">${b.cup>=0 ? tr(`Match ${b.cup+1} of 10`,`Trận ${b.cup+1}/10`) : `${tr("Foes level","Địch cấp")} ${b.lvl}`}</small></h2>${b.kind==="delve"?trail(j,tr,face):""}
   <div class="foes">${foes}</div>
   ${LAWS[b.law]?`<details class="heads law" ${ui.peek?.has("law")?"open":""}><summary data-act="peek" data-id="law"><b class="law-name">${LAWS[b.law].mark} ${tr("Law here","Luật ở đây")}: ${tr(...LAWS[b.law].name)}</b></summary>${kw(tr(...LAWS[b.law].text))}</details>`:""}
-  ${TRAITS[b.trait]?`<p class="heads trait"><b class="trait-name">${TRAITS[b.trait].mark} ${tr(...TRAITS[b.trait].name)}</b> ${kw(tr(...TRAITS[b.trait].text))}</p>`:""}
+  ${MARKS[b.trait]?`<p class="heads trait"><b class="trait-name">${MARKS[b.trait].mark} ${tr(...MARKS[b.trait].name)}</b> ${kw(tr(...MARKS[b.trait].text))}</p>`:""}
   ${[start, b.cup>=0 && houseRule(b.cup,tr), (isNight() || edict(j.daily)==="fog") && tr("Night: skills hit 30% less often.","Ban đêm: kỹ năng dễ trượt hơn 30%."), j.daily && edictText(j.daily)].filter(Boolean).map(x=>`<p class="heads">${x}</p>`).join("")}
   <div class="setup-field">${advice?`<p class="heads hot">⚠ ${advice}</p>`:""}${stageHtml(s.units, { tiles: tilesSvg(new Set(), drop, rng2) + aimsSvg(s.units, aims) })}
   <p class="howto-line ${coached?"now coached":sel||hint?"now":""}" ${coached?`role="status"`:""}>${coached ? `<span>💡 ${coached.line}</span>${coached.was?` <button class="small" data-act="uncoach">${tr("Undo","Để như cũ")}</button>`:""}` : sel ? tr(`Tap a gold tile to move ${sel.name}, or a friend to swap. Blue tiles are within reach.`,`Chạm ô vàng để dời ${sel.name}, hoặc chạm đồng đội để đổi chỗ. Ô xanh là tầm đánh.`) : hint ? `<b>${C(told.key).name} · ${hint.name}:</b> ${kw(t(hint.note))}` : tr("Tap a hero to move them.","Chạm nhân vật để dời chỗ.")+` <span class="aim-tip">${tr("Red lines show who each foe is after.","Đường đỏ cho biết địch đang nhắm vào ai.")}</span> <span class="quick-tip">${tr("⇄ changes how they fight.","Nút ⇄ đổi lối đánh.")}</span>`}</p></div>

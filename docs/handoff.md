@@ -2,14 +2,14 @@
 
 ## 2026-12-27: the second fight of a stage has its own situation, released
 
-Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+Live as Worker version `ed19ed00-74b7-4ea2-be66-8f4d1f27d610` (commit 31e7cdf).
 
-- 32 of the 35 stages have only three or four ordinary foes, so fights one and two shared two of them, and on 1-1 and 1-2 they were sometimes the very same pair. The second fight now always brings a foe the first did not show, and one of four situations: Fast asleep, One big family, Ambush or Overgrown.
+- 31 of the 35 stages have only three or four ordinary foes, so fights one and two shared two of them, and on 1-1 and 1-2 they were sometimes the very same pair. The second fight now always brings a foe the first did not show, and one of four situations: Fast asleep, One big family, Ambush or Overgrown.
 - They are `TWISTS` in `proto/content/traits.js`, take turns by stage and difficulty in `stageMap`, and use the same path as the boss traits (`trait` on the stop, setup text, name mark, log). Boss traits still come from `TRAITS` only. Numbers are `GIANT`, `CROSS` and `PACK` in `proto/sim.js`.
 - Difficulty, 150 mixed parties per stage, whole stages won before and after: Normal 93 to 92%, Hard 91 to 90%, Very hard 80 to 77%, Mad 65 to 63%. A giant is still the easiest of the four and an ambush the hardest.
 - Dragon Moment checked only distance, not whether it could aim at a hidden foe, and would have stopped a fight with an ambush. It now checks both, and a Node test runs 600 mixed fights against that kind of stop.
 - Stages already under way keep the fights they were saved with.
-- Evidence: 153 Node tests and 45 browser suites pass on the bundle. New is `tests/twists-browser.mjs`. LIVE_CHECKS Unverified: real phones.
+- Evidence: 153 Node tests and 45 browser suites pass on the bundle. New is `tests/twists-browser.mjs`. On the public address all 434 files match the build, and the twists, firststeps, laws and stages suites pass. Unverified: real phones.
 
 ## 2026-12-27: leaf through heroes and pick their style, released
 

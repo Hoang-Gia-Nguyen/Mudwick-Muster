@@ -2,12 +2,12 @@
 
 ## 2026-12-27: leaf through heroes and pick their style, released
 
-Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+Live as Worker version `d31f7a31-44bd-40be-a00c-11bd44140fe0` (commit 4e43be6).
 
 - To compare heroes a player had to close one sheet and open the next. ‹ › at the top of the sheet now turn through every owned hero, in the order of the page behind and within the class filter if one is on.
 - The sheet listed two ways to use the skill without saying which was on. They are now a choice: the chosen one is marked, saved at once, and the next battle starts that way. It can still be changed before each battle. Heroes not met yet show both ways as plain text.
 - `heroOrder` in `proto/heroes-ui.js` is the shared order, `openHero` in `proto/main.js` opens the sheet, and `techniques(c,tr,style)` in `proto/novel.js` draws the choice when a style is given.
-- Evidence: 152 Node tests and 44 browser suites pass on the bundle. New is `tests/hero-browser.mjs`. LIVE_CHECKS Unverified: real phones.
+- Evidence: 152 Node tests and 44 browser suites pass on the bundle. New is `tests/hero-browser.mjs`. On the public address all 434 files match the build, and the hero, firststeps, chronicle and stages suites pass. Unverified: real phones.
 
 ## 2026-12-27: the guild board shows who would help, released
 

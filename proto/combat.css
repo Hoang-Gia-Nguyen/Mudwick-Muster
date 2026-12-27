@@ -160,10 +160,12 @@ body button.talk.bond{display:block;width:100%;margin:8px 0 0;color:#ffd9d2;bord
   .quick-styles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
   .quick-styles button{display:grid;grid-template-columns:36px 1fr;column-gap:4px;align-items:center;text-align:left;padding:6px;min-width:0;line-height:1.1;min-height:66px}
   .quick-styles .token{float:none!important;margin:0!important;width:36px;object-fit:contain}
-  .quick-styles b{font-size:15px;overflow-wrap:anywhere}
+  .quick-styles b{font-size:15px;overflow-wrap:anywhere;hyphens:auto}
   .quick-styles small{grid-column:1/-1;font-size:13px;color:#a9efe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
   .quick-styles .selc{border-color:#ffd56a;box-shadow:0 0 0 2px #ffd56a}
 }
+@media(max-width:400px){.quick-styles button{grid-template-columns:28px 1fr}.quick-styles .token{width:28px!important;height:auto!important}.quick-styles b{font-size:14px}}
+@media(max-width:340px){.quick-styles button{grid-template-columns:20px 1fr;padding:6px 4px!important;column-gap:3px}.quick-styles .token{width:20px!important}.quick-styles b{font-size:12.5px}}
 @media(min-width:821px){.quick-tip{display:none}}
 
 .hurry{position:absolute;right:8px;bottom:8px;z-index:70;pointer-events:none;font:900 14px/1.2 Muster,Georgia,serif;color:#3d2615;background:#ffd56a;border-radius:3px 9px;padding:3px 10px;opacity:0;transition:opacity .2s}

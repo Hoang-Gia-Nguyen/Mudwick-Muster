@@ -7,6 +7,8 @@ try { for(const [n,id,width,height,lang] of [[0,"reeds",375,667,"vi"],[1,"lotus"
   await fight(); await click("prize"); if(await p.locator("[data-act=visit]:visible").count()) await click("visit"); await p.locator('[data-act="fight"]').waitFor();
   const e=(await state()).J.encounter, twist=TWISTS[kinds[n]]; assert.equal(e.trait,kinds[n]); assert(e.foes.some(k=>!first.includes(k)),"somebody new"); assert(!e.chief);
   assert((await p.locator(".heads.trait").innerText()).includes(twist.name[lang==="vi"?1:0])); assert.equal(await p.locator(".u.foe .trait-tag").count(),e.foes.length); assert.equal(e.foes.length,kinds[n]==="giant"?1:n<2&&kinds[n]!=="pack"?2:3);
+  // No style name is torn apart in the middle of a word it could have kept whole.
+  assert(await p.locator('[data-act="swapstyle"] b').evaluateAll(l=>l.filter(b=>b.offsetParent).every(b=>{ const r=document.createRange(), n=b.lastChild, at=n.data.lastIndexOf(" ")+1; r.setStart(n,at); r.setEnd(n,n.length); return r.getClientRects().length===1; })),"whole words");
   const box=await p.locator('[data-act="fight"]').boundingBox(); assert(box.y+box.height<=height); await p.waitForTimeout(1300); await look("twist-"+kinds[n]);
   if(kinds[n]==="giant") { const tall=s=>p.locator(s).first().evaluate(x=>x.getBoundingClientRect().height); assert(await tall(".u.foe .fig>*")>1.2*await tall(".u.ally .fig>*"),"drawn bigger"); }
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)); await fight(); assert.deepEqual(errors,[]); await done(); }

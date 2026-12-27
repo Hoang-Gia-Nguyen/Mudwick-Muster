@@ -236,25 +236,31 @@ function campCard({id,who}) {
   return ({
     nurse:["✚",tr(`Look after ${name}`,`Chăm riêng ${name}`),tr(`They have ${pct}% HP left. This heals ${NURSE*100}%, but only for them.`,`${name} chỉ còn ${pct}% máu. Một mình ${name} được hồi ${NURSE*100}% máu.`),tr(`${name} is bandaged up.`,`${name} đã được băng bó.`)],
     spark:["⚡",tr("Warm up properly","Khởi động thật kỹ"),tr("Your party moves sooner in the next fight.","Trận tới phe mình được ra tay sớm hơn."),tr("Everyone is warmed up.","Cả đội đã nóng người.")],
-    scout:["◎",tr("Climb a tree","Trèo cây nhìn đường"),tr("You see who is next, so everyone starts the next fight with 25 ultimate gauge.","Biết trước sắp gặp ai nên trận sau cả đội có sẵn 25 điểm tuyệt chiêu."),tr("Everyone knows what is coming.","Ai cũng biết trước sắp gặp gì.")],
+    scout:["◎",tr("Climb a tree","Trèo cây nhìn đường"),tr("You look over the ground first, so everyone starts the next fight with 25 ultimate gauge.","Bạn xem trước địa hình, nên trận sau cả đội có sẵn 25 điểm tuyệt chiêu."),tr("Everyone knows what is coming.","Ai cũng biết trước sắp gặp gì.")],
     dawn:["☀",tr("Wait for morning","Đợi trời sáng"),tr(`Night turns to day and everyone heals ${NAP*100}%. Costs 1 watch.`,`Đêm chuyển thành ngày, cả đội hồi ${NAP*100}% máu. Tốn 1 buổi.`),tr("The sun is up.","Trời sáng rồi.")],
     tutor:["✎",tr(`Teach ${name}`,`Kèm riêng ${name}`),tr(`The hero with the lowest level gains ${TUTOR*J().reward.drill} XP.`,`Người đang kém cấp nhất nhận ${TUTOR*J().reward.drill} XP.`),tr(`${name} took notes.`,`${name} đã chép bài đầy đủ.`)],
     tales:["♥",tr("Swap stories","Ngồi kể chuyện"),tr(`${pair[0]} and ${pair[1]} grow closer, as if they had won once more together.`,`${pair[0]} và ${pair[1]} thân nhau hơn, như vừa thắng chung thêm một trận.`),tr(`${pair[0]} and ${pair[1]} laughed for an hour.`,`${pair[0]} và ${pair[1]} cười suốt cả tiếng.`)]
   })[id];
+}
+// Who waits further on, so that the choice after a win has a reason. The trail before a fight shows the same foes.
+function upNext(d) {
+  if(!d) return ""; const via=nexts(d)[0], n=via && !via.foes ? nodeOf(d,via.next[0]) : via; if(!n?.foes) return "";
+  const mark=MARKS[n.trait], stop={rest:tr("After a rest stop","Sau trạm nghỉ"),chest:tr("After a chest","Sau rương kho báu"),vault:tr("After an iron door","Sau cửa sắt"),event:tr("After a meeting","Sau một chuyện dọc đường"),captive:tr("After a captive","Sau chỗ có người bị bắt")}[via.kind];
+  return `<div class="upnext ${n.kind==="end"?"boss":""}"><span class="who">${n.foes.map(k=>token(k,"40px")).join("")}</span><span><small>${stop??tr("Coming up","Sắp tới")}</small><b>${n.kind==="end"?tr("Boss fight","Đấu trùm"):tr("Second fight","Trận thứ hai")}${mark?` <em>${mark.mark} ${tr(...mark.name)}</em>`:""}</b></span></div>`;
 }
 function reward() {
   const j = J(), felled=(j.reward.felled??[]).filter(k=>LAST_WORDS[k]), fit=live().every(k=>hpOf(k)>=.995);
   const relic = (k, extra, note="") => `<button class="opt relic-pick" data-act="prize" data-k="${k}" ${extra}>${relicArt(k,"84px")}<span><b>${t(RELICS[k].name)}</b><small>${kw(t(RELICS[k].text))}</small>${note}</span></button>`;
   const why = j.reward.loot ? "" : whyBox(j.reward.why, tr("How it went","Trận vừa rồi"));
   // Nobody needs supper at full health, so it goes last then.
-  const supper=`<button class="opt" data-act="prize" data-k="heal">♥　${tr("Hot supper","Bữa tối nóng hổi")}<small>${fit?tr("Everyone is already at full HP.","Cả đội đang đầy máu rồi."):tr("Everyone heals 35% HP.","Cả đội hồi 35% máu.")}</small></button>`;
+  const supper=`<button class="opt" data-act="prize" data-k="heal"><i>♥</i><b>${tr("Hot supper","Bữa tối nóng hổi")}</b><small>${fit?tr("Everyone is already at full HP.","Cả đội đang đầy máu rồi."):tr("Everyone heals 35% HP.","Cả đội hồi 35% máu.")}</small></button>`;
   app.innerHTML = `<section class="choice"><div>${j.reward.loot ? `<h2>${j.reward.loot==="boss"?tr("The boss left something behind","Trùm để lại món này"):j.reward.loot==="vault"?tr("The iron door swings open","Cánh cửa sắt mở ra"):tr("The chest opens","Chiếc rương mở ra")}</h2>` : triumph(S,live(),j.reward.xp,felled.length?tr("Boss beaten!","Hạ trùm rồi!"):tr("Victory!","Chiến thắng!"),`+${j.reward.xp} XP`,tr,felled)}
   ${j.reward.fallen?.length?`<p class="warn">${j.reward.fallen.map(k=>C(k).name).join(", ")} ${tr("fell and will sit out the rest of this stage.","đã gục và phải nghỉ tới hết màn.")}</p>`:""}${j.reward.loot?"":bondNews(S,j.reward.closer,tr)+newPages(j.reward.fresh,tr)}${why}
   ${j.reward.options.length?`<h3>${tr("A relic! Choose one","Có cổ vật! Mời bạn chọn một món")}</h3>`:""}
   ${j.reward.options.map(k=>{ const with_=matches(k,S.relics); return relic(k,"",with_.length?`<small class="fits">⇄ ${tr("Works well with","Hợp với")} ${with_.map(x=>t(RELICS[x].name)).join(", ")}</small>`:""); }).join("")}
-${j.reward.drill?`</div><div class="next-steps">${fit?"":supper}
-  <button class="opt" data-act="prize" data-k="drill">▲　${tr("Talk it over","Rút kinh nghiệm")}<small>+${j.reward.drill} XP ${tr("for everyone","cho cả đội")}</small></button>
-  ${j.reward.camp?(([mark,name,text])=>`<button class="opt camp" data-act="prize" data-k="camp">${mark}　${name}<small>${text}</small></button>`)(campCard(j.reward.camp)):""}${fit?supper:""}</div>`:"</div>"}</section>`;
+${j.reward.drill?`</div><div class="next-steps">${upNext(j.delve)}${fit?"":supper}
+  <button class="opt" data-act="prize" data-k="drill"><i>▲</i><b>${tr("Talk it over","Rút kinh nghiệm")}</b><small>+${j.reward.drill} XP ${tr("for everyone","cho cả đội")}</small></button>
+  ${j.reward.camp?(([mark,name,text])=>`<button class="opt camp" data-act="prize" data-k="camp"><i>${mark}</i><b>${name}</b><small>${text}</small></button>`)(campCard(j.reward.camp)):""}${fit?supper:""}</div>`:"</div>"}</section>`;
   if(felled.length && !reduced && ui.cheered!==j.reward.xp+j.seed+j.kills) { ui.cheered=j.reward.xp+j.seed+j.kills; confetti($(".triumph")); }
 }
 function heal(amount) {

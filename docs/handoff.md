@@ -2,13 +2,13 @@
 
 ## 2026-12-27: who is next, told before choosing what to do between fights, released
 
-Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+Live as Worker version `1bc515ab-2323-45af-9a2d-a382a988ecd1` (commit dc29ccf).
 
 - After an ordinary win a player chose supper, a lesson or a third idea without knowing who came next. `upNext` in `proto/main.js` now shows the next foes, whether it is the boss, the situation or boss trait, and any stop on the way. The trail before a fight already showed those foes, so nothing secret is given away.
 - The three choices were narrow columns up to eight lines tall. On phones and tablets each is now one wide line under the thumb; from 900 px up they stay side by side.
 - "Climb a tree" no longer claims to be what tells you who is next. Its effect is unchanged.
 - Style names in the buttons under the field no longer break inside a word at 320 px.
-- Evidence: 153 Node tests and 45 browser suites pass on the bundle; after the last style change the six suites around the setup page were run again. `tests/victory-browser.mjs` and `tests/twists-browser.mjs` check the new parts. LIVE_CHECKS Unverified: real phones.
+- Evidence: 153 Node tests and 45 browser suites pass on the bundle; after the last style change the six suites around the setup page were run again. `tests/victory-browser.mjs` and `tests/twists-browser.mjs` check the new parts. On the public address all 434 files match the build, and the victory, twists, firststeps and stages suites pass. Unverified: real phones.
 
 ## 2026-12-27: the second fight of a stage has its own situation, released
 

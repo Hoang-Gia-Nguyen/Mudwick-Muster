@@ -1,5 +1,14 @@
 # Agent handoff and project status
 
+## 2026-12-27: stops open by themselves, a new hero is the main button, released
+
+Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+
+- A chest, rest stop, meeting or iron door first showed a page with nothing but "Go in", and a meeting ended on a page with nothing but "Move on". Once the party has walked there the stop now opens by itself after 0.9 seconds, or at once with less motion, and closing a meeting's result or leaving an iron door walks on.
+- It never pushes a player who stays: Escape closes the stop and the road page waits with its button, as it does after a reload. `ui.onward` in `proto/main.js` is set only by a meeting's result and cleared by Escape and by `arrive`.
+- After the last stage of an area the offer of a new hero sat below the fold, while the main button led past it. The offer, with the three faces, is now the main button; "Next stage" becomes it again once a hero is chosen.
+- Evidence: 153 Node tests and 46 browser suites pass on the bundle. New is `tests/onward-browser.mjs`. LIVE_CHECKS Unverified: real phones.
+
 ## 2026-12-27: who is next, told before choosing what to do between fights, released
 
 Live as Worker version `1bc515ab-2323-45af-9a2d-a382a988ecd1` (commit dc29ccf).

@@ -382,7 +382,7 @@ function chooseOption(id,index,who) {
 // ---------- On the road ----------
 const foeLevel=()=>J().delve.level;
 function dlogPush(m) { J().delve.log.push(m); }
-// On to the next stop. Fights open straight away; anything else first shows the road, so the player sees what it is.
+// On to the next stop. Fights open straight away; anything else opens by itself once the party has walked there.
 function walkOn() {
   const j=J(), d=j.delve, from=d.at, next=nexts(d)[0]; if(!next || !step(d,next.id)) return;
   ui.walkedFrom=from; sfx("step");
@@ -391,10 +391,12 @@ function walkOn() {
   if(found) { ui.screen="delve"; render(); return openNovel(); }
   if(next.foes) return arrive();
   ui.screen="delve"; render();
+  if(reduced) return arrive();
+  setTimeout(()=>{ const now=J().delve; if(ui.screen==="delve" && !dlg.open && now===d && now.open && now.at===next.id) arrive(); },900);
 }
 // Settles the stop the party stands on. Safe to call again after a reload: nothing is spent until a choice is made.
 function arrive() {
-  const j=J(), d=j.delve, n=nodeOf(d);
+  const j=J(), d=j.delve, n=nodeOf(d); ui.onward=false;
   if(!d.open) return walkOn();
   if(j.personal?.stage===2) return openNovel();
   if(n.foes) return startStopBattle(n);
@@ -681,15 +683,17 @@ function endScreen() {
   const j=J(), o=j.over, at=ORDER.indexOf(o.id), next=o.win && !o.daily && ORDER[at+1] && stageOpen(S,ORDER[at+1],o.tier) ? ORDER[at+1] : null;
   const card=(mark,title,text,act,button)=>`<div class="finale"><h3>${mark} ${title}</h3>${text?`<p class="tip">${text}</p>`:""}<button class="primary" data-act="${act}">${button}</button></div>`;
   const extra=[
-    o.offered && offerOf(S) ? offerButton(S,tr) : "",
     ...(o.given??[]).map(k=>`<p class="goal">✦ ${tr("A gift arrived","Bạn nhận được quà")}: ${relicArt(k,"40px")} <b>${t(RELICS[k].name)}</b></p>`),
     j.personal?.stage===4 ? card("✦",tr(...chronicles[j.follow].title),"","personal",tr("Read the ending","Đọc kết cục")) : "",
     saga(S).step===3 ? card("★",`${tr("Main story","Cốt truyện chính")} · ${tr(...sagaChapter(S).title)}`,"","saga",tr("Decide what happens next","Quyết định chuyện tiếp theo")) : "",
     o.win && !o.daily ? errandLetter(S,tr) : "", bondNews(S,o.closer,tr), newPages(o.fresh,tr),
     o.why ? whyBox(o.why,tr("What went wrong","Vì sao thua")) : "", o.win ? "" : fallCard(S,tr)
   ].join("");
+  // A new hero is the biggest prize there is, so nothing else is the main button until one is chosen.
+  const join=o.offered && offerOf(S), faces=join?`<button class="primary join" data-act="offer"><span class="faces">${join.keys.map(k=>token(k,"54px")).join("")}</span><span>${tr("Choose a new hero","Chọn tướng mới")}<small>${tr("One of these three joins you.","Một trong ba người này sẽ theo bạn.")}</small></span></button>`:"";
+  const onward=next?`<button class="${join?"":"primary"}" data-act="nextstage" data-k="${next}">${tr("Next stage","Màn tiếp theo")} · ${stageNo(next)}</button>`:"";
   const again=`<button class="${o.win?"":"primary"}" data-act="again">${tr("Play again","Đánh lại")}</button>`;
-  app.innerHTML=stageResult(S,tr,{next,extra,foot:`${next?`<button class="primary" data-act="nextstage" data-k="${next}">${tr("Next stage","Màn tiếp theo")} · ${stageNo(next)}</button>`:""}<div>${o.daily&&o.win?"":again}${o.win?"":`<button data-act="scout" data-k="${o.id}">${tr("Change the team","Đổi đội hình")}</button>`}<button class="${o.win&&!next?"primary":""}" data-act="areas">${tr("All stages","Chọn màn")}</button></div>`});
+  app.innerHTML=stageResult(S,tr,{next,extra,foot:`${join?faces:onward}<div>${join?onward:o.daily&&o.win?"":again}${o.win?"":`<button data-act="scout" data-k="${o.id}">${tr("Change the team","Đổi đội hình")}</button>`}<button class="${o.win&&!next&&!join?"primary":""}" data-act="areas">${tr("All stages","Chọn màn")}</button></div>`});
 }
 
 function showBoard(html) {
@@ -900,7 +904,7 @@ document.addEventListener("click", e => {
       const d=j.delve;
       if(!d?.open || nodeOf(d).kind!=="event") break;
       const tale=taleOf(j,S.told), result=settleTale(S,tale,Number(el.dataset.i),roll,el.dataset.who);
-      if(result) { d.open=false; }
+      if(result) { d.open=false; ui.onward=true; }
       finishTale(result,tale); break;
     }
     case "townscene": {
@@ -943,7 +947,7 @@ document.addEventListener("click", e => {
       break;
     }
     case "opt": chooseOption(el.dataset.id,Number(el.dataset.i),el.dataset.who); break;
-    case "closedlg": { const y=scrollY; dlg.close(); render(); window.scrollTo(0,y); break; }
+    case "closedlg": { const y=scrollY; dlg.close(); if(ui.onward && ui.screen==="delve" && j.delve && !j.delve.open) { ui.onward=false; walkOn(); break; } render(); window.scrollTo(0,y); break; }
     case "transfer": openTransfer(); break;
     case "copycode": copyCode(); break;
     case "filecode": fileCode(); break;
@@ -953,7 +957,7 @@ document.addEventListener("click", e => {
     case "oldsave": swapSave(bringBack); break;
     case "settings": dlgbody.innerHTML = `<h2>${tr("Settings","Cài đặt")}</h2><p class="tip">${tr("These change the sound and how battles look. They never change who wins.","Chỉnh âm thanh và cách xem trận đấu. Không làm thay đổi thắng thua.")}</p>${soundSettings()}${motionSetting()}${presentationSettings(S.settings,"2")}<p><button data-act="transfer">⇄ ${tr("Play on another device","Chơi tiếp trên máy khác")}</button></p><p><button class="primary" data-act="closedlg">${tr("Done","Xong")}</button></p>`; dlg.showModal(); break;
     case "visit": if(ui.screen==="delve") arrive(); break;
-    case "skipstop": dlg.close(); closeStop(); break;
+    case "skipstop": dlg.close(); j.delve.open=false; walkOn(); break;
     case "vault": {
       if(!j.delve?.open || nodeOf(j.delve).kind!=="vault") break;
       const who=opener(); dlg.close();
@@ -1034,7 +1038,7 @@ document.addEventListener("keydown", e => {
   if (ui.screen==="delve" && !dlg.open && e.target.tagName!=="SELECT" && ["ArrowRight","ArrowDown"].includes(e.key)) { e.preventDefault(); arrive(); }
 });
 document.addEventListener("click", e => { if (e.target.closest("#cutin")) replay && (replay.skipCut = true); });
-dlg.addEventListener("cancel",()=>{ if (["town","areas","heroes","delve"].includes(ui.screen)) render(); });
+dlg.addEventListener("cancel",()=>{ ui.onward=false; if (["town","areas","heroes","delve"].includes(ui.screen)) render(); });
 // A first visit sees the cover; everyone else goes straight back to where they were.
 try { if(isFresh()) render(); else resume(); sessionStorage.removeItem(TRIAL); }
 catch(e) { if(!undoTrial()) throw e; }

@@ -220,3 +220,6 @@ body .moves .ways button{display:block;margin:0;padding:8px 10px;text-align:left
 body .moves .ways button[aria-pressed=true]{background:#3a3420;color:inherit;border-color:#ffd56a;box-shadow:0 0 0 1px #ffd56a}
 body .moves .ways button[aria-pressed=true] :is(b,small){color:#f3f0e2;text-shadow:none}body .moves .ways button[aria-pressed=true]>b{color:#ffd56a}
 .dossier.sheet .story-buttons{position:static;background:none;padding:0;margin:8px 0}.dossier.sheet .story-buttons button{flex:1;margin:0;min-height:46px}
+body .result-foot .join{display:flex;align-items:center;gap:10px;padding:4px 12px;text-align:left;line-height:1.15}.join .faces{display:flex;flex:none}.join .faces>*+*{margin-left:-14px}
+body .join small{display:block;color:inherit;font-size:15px;font-weight:500}
+@media(max-width:340px){.join .faces>*{width:44px!important;height:44px!important}body .result-foot .join{font-size:19px;padding:4px 8px}}

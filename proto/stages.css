@@ -206,3 +206,12 @@ body .shelf .tile.worn{border-color:#c79a4b;background:#3a3420}body .shelf .tile
 body .shelf .sheet-foot>button{min-height:46px}
 @media(max-width:340px){.shelf .tip,.shelf .worn-row small{display:none}}
 .result-head{overflow-x:clip}
+
+/* One hero: leaf through with ‹ ›, and pick the way they fight on the spot. */
+.sheet .pager{position:sticky;top:-16px;z-index:6;display:flex;align-items:center;justify-content:space-between;margin:-16px -16px 8px;padding:6px 10px;background:#102834;border-bottom:1px solid #a98f5f55}
+body .sheet .pager button{width:64px;min-height:44px;margin:0;padding:0;font-size:26px;line-height:1}.sheet .pager small{color:var(--dim);font-size:15px}
+.moves span.ways:not(.kw){display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+body .moves .ways button{display:block;margin:0;padding:8px 10px;text-align:left;font-size:15px;line-height:1.3}.moves .ways small{display:block;font-size:15px;font-weight:400}
+body .moves .ways button[aria-pressed=true]{background:#3a3420;color:inherit;border-color:#ffd56a;box-shadow:0 0 0 1px #ffd56a}
+body .moves .ways button[aria-pressed=true] :is(b,small){color:#f3f0e2;text-shadow:none}body .moves .ways button[aria-pressed=true]>b{color:#ffd56a}
+.dossier.sheet .story-buttons{position:static;background:none;padding:0;margin:8px 0}.dossier.sheet .story-buttons button{flex:1;margin:0;min-height:46px}

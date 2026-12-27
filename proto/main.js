@@ -9,7 +9,7 @@ import { confetti } from "./scene.js";
 import { accept, notify, placeOf } from "./engine/petition.js";
 import { decide } from "./engine/stories.js";
 import { areaScreen, focusOf, sceneFor, placeName } from "./area-ui.js";
-import { heroesScreen, heroSheet, joinedSheet, offerButton, offerSheet, relicSheet } from "./heroes-ui.js";
+import { heroOrder, heroesScreen, heroSheet, joinedSheet, offerButton, offerSheet, relicSheet } from "./heroes-ui.js";
 import { AREAS, ORDER, areaOf, bossOf, cleared, dailyStage, fightXp, lawOf, mightOf, nextFinal, rate, record, stageLevel, stageMap, stageNo, stageOpen, stageXp, starsOf, nextStage, tierOpen } from "./engine/areas.js";
 import { chooseHero, draw, field, gainRelic, offerOf, promise, wear, HEROES, waiting } from "./engine/collection.js";
 import { squad, teamOf, topLevel } from "./engine/squad.js";
@@ -273,6 +273,10 @@ function areas() {
   app.innerHTML=areaScreen(S,ui.view,tr,{daily:`${placeName(id,tr)}. ${won?`★ ${won}/3`:tr("A new one every day.","Mỗi ngày một màn khác.")}`});
   const chip=$(".area-chips .on"); chip?.parentElement.scrollTo({left:chip.offsetLeft-chip.parentElement.clientWidth/2+chip.clientWidth/2});
   preloadFoes([]);
+}
+// Owned heroes turn in the order of the page behind; anybody else is looked at alone.
+function openHero(k) {
+  const cls=ui.view?.cls??"", list=heroOrder(S,cls); showBoard(heroSheet(S,k,tr,list.includes(k)?list:heroOrder(S)));
 }
 function heroes() { lookAhead(); app.innerHTML=heroesScreen(S,ui.view,tr,t); }
 function goAreas(id,tier=0) {
@@ -844,7 +848,8 @@ document.addEventListener("click", e => {
     case "nextstage": case "again": { const o=j.over; if(!o) break; const id=a==="again"?o.id:el.dataset.k; leaveEnd(); ui.view={...ui.view,area:areaOf(id).id,stage:id,tier:o.tier}; enterStage(id,o.tier,a==="again"?o.daily:null); window.scrollTo(0,0); break; }
     case "quit": showBoard(`<h2>${tr("Leave the stage?","Rời màn này?")}</h2><p>${tr("You keep the XP and relics you already have. Next time the stage starts from the first fight.","XP và cổ vật đã có thì vẫn giữ. Lần sau vào lại, bạn đánh từ trận đầu.")}</p><div class="sheet-foot"><button class="primary" data-act="closedlg">${tr("Stay","Ở lại")}</button><button data-act="doquit">${tr("Leave","Rời màn")}</button></div>`); break;
     case "doquit": if(!j.delve) break; { const {region:id,tier}=j.delve; dlg.close(); leaveStage(); save(); goAreas(id,tier); } break;
-    case "hero": showBoard(heroSheet(S,el.dataset.k,tr)); break;
+    case "hero": openHero(el.dataset.k); break;
+    case "way": if(S.unlocked.includes(el.dataset.k) && !j.delve && !j.encounter) { const y=dlg.scrollTop, k=el.dataset.k, i=Number(el.dataset.i); j.styles[k]=i; save(); openHero(k); dlg.scrollTop=y; $(`#dlg [data-act="way"][data-i="${i}"]`)?.focus({preventScroll:true}); } break;
     case "herofilter": ui.view.cls=el.dataset.k; { const y=scrollY; render(); window.scrollTo(0,y); } break;
     case "field": if(field(S,el.dataset.k,Number(el.dataset.i))) { sfx("level"); dlg.open && dlg.close(); save(); render(); } break;
     case "shelf": { const y=dlg.open?dlg.scrollTop:0, k=el.dataset.k; showBoard(relicSheet(S,tr,t,k)); dlg.scrollTop=y; dlgbody.querySelector(`.tile[data-k="${k}"]`)?.focus({preventScroll:true}); break; }

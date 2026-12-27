@@ -37,9 +37,11 @@ function meetSection(state,view,away,tr) {
     ${groups.map((g,i)=>{ const all=HEROES.filter(k=>STORIES[k]?.guild===g), left=all.filter(k=>away.includes(k)), on=view.met===String(i); if(!left.length) return "";
       return `<button class="todo guild-row" data-act="metguild" data-k="${i}" aria-expanded="${on}"><span><b>${label(g)}</b><small>${tr(`${all.length-left.length} of ${all.length} met`,`Đã gặp ${all.length-left.length}/${all.length} người`)}</small></span><span class="peeks">${left.slice(0,4).map(k=>token(k,"40px")).join("")}</span><span>${on?"⌃":"⌄"}</span></button><div class="hero-grid away" ${on?"":"hidden"}>${left.map(k=>awayCard(k,tr)).join("")}</div>`; }).join("")}`;
 }
+// The heroes the player owns, as the page shows them: the team first, then by level.
+export const heroOrder=(state,cls="")=>{ const team=teamOf(state.J); return HEROES.filter(k=>state.unlocked.includes(k) && (!cls || CHARACTERS[k].cls===cls)).sort((a,b)=>team.includes(b)-team.includes(a) || level(state,b)-level(state,a)); };
 export function heroesScreen(state,view,tr,t) {
   const j=state.J, team=teamOf(j), cls=view.cls ?? "", owned=HEROES.filter(k=>state.unlocked.includes(k)), relics=shelf(state);
-  const list=owned.filter(k=>!cls || CHARACTERS[k].cls===cls).sort((a,b)=>team.includes(b)-team.includes(a) || level(state,b)-level(state,a));
+  const list=heroOrder(state,cls);
   const away=HEROES.filter(k=>!state.unlocked.includes(k) && (!cls || CHARACTERS[k].cls===cls));
   return `<section class="heroes">
     <div class="heroes-head"><h2>${tr("Your team","Đội hình")}</h2><span>${owned.length}/${HEROES.length} ${tr("heroes","tướng")}</span></div>
@@ -53,18 +55,21 @@ export function heroesScreen(state,view,tr,t) {
   </section>`;
 }
 // Everything about one hero, with the buttons that matter at the bottom of the sheet.
-export function heroSheet(state,k,tr) {
+export function heroSheet(state,k,tr,order=[]) {
   const j=state.J, c=CHARACTERS[k], team=teamOf(j), mine=state.unlocked.includes(k), at=team.indexOf(k), story=chronicles[k], stage=state.chronicles?.[k]?.stage??0, told=state.readEndings?.[k]??0, following=j.follow===k;
   const n=level(state,k), away=j.delve||j.encounter, f=nextFinal(state), coming=f && waitingAt(state,f.area,f.tier).includes(k);
   const act=!mine ? `<p class="tip">${UNLOCK_HINT[k] ? `${UNLOCK_HINT[k]}. `:""}${coming?tr(`They are also waiting at the end of stage ${stageName(f,tr)}.`,`Người này cũng đang đợi bạn ở cuối màn ${stageName(f,tr)}.`):tr("You can also meet them by winning the last stage of an area.","Bạn cũng có thể gặp họ khi thắng màn cuối của một khu vực.")}</p>${k==="wick"?"":`<button class="primary" data-act="story" data-k="${k}">${tr("See their guild quest","Xem nhiệm vụ hội")}</button>`}`
     : away ? "" : at>=0 ? `<p class="goal">✓ ${tr("On the team","Đang trong đội")}</p>`
     : team.length<TEAM ? `<button class="primary" data-act="field" data-k="${k}" data-i="${team.length}">${tr("Put on the team","Cho vào đội")}</button>`
     : `<div class="swaps"><p>${tr("Who makes room?","Thay cho ai?")}</p>${team.map((x,i)=>`<button data-act="field" data-k="${k}" data-i="${i}">${token(x,"44px")}<b>${CHARACTERS[x].name}</b></button>`).join("")}</div>`;
-  return `<section class="dossier sheet"><div class="profile"><img src="${splash(k,branchAt(state,k))}" alt=""><div><h2>${c.name}</h2>
+  // Leaf through the others without closing the sheet.
+  const spot=order.indexOf(k), turn=(by,mark,word)=>`<button data-act="hero" data-k="${order[(spot+by+order.length)%order.length]}" aria-label="${word}">${mark}</button>`;
+  const pager=spot>=0 && order.length>1 ? `<div class="pager">${turn(-1,"‹",tr("Previous hero","Tướng trước"))}<small>${spot+1}/${order.length}</small>${turn(1,"›",tr("Next hero","Tướng sau"))}</div>` : "";
+  return `<section class="dossier sheet">${pager}<div class="profile"><img src="${splash(k,branchAt(state,k))}" alt=""><div><h2>${c.name}</h2>
     <b>${CLASSES[c.cls].glyph} ${label(c.cls)} · ${label(c.role)}${mine?` · ${tr("Level","Cấp")} ${n}`:""}</b>
     <div class="stats"><span>${tr("HP","Máu")} ${c.hp}</span><span>${tr("Power","Sức mạnh")} ${c.power}</span><span>${tr("Speed","Tốc độ")} ${c.speed}</span></div>
     ${mine?rank(state,k,tr):""}${mine && !canAdvance(state,k)?ahead(n,tr):""}</div></div>
-    ${techniques(c,tr)}
+    ${techniques(c,tr,mine && !away ? j.styles[k]??0 : undefined)}
     <h3>✦ ${tr(...story.title)}</h3><p class="tip">${tr(...story.bio)}</p>
     ${mine && !away?`<p class="story-buttons">${following && stage<4 ? `<button data-act="personal">${tr("Go on with their story","Theo tiếp chuyện riêng")}</button>` : `<button data-act="follow" data-k="${k}">${told?tr("Tell their story again","Kể lại chuyện riêng"):stage?tr("Go on with their story","Theo tiếp chuyện riêng"):tr("Follow their story","Theo chuyện riêng")}</button>`}
       ${[0,1].filter(i=>told&(1<<i)).map(i=>`<button data-act="revisit" data-k="${k}" data-i="${i}">${tr("Ending","Kết cục")} ${i+1}</button>`).join("")}</p>

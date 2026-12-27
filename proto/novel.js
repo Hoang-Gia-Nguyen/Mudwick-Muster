@@ -17,14 +17,15 @@ export function attackText(c,tr) {
   const more=rider ? [` and causes [[${STATUS[rider].name}]]`,` và gây [[${STATUS[rider].name}]]`] : c.attack.push ? [" and pushes the foe back one tile"," và đẩy lùi một ô"] : ["",""];
   return tr(en+more[0]+".",vi+more[1]+".");
 }
-export function techniques(c,tr) {
+// With `style` given, the two ways to use the skill become a choice and that one is on.
+export function techniques(c,tr,style) {
   const trait=TRAITS[c.cls];
   const id=Object.keys(CHARACTERS).find(k=>CHARACTERS[k]===c);
   return `${forteCard(id,tr)}<div class="moves">
     <p><b>${tr("Class","Nghề")} · ${label(c.cls)} · ${label(trait)}</b>${tr(KEYWORDS[trait].en,KEYWORDS[trait].vi)}</p>
     <p><b>${tr("Attack","Đánh thường")} · ${c.attack.name}</b>${kw(attackText(c,tr))}</p>
     <p><b>${tr("Skill","Kỹ năng")} · ${c.skill.name} · ${c.skill.cd} ${tr("turns","lượt")}</b>
-    ${c.styles.map((s,i)=>`<span><em>${s.name}</em> · ${kw(tr(c.skill.text[s.variant],c.skill.vi[i]))}</span>`).join("")}</p>
+    ${style!==undefined?`<span class="ways" role="group" aria-label="${tr("Fighting style","Lối đánh")}">${c.styles.map((s,i)=>`<button data-act="way" data-k="${id}" data-i="${i}" aria-pressed="${i===style}"><b>${i===style?"✓ ":""}${s.name}</b><small>${kw(tr(c.skill.text[s.variant],c.skill.vi[i]))}</small></button>`).join("")}</span>`:c.styles.map((s,i)=>`<span><em>${s.name}</em> · ${kw(tr(c.skill.text[s.variant],c.skill.vi[i]))}</span>`).join("")}</p>
     <p><b>${tr("Ultimate","Tuyệt chiêu")} · ${c.ult.name}</b>${kw(tr(c.ult.text,c.ult.vi))}</p>
   </div>`;
 }

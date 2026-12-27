@@ -1,5 +1,14 @@
 # Agent handoff and project status
 
+## 2026-12-27: leaf through heroes and pick their style, released
+
+Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+
+- To compare heroes a player had to close one sheet and open the next. ‹ › at the top of the sheet now turn through every owned hero, in the order of the page behind and within the class filter if one is on.
+- The sheet listed two ways to use the skill without saying which was on. They are now a choice: the chosen one is marked, saved at once, and the next battle starts that way. It can still be changed before each battle. Heroes not met yet show both ways as plain text.
+- `heroOrder` in `proto/heroes-ui.js` is the shared order, `openHero` in `proto/main.js` opens the sheet, and `techniques(c,tr,style)` in `proto/novel.js` draws the choice when a style is given.
+- Evidence: 152 Node tests and 44 browser suites pass on the bundle. New is `tests/hero-browser.mjs`. LIVE_CHECKS Unverified: real phones.
+
 ## 2026-12-27: the guild board shows who would help, released
 
 Live as Worker version `4b74c1e9-2aae-4702-b94a-75cb35c31568` (commit 89f3156).

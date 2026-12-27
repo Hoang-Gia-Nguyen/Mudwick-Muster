@@ -21,6 +21,7 @@ import { relicArt } from "./relic-art.js";
 import { enter, step, nexts, nodeOf } from "./path.js";
 import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
+import { demo, shown } from "./engine/demo.js";
 import { MARKS } from "./content/traits.js";
 import { LAWS } from "./content/laws.js";
 import { REGIONS, regionOf } from "./engine/regions.js";
@@ -47,6 +48,7 @@ import { bondScene, bondNews, habitResult, habitLine } from "./bonds-ui.js";
 import { GIFTS } from "./content/story/falls.js";
 import { lesson } from "./engine/lesson.js";
 import { forteCard, forteTag } from "./forte-ui.js";
+import { forteOf } from "./content/fortes.js";
 import { threats, threatLine, standAdvice, lessonLine, coachLine, recap, whyBox, bossCard, foeSkills } from "./insight.js";
 import { localize } from "./locale.js";
 import { recordBeasts, helps } from "./engine/errands.js";
@@ -164,7 +166,7 @@ const leaveEnd=()=>{ J().over=null; };
 // Every screen puts itself in place. The browser's own memory of the scroll position would undo that after a reload.
 history.scrollRestoration="manual";
 function nav() {
-  const j = J(), set = S.settings, home = ui.screen === "title", playing = ui.screen === "battle";
+  const j = J(), set = S.settings, home = ui.screen === "title", playing = ["battle","demo"].includes(ui.screen);
   document.body.dataset.screen = ui.screen;
   const where=j?.delve && !home ? regionOf(j) : "", scene=where || ui.screen==="areas" ? sceneFor(where || ui.view.stage) : "";
   document.body.classList.toggle("marsh", !!where);
@@ -173,7 +175,7 @@ function nav() {
   document.body.classList.toggle("side-trip",!!scene);
   document.body.style.setProperty("--expedition",scene ? `url(${new URL(scene,document.baseURI).href})` : "");
   setDouble(j?.main);
-  music(home ? "title" : ui.screen==="battle"||ui.screen==="setup" ? (ui.battle.foes.some(f=>FOES[f].boss)?"boss":"battle") : ui.screen==="end" ? "story" : where ? areaOf(where)?.id==="marsh" ? "marsh" : "crypt" : "town");
+  music(home ? "title" : ui.screen==="demo" ? "battle" : ui.screen==="battle"||ui.screen==="setup" ? (ui.battle.foes.some(f=>FOES[f].boss)?"boss":"battle") : ui.screen==="end" ? "story" : where ? areaOf(where)?.id==="marsh" ? "marsh" : "crypt" : "town");
   document.documentElement.lang = set.lang;
   $("#nav").innerHTML = (!home ? `<span>${icon(isNight()?"moon":"sun")} ${isNight() ? tr("Night","Đêm") : tr("Day","Ngày")} ${1+Math.floor(j.watch/2)}</span>` : "") +
     (playing ? "" : `${!home ? `<button data-act="home" aria-label="${tr("Title screen","Màn hình chính")}">${icon("inn")}</button>` : ""}
@@ -189,7 +191,7 @@ function nav() {
 function render() {
   const changed = document.body.dataset.screen !== ui.screen;
   nav(); document.body.classList.toggle("night", ui.screen!=="title" && (isNight() || !!ui.battle?.dark && ["setup","battle"].includes(ui.screen)));
-  ({ title, town: townScreen, areas, heroes, delve: delveScreen, setup, battle: battleScreen, end: endScreen, reward })[ui.screen]();
+  ({ title, town: townScreen, areas, heroes, delve: delveScreen, setup, battle: battleScreen, demo: demoScreen, end: endScreen, reward })[ui.screen]();
   if (ui.notice) { const n = document.createElement("div"); n.className = "card note"; n.setAttribute("role", "status"); n.innerHTML = kw(ui.notice); app.prepend(n); }
   if (changed) { window.scrollTo(0, 0); app.focus({preventScroll:true}); }
 }
@@ -244,7 +246,7 @@ function campCard({id,who}) {
 }
 // Who waits further on, so that the choice after a win has a reason. The trail before a fight shows the same foes.
 function upNext(d) {
-  if(!d) return ""; const via=nexts(d)[0], n=via && !via.foes ? nodeOf(d,via.next[0]) : via; if(!n?.foes) return "";
+  if(!d) return ""; const on=nodeOf(d)?.next[0], via=on && nodeOf(d,on), n=via && !via.foes ? nodeOf(d,via.next[0]) : via; if(!n?.foes) return "";
   const mark=MARKS[n.trait], stop={rest:tr("After a rest stop","Sau trạm nghỉ"),chest:tr("After a chest","Sau rương kho báu"),vault:tr("After an iron door","Sau cửa sắt"),event:tr("After a meeting","Sau một chuyện dọc đường"),captive:tr("After a captive","Sau chỗ có người bị bắt")}[via.kind];
   return `<div class="upnext ${n.kind==="end"?"boss":""}"><span class="who">${n.foes.map(k=>token(k,"40px")).join("")}</span><span><small>${stop??tr("Coming up","Sắp tới")}</small><b>${n.kind==="end"?tr("Boss fight","Đấu trùm"):tr("Second fight","Trận thứ hai")}${mark?` <em>${mark.mark} ${tr(...mark.name)}</em>`:""}</b></span></div>`;
 }
@@ -454,12 +456,12 @@ function fireGain({trade,who}) {
 function openRest() {
   const d=J().delve, fall=d.fallen;
   const mix=hash(`${J().seed}:fire:${d.region}:${S.journeys}`), ideas=fireIdeas(J()), talker=ideas[mix%(ideas.length||1)];
-  showBoard(`<section class="fireside"><h2>${tr("Rest stop","Trạm nghỉ")}</h2><div class="hearth" aria-hidden="true">${live().map((k,i)=>`<span class="seat s${i} ${talker?.who===k?"talks":""}">${token(k)}</span>`).join("")}<i class="flame"></i></div>
-    ${talker?`<blockquote><b>${C(talker.who).name}</b> “${tr(...CAMPFIRE[talker.trade].say)}”</blockquote>`:""}<p>${tr(...FIRESIDES[(mix>>>4)%FIRESIDES.length])}</p>
-    <button class="opt" data-act="rest" data-k="sleep">♥　${tr("Sleep by the fire","Ngủ bên đống lửa")}<small>${tr("Everyone heals 50%.","Cả đội hồi 50% máu.")}</small></button>
-    <button class="opt" data-act="rest" data-k="train">▲　${tr("Train","Tập luyện")}<small>${tr(`Everyone gains ${drill()} XP, but nobody heals.`,`Cả đội nhận ${drill()} XP nhưng không được hồi máu.`)}</small></button>
+  showBoard(`<section class="fireside"><h2>${tr("Rest stop","Trạm nghỉ")} <small class="dim">${tr("Time for one thing","Chỉ kịp làm một việc")}</small></h2><div class="hearth" aria-hidden="true">${live().map((k,i)=>`<span class="seat s${i} ${talker?.who===k?"talks":""}">${token(k)}<b>${Math.round(hpOf(k)*100)}%</b></span>`).join("")}<i class="flame"></i></div>
+    ${talker?`<blockquote><b>${C(talker.who).name}</b> “${tr(...CAMPFIRE[talker.trade].say)}”</blockquote>`:`<p>${tr(...FIRESIDES[(mix>>>4)%FIRESIDES.length])}</p>`}${upNext(J().delve)}
+    <button class="opt" data-act="rest" data-k="sleep"><i>♥</i><b>${tr("Sleep by the fire","Ngủ bên đống lửa")}</b><small>${tr("Everyone heals 50%.","Cả đội hồi 50% máu.")}</small></button>
+    <button class="opt" data-act="rest" data-k="train"><i>▲</i><b>${tr("Train","Tập luyện")}</b><small>${tr(`Everyone gains ${drill()} XP, but nobody heals.`,`Cả đội nhận ${drill()} XP nhưng không được hồi máu.`)}</small></button>
     ${ideas.map(x=>`<button class="opt fire-idea" data-act="rest" data-k="${x.trade}">${token(x.who,"44px")}<span>${named(CAMPFIRE[x.trade].name,x.who)}<small>${fireGain(x)}</small></span></button>`).join("")}
-    ${fall.map(f=>`<button class="opt" data-act="restore" data-k="${f}">☀　${tr("Wake","Gọi dậy")} ${C(f).name}<small>${tr("They get up with half HP and the others heal 20%.","Tướng này đứng dậy với nửa máu, những người khác hồi 20%.")}</small></button>`).join("")}
+    ${fall.map(f=>`<button class="opt" data-act="restore" data-k="${f}"><i>☀</i><b>${tr("Wake","Gọi dậy")} ${C(f).name}</b><small>${tr("They get up with half HP and the others heal 20%.","Tướng này đứng dậy với nửa máu, những người khác hồi 20%.")}</small></button>`).join("")}
     </section>`);
 }
 function endRest(line,time=true) { const j=J(); if(time) j.watch++; j.delve.open=false; dlogPush(line); dlg.close(); save(); walkOn(); }
@@ -583,7 +585,7 @@ addEventListener("resize",()=>{ if(ui.screen==="setup" && turned() && !document.
 // ---------- Battle ----------
 let replay = null;
 applyMotion();
-hooks(() => { if (replay && ui.screen === "battle") { replay.paused = true; } }, () => { if (replay) replay.paused = !!replay.userPause; });
+hooks(() => { if (replay && ["battle","demo"].includes(ui.screen)) { replay.paused = true; } }, () => { if (replay) replay.paused = !!replay.userPause; });
 function presentationSettings(set,suffix="") {
   const labels={full:tr("Full","Đầy đủ"),short:tr("Short","Ngắn"),first:tr("First time","Lần đầu"),off:tr("Off","Tắt")};
   return `<label class="tip">${tr("Turn camera","Máy quay theo người đang đánh")} <input type="checkbox" id="camopt${suffix}" ${set.camera?"checked":""}></label>
@@ -632,6 +634,31 @@ function battleScreen() {
     fr.log.forEach(l => { const p = document.createElement("p"); p.innerHTML = logHtml(l); log.appendChild(p); log.scrollTop = log.scrollHeight; }); const t = $("#tick"); if (t) t.textContent = tr(`tick ${fr.tick}`,`Thời gian: ${fr.tick}`); } })
     // The result is already decided, so a fault in the drawing must never leave the player stuck.
     .catch(e => console.error(e)).then(() => { if (!replay.cancel) finishBattle(res); });
+}
+// A hero on show: a short fight that costs nothing, teaches nothing and leaves no trace. Whoever it was opened from gets the player back.
+function openDemo(k) {
+  const offer=!!dlg.querySelector(".offer"); if(!CHARACTERS[k] || J().delve || J().encounter) return;
+  dlg.close(); ui.demo={k,offer,back:ui.screen,y:scrollY}; ui.screen="demo"; render();
+}
+function closeDemo(join) {
+  const {k,offer,back,y}=ui.demo; if(replay) replay.cancel=true; ui.demo=null; ui.screen=back; render(); window.scrollTo(0,y);
+  if(join) return pickHero(k);
+  offer && offerOf(S) ? showBoard(offerSheet(S,k,tr)) : openHero(k);
+}
+function demoScreen() {
+  const {k,offer}=ui.demo, c=C(k), j=J(), own=x=>S.unlocked.includes(x), level=teamOf(j).includes(k)?lvl(k):joinLevel(j,k), style=own(k)?j.styles[k]??0:0;
+  const show=ui.demo.show??=demo({key:k,level,style,branch:level>=10?S.advances?.[k]:undefined,mates:teamOf(j).filter(x=>x!==k).map(x=>({key:x,level,style:j.styles[x]??0,branch:level>=10?S.advances?.[x]:undefined}))});
+  const f=forteOf(k), parts=[["skill",tr("Skill","Kỹ năng"),c.skill.name,tr(c.skill.text[c.styles[style].variant],c.skill.vi[style])],["forte",tr("Specialty","Sở trường"),tr(...f.name),tr(...f.text)],["ult",tr("Ultimate","Tuyệt chiêu"),c.ult.name,tr(c.ult.text,c.ult.vi)]].filter(([what])=>show.kinds.includes(what));
+  app.innerHTML=`<section class="demo"><h2>${c.name} <small class="dim">${tr("Just a demonstration","Chỉ là đánh thử")}</small></h2>${stageHtml(show.units,{tiles:tilesSvg()})}
+    <div class="demo-parts">${parts.map(([what,word,name,text],i)=>`<p data-what="${what}" style="--n:${i+1}" class="${i?"":"on"}"><b><small>${word}</small> ${name}</b><span>${kw(text)}</span></p>`).join("")}</div>
+    <div class="result-foot"><div>${offer&&offerOf(S)?`<button class="primary" data-act="demojoin">${tr(`Welcome ${c.name}`,`Mời ${c.name}`)}</button>`:""}<button data-act="demoagain">↻ ${tr("Again","Xem lại")}</button><button data-act="demoback">${tr("Back","Quay lại")}</button></div></div></section>`;
+  fitStage($("#stagebox")); if(replay) replay.cancel=true;
+  const mine=replay=new Replay(app); Object.assign(mine,{settings:{...S.settings,mopup:false},reduced,speed:S.settings.speed||1});
+  mine.play(show.frames,show.units,{onFrame:fr=>{ const what=shown(fr); if(!what) return; document.querySelectorAll(".demo-parts p").forEach(p=>{ const on=p.dataset.what===what; p.classList.toggle("on",on); if(on) p.classList.add("seen"); }); }}).catch(e=>console.error(e));
+}
+function pickHero(k) {
+  if(!chooseHero(S,k)) return;
+  save(); render(); showBoard(joinedSheet(S,k,tr)); sfx("ascend"); if(!reduced) confetti(dlgbody);
 }
 function finishBattle(res) {
   const b=ui.battle, j=J(), won=res.result==="victory", out=b.kind==="delve"; let html="";
@@ -865,7 +892,11 @@ document.addEventListener("click", e => {
     case "shelf": { const y=dlg.open?dlg.scrollTop:0, k=el.dataset.k; showBoard(relicSheet(S,tr,t,k)); dlg.scrollTop=y; dlgbody.querySelector(`.tile[data-k="${k}"]`)?.focus({preventScroll:true}); break; }
     case "wear": if(wear(S,el.dataset.k,el.dataset.i)) { const y=dlg.scrollTop; ui.notice=""; save(); render(); showBoard(relicSheet(S,tr,t,el.dataset.k)); dlg.scrollTop=y; } break;
     case "offer": if(offerOf(S)) showBoard(offerSheet(S,el.dataset.k,tr)); break;
-    case "takehero": if(chooseHero(S,el.dataset.k)) { save(); render(); showBoard(joinedSheet(S,el.dataset.k,tr)); sfx("ascend"); if(!reduced) confetti(dlgbody); } break;
+    case "takehero": pickHero(el.dataset.k); break;
+    case "demo": openDemo(el.dataset.k); break;
+    case "demoagain": render(); break;
+    case "demoback": closeDemo(); break;
+    case "demojoin": closeDemo(true); break;
     case "continue": resume(); break;
     case "prize": {
       const k=el.dataset.k;
@@ -1034,6 +1065,7 @@ document.addEventListener("keydown", e => {
     return;
   }
   if(replay && ui.screen==="setup" && $("#cutin")?.classList.contains("on") && [" ","Escape"].includes(e.key)){replay.skipCut=true; e.preventDefault(); return;}
+  if (ui.screen==="demo" && !dlg.open && e.key==="Escape") { e.preventDefault(); return closeDemo(); }
   if (replay && ui.screen === "battle" && (e.key === " " || e.key === "Escape")) { if (replay) { replay.skipCut = true; if (e.key === "Escape") { replay.speed = 0; replay.paused = false; } } e.preventDefault(); return; }
   if (ui.screen==="delve" && !dlg.open && e.target.tagName!=="SELECT" && ["ArrowRight","ArrowDown"].includes(e.key)) { e.preventDefault(); arrive(); }
 });

@@ -54,6 +54,7 @@ export function heroesScreen(state,view,tr,t) {
     ${away.length?meetSection(state,view,away,tr):""}
   </section>`;
 }
+export const watchButton=(k,tr)=>`<button class="watch" data-act="demo" data-k="${k}">▶ ${tr("See them fight","Xem đánh thử")}</button>`;
 // Everything about one hero, with the buttons that matter at the bottom of the sheet.
 export function heroSheet(state,k,tr,order=[]) {
   const j=state.J, c=CHARACTERS[k], team=teamOf(j), mine=state.unlocked.includes(k), at=team.indexOf(k), story=chronicles[k], stage=state.chronicles?.[k]?.stage??0, told=state.readEndings?.[k]??0, following=j.follow===k;
@@ -69,7 +70,7 @@ export function heroSheet(state,k,tr,order=[]) {
     <b>${CLASSES[c.cls].glyph} ${label(c.cls)} · ${label(c.role)}${mine?` · ${tr("Level","Cấp")} ${n}`:""}</b>
     <div class="stats"><span>${tr("HP","Máu")} ${c.hp}</span><span>${tr("Power","Sức mạnh")} ${c.power}</span><span>${tr("Speed","Tốc độ")} ${c.speed}</span></div>
     ${mine?rank(state,k,tr):""}${mine && !canAdvance(state,k)?ahead(n,tr):""}</div></div>
-    ${techniques(c,tr,mine && !away ? j.styles[k]??0 : undefined)}
+    ${away?"":watchButton(k,tr)}${techniques(c,tr,mine && !away ? j.styles[k]??0 : undefined)}
     <h3>✦ ${tr(...story.title)}</h3><p class="tip">${tr(...story.bio)}</p>
     ${mine && !away?`<p class="story-buttons">${following && stage<4 ? `<button data-act="personal">${tr("Go on with their story","Theo tiếp chuyện riêng")}</button>` : `<button data-act="follow" data-k="${k}">${told?tr("Tell their story again","Kể lại chuyện riêng"):stage?tr("Go on with their story","Theo tiếp chuyện riêng"):tr("Follow their story","Theo chuyện riêng")}</button>`}
       ${[0,1].filter(i=>told&(1<<i)).map(i=>`<button data-act="revisit" data-k="${k}" data-i="${i}">${tr("Ending","Kết cục")} ${i+1}</button>`).join("")}</p>
@@ -95,7 +96,7 @@ export function offerSheet(state,pick,tr) {
   const area=AREAS.find(a=>a.id===offer.area), k=offer.keys.includes(pick)?pick:offer.keys[0], c=CHARACTERS[k];
   return `<section class="offer"><p class="welcome-tag">${tr(...area.name)} · ${tr(...TIERS[offer.tier].name)}</p><h2>${tr("Who joins you?","Ai sẽ theo bạn?")}</h2>
     <div class="offer-row">${offer.keys.map(x=>`<button data-act="offer" data-k="${x}" class="${x===k?"on":""}" aria-pressed="${x===k}" style="--c:${CLASSES[CHARACTERS[x].cls].color}"><img src="${splash(x)}" alt=""><b>${CHARACTERS[x].name}</b><small>${CLASSES[CHARACTERS[x].cls].glyph} ${label(CHARACTERS[x].cls)}</small>${forteTag(x,tr)}</button>`).join("")}</div>
-    <p class="tip">${tr(...chronicles[k].bio)}</p>${techniques(c,tr)}
+    <p class="tip">${tr(...chronicles[k].bio)}</p>${watchButton(k,tr)}${techniques(c,tr)}
     <p class="tip">${tr("The other two can still turn up later.","Hai người còn lại vẫn có thể xuất hiện sau này.")}</p>
     <div class="sheet-foot"><button class="primary" data-act="takehero" data-k="${k}">${tr(`Welcome ${c.name}`,`Mời ${c.name}`)} · ${tr("Level","Cấp")} ${joinLevel(state.J,k)}</button><button data-act="closedlg">${tr("Decide later","Để sau")}</button></div></section>`;
 }

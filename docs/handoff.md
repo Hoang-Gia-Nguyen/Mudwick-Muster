@@ -1,5 +1,15 @@
 # Agent handoff and project status
 
+## 2026-12-27: see a hero fight before choosing them, released
+
+Live as Worker version `WORKER_ID` (commit COMMIT_ID).
+
+- The choice of one new hero out of three was made from text alone. "See them fight" on that sheet, and on every hero page outside a stage, now plays a short show fight next to two of the player's own team. The skill, specialty or ultimate being used is lit up below the field with what it does. From the choice, the hero can be welcomed right there.
+- `proto/engine/demo.js` tries up to 48 seeds with the real rules and keeps the one that shows the most of the hero in the shortest time, 36 frames at most. The hero starts with a fuller gauge and the foes are weak but sturdy, so it shows what a hero does, not how strong they are. It reads the save and never writes it; the screen is `demoScreen` in `proto/main.js`, and a reload goes back to the game.
+- `tests/demo.test.mjs` checks that all 57 heroes show their ultimate and at least one more thing, in both styles.
+- The rest stop now shows everyone's HP and who is next, and fits one phone screen with five ideas. `upNext` also works while a stop is still open.
+- Evidence: 154 Node tests and 47 browser suites pass on the bundle. New is `tests/demo-browser.mjs`. LIVE_CHECKS Unverified: real phones.
+
 ## 2026-12-27: stops open by themselves, a new hero is the main button, released
 
 Live as Worker version `b70f7ce2-587f-41a6-94f9-d6c1abec67fd` (commit f45257a).

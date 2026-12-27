@@ -161,6 +161,10 @@ From Hard on, `content/laws.js` gives each area one rule for both sides, applied
 
 It always shows a foe the first fight did not, in one of four situations (`TWISTS` in `content/traits.js`): sleepers who lose their first turn and wake up cross, three relatives who hit harder while the others stand, an ambush where every foe starts hidden, or a single giant. The situation is told before the fight. After changing a number, play whole stages with mixed parties again, because these fights count towards how hard a stage is.
 
+## Show fights
+
+`engine/demo.js` picks a short fight that shows one hero's skill, specialty and ultimate. It runs on the real rules, costs nothing and saves nothing. When a new hero or a changed skill fails `tests/demo.test.mjs`, the hero never gets to their ultimate within the show; give the search more room there instead of changing the hero.
+
 ## How a blow looks
 
 `content/moves.js` gives every hero three lines: the basic attack, the skill and the specialty, each as "body flight prop hit colour". No two share a prop and a hit. Bosses have a line before and after they turn. Other foes strike with the prop of their skill, in the way their attack reaches.

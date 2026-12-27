@@ -360,6 +360,7 @@ export class Replay {
       if (fr.turn && this.speed) this.quake(document.getElementById("stage"));
       if(this.speed===0){this.apply(fr,units);ctx.onFrame?.(fr);continue;}
       const hit=blow=>{
+        if(this.cancel) return; // the player has left: this stage is gone, or belongs to another fight
         this.apply(fr,units);
         ctx.onFrame?.(fr);
         if(!this.speed) return;

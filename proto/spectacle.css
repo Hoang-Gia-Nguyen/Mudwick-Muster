@@ -70,10 +70,11 @@ body button.advance-call{display:block;width:100%;margin-top:7px;color:#3d2615!i
 .crossroads{text-align:center}
 .crossroads .hero-art{height:clamp(130px,26vh,230px);border-radius:8px 18px;overflow:hidden;margin-bottom:10px;border:1px solid var(--rim)}
 .crossroads .hero-art img{width:100%;height:100%;object-fit:cover;object-position:50% 32%}
-.paths{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-.paths button{padding:16px 12px;display:flex;flex-direction:column;gap:9px;align-items:center;line-height:1.2}
-.paths b{font-size:22px;color:var(--gold)}.paths i{font-size:17px}.paths small{color:#a9efe0;font-size:16px}
-@media(max-width:520px){.paths{grid-template-columns:1fr}}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.path{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:7px 11px;align-items:center;padding:11px;border:1px solid var(--rim);border-radius:10px;background:#16394ab0;text-align:left;line-height:1.2}
+.path b{display:block;font-size:21px;color:var(--gold)}.path i{font-size:16px}.path small{grid-column:1/-1;align-self:start;color:#a9efe0;font-size:16px;line-height:1.28}
+.path-acts{grid-column:1/-1;display:flex;gap:8px}.path-acts button{flex:1;min-height:46px;margin:0;padding:6px}
+@media(max-width:520px){.paths{grid-template-columns:1fr;gap:8px;margin:8px 0}.crossroads .hero-art{display:none}.crossroads h2{font-size:22px;margin:0 0 4px}.crossroads p{margin:4px 0;font-size:16px;line-height:1.25}.path{padding:8px 10px;gap:5px 10px}.path .token{width:62px!important;height:62px!important}.path b{font-size:19px}.path i{font-size:15px}.path small{font-size:15px}}
 .ascension{text-align:center;position:relative;overflow:hidden;padding:12px 0}
 .ascension .token{height:200px!important;position:relative;animation:slam .8s both}
 .sound-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
@@ -125,7 +126,7 @@ body button.talk.story{background:linear-gradient(100deg,#7a2a3c,#40264c)!import
 body.marsh.side-trip:before,body.marsh.side-trip.night:before{background:linear-gradient(#09122685,#071324dd),var(--expedition) center/cover}
 body.marsh.side-trip .stage{background:linear-gradient(#14223833,#09172dc9),var(--expedition) center/cover}
 .pop.calling{color:#ffdf86;font-size:18px;white-space:nowrap}
-.paths i:empty{display:none}
+.path i:empty{display:none}
 
 /* Side storylines and the beast book */
 .errand{margin:12px 0;border:1px solid var(--rim);border-radius:9px;padding:0 12px}

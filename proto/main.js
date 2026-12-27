@@ -21,7 +21,7 @@ import { relicArt } from "./relic-art.js";
 import { enter, step, nexts, nodeOf } from "./path.js";
 import { turned, stageHtml, tilesSvg, aimsSvg, fitStage, Replay, preload, preloadFoes, preloadScenes, token } from "./stage.js";
 import { kw, hooks, setLang, label } from "./kw.js";
-import { demo, shown } from "./engine/demo.js";
+import { demo, shown, called } from "./engine/demo.js";
 import { MARKS } from "./content/traits.js";
 import { LAWS } from "./content/laws.js";
 import { REGIONS, regionOf } from "./engine/regions.js";
@@ -49,6 +49,7 @@ import { GIFTS } from "./content/story/falls.js";
 import { lesson } from "./engine/lesson.js";
 import { forteCard, forteTag } from "./forte-ui.js";
 import { forteOf } from "./content/fortes.js";
+import { branchOf } from "./content/advance.js";
 import { threats, threatLine, standAdvice, lessonLine, coachLine, recap, whyBox, bossCard, foeSkills } from "./insight.js";
 import { localize } from "./locale.js";
 import { recordBeasts, helps } from "./engine/errands.js";
@@ -636,25 +637,32 @@ function battleScreen() {
     .catch(e => console.error(e)).then(() => { if (!replay.cancel) finishBattle(res); });
 }
 // A hero on show: a short fight that costs nothing, teaches nothing and leaves no trace. Whoever it was opened from gets the player back.
-function openDemo(k) {
+function openDemo(k,i) {
   const offer=!!dlg.querySelector(".offer"); if(!CHARACTERS[k] || J().delve || J().encounter) return;
-  dlg.close(); ui.demo={k,offer,back:ui.screen,y:scrollY}; ui.screen="demo"; render();
+  dlg.close(); ui.demo={k,offer,path:["0","1"].includes(i) && canAdvance(S,k)?Number(i):undefined,back:ui.screen,y:scrollY}; ui.screen="demo"; render();
 }
 function closeDemo(join) {
-  const {k,offer,back,y}=ui.demo; if(replay) replay.cancel=true; ui.demo=null; ui.screen=back; render(); window.scrollTo(0,y);
-  if(join) return pickHero(k);
+  const {k,offer,path,back,y}=ui.demo; if(replay) replay.cancel=true; ui.demo=null; ui.screen=back; render(); window.scrollTo(0,y);
+  if(join) return path===undefined ? pickHero(k) : ascend(k,path);
+  if(path!==undefined) return showBoard(crossing(k));
   offer && offerOf(S) ? showBoard(offerSheet(S,k,tr)) : openHero(k);
 }
 function demoScreen() {
-  const {k,offer}=ui.demo, c=C(k), j=J(), own=x=>S.unlocked.includes(x), level=teamOf(j).includes(k)?lvl(k):joinLevel(j,k), style=own(k)?j.styles[k]??0:0;
-  const show=ui.demo.show??=demo({key:k,level,style,branch:level>=10?S.advances?.[k]:undefined,mates:teamOf(j).filter(x=>x!==k).map(x=>({key:x,level,style:j.styles[x]??0,branch:level>=10?S.advances?.[x]:undefined}))});
-  const f=forteOf(k), parts=[["skill",tr("Skill","Kỹ năng"),c.skill.name,tr(c.skill.text[c.styles[style].variant],c.skill.vi[style])],["forte",tr("Specialty","Sở trường"),tr(...f.name),tr(...f.text)],["ult",tr("Ultimate","Tuyệt chiêu"),c.ult.name,tr(c.ult.text,c.ult.vi)]].filter(([what])=>show.kinds.includes(what));
+  const {k,offer,path}=ui.demo, way=path===undefined?null:branchOf(k,C(k).cls,path), c=C(k), j=J(), own=x=>S.unlocked.includes(x), level=teamOf(j).includes(k)?lvl(k):joinLevel(j,k), style=own(k)?j.styles[k]??0:0;
+  const show=ui.demo.show??=demo({key:k,level,style,branch:way?path:level>=10?S.advances?.[k]:undefined,calling:!!way,mates:teamOf(j).filter(x=>x!==k).map(x=>({key:x,level,style:j.styles[x]??0,branch:level>=10?S.advances?.[x]:undefined}))});
+  const f=forteOf(k), parts=[...way?[["calling",tr("Calling","Nhánh"),tr(...way.name),tr(...way.text)]]:[],["skill",tr("Skill","Kỹ năng"),c.skill.name,tr(c.skill.text[c.styles[style].variant],c.skill.vi[style])],["forte",tr("Specialty","Sở trường"),tr(...f.name),tr(...f.text)],["ult",tr("Ultimate","Tuyệt chiêu"),c.ult.name,tr(c.ult.text,c.ult.vi)]].filter(([what])=>what==="calling" || show.kinds.includes(what));
   app.innerHTML=`<section class="demo"><h2>${c.name} <small class="dim">${tr("Just a demonstration","Chỉ là đánh thử")}</small></h2>${stageHtml(show.units,{tiles:tilesSvg()})}
     <div class="demo-parts">${parts.map(([what,word,name,text],i)=>`<p data-what="${what}" style="--n:${i+1}" class="${i?"":"on"}"><b><small>${word}</small> ${name}</b><span>${kw(text)}</span></p>`).join("")}</div>
-    <div class="result-foot"><div>${offer&&offerOf(S)?`<button class="primary" data-act="demojoin">${tr(`Welcome ${c.name}`,`Mời ${c.name}`)}</button>`:""}<button data-act="demoagain">↻ ${tr("Again","Xem lại")}</button><button data-act="demoback">${tr("Back","Quay lại")}</button></div></div></section>`;
+    <div class="result-foot"><div>${offer&&offerOf(S)?`<button class="primary" data-act="demojoin">${tr(`Welcome ${c.name}`,`Mời ${c.name}`)}</button>`:way?`<button class="primary" data-act="demojoin">${tr(`Choose ${way.name[0]}`,`Chọn ${way.name[1]}`)}</button>`:""}<button data-act="demoagain">↻ ${tr("Again","Xem lại")}</button><button data-act="demoback">${tr("Back","Quay lại")}</button></div></div></section>`;
   fitStage($("#stagebox")); if(replay) replay.cancel=true;
   const mine=replay=new Replay(app); Object.assign(mine,{settings:{...S.settings,mopup:false},reduced,speed:S.settings.speed||1});
-  mine.play(show.frames,show.units,{onFrame:fr=>{ const what=shown(fr); if(!what) return; document.querySelectorAll(".demo-parts p").forEach(p=>{ const on=p.dataset.what===what; p.classList.toggle("on",on); if(on) p.classList.add("seen"); }); }}).catch(e=>console.error(e));
+  mine.play(show.frames,show.units,{onFrame:fr=>{ const did=shown(fr), what=way && called(fr) || did; if(!what) return; document.querySelectorAll(".demo-parts p").forEach(p=>{ const on=p.dataset.what===what; if(!document.querySelector(`.demo-parts [data-what="${what}"]`)) return; p.classList.toggle("on",on); if(on || p.dataset.what===did) p.classList.add("seen"); }); }}).catch(e=>console.error(e));
+}
+const crossing=k=>crossroads(k,tr,S.oldAdvances?.[k]!==undefined,!J().delve && !J().encounter);
+function ascend(k,i) {
+  if(!canAdvance(S,k) || ![0,1].includes(i)) return;
+  (S.advances??={})[k]=i;
+  save(); render(); showBoard(ascended(k,i,tr)); sfx("ascend"); if(!reduced) confetti(dlgbody);
 }
 function pickHero(k) {
   if(!chooseHero(S,k)) return;
@@ -893,7 +901,7 @@ document.addEventListener("click", e => {
     case "wear": if(wear(S,el.dataset.k,el.dataset.i)) { const y=dlg.scrollTop; ui.notice=""; save(); render(); showBoard(relicSheet(S,tr,t,el.dataset.k)); dlg.scrollTop=y; } break;
     case "offer": if(offerOf(S)) showBoard(offerSheet(S,el.dataset.k,tr)); break;
     case "takehero": pickHero(el.dataset.k); break;
-    case "demo": openDemo(el.dataset.k); break;
+    case "demo": openDemo(el.dataset.k,el.dataset.i); break;
     case "demoagain": render(); break;
     case "demoback": closeDemo(); break;
     case "demojoin": closeDemo(true); break;
@@ -969,14 +977,8 @@ document.addEventListener("click", e => {
       const match=ui.screen==="town" && !j.done.brawl && cupBattle(S); if(!match) break;
       j.prev=j.node; j.node="brawl"; startSetup({...match,kind:"town",node:"brawl"}); break;
     }
-    case "advance": if(canAdvance(S,el.dataset.k)) showBoard(crossroads(el.dataset.k,tr,S.oldAdvances?.[el.dataset.k]!==undefined)); break;
-    case "ascend": {
-      const {k,i}=el.dataset;
-      if(!canAdvance(S,k) || !["0","1"].includes(i)) break;
-      (S.advances??={})[k]=Number(i);
-      save(); render(); showBoard(ascended(k,Number(i),tr)); sfx("ascend"); if(!reduced) confetti(dlgbody);
-      break;
-    }
+    case "advance": if(canAdvance(S,el.dataset.k)) showBoard(crossing(el.dataset.k)); break;
+    case "ascend": ascend(el.dataset.k,Number(el.dataset.i)); break;
     case "opt": chooseOption(el.dataset.id,Number(el.dataset.i),el.dataset.who); break;
     case "closedlg": { const y=scrollY; dlg.close(); if(ui.onward && ui.screen==="delve" && j.delve && !j.delve.open) { ui.onward=false; walkOn(); break; } render(); window.scrollTo(0,y); break; }
     case "transfer": openTransfer(); break;

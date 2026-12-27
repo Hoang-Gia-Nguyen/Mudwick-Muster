@@ -55,13 +55,14 @@ export function stageResult(state,tr,{next,extra="",foot}) {
     ${o.first?`<p class="goal">${tr("First win here!","Lần đầu qua màn này!")}${next?` ${tr(`${stageNo(next)} ${REGIONS[next].name[0]} is now open.`,`Đã mở ${stageNo(next)} ${REGIONS[next].name[1]}.`)}`:""}</p>`:best?`<p class="goal">${tr("New best result!","Kết quả tốt nhất từ trước tới giờ!")}</p>`:""}
     ${extra}<div class="result-foot">${foot}</div></section>`;
 }
-export function crossroads(k,tr,again=false) {
+export function crossroads(k,tr,again=false,watch=true) {
   const c=CHARACTERS[k];
   return `<section class="crossroads"><div class="hero-art"><img src="${splash(k)}" alt=""></div>
     <h2>${c.name} ${tr("reaches a crossroads","đứng trước ngã rẽ")}</h2>
-    <p>${tr(`${c.name} has reached level 10 and can now choose who to become. The choice is permanent. After this they keep levelling, up to 20.`,`${c.name} đã đạt cấp 10 và được chọn con đường của mình. Đã chọn thì không đổi lại được. Sau đó tướng vẫn lên cấp tiếp, tới cấp 20.`)}</p>
+    <p>${watch?tr("This choice is permanent, so watch both paths before you decide.","Đã chọn thì không đổi lại được, nên bạn cứ xem thử cả hai nhánh rồi hãy quyết định."):tr("This choice is permanent.","Đã chọn thì không đổi lại được.")}</p>
     ${again?`<p class="tip">${tr("Every hero now has two callings of their own, so your earlier pick was set aside. Choose again.","Giờ mỗi nhân vật có hai nhánh riêng, nên lựa chọn cũ đã được gỡ ra. Mời bạn chọn lại.")}</p>`:""}
-    <div class="paths">${branchesOf(k,c.cls).map((b,i)=>`<button data-act="ascend" data-k="${k}" data-i="${i}">${token(k,"92px",i)}<b>${tr(...b.name)}</b><i>${b.vow===TRIGGERS[b.trigger]?"":`“${tr(...b.vow)}”`}</i><small>${tr(...b.text)}</small></button>`).join("")}</div>
+    <div class="paths">${branchesOf(k,c.cls).map((b,i)=>`<article class="path">${token(k,"92px",i)}<div><b>${tr(...b.name)}</b><i>${b.vow===TRIGGERS[b.trigger]?"":`“${tr(...b.vow)}”`}</i></div><small>${tr(...b.text)}</small>
+      <div class="path-acts">${watch?`<button data-act="demo" data-k="${k}" data-i="${i}">▶ ${tr("Watch","Xem thử")}</button>`:""}<button class="primary" data-act="ascend" data-k="${k}" data-i="${i}" aria-label="${tr(`Choose ${b.name[0]}`,`Chọn ${b.name[1]}`)}">${tr("Choose","Chọn")}</button></div></article>`).join("")}</div>
     <button data-act="closedlg">${tr("Think about it","Để nghĩ thêm")}</button></section>`;
 }
 export function ascended(k,index,tr) {
